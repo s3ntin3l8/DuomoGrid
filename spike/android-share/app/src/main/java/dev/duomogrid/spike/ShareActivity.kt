@@ -116,6 +116,7 @@ class ShareActivity : Activity() {
     /** Item 1/2: log the whole incoming intent, then load the first URL in it. */
     private fun handle(intent: Intent) {
         line("— intent —")
+        line("webview UA=${web.settings.userAgentString}")
         line("action=${intent.action} type=${intent.type} categories=${intent.categories}")
         line("referrer=${referrer}")
         intent.extras?.let { extras ->
@@ -232,7 +233,7 @@ class ShareActivity : Activity() {
                 if (code in 200..299) {
                     val json = JSONObject(text)
                     val created = json.opt("created")
-                    val id = json.optJSONObject("listing")?.opt("id")
+                    val id = json.opt("id") ?: json.optJSONObject("listing")?.opt("id")
                     val price = if (listing.optString("listingKind") == "rent") listing.opt("coldRentEur") else listing.opt("priceEur")
                     "${if (created == true) "Saved" else "Updated"} — HTTP $code created=$created id=$id ($ms ms)\n" +
                         "${listing.optString("title")}\nprice: $price €"
