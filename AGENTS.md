@@ -84,7 +84,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), and `mcp` (Streamable HTTP Model Context Protocol endpoint).
   All four are guarded by `src/auth/guard.ts`. `root` serves the built desk.
-- **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `analyze` (costs, financing,
+- **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
+  upsert identity, carried extras, point precedence, price observations), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
@@ -124,8 +125,8 @@ The full list, with reasons, is in `.claude/skills/duomogrid/SKILL.md`. Read it 
 - **ESM throughout** (`"type": "module"`); imports use `.js` specifiers even for `.ts`
   sources (Node16 resolution). Prefer `import type` for type-only imports (enforced by
   ESLint).
-- Tests live in `test/`, mirroring `src/`, and use `app.inject()`. `test/setup.ts`
-  gives each test file an isolated temp SQLite DB.
+- Tests live in `test/`, mirroring `src/`. Route tests use `app.inject()`; domain tests call
+  the pure functions directly. `test/setup.ts` gives each test file an isolated temp SQLite DB.
 - Config is read from `app.config` (typed via the `declare module "fastify"`
   augmentation in `src/plugins/env.ts`) — not `process.env` directly.
 - After changing `src/db/schema.ts`, run `npm run db:generate` and commit the

@@ -30,6 +30,7 @@ const { metafile } = await build({
     "src/domain/max-offer.ts",
     "src/domain/history.ts",
     "src/domain/ingest.ts",
+    "src/domain/merge.ts",
     "src/domain/describe.ts",
     "src/domain/district-band.ts",
   ],
