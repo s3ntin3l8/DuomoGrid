@@ -13,7 +13,6 @@ import {
   type ChatMessage,
 } from "../domain/ai.js";
 import type { analyze } from "../domain/analyze.js";
-import { extractDescriptionWithLlm } from "../domain/describe.js";
 import {
   buildDueDiligenceInquiry,
   refineInquiryWithLlm,
@@ -25,6 +24,7 @@ import {
   createListingPresenter,
   loadCurrentAiSettings,
 } from "./listings.js";
+import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 
 function sanitizeChatMessages(raw: unknown): ChatMessage[] | null {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > 24) return null;

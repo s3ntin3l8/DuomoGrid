@@ -9,11 +9,7 @@ import {
 import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { rentAgainstBuy } from "../domain/compare.js";
-import {
-  extractDescriptionWithLlm,
-  mergeExtractedFacts,
-} from "../domain/describe.js";
-import { districtSaleBandFor } from "../domain/district-band.js";
+import { mergeExtractedFacts } from "../domain/describe.js";
 import { priceHistoryOf } from "../domain/history.js";
 import {
   buildDueDiligenceInquiry,
@@ -34,6 +30,8 @@ import {
   readFacts,
   toCohort,
 } from "../routes/listings.js";
+import { extractDescriptionWithLlm } from "../services/description-extraction.js";
+import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 
 type DbInstance = ReturnType<typeof getDb>;

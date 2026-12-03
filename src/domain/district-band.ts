@@ -1,9 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
 import { fold } from "./reference.js";
-
-/** AK OGA Immobilienmarktbericht 2025. Not the value of one building. */
-export const DISTRICT_BAND_FILE = path.resolve("reference/ak-oga/immobilienmarktbericht-2025.csv");
 
 const LAND_NAME: Record<string, string> = {
   BW: "Baden-Württemberg",
@@ -104,7 +99,7 @@ export function parseDistrictBands(csv: string): DistrictRow[] {
   return rows;
 }
 
-function indexBands(rows: DistrictRow[]): Map<string, DistrictRow[]> {
+function indexBands(rows: readonly DistrictRow[]): Map<string, DistrictRow[]> {
   const byKey = new Map<string, DistrictRow[]>();
   for (const row of rows) {
     const name = fold(row.name);
@@ -117,7 +112,7 @@ function indexBands(rows: DistrictRow[]): Map<string, DistrictRow[]> {
   return byKey;
 }
 
-function latestYear(rows: DistrictRow[]): number {
+function latestYear(rows: readonly DistrictRow[]): number {
   return rows.reduce((max, row) => Math.max(max, row.year), 0);
 }
 
@@ -134,48 +129,25 @@ function pick(index: Map<string, DistrictRow[]>, year: number, label: string, st
   return named.length === 1 ? named[0] ?? null : null;
 }
 
-let cached: { rows: DistrictRow[]; index: Map<string, DistrictRow[]> } | null = null;
-const loggedMisses = new Set<string>();
-
-export function matchDistrictBand(
-  rows: DistrictRow[],
-  query: { offer: string; propertyType: string; city: string; district: string | null; state: string | null },
-): DistrictSaleBand | null {
-  if (query.offer !== "buy") return null;
-  const kind = query.propertyType === "apartment" ? "apartment" : query.propertyType === "house" ? "house" : null;
-  if (!kind) return null;
-  const year = latestYear(rows);
-  if (!year) return null;
-  const index = cached && rows === cached.rows ? cached.index : indexBands(rows);
-  const hit = pick(index, year, query.city, query.state) ?? (query.district ? pick(index, year, query.district, query.state) : null);
-  if (!hit) return null;
-  const band = kind === "apartment" ? hit.apartment : hit.house;
-  if (!band) return null;
-  return { name: hit.name, stateName: hit.stateName, year: hit.year, band, kind };
-}
-
-export function loadDistrictBands(filePath = DISTRICT_BAND_FILE): DistrictRow[] {
-  if (filePath === DISTRICT_BAND_FILE && cached) return cached.rows;
-  let rows: DistrictRow[];
-  try {
-    rows = parseDistrictBands(fs.readFileSync(filePath, "utf8"));
-  } catch {
-    rows = [];
-    if (!loggedMisses.has(filePath)) {
-      loggedMisses.add(filePath);
-      console.warn(`District sale band file is not readable: ${filePath}`);
-    }
-  }
-  if (filePath === DISTRICT_BAND_FILE) cached = { rows, index: indexBands(rows) };
-  return rows;
-}
-
-export function districtSaleBandFor(listing: {
+type DistrictQuery = {
   offer: string;
   propertyType: string;
   city: string;
   district: string | null;
   state: string | null;
-}): DistrictSaleBand | null {
-  return matchDistrictBand(loadDistrictBands(), listing);
+};
+
+export function createDistrictBandMatcher(rows: readonly DistrictRow[]): (query: DistrictQuery) => DistrictSaleBand | null {
+  const year = latestYear(rows);
+  const index = indexBands(rows);
+  return (query) => {
+    if (!year || query.offer !== "buy") return null;
+    const kind = query.propertyType === "apartment" ? "apartment" : query.propertyType === "house" ? "house" : null;
+    if (!kind) return null;
+    const hit = pick(index, year, query.city, query.state) ?? (query.district ? pick(index, year, query.district, query.state) : null);
+    if (!hit) return null;
+    const band = kind === "apartment" ? hit.apartment : hit.house;
+    if (!band) return null;
+    return { name: hit.name, stateName: hit.stateName, year: hit.year, band, kind };
+  };
 }
