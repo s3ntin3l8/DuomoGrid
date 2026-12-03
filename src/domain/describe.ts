@@ -1,5 +1,4 @@
-import crypto from "node:crypto";
-import { completeJson, type AiSettings } from "./ai.js";
+import type { AiSettings, completeJson } from "./ai.js";
 import { energySourceOf } from "./ingest.js";
 import type { DetailPair, ListingDescription, ListingInput } from "./types.js";
 
@@ -189,9 +188,11 @@ export function describeFindings(description: ListingDescription | null, now = n
   };
 }
 
-export function descriptionDigest(descriptionJson: string | null): string | null {
+type Sha256 = (text: string) => string;
+
+export function descriptionDigest(sha256: Sha256, descriptionJson: string | null): string | null {
   if (!descriptionJson) return null;
-  return crypto.createHash("sha256").update(descriptionJson).digest("hex");
+  return sha256(descriptionJson);
 }
 
 function validYear(value: unknown, now: number): number | null {
@@ -239,6 +240,7 @@ export function sanitizeExtractedFacts(raw: unknown, now = new Date().getUTCFull
 }
 
 export async function extractDescriptionWithLlm(
+  { sha256, complete }: { sha256: Sha256; complete: typeof completeJson },
   settings: AiSettings,
   description: ListingDescription | null,
   details: DetailPair[] = [],
@@ -246,7 +248,7 @@ export async function extractDescriptionWithLlm(
   now = new Date().getUTCFullYear(),
 ): Promise<StoredLlmExtraction> {
   const hash =
-    descriptionDigest(descriptionJson ?? (description ? JSON.stringify(description) : null)) ?? "empty";
+    descriptionDigest(sha256, descriptionJson ?? (description ? JSON.stringify(description) : null)) ?? "empty";
   const regexResult = describeFindings(description, now);
   if (!description) {
     return {
@@ -303,7 +305,7 @@ Rules:
   }
 }`;
 
-  const raw = await completeJson<{
+  const raw = await complete<{
     items?: unknown[];
     facts?: unknown;
   }>(settings, systemPrompt, sections);

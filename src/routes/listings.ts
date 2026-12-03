@@ -12,8 +12,6 @@ import { cohortSummary, rentAgainstBuy, type CohortRow, type PurchaseSnapshot } 
 import { maxOffer } from "../domain/max-offer.js";
 import {
   describeFindings,
-  descriptionDigest,
-  extractDescriptionWithLlm,
   mergeExtractedFacts,
   sanitizeExtractedFacts,
   type DescriptionFindings,
@@ -21,12 +19,13 @@ import {
 } from "../domain/describe.js";
 import { priceHistoryOf } from "../domain/history.js";
 import { exactPoint, parseIngest, type ExtraKey } from "../domain/ingest.js";
-import { districtSaleBandFor } from "../domain/district-band.js";
 import { fetchBodenrichtwert, type Bodenrichtwert } from "../domain/bodenrichtwert.js";
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
 import { listings, observations, settings } from "../db/schema.js";
+import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
+import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 
 export type ListingRow = typeof listings.$inferSelect;

@@ -1,15 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   describeFindings,
-  descriptionDigest,
-  extractDescriptionWithLlm,
   mergeExtractedFacts,
   sanitizeExtractedFacts,
 } from "../../src/domain/describe.js";
 import type { ListingInput } from "../../src/domain/types.js";
+import { descriptionDigest, extractDescriptionWithLlm } from "../../src/services/description-extraction.js";
 
 const text = (object: string | null, other: string | null = null) => ({ object, furnishing: null, location: null, other });
 const keys = (object: string | null, other: string | null = null) => describeFindings(text(object, other), 2026).items.map((item) => item.key);
+
+describe("descriptionDigest", () => {
+  it("preserves the SHA-256 digest of stored UTF-8 description JSON", () => {
+    expect(descriptionDigest(JSON.stringify(text("Nähe München 🏡")))).toBe(
+      "071b734b396938a05a5ffe7406cea3dd2f90e43b4fc5062eb46e01bb0eed866c", // pragma: allowlist secret
+    );
+    expect(descriptionDigest(null)).toBeNull();
+    expect(descriptionDigest("")).toBeNull();
+  });
+});
 
 describe("describeFindings", () => {
   it("returns nothing without a description", () => {
