@@ -1,0 +1,8 @@
+local.properties
+.gradle/
+build/
+.idea/
+*.iml
+captures/
+# Copied from extension/extract.js by the Gradle copyExtract task and `make android-sync`.
+app/src/main/assets/extract.js

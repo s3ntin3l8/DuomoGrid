@@ -1,0 +1,66 @@
+# DuomoGrid for Android
+
+The household's Android app for saving listings. It is sideloaded; there is no Play Store build.
+
+- **Host:** the desk from your own DuomoGrid server in a WebView. The first launch shows a pairing screen for the
+  server URL and the ingest token (`INGEST_TOKEN`). The token is stored with `EncryptedSharedPreferences` under an
+  Android Keystore key, and handed to the desk as `localStorage["duomo.token"]` only on the paired server's origin, so
+  the desk runs in bearer mode. Links that leave the server open in the browser.
+- **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome, tap **Share → DuomoGrid**. The app takes the
+  first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
+  if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
+  listing with `POST /listings`. A page without any price, rent, area, plot or rooms (a bot check) is never saved;
+  tap **Capture** once the exposé shows.
+- **Outbox:** a save that fails because the phone is offline or the server answers 5xx waits in app storage and is
+  sent on the next launch or share. Saving is an upsert on the portal id, so a resend is safe. A 401 (wrong token),
+  400 or other 4xx is shown and not retried.
+
+## Build
+
+Needs JDK 17 or newer (CI uses 21) and the Android SDK with platform 35. Point Gradle at the SDK with `ANDROID_HOME`
+or a gitignored `android/local.properties` (`sdk.dir=/path/to/Android/Sdk`).
+
+```sh
+cd android
+./gradlew lint testDebugUnitTest assembleDebug
+```
+
+The build copies `extension/extract.js` into `app/src/main/assets/` first (`copyExtract`, a dependency of
+`preBuild`); `make android-sync` from the repo root does the same copy. The copy is gitignored, and CI fails if it
+differs from `extension/extract.js`. CI also uploads the debug APK as the `duomogrid-android-debug` artefact.
+
+## Install on a phone
+
+1. On the phone, enable developer options and USB debugging, connect it, and run
+   `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Or download the APK artefact from a CI run, copy it to
+   the phone and open it (allow installing from that app when Android asks).
+2. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
+   ingest token, and tap **Pair**. The desk opens.
+3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The screen shows
+   **Saved** or **Updated** with the title and price, the reason the page could not be read, or that the listing was
+   queued.
+
+To pair again (a new token or server), tap **Pairing** above the desk. A debug APK signed on another machine cannot
+update an installed one; uninstall it first (this deletes the pairing and the outbox).
+
+The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
+`10.0.2.2`, for testing.
+
+## The WebView fixture test (manual)
+
+`app/src/androidTest/.../ExtractFixtureTest.kt` loads saved exposés from `test/extension/fixtures/` into a real
+WebView, runs the bundled `extract.js` exactly as the share screen does, and checks the result the Vitest suite
+asserts for the same fixtures. It needs an emulator or a phone, which CI does not start, so run it by hand after
+changing `extension/extract.js` or the capture code:
+
+```sh
+emulator -avd <an API 29+ AVD> -no-window -no-audio &   # or connect a phone
+cd android && ./gradlew connectedDebugAndroidTest
+```
+
+## Trying it against a local server
+
+Run the server with an `INGEST_TOKEN` on your machine and forward the port into the emulator with
+`adb reverse tcp:3000 tcp:3000`, then pair with `http://localhost:3000`. Use `localhost` rather than `10.0.2.2`: the
+desk's content security policy upgrades its own asset requests to https on any other plain-http host, and the desk
+then stays blank.

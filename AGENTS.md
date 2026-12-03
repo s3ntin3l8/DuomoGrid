@@ -67,6 +67,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 | `make typecheck` | Type-check the server and the desk (`tsc --noEmit`). |
 | `make build` | Production build: server to `dist/`, desk to `web/dist/`. |
 | `make clean` | Remove `node_modules`, `dist`, and caches. |
+| `make android-sync` | Copy `extension/extract.js` into the Android app's assets. |
 
 ## Architecture / Layout
 
@@ -97,8 +98,18 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé and `popup.js` POSTs it.
+- **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
+  from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
+  origin only. `ShareActivity` takes the shared link, loads it in a visible WebView, runs the unchanged
+  `extension/extract.js` and POSTs `/listings` through `ListingSink`/`ServerSink`, with an `Outbox` file for failed
+  saves. `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
+  `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
+  assembleDebug assembleDebugAndroidTest`, fails when the APK's packaged `assets/extract.js` differs from
+  `extension/extract.js`, and uploads the debug APK. The instrumented WebView fixture test is compiled in CI but needs a
+  device to run, so it is run by hand (`android/README.md`). ESLint, Vitest, detect-secrets and
+  Docker ignore `android/`.
 - `Dockerfile` — multi-stage build → non-root runtime (built/pushed by CI).
-- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`.
+- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml`, which builds the Android app itself.
 - `.claude/` — `settings.json` + `hooks/session-start.sh`: a SessionStart hook that
   installs deps and tooling so
   [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web)

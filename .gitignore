@@ -25,3 +25,8 @@ docs/superpowers/
 
 # Saved portal pages used for local extractor work (contain agent contact data)
 .sample/
+
+# Android app: SDK path, Gradle state and build output
+android/local.properties
+android/**/build/
+.gradle/
