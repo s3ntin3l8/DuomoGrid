@@ -1,0 +1,53 @@
+name: Android
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - "extension/extract.js"
+      - ".github/workflows/android.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - "extension/extract.js"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Lint, unit tests, debug APK
+        run: ./gradlew --no-daemon lint testDebugUnitTest assembleDebug
+
+      - name: The bundled extract.js is extension/extract.js
+        run: |
+          if ! cmp -s app/src/main/assets/extract.js ../extension/extract.js; then
+            echo "::error file=android/app/src/main/assets/extract.js::differs from extension/extract.js (run make android-sync)"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: duomogrid-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

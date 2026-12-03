@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   oxc: {
@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     globals: true,
     setupFiles: ["./test/setup.ts"],
+    // The Android app (android/) has its own Gradle tests.
+    exclude: [...configDefaults.exclude, "android/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary", "json", "html"],
