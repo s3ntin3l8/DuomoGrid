@@ -717,6 +717,17 @@ export async function listingsRoute(app: FastifyInstance) {
       reply.code(200);
       return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model) };
     }
+    // A portal bot check answers an exposé URL before the page has loaded. Installed extensions still send it as a
+    // listing under the right id, with no price, no area and no rooms. Writing that over a stored exposé would blank
+    // the title, the area and the rooms and add a null price as the newest observation. A new row keeps today's
+    // behaviour, so a caller that legitimately creates a sparse row is not broken.
+    const hasListingData = listing.priceEur != null || listing.coldRentEur != null
+      || listing.livingAreaM2 != null || listing.plotAreaM2 != null || listing.rooms != null;
+    if (existing && !hasListingData) {
+      return reply.code(422).send({
+        error: "The save has no price, rent, living area, plot area or rooms. The page has probably not loaded yet; nothing was stored.",
+      });
+    }
     const id = existing?.id ?? crypto.randomUUID();
     const incoming = listing.latitude != null && listing.longitude != null;
     // An approximate point from the portal never replaces a stored exact one (dragged or corrected by hand).

@@ -1,4 +1,6 @@
+import fs from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
 
 type ExtractGlobals = typeof globalThis & {
   duomoParseCoordinate: (value: unknown) => number | null;
@@ -138,5 +140,41 @@ describe("extract helpers", () => {
     const full = duomoBuildListing([{ descriptionobject: "The real text." }], { ...page, details: [{ label: "Heizungsart", value: "Gas" }] }).listing as Record<string, unknown>;
     expect(full.description).toMatchObject({ object: "The real text." });
     expect(full.details).toEqual([{ label: "Heizungsart", value: "Gas" }]);
+  });
+});
+
+describe("a portal interstitial is not a listing", () => {
+  type PageGlobals = typeof globalThis & {
+    duomoExtract: (doc: unknown, href: string) => { ok: true; listing: Record<string, unknown> } | { ok: false; reason: string };
+  };
+
+  beforeAll(async () => {
+    await import("../../extension/extract.js");
+  });
+
+  function extract(file: string, href: string) {
+    const html = fs.readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8");
+    const doc = new JSDOM(html).window.document;
+    return (globalThis as PageGlobals).duomoExtract(doc, href);
+  }
+
+  it("refuses the ImmoScout24 bot check, which carries no price, area or rooms under a real exposé URL", () => {
+    const result = extract("synthetic-is24-interstitial.html", "https://www.immobilienscout24.de/expose/123");
+    expect(result).toEqual({
+      ok: false,
+      reason: "The exposé has not loaded yet. Wait for the page, then try again.",
+    });
+  });
+
+  it.each([
+    ["synthetic-expose.html", "https://www.immobilienscout24.de/expose/999001"],
+    ["synthetic-is24-current.html", "https://www.immobilienscout24.de/expose/999002"],
+    ["synthetic-is24-rent.html", "https://www.immobilienscout24.de/expose/999003"],
+    ["synthetic-immowelt.html", "https://www.immowelt.de/expose/iw-77"],
+    ["synthetic-immowelt-current.html", "https://www.immowelt.de/expose/11111111-2222-3333-4444-555555555555"],
+    ["synthetic-immowelt-rent.html", "https://www.immowelt.de/expose/rental-house"],
+  ])("still accepts the loaded exposé %s", (file, href) => {
+    const result = extract(file, href);
+    expect(result.ok).toBe(true);
   });
 });
