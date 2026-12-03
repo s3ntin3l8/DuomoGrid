@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.WebResourceRequest
@@ -40,7 +41,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        web?.destroy()
+        dropWeb()
         io.shutdown()
         super.onDestroy()
     }
@@ -51,9 +52,16 @@ class MainActivity : Activity() {
         if (view != null && view.canGoBack()) view.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
-    private fun showPairing(current: Pairing?) {
-        web?.destroy()
+    /** WebView.destroy() must follow removal from the view hierarchy, or it leaks the renderer. */
+    private fun dropWeb() {
+        val view = web ?: return
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.destroy()
         web = null
+    }
+
+    private fun showPairing(current: Pairing?) {
+        dropWeb()
         // fitsSystemWindows replaces a view's own padding with the insets, so the padding sits on an inner layout.
         val frame = LinearLayout(this).apply { fitsSystemWindows = true }
         val root = LinearLayout(this).apply {
@@ -152,7 +160,7 @@ class MainActivity : Activity() {
             // Runs before the desk's own scripts, and only on the paired origin.
             WebViewCompat.addDocumentStartJavaScript(view, DeskToken.documentStartScript(pairing.token), setOf(pairing.server))
         }
-        web?.destroy()
+        dropWeb()
         web = view
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)

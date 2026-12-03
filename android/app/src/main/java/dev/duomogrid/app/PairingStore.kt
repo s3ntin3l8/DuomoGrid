@@ -38,10 +38,6 @@ class PairingStore(context: Context) {
         prefs.edit().putString(SERVER, pairing.server).putString(TOKEN, pairing.token).apply()
     }
 
-    fun clear() {
-        prefs.edit().clear().apply()
-    }
-
     companion object {
         private const val FILE = "duomo.pairing"
         private const val SERVER = "server"

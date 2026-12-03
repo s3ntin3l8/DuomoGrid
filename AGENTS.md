@@ -104,8 +104,9 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `extension/extract.js` and POSTs `/listings` through `ListingSink`/`ServerSink`, with an `Outbox` file for failed
   saves. `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
   `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
-  assembleDebug`, fails when the copy differs from `extension/extract.js`, and uploads the debug APK. The instrumented
-  WebView fixture test needs a device and is run by hand (`android/README.md`). ESLint, Vitest, detect-secrets and
+  assembleDebug assembleDebugAndroidTest`, fails when the APK's packaged `assets/extract.js` differs from
+  `extension/extract.js`, and uploads the debug APK. The instrumented WebView fixture test is compiled in CI but needs a
+  device to run, so it is run by hand (`android/README.md`). ESLint, Vitest, detect-secrets and
   Docker ignore `android/`.
 - `Dockerfile` — multi-stage build → non-root runtime (built/pushed by CI).
 - `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml`, which builds the Android app itself.

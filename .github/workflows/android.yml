@@ -36,13 +36,14 @@ jobs:
 
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
-      - name: Lint, unit tests, debug APK
-        run: ./gradlew --no-daemon lint testDebugUnitTest assembleDebug
+      - name: Lint, unit tests, debug APK, compile the instrumented test
+        run: ./gradlew --no-daemon lint testDebugUnitTest assembleDebug assembleDebugAndroidTest
 
-      - name: The bundled extract.js is extension/extract.js
+      - name: The extract.js packaged in the APK is extension/extract.js
         run: |
-          if ! cmp -s app/src/main/assets/extract.js ../extension/extract.js; then
-            echo "::error file=android/app/src/main/assets/extract.js::differs from extension/extract.js (run make android-sync)"
+          # Compare what ships, not the copy task's output: the APK is what runs on the phone.
+          if ! unzip -p app/build/outputs/apk/debug/app-debug.apk assets/extract.js | cmp -s - ../extension/extract.js; then
+            echo "::error file=extension/extract.js::the debug APK's assets/extract.js differs from extension/extract.js"
             exit 1
           fi
 
