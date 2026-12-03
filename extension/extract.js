@@ -960,7 +960,17 @@
     if (Object.keys(labeled).length) records.push(labeled);
     const details = classified ? immoweltDetails(classified) : dlPairs(doc);
     const images = classified ? immoweltImages(classified) : is24Images(blob);
-    return buildListing(records, { href, title: pageTitle(doc), text: pageText(doc), details, images });
+    const result = buildListing(records, { href, title: pageTitle(doc), text: pageText(doc), details, images });
+    if (!result.ok) return result;
+    // A portal bot check answers the exposé URL before the page has loaded ("Gleich geht's weiter"). It parses as an
+    // empty listing under the right id. Saving it would blank the stored title, area and rooms of a real exposé, so
+    // treat "no listing data at all" as "not loaded yet". A real exposé always carries a price, an area or rooms;
+    // one "auf Anfrage" still has an area. The rule is the data, not the wording, because the portal can reword it.
+    const { priceEur, coldRentEur, livingAreaM2, plotAreaM2, rooms } = result.listing;
+    if (priceEur == null && coldRentEur == null && livingAreaM2 == null && plotAreaM2 == null && rooms == null) {
+      return { ok: false, reason: "The exposé has not loaded yet. Wait for the page, then try again." };
+    }
+    return result;
   }
 
   globalThis.duomoExtract = extractListing;

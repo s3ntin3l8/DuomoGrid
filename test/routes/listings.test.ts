@@ -1223,6 +1223,71 @@ describe("listings", () => {
     await app.close();
   });
 
+  it("refuses a save with no listing data over a stored exposé, and writes neither a column nor an observation", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const payload = {
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/777003",
+      externalId: "777003",
+      title: "Altstadt apartment",
+      priceEur: 465000,
+      livingAreaM2: 92,
+      rooms: 3,
+      city: "Landshut",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+    };
+    const saved = await app.inject({ method: "POST", url: "/listings", headers, payload });
+    expect(saved.statusCode).toBe(201);
+    const id = saved.json().id as string;
+    const before = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
+    const observationsBefore = app.db.select().from(observations).where(eq(observations.listingId, id)).all();
+
+    // What an installed extension sends while ImmoScout24 shows its bot check: the right id, the interstitial title,
+    // and none of the listing data.
+    const interstitial = {
+      ...payload,
+      title: "Gleich geht’s weiter",
+      priceEur: null,
+      coldRentEur: null,
+      livingAreaM2: null,
+      plotAreaM2: null,
+      rooms: null,
+      city: "",
+    };
+    const refused = await app.inject({ method: "POST", url: "/listings", headers, payload: interstitial });
+    expect(refused.statusCode).toBe(422);
+    expect(typeof refused.json().error).toBe("string");
+
+    const after = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
+    expect(after?.title).toBe("Altstadt apartment");
+    expect(after?.livingAreaM2).toBe(92);
+    expect(after?.rooms).toBe(3);
+    expect(after?.city).toBe("Landshut");
+    expect(after?.updatedAt).toBe(before?.updatedAt);
+    expect(app.db.select().from(observations).where(eq(observations.listingId, id)).all()).toEqual(observationsBefore);
+
+    // The price check stores no null price already; an interstitial-shaped body stays a no-op there, not a 422.
+    const checked = await app.inject({ method: "POST", url: "/listings?updateOnly=1", headers, payload: interstitial });
+    expect(checked.statusCode).toBe(200);
+    expect(checked.json().listing).toMatchObject({ title: "Altstadt apartment", priceEur: 465000, livingAreaM2: 92, rooms: 3 });
+    expect(app.db.select().from(observations).where(eq(observations.listingId, id)).all()).toEqual(observationsBefore);
+
+    // A new row with none of these is still created, so a caller that stores a sparse row is not broken.
+    const sparse = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { source: "manual", title: "Manual note", priceEur: null, livingAreaM2: null, plotAreaM2: null, rooms: null },
+    });
+    expect(sparse.statusCode).toBe(201);
+    expect(sparse.json().created).toBe(true);
+    await app.close();
+  });
+
   it("counts prices seen, not rows, and lets the portal's price win over a hand-corrected one", async () => {
     process.env.INGEST_TOKEN = "test-token";
     const app = await buildApp();

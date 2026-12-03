@@ -241,6 +241,8 @@ describe("extract a saved exposé document", () => {
     const classified = {
       metadata: { legacyId: "iw-many" },
       rawData: { distributionType: "BUY", propertyType: "APARTMENT" },
+      // A real exposé carries at least a price; the guard that refuses a page with no listing data is tested elsewhere.
+      tracking: { av_items: [{ price: 300000 }] },
       domains: {
         medias: {
           images: photos.map((url) => ({ url, description: "photo" })),
