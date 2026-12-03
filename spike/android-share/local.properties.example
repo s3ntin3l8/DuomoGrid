@@ -1,0 +1,5 @@
+# Copy to local.properties (gitignored). Never commit a token.
+sdk.dir=/home/you/Android/Sdk
+# The emulator reaches the host at 10.0.2.2.
+duomo.server=http://10.0.2.2:3110
+duomo.token=paste-INGEST_TOKEN-here

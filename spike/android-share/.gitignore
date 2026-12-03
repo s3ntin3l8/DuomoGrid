@@ -1,0 +1,8 @@
+# Holds sdk.dir, duomo.server and duomo.token. Never commit it.
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+captures/
