@@ -1,0 +1,4 @@
+// Copy to Config.xcconfig (gitignored) and fill in. Never commit a real token.
+// Host and port only: `//` starts a comment in an xcconfig, so the scheme (http) is added in code.
+DUOMO_SERVER_HOST = localhost:3100
+DUOMO_TOKEN = replace-me

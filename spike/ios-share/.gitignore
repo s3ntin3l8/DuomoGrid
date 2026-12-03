@@ -1,0 +1,6 @@
+Config.xcconfig
+*.xcodeproj
+build/
+DerivedData/
+App/Info.plist
+ShareExtension/Info.plist
