@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.7](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.6...v0.1.7) (2026-12-08)
+
+
+### Features
+
+* **extension:** household Android app with share capture and offline outbox ([b7c9075](https://github.com/s3ntin3l8/DuomoGrid/commit/b7c90752f48fffe27935c1a24ec9c55cc03582d9))
+
+
+### Bug Fixes
+
+* **ai:** discover provider models and omit unsupported temperature ([#60](https://github.com/s3ntin3l8/DuomoGrid/issues/60)) ([b009595](https://github.com/s3ntin3l8/DuomoGrid/commit/b009595f2be9e2e069ef9900e92b0101f37fe9fb))
+* **deps:** patch cross-spawn advisory and raise minimatch override floor ([#66](https://github.com/s3ntin3l8/DuomoGrid/issues/66)) ([37f4554](https://github.com/s3ntin3l8/DuomoGrid/commit/37f4554b3d1ed8e1f877d8238041ec95c1d5f433))
+* **extension:** never save a portal interstitial over a stored exposé ([3e83821](https://github.com/s3ntin3l8/DuomoGrid/commit/3e83821b914d06fe859dad45d4b0be8e0b68b7ed))
+
 ## [0.1.6](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.5...v0.1.6) (2026-11-16)
 
 
