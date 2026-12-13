@@ -13,3 +13,5 @@ var ExtensionPreprocessingJS = {
     args.completionFunction({ result: result });
   },
 };
+// Safari looks this name up as a global; nothing in this file calls it.
+globalThis.ExtensionPreprocessingJS = ExtensionPreprocessingJS;
