@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       extension-tag:
-        description: "Existing release tag to re-upload the extension zip and the Android APK for, e.g. v0.1.8. Leave empty unless a release is missing one of them."
+        description: "Existing release tag to re-upload the extension zip and the Android APK for, e.g. v0.1.8. The APK can only be built for releases after v0.1.7. Leave empty unless a release is missing one of them."
         required: false
         type: string
 
@@ -136,6 +136,11 @@ jobs:
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/release/app-release.apk
+          # A tag without release signing builds app-release-unsigned.apk instead.
+          if [ ! -f "$apk" ]; then
+            echo "::error::${TAG_NAME} produced no signed APK; a tag from before release signing cannot get one"
+            exit 1
+          fi
           if ! unzip -p "$apk" assets/extract.js | cmp -s - extension/extract.js; then
             echo "::error file=extension/extract.js::the release APK's assets/extract.js differs from extension/extract.js"
             exit 1

@@ -123,7 +123,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `Preprocess.js` bundled in the built extension differs from `extension/extract.js`. The tests read
   `test/extension/fixtures/`, so a fixture change runs them too. ESLint, Vitest and Docker ignore `ios/`.
 - `Dockerfile` — multi-stage build → non-root runtime (built/pushed by CI).
-- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml` and `ios.yml`, which build the two apps themselves.
+- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml` and `ios.yml`, which build the two apps themselves, and the `extension-zip` and `android-apk` jobs in `release-please.yml`, which build the release assets.
 - `.claude/` — `settings.json` + `hooks/session-start.sh`: a SessionStart hook that
   installs deps and tooling so
   [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web)

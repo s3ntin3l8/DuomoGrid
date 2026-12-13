@@ -51,7 +51,7 @@ The server must be https. Plain http is only accepted for `localhost`, `127.0.0.
 
 ## Install and update with Obtainium
 
-Every GitHub release carries a signed APK, `duomogrid-android-<version>.apk`, and its `.sha256` file.
+Every GitHub release after v0.1.7 carries a signed APK, `duomogrid-android-<version>.apk`, and its `.sha256` file.
 [Obtainium](https://github.com/ImranR98/Obtainium) installs it and offers each new release as an update:
 
 1. In Obtainium, add an app with the source URL `https://github.com/s3ntin3l8/DuomoGrid`.
