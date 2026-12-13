@@ -78,7 +78,8 @@ final class OutboxTests: XCTestCase {
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory!.path)
             return (401, "{}")
         }
-        _ = await outbox.submit(listing(price: 90), through: sink)
+        let result = await outbox.submit(listing(price: 90), through: sink)
+        XCTAssertEqual(result, .rejected(status: 401, message: "The server refused the token (401). Pair the app again."))
         let pending = await outbox.pending()
         XCTAssertEqual(pending, [listing(price: 100).body])
     }

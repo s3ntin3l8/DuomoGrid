@@ -63,7 +63,8 @@ struct PairingView: View {
         }
     }
 
-    /// On the main actor, so Cancel cannot run between the cancellation check and `storing`.
+    /// Nothing may `await` between the cancellation check and `storing = true`: Cancel could run at that suspension
+    /// and both close the pairing screen and let this pairing be stored. The main actor isolates the state writes.
     @MainActor
     private func pair() async {
         guard let origin = Origins.pairable(server) else {
