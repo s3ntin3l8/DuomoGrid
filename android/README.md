@@ -29,6 +29,9 @@ The build copies `extension/extract.js` into `app/src/main/assets/` first (`copy
 `preBuild`); `make android-sync` from the repo root does the same copy. The copy is gitignored, and CI fails if it
 differs from `extension/extract.js`. CI also uploads the debug APK as the `duomogrid-android-debug` artefact.
 
+`assembleRelease` needs a signing key in `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, and
+fails without them; it never falls back to the debug key.
+
 ## Install on a phone
 
 1. On the phone, enable developer options and USB debugging, connect it, and run
@@ -45,6 +48,19 @@ update an installed one; uninstall it first (this deletes the pairing and the ou
 
 The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
 `10.0.2.2`, for testing.
+
+## Install and update with Obtainium
+
+Every GitHub release carries a signed APK, `duomogrid-android-<version>.apk`, and its `.sha256` file.
+[Obtainium](https://github.com/ImranR98/Obtainium) installs it and offers each new release as an update:
+
+1. In Obtainium, add an app with the source URL `https://github.com/s3ntin3l8/DuomoGrid`.
+2. Set the APK filter regular expression to `duomogrid-android-.*\.apk$`, so only the Android app is picked from the
+   release assets.
+3. Install, then pair as in step 2 of "Install on a phone".
+
+A phone that has a debug build must uninstall it once, because the signatures differ, and pair again. Uninstalling
+also deletes the outbox, so let queued saves go out first.
 
 ## The WebView fixture test (manual)
 
