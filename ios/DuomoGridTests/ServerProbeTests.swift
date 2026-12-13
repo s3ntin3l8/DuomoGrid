@@ -24,6 +24,16 @@ final class ServerProbeTests: XCTestCase {
         XCTAssertGreaterThan(StubServer.requests.count, 1)
     }
 
+    func testTheDeadlineBoundsSlowAttempts() async {
+        StubServer.handler = { _, _ in
+            Thread.sleep(forTimeInterval: 0.1)
+            throw URLError(.timedOut)
+        }
+        let started = ContinuousClock.now
+        await reach(within: .milliseconds(200))
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(1))
+    }
+
     func testStopsWhenCancelled() async {
         let probe = Task { await reach(within: .seconds(60)) }
         probe.cancel()

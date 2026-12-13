@@ -47,6 +47,8 @@ struct PairingView: View {
                     .disabled(attempt != nil)
                     if current != nil {
                         Button("Cancel") {
+                            // A press held while the button was enabled still fires once storing has begun.
+                            guard !storing else { return }
                             attempt?.cancel()
                             done(nil)
                         }
@@ -61,6 +63,8 @@ struct PairingView: View {
         }
     }
 
+    /// On the main actor, so Cancel cannot run between the cancellation check and `storing`.
+    @MainActor
     private func pair() async {
         guard let origin = Origins.pairable(server) else {
             message = "Enter the server's https address without a path, for example https://duomogrid.example.org."

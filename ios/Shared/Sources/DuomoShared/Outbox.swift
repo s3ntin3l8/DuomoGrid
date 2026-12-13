@@ -45,12 +45,13 @@ public actor Outbox {
 
     /// Save a fresh capture through `sink`. It is written to the outbox first, so closing the share sheet while the
     /// request runs does not lose it. It stays there on `.retry` and is removed on a 2xx or a rejection. When it
-    /// could not be written it is still sent, and a retryable failure comes back as `.notStored`.
+    /// could not be written it is still sent, and a retryable failure comes back as `.notStored`; an older capture
+    /// still queued then survives a rejection, so that a flush sends or reports it.
     public func submit(_ listing: Listing, through sink: ListingSink) async -> SaveResult {
         // Written before waiting for a running flush, which may sit in a request timeout.
         let entry = Entry(body: listing.body, queuedAt: Date())
         let file = self.file(for: listing.key)
-        // What a successful save makes obsolete: this capture, or the older one still there when writing it failed.
+        // What a 2xx makes obsolete: this capture, or the older one still there when writing it failed.
         var queued = file.flatMap { read($0) }
         var stored = false
         if let file, (try? write(entry, to: file)) != nil {
@@ -60,6 +61,7 @@ public actor Outbox {
         return await inOrder {
             let result = await sink.save(listing.body)
             if case .retry(let reason) = result { return stored ? result : .notStored(reason: reason) }
+            if case .rejected = result, !stored { return result }
             if let file, let queued { self.remove(file, holding: queued) }
             return result
         }

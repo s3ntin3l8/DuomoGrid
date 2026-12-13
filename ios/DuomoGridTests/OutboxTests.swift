@@ -67,6 +67,22 @@ final class OutboxTests: XCTestCase {
         XCTAssertTrue(pending.isEmpty)
     }
 
+    func testARejectionForAnUnwrittenCaptureKeepsTheOlderEntry() async throws {
+        StubServer.handler = offline
+        _ = await outbox.submit(listing(price: 100), through: sink)
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: directory.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path) }
+        StubServer.handler = { [directory] _, _ in
+            // Writable again, so only the outbox's own choice keeps the older file.
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory!.path)
+            return (401, "{}")
+        }
+        _ = await outbox.submit(listing(price: 90), through: sink)
+        let pending = await outbox.pending()
+        XCTAssertEqual(pending, [listing(price: 100).body])
+    }
+
     func testSuccessDropsTheEntry() async {
         StubServer.handler = offline
         _ = await outbox.submit(listing(), through: sink)
