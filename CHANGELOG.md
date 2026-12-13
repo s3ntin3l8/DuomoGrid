@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.7...v0.1.8) (2026-12-13)
+
+
+### Bug Fixes
+
+* **listings:** refuse a re-save with no price over a stored exposé that has one ([acf43f8](https://github.com/s3ntin3l8/DuomoGrid/commit/acf43f82649e4f735783b64923a2ea202e8454dc))
+
 ## [0.1.7](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.6...v0.1.7) (2026-12-13)
 
 
