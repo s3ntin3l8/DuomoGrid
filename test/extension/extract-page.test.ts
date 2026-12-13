@@ -379,4 +379,32 @@ describe("extract a saved exposé document", () => {
     if (!result.ok) return;
     expect(result.listing).toMatchObject({ priceEur: 800, warmRentEur: 1050 });
   });
+
+  it("sets priceOnRequest from the price or rent field only, never from title or description text", () => {
+    const onRequestBuy = extractHtml(`<!doctype html><html><head><script>
+      keyValues = {"obj_purchasePrice":"Preis auf Anfrage","obj_livingSpace":"92","obj_noRooms":"3"};
+      </script></head><body><h1>Villa</h1></body></html>`, "https://www.immobilienscout24.de/expose/999010");
+    expect(onRequestBuy.ok).toBe(true);
+    if (!onRequestBuy.ok) return;
+    expect(onRequestBuy.listing).toMatchObject({ priceEur: null, priceOnRequest: true, livingAreaM2: 92 });
+
+    const onRequestRent = extractHtml(`<!doctype html><html><head><script>
+      keyValues = {"obj_immotype":"wohnung_miete","obj_baseRent":"auf Anfrage","obj_livingSpace":"70"};
+      </script></head><body><h1>Flat</h1></body></html>`, "https://www.immobilienscout24.de/expose/999011");
+    expect(onRequestRent.ok).toBe(true);
+    if (!onRequestRent.ok) return;
+    expect(onRequestRent.listing).toMatchObject({ listingKind: "rent", priceEur: null, priceOnRequest: true });
+
+    const priced = extract("./fixtures/synthetic-expose.html", "https://www.immobilienscout24.de/expose/999001");
+    expect(priced.ok).toBe(true);
+    if (!priced.ok) return;
+    expect(priced.listing).toMatchObject({ priceEur: 465000, priceOnRequest: false });
+
+    const textOnly = extractHtml(`<!doctype html><html><head><script>
+      keyValues = {"obj_livingSpace":"92","obj_noRooms":"3"};
+      </script></head><body><h1>Wohnung — Preis auf Anfrage</h1><main><p>Preis auf Anfrage im Objekttext.</p></main></body></html>`, "https://www.immobilienscout24.de/expose/999012");
+    expect(textOnly.ok).toBe(true);
+    if (!textOnly.ok) return;
+    expect(textOnly.listing).toMatchObject({ priceEur: null, priceOnRequest: false });
+  });
 });

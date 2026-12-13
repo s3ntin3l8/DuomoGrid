@@ -308,6 +308,7 @@ export function parseIngest(input: unknown): IngestResult {
       title,
       offer,
       priceEur: offer === "rent" ? (coldRent ?? price) : price,
+      priceOnRequest: body.priceOnRequest === true,
       livingAreaM2: looseNumber(body.livingAreaM2),
       plotAreaM2: looseNumber(body.plotAreaM2),
       rooms: looseNumber(body.rooms),

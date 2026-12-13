@@ -361,7 +361,11 @@
       for (const entry of entries) {
         const label = normKey(entry?.label?.main ?? "");
         const value = entry?.value?.main?.value;
-        if (label === "kaltmiete") record.baseRent = parseDeNumber(value) ?? record.baseRent;
+        if (label === "kaltmiete") {
+          const parsed = parseDeNumber(value);
+          if (parsed != null) record.baseRent = parsed;
+          else if (record.baseRent == null && typeof value === "string" && /anfrage/i.test(value)) record.baseRent = value;
+        }
         if (label === "warmmiete" || label === "gesamtmiete") record.warmRentEur = parseDeNumber(value) ?? record.warmRentEur;
         if (label === "kaution" && record.depositEur == null) record.depositEur = depositAmount(value);
       }
@@ -748,8 +752,10 @@
     if (!detected) {
       return { ok: false, reason: "Open a single listing on ImmoScout24 or Immowelt, not a results page." };
     }
-    const price = parseDeNumber(pick(records, ["objpurchaseprice", "purchaseprice", "kaufpreis", "buyprice"]));
-    const coldRent = parseDeNumber(pick(records, ["objbaserent", "baserent", "kaltmiete", "coldrent", "coldrenteur"]));
+    const rawPrice = pick(records, ["objpurchaseprice", "purchaseprice", "kaufpreis", "buyprice"]);
+    const rawColdRent = pick(records, ["objbaserent", "baserent", "kaltmiete", "coldrent", "coldrenteur"]);
+    const price = parseDeNumber(rawPrice);
+    const coldRent = parseDeNumber(rawColdRent);
     const living = parseDeNumber(pick(records, ["objlivingspace", "livingspace", "livingarea", "wohnflaeche", "floorsize", "livingaream2"]));
     const plot = parseDeNumber(pick(records, ["objplotarea", "objlotarea", "plotarea", "lotarea", "grundstuecksflaeche", "plotaream2"]));
     const rooms = parseDeNumber(pick(records, ["objnorooms", "norooms", "numberofrooms", "rooms", "zimmer"]));
@@ -763,6 +769,8 @@
     if (blob.includes("kauf") || blob.includes("purchase") || blob.includes("buy")) listingKind = "sale";
     if (price == null && coldRent != null && listingKind !== "sale") listingKind = "rent";
     if (price != null) listingKind = "sale";
+    const onRequest = (value) => typeof value === "string" && /anfrage/i.test(value);
+    const priceOnRequest = listingKind === "rent" ? onRequest(rawColdRent) : onRequest(rawPrice);
     let propertyType = "other";
     if (blob.includes("wohn") || blob.includes("apartment")) propertyType = "apartment";
     else if (blob.includes("zinshaus") || blob.includes("multi")) propertyType = "multi";
@@ -873,6 +881,7 @@
         scrapedAt: new Date().toISOString(),
         title,
         priceEur: listingKind === "rent" ? coldRent ?? price : price,
+        priceOnRequest,
         livingAreaM2: living,
         plotAreaM2: plot,
         rooms,
