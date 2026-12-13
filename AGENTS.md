@@ -40,7 +40,7 @@ This repo's correctness invariants live in `.claude/skills/duomogrid/SKILL.md`. 
 - **Local UI work:** run `make dev` (API on :3000) and `npm run dev:web` (desk on :5173, which proxies `/listings`, `/assumptions`, `/auth`, `/ai` and `/mcp`). Locally the desk pastes `INGEST_TOKEN` and sends `Authorization: Bearer`. A deployed desk omits that header when `TRUSTED_AUTH_HEADER` is set and `TRUST_PROXY` is an address list; the proxy's identity header is then enough. Without `INGEST_TOKEN` set, those routes return 503 either way.
 - **npm-only scripts:** `npm run db:generate` (after `src/db/schema.ts` edits), `npm run db:seed`, `npm run dev:web`, `npm run mcp` (local stdio MCP server).
 - **Releases:** Release Please cuts versions and `CHANGELOG.md` from Conventional Commit titles on `main`. Don't hand-edit `CHANGELOG.md` or `.release-please-manifest.json`.
-- **CI:** `ci-cd.yml` runs `ci-node` (`npm ci`, lint, `test:coverage` with `strict-checks`, Codecov upload) and then `build-docker`, which publishes `s3ntin3l8/duomogrid`. `hermes.yml` is the AI PR reviewer, running on a self-hosted runner.
+- **CI:** `ci-cd.yml` runs `ci-node` (`npm ci`, lint, `test:coverage` with `strict-checks`, Codecov upload) and then `build-docker`, which publishes `s3ntin3l8/duomogrid`. `hermes.yml` is the AI PR reviewer, running on a self-hosted runner. When `release-please.yml` creates a release, its `android-apk` job attaches a signed APK to it (secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
 - **detect-secrets** runs on changed files only. It matches a known secret by filename, hash and type, but the hook rewrites the baseline's line numbers and fails until the baseline is refreshed. A change that shifts lines in a baselined file therefore needs `.secrets.baseline` regenerated in the same change (`detect-secrets scan > .secrets.baseline`, after vetting new detections).
 - **Docker:** the image installs with `npm ci --ignore-scripts` on `node:26-slim` (no Python/node-gyp), so native dependencies must ship prebuilds. `docker-compose.yml` is a generic blueprint (pulls `ghcr.io/s3ntin3l8/duomogrid`) and refuses to start without `INGEST_TOKEN`. Host-specific setup (Traefik, Authentik) goes in a gitignored `docker-compose.override.yml`, which Compose auto-merges. There is no template for it; don't put host details in the tracked file.
 - **Repository setup** (coverage floor, test sharding, Hermes and Codecov secrets) is in `CONTRIBUTING.md`. Read it only when changing CI coverage or sharding, or when review/coverage uploads are silently skipped.
@@ -106,9 +106,12 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   saves. `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
   `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
   assembleDebug assembleDebugAndroidTest`, fails when the APK's packaged `assets/extract.js` differs from
-  `extension/extract.js`, and uploads the debug APK. The instrumented WebView fixture test is compiled in CI but needs a
-  device to run, so it is run by hand (`android/README.md`). ESLint, Vitest, detect-secrets and
-  Docker ignore `android/`.
+  `extension/extract.js`, and uploads the debug APK. Releases carry a signed APK (`duomogrid-android-<version>.apk` and
+  its `.sha256`, installable with Obtainium) built by the `android-apk` job in `release-please.yml`, which takes the
+  version from the tag and signs with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
+  and `ANDROID_KEY_PASSWORD` secrets; `assembleRelease` never falls back to the debug key. The instrumented WebView
+  fixture test is compiled in CI but needs a device to run, so it is run by hand (`android/README.md`). ESLint, Vitest,
+  detect-secrets and Docker ignore `android/`.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
   is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
   document-start script that acts only on the paired origin. `ShareExtension/` takes Safari's preprocessing result, a
@@ -120,7 +123,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `Preprocess.js` bundled in the built extension differs from `extension/extract.js`. The tests read
   `test/extension/fixtures/`, so a fixture change runs them too. ESLint, Vitest and Docker ignore `ios/`.
 - `Dockerfile` — multi-stage build → non-root runtime (built/pushed by CI).
-- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml` and `ios.yml`, which build the two apps themselves.
+- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml` and `ios.yml`, which build the two apps themselves, and the `extension-zip` and `android-apk` jobs in `release-please.yml`, which build the release assets.
 - `.claude/` — `settings.json` + `hooks/session-start.sh`: a SessionStart hook that
   installs deps and tooling so
   [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web)

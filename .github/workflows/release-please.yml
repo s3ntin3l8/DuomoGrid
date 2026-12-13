@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       extension-tag:
-        description: "Existing release tag to re-upload the extension zip for, e.g. v0.1.5. Leave empty unless a release is missing its zip."
+        description: "Existing release tag to re-upload the extension zip and the Android APK for, e.g. v0.1.8. The APK can only be built for releases after v0.1.7. Leave empty unless a release is missing one of them."
         required: false
         type: string
 
@@ -58,3 +58,111 @@ jobs:
           (cd extension && zip -r "../${archive}" . -x '.*' -x '*/.*')
           unzip -Z1 "${archive}" | grep -qx 'manifest.json'
           gh release upload "${TAG_NAME}" "${archive}" --clobber
+
+  android-apk:
+    needs: release-please
+    # Same condition as extension-zip.
+    if: ${{ always() && !cancelled() && needs.release-please.result != 'failure' && (needs.release-please.outputs.release_created == 'true' || github.event.inputs.extension-tag != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG_NAME: ${{ needs.release-please.outputs.tag_name || github.event.inputs.extension-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG_NAME }}
+
+      - name: Require the signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }} # pragma: allowlist secret
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }} # pragma: allowlist secret
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }} # pragma: allowlist secret
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }} # pragma: allowlist secret
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::the repository secret ${name} is empty; a release APK is never signed with a debug key"
+              exit 1
+            fi
+          done
+
+      - name: Derive the version from the tag
+        id: version
+        run: |
+          set -euo pipefail
+          part='(0|[1-9][0-9]*)'
+          if ! [[ "$TAG_NAME" =~ ^v${part}\.${part}\.${part}$ ]]; then
+            echo "::error::the release tag is not vX.Y.Z"
+            exit 1
+          fi
+          major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+          if (( minor >= 100 || patch >= 100 )); then
+            echo "::error::minor and patch must be below 100 to fit versionCode"
+            exit 1
+          fi
+          echo "name=${TAG_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "code=$(( major * 10000 + minor * 100 + patch ))" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Decode the keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }} # pragma: allowlist secret
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build the signed release APK
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }} # pragma: allowlist secret
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }} # pragma: allowlist secret
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }} # pragma: allowlist secret
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: ./gradlew --no-daemon assembleRelease "-PappVersionName=$VERSION_NAME" "-PappVersionCode=$VERSION_CODE"
+
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          # A tag without release signing builds app-release-unsigned.apk instead.
+          if [ ! -f "$apk" ]; then
+            echo "::error::${TAG_NAME} produced no signed APK; a tag from before release signing cannot get one"
+            exit 1
+          fi
+          if ! unzip -p "$apk" assets/extract.js | cmp -s - extension/extract.js; then
+            echo "::error file=extension/extract.js::the release APK's assets/extract.js differs from extension/extract.js"
+            exit 1
+          fi
+          apksigner="$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          certs="$("$apksigner" verify --print-certs "$apk")"
+          if grep -q 'CN=Android Debug' <<< "$certs"; then
+            echo "::error::the release APK is signed with the debug certificate"
+            exit 1
+          fi
+
+      - name: Upload the APK and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          apk="duomogrid-android-${VERSION_NAME}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          sha256sum "$apk" > "${apk}.sha256"
+          gh release upload "$TAG_NAME" "$apk" "${apk}.sha256" --clobber
+
+      - name: Delete the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
