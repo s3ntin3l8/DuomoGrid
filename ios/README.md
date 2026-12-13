@@ -1,0 +1,57 @@
+# DuomoGrid for iPhone
+
+The household's iOS app (SwiftUI, iOS 17+) for saving listings. It is installed from Xcode; there is no TestFlight or
+App Store build.
+
+- **Host app:** the desk from your own DuomoGrid server in a web view. The first launch shows a pairing screen for the
+  server URL and the ingest token (`INGEST_TOKEN`). Both are kept in one Keychain item shared with the share extension
+  through an App Group, and the token is handed to the desk as `localStorage["duomo.token"]` only on the paired
+  server's origin, so the desk runs in bearer mode. A link that leaves the server opens in the browser.
+- **Share extension:** in Safari, the ImmoScout24 app or the Immowelt app, tap **Share → DuomoGrid**. In Safari the
+  repo's unchanged `extension/extract.js` runs on the page that is already open. A link shared by a portal app is
+  loaded in a visible web view first (decline cookies or solve a check there if the portal asks); the script runs once
+  a second for up to 20 s, and **Capture** runs it again.
+- **Outbox:** a save that fails because the phone is offline or the server answers 5xx (or redirects) waits in the App
+  Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
+  portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried.
+
+## Build
+
+Needs a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+`DuomoGrid.xcodeproj` is generated and gitignored.
+
+```sh
+make ios-sync                 # from the repo root: copies extension/extract.js into ios/Resources/
+cd ios && xcodegen
+xcodebuild build test -project DuomoGrid.xcodeproj -scheme DuomoGrid \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resources/` is never edited.
+
+## Install and pair on a phone (once)
+
+1. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**.
+2. Create `ios/Local.xcconfig` (gitignored) with your signing team. A free personal team works. Bundle ids are unique
+   across Apple's accounts, so set your own too:
+
+   ```
+   DEVELOPMENT_TEAM = ABCDE12345
+   DUOMO_BUNDLE_ID = com.yourname.duomogrid
+   ```
+
+   The team id is shown in Xcode under **Settings → Accounts**. The App Group becomes `group.<bundle id>`.
+3. Run `xcodegen`, open `DuomoGrid.xcodeproj`, choose the phone and press **Run**. With a free team the install
+   expires after seven days; run it again then (the pairing and the outbox stay).
+4. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
+   ingest token, and tap **Pair**. If iOS asks for access to the local network, **Allow** it: without it, saves to a
+   server at home fail and wait in the outbox. The desk opens.
+5. Open an exposé in Safari or a portal app, tap **Share** and pick **DuomoGrid** (the first time it may be under
+   **More**). The sheet shows **Saved** or **Updated** with the title and price, why the page could not be read, or
+   that the listing was queued.
+
+To pair again (a new token or server), tap **Pairing** above the desk.
+
+The server must be https. Plain http is accepted only for `localhost` and `127.0.0.1`, for trying saves against a
+server on the Mac from the Simulator. The desk stays blank there: the server's content security policy makes WebKit
+upgrade the desk's own asset requests to https.

@@ -1,0 +1,16 @@
+import Foundation
+
+/// Where a captured listing goes. `ServerSink` is the only implementation; an on-device store would be a second one.
+public protocol ListingSink: Sendable {
+    /// Save one listing. `body` is `result.listing` from `duomoExtract`, as JSON.
+    func save(_ body: Data) async -> SaveResult
+}
+
+public enum SaveResult: Equatable, Sendable {
+    /// 2xx. `created` is the server's flag: true for a new row, false for an update.
+    case saved(created: Bool)
+    /// The server answered and will answer the same again (4xx). Shown to the user, never retried.
+    case rejected(status: Int, message: String)
+    /// Offline, a timeout, a 5xx or a redirect. The listing waits in the outbox.
+    case retry(reason: String)
+}
