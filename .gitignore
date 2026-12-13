@@ -30,3 +30,12 @@ docs/superpowers/
 android/local.properties
 android/**/build/
 .gradle/
+
+# iOS app: the generated project, build output, the copied extract.js and local signing settings
+ios/*.xcodeproj
+ios/Resources/
+ios/Local.xcconfig
+ios/Shared/.build/
+ios/Shared/.swiftpm/
+DerivedData/
+xcuserdata/

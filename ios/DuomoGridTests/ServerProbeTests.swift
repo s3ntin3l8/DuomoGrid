@@ -1,0 +1,44 @@
+import XCTest
+@testable import DuomoShared
+
+final class ServerProbeTests: XCTestCase {
+    override func setUp() {
+        StubServer.reset()
+    }
+
+    private func reach(within limit: Duration) async {
+        await ServerProbe.reach(
+            testPairing.server, within: limit, pause: .milliseconds(10), session: StubServer.session()
+        )
+    }
+
+    func testAsksForHealthOnceWithoutTheToken() async {
+        StubServer.handler = { _, _ in (200, "{}") }
+        await reach(within: .seconds(5))
+        XCTAssertEqual(StubServer.requests.map(\.request.url?.path), ["/health"])
+        XCTAssertNil(StubServer.requests.first?.request.value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func testRetriesUntilTheDeadline() async {
+        await reach(within: .milliseconds(200))
+        XCTAssertGreaterThan(StubServer.requests.count, 1)
+    }
+
+    func testTheDeadlineBoundsSlowAttempts() async {
+        StubServer.handler = { _, _ in
+            Thread.sleep(forTimeInterval: 0.1)
+            throw URLError(.timedOut)
+        }
+        let started = ContinuousClock.now
+        await reach(within: .milliseconds(200))
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(1))
+    }
+
+    func testStopsWhenCancelled() async {
+        let probe = Task { await reach(within: .seconds(60)) }
+        probe.cancel()
+        let started = ContinuousClock.now
+        await probe.value
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+    }
+}

@@ -1,0 +1,4 @@
+// Signing settings. Put your own values in a gitignored Local.xcconfig next to this file; see README.md.
+DUOMO_BUNDLE_ID = dev.duomogrid.app
+DUOMO_APP_GROUP = group.$(DUOMO_BUNDLE_ID)
+#include? "Local.xcconfig"

@@ -1,0 +1,85 @@
+import Foundation
+
+/// `POST <server>/listings` with `Authorization: Bearer <token>`, the body exactly as `extension/popup.js` sends it.
+/// The endpoint is an idempotent upsert on (source, externalId), so a resend from the outbox is safe.
+/// The token goes into that header and nowhere else: not into a URL and not into a log.
+public struct ServerSink: ListingSink {
+    private let pairing: Pairing
+    private let session: URLSession
+
+    public init(pairing: Pairing, session: URLSession = ServerSink.defaultSession) {
+        self.pairing = pairing
+        self.session = session
+    }
+
+    public static let defaultSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 15
+        configuration.timeoutIntervalForResource = 30
+        return URLSession(configuration: configuration)
+    }()
+
+    func request(for body: Data) -> URLRequest? {
+        guard let url = URL(string: pairing.server + "/listings") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer \(pairing.token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = body
+        return request
+    }
+
+    public func save(_ body: Data) async -> SaveResult {
+        guard let request = request(for: body) else { return .retry(reason: "The server address is not valid.") }
+        do {
+            let (data, response) = try await session.data(for: request, delegate: NoRedirects())
+            guard let http = response as? HTTPURLResponse else {
+                return .retry(reason: "The server cannot be reached.")
+            }
+            return Self.classify(status: http.statusCode, body: data)
+        } catch {
+            return .retry(reason: "The server cannot be reached.")
+        }
+    }
+
+    static func classify(status: Int, body: Data) -> SaveResult {
+        let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+        switch status {
+        case 200..<300:
+            return .saved(created: json?["created"] as? Bool ?? false)
+        case 400..<500:
+            return .rejected(status: status, message: rejection(status: status, json: json))
+        default:
+            return .retry(reason: "The server answered \(status).")
+        }
+    }
+
+    private static func rejection(status: Int, json: [String: Any]?) -> String {
+        let lead: String
+        switch status {
+        case 401: lead = "The server refused the token (401). Pair the app again."
+        case 400: lead = "The server rejected the listing (400)."
+        case 403: lead = "The server or its proxy refused the request (403)."
+        case 404: lead = "This server has no /listings (404). Check the server URL."
+        case 422: lead = "The server kept the stored listing: the page had no price, rent, area or rooms (422)."
+        default: lead = "The server rejected the listing (\(status))."
+        }
+        let detail = (json?["message"] as? String ?? json?["error"] as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)
+        return detail.isEmpty ? lead : "\(lead) \(detail)"
+    }
+}
+
+/// A redirect is not followed, so the bearer header never travels to another address.
+private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}

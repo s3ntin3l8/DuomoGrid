@@ -68,6 +68,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 | `make build` | Production build: server to `dist/`, desk to `web/dist/`. |
 | `make clean` | Remove `node_modules`, `dist`, and caches. |
 | `make android-sync` | Copy `extension/extract.js` into the Android app's assets. |
+| `make ios-sync` | Copy `extension/extract.js` into `ios/Resources/` (and build Safari's `Preprocess.js`). |
 
 ## Architecture / Layout
 
@@ -108,8 +109,18 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `extension/extract.js`, and uploads the debug APK. The instrumented WebView fixture test is compiled in CI but needs a
   device to run, so it is run by hand (`android/README.md`). ESLint, Vitest, detect-secrets and
   Docker ignore `android/`.
+- **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
+  is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
+  document-start script that acts only on the paired origin. `ShareExtension/` takes Safari's preprocessing result, a
+  URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
+  `ServerSink` with an `Outbox` in the App Group container. `Shared/` is the Swift package both use; the pairing is one
+  Keychain item in the App Group. `Resources/` holds a gitignored copy of `extension/extract.js` (and `Preprocess.js`,
+  that file plus `ShareExtension/preprocess-wrapper.js`), written by `make ios-sync` and by every Xcode build.
+  `.github/workflows/ios.yml` builds and runs the XCTest suite on a Simulator and fails when the `extract.js` or
+  `Preprocess.js` bundled in the built extension differs from `extension/extract.js`. The tests read
+  `test/extension/fixtures/`, so a fixture change runs them too. ESLint, Vitest and Docker ignore `ios/`.
 - `Dockerfile` — multi-stage build → non-root runtime (built/pushed by CI).
-- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml`, which builds the Android app itself.
+- `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`, except `android.yml` and `ios.yml`, which build the two apps themselves.
 - `.claude/` — `settings.json` + `hooks/session-start.sh`: a SessionStart hook that
   installs deps and tooling so
   [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web)

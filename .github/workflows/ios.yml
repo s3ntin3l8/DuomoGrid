@@ -1,0 +1,54 @@
+name: iOS
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "ios/**"
+      - "extension/extract.js"
+      - "test/extension/fixtures/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "ios/**"
+      - "extension/extract.js"
+      - "test/extension/fixtures/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Copy extract.js and generate the project
+        run: |
+          make ios-sync
+          cd ios && xcodegen
+
+      - name: Build and test on an iOS Simulator
+        run: |
+          # The image decides which simulators exist, so take the first available iPhone.
+          udid=$(xcrun simctl list devices available --json |
+            jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][-1].udid')
+          xcodebuild build test -project ios/DuomoGrid.xcodeproj -scheme DuomoGrid \
+            -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$RUNNER_TEMP/dd"
+
+      - name: The extract.js bundled in the app is extension/extract.js
+        run: |
+          # Compare what ships, not the copy script's output. Preprocess.js is extract.js plus the Safari wrapper.
+          appex="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/DuomoGrid.app/PlugIns/ShareExtension.appex"
+          if ! cmp -s "$appex/extract.js" extension/extract.js ||
+             ! cat extension/extract.js ios/ShareExtension/preprocess-wrapper.js | cmp -s - "$appex/Preprocess.js"; then
+            echo "::error file=extension/extract.js::the app's bundled extract.js differs from extension/extract.js"
+            exit 1
+          fi

@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync
+.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync ios-sync
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -36,3 +36,6 @@ clean: ## Remove node_modules and caches
 android-sync: ## Copy extension/extract.js into the Android app's assets
 	mkdir -p android/app/src/main/assets
 	cp extension/extract.js android/app/src/main/assets/extract.js
+
+ios-sync: ## Copy extension/extract.js into the iOS app's resources
+	ios/scripts/sync-extract.sh

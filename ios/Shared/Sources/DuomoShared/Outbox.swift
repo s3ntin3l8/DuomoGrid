@@ -1,0 +1,144 @@
+import CryptoKit
+import Foundation
+
+/// Listings not yet confirmed by the server, one JSON file each in the App Group container. A file holds the listing
+/// body and when it was queued: no server URL and no token, which are read from the pairing at send time.
+///
+/// One file per (source, externalId), so a newer capture of the same exposé replaces the older one. The host app and
+/// the share extension are two processes; a file is written atomically, and removed only while it still holds what
+/// was sent.
+public actor Outbox {
+    struct Entry: Codable, Equatable {
+        let body: Data
+        let queuedAt: Date
+    }
+
+    public struct Report: Equatable, Sendable {
+        public var sent = 0
+        public var waiting = 0
+        public var rejected: [Rejection] = []
+
+        /// One line per thing worth saying, or nil when there is nothing.
+        public var summary: String? {
+            var lines: [String] = []
+            if sent > 0 { lines.append("Sent \(sent) saved listing\(sent == 1 ? "" : "s") from the outbox.") }
+            if waiting > 0 { lines.append("\(waiting) listing\(waiting == 1 ? "" : "s") still waiting to be sent.") }
+            lines += rejected.map { "Not saved: \($0.title). \($0.message)" }
+            return lines.isEmpty ? nil : lines.joined(separator: "\n")
+        }
+    }
+
+    public struct Rejection: Equatable, Sendable {
+        public let title: String
+        public let message: String
+    }
+
+    /// nil when the App Group container is unavailable: then nothing can be kept for later.
+    private let directory: URL?
+    /// The last operation queued. Operations run one after another, so a flush never sends an older body after a
+    /// newer save of the same exposé from this process.
+    private var last: Task<Void, Never>?
+
+    public init(directory: URL?) {
+        self.directory = directory
+    }
+
+    /// Save a fresh capture through `sink`. It is written to the outbox first, so closing the share sheet while the
+    /// request runs does not lose it. It stays there on `.retry` and is removed on a 2xx or a rejection. When it
+    /// could not be written it is still sent, and a retryable failure comes back as `.notStored`; an older capture
+    /// still queued then survives a rejection, so that a flush sends or reports it.
+    public func submit(_ listing: Listing, through sink: ListingSink) async -> SaveResult {
+        // Written before waiting for a running flush, which may sit in a request timeout.
+        let entry = Entry(body: listing.body, queuedAt: Date())
+        let file = self.file(for: listing.key)
+        // What a 2xx makes obsolete: this capture, or the older one still there when writing it failed.
+        var queued = file.flatMap { read($0) }
+        var stored = false
+        if let file, (try? write(entry, to: file)) != nil {
+            queued = entry
+            stored = true
+        }
+        return await inOrder {
+            let result = await sink.save(listing.body)
+            if case .retry(let reason) = result { return stored ? result : .notStored(reason: reason) }
+            if case .rejected = result, !stored { return result }
+            if let file, let queued { self.remove(file, holding: queued) }
+            return result
+        }
+    }
+
+    /// Send everything waiting, oldest first. A 2xx drops the entry, a rejection drops it and reports it, a retryable
+    /// failure keeps it and ends the run: the rest would only wait for their own timeouts.
+    public func flush(through sink: ListingSink) async -> Report {
+        // Taken now: a capture submitted from here on is sent by `submit`, not by this run.
+        let waiting = entries()
+        return await inOrder {
+            var report = Report()
+            for (index, item) in waiting.enumerated() {
+                // Sent or replaced by a newer capture since the run began.
+                guard self.read(item.file) == item.entry else { continue }
+                switch await sink.save(item.entry.body) {
+                case .saved:
+                    report.sent += 1
+                    self.remove(item.file, holding: item.entry)
+                case .rejected(_, let message):
+                    let title = Listing(body: item.entry.body)?.title ?? "Listing"
+                    report.rejected.append(Rejection(title: title, message: message))
+                    self.remove(item.file, holding: item.entry)
+                case .retry, .notStored:
+                    report.waiting = waiting.count - index
+                    return report
+                }
+            }
+            return report
+        }
+    }
+
+    /// The bodies waiting, oldest first.
+    public func pending() -> [Data] {
+        entries().map(\.entry.body)
+    }
+
+    private func inOrder<T: Sendable>(_ work: @escaping () async -> T) async -> T {
+        let previous = last
+        let task = Task { () -> T in
+            await previous?.value
+            return await work()
+        }
+        last = Task { _ = await task.value }
+        return await task.value
+    }
+
+    private func file(for key: String) -> URL? {
+        let hash = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+        return directory?.appendingPathComponent("\(hash).json")
+    }
+
+    private func entries() -> [(file: URL, entry: Entry)] {
+        guard let directory else { return [] }
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        return files
+            .filter { $0.pathExtension == "json" }
+            .compactMap { file in read(file).map { (file, $0) } }
+            .sorted { $0.entry.queuedAt < $1.entry.queuedAt }
+    }
+
+    private func read(_ file: URL) -> Entry? {
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode(Entry.self, from: data)
+    }
+
+    private func write(_ entry: Entry, to file: URL) throws {
+        try FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        let data = try JSONEncoder().encode(entry)
+        try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    /// Remove `file` unless a newer capture replaced it since it was read.
+    private func remove(_ file: URL, holding entry: Entry) {
+        guard read(file) == entry else { return }
+        try? FileManager.default.removeItem(at: file)
+    }
+}
