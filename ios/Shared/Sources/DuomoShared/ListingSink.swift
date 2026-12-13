@@ -13,4 +13,7 @@ public enum SaveResult: Equatable, Sendable {
     case rejected(status: Int, message: String)
     /// Offline, a timeout, a 5xx or a redirect. The listing waits in the outbox.
     case retry(reason: String)
+    /// Like `.retry`, but the outbox could not keep the listing, so nothing will resend it. Only `Outbox.submit`
+    /// answers this, never a sink.
+    case notStored(reason: String)
 }

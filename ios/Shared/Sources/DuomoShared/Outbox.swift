@@ -33,26 +33,34 @@ public actor Outbox {
         public let message: String
     }
 
-    private let directory: URL
+    /// nil when the App Group container is unavailable: then nothing can be kept for later.
+    private let directory: URL?
     /// The last operation queued. Operations run one after another, so a flush never sends an older body after a
     /// newer save of the same exposé from this process.
     private var last: Task<Void, Never>?
 
-    public init(directory: URL) {
+    public init(directory: URL?) {
         self.directory = directory
     }
 
     /// Save a fresh capture through `sink`. It is written to the outbox first, so closing the share sheet while the
-    /// request runs does not lose it. It stays there on `.retry` and is removed on a 2xx or a rejection.
+    /// request runs does not lose it. It stays there on `.retry` and is removed on a 2xx or a rejection. When it
+    /// could not be written it is still sent, and a retryable failure comes back as `.notStored`.
     public func submit(_ listing: Listing, through sink: ListingSink) async -> SaveResult {
         // Written before waiting for a running flush, which may sit in a request timeout.
         let entry = Entry(body: listing.body, queuedAt: Date())
         let file = self.file(for: listing.key)
-        write(entry, to: file)
+        // What a successful save makes obsolete: this capture, or the older one still there when writing it failed.
+        var queued = file.flatMap { read($0) }
+        var stored = false
+        if let file, (try? write(entry, to: file)) != nil {
+            queued = entry
+            stored = true
+        }
         return await inOrder {
             let result = await sink.save(listing.body)
-            if case .retry = result { return result }
-            self.remove(file, holding: entry)
+            if case .retry(let reason) = result { return stored ? result : .notStored(reason: reason) }
+            if let file, let queued { self.remove(file, holding: queued) }
             return result
         }
     }
@@ -75,7 +83,7 @@ public actor Outbox {
                     let title = Listing(body: item.entry.body)?.title ?? "Listing"
                     report.rejected.append(Rejection(title: title, message: message))
                     self.remove(item.file, holding: item.entry)
-                case .retry:
+                case .retry, .notStored:
                     report.waiting = waiting.count - index
                     return report
                 }
@@ -99,12 +107,13 @@ public actor Outbox {
         return await task.value
     }
 
-    private func file(for key: String) -> URL {
+    private func file(for key: String) -> URL? {
         let hash = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
-        return directory.appendingPathComponent("\(hash).json")
+        return directory?.appendingPathComponent("\(hash).json")
     }
 
     private func entries() -> [(file: URL, entry: Entry)] {
+        guard let directory else { return [] }
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         return files
             .filter { $0.pathExtension == "json" }
@@ -117,10 +126,12 @@ public actor Outbox {
         return try? JSONDecoder().decode(Entry.self, from: data)
     }
 
-    private func write(_ entry: Entry, to file: URL) {
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        guard let data = try? JSONEncoder().encode(entry) else { return }
-        try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    private func write(_ entry: Entry, to file: URL) throws {
+        try FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        let data = try JSONEncoder().encode(entry)
+        try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     /// Remove `file` unless a newer capture replaced it since it was read.

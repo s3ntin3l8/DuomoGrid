@@ -32,6 +32,41 @@ final class OutboxTests: XCTestCase {
         XCTAssertEqual(pending, [listing().body])
     }
 
+    func testAnUnwritableOutboxDoesNotPromiseAResend() async throws {
+        // A file where the directory should be, so nothing can be written under it.
+        try Data().write(to: directory)
+        StubServer.handler = offline
+        let result = await outbox.submit(listing(), through: sink)
+        XCTAssertEqual(result, .notStored(reason: "The server cannot be reached."))
+    }
+
+    func testWithoutAContainerACaptureIsStillSentButNotPromisedForLater() async {
+        let homeless = Outbox(directory: nil)
+        StubServer.handler = offline
+        let failed = await homeless.submit(listing(), through: sink)
+        XCTAssertEqual(failed, .notStored(reason: "The server cannot be reached."))
+        answer(201, #"{"created":true}"#)
+        let saved = await homeless.submit(listing(), through: sink)
+        XCTAssertEqual(saved, .saved(created: true))
+    }
+
+    func testASaveThatCouldNotBeWrittenStillDropsTheOlderEntry() async throws {
+        StubServer.handler = offline
+        _ = await outbox.submit(listing(price: 100), through: sink)
+        // Read-only: the newer capture cannot be written, the older file is still there.
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: directory.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path) }
+        StubServer.handler = { [directory] _, _ in
+            // The request runs after the write was tried, so the file can go now.
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory!.path)
+            return (200, "{}")
+        }
+        _ = await outbox.submit(listing(price: 90), through: sink)
+        let pending = await outbox.pending()
+        XCTAssertTrue(pending.isEmpty)
+    }
+
     func testSuccessDropsTheEntry() async {
         StubServer.handler = offline
         _ = await outbox.submit(listing(), through: sink)

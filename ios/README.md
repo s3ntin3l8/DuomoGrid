@@ -13,7 +13,8 @@ App Store build.
   a second for up to 20 s, and **Capture** runs it again.
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx (or redirects) waits in the App
   Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
-  portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried.
+  portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
+  be written to the outbox either, the sheet says it was not saved.
 
 ## Build
 

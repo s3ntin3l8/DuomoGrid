@@ -123,10 +123,19 @@ final class ShareModel: NSObject, ObservableObject {
         case .retry(let reason):
             status = "Queued: \(reason) It is sent the next time you open DuomoGrid or share.\n\(summary)"
         case .rejected(_, let message):
-            session.saveRejected()
-            canCapture = webView != nil
+            offerCapture()
             status = "Not saved: \(message)"
+        case .notStored(let reason):
+            offerCapture()
+            let lost = "It could not be stored on this iPhone either. Share it again later."
+            status = "Not saved: \(reason) \(lost)\n\(summary)"
         }
+    }
+
+    /// Nothing was saved, so a loaded page may be captured again.
+    private func offerCapture() {
+        session.saveRejected()
+        canCapture = webView != nil
     }
 }
 

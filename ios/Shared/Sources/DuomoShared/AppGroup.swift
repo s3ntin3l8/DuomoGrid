@@ -11,10 +11,10 @@ public enum AppGroup {
         KeychainStore(accessGroup: identifier)
     }
 
-    /// The outbox in the App Group container. One instance per process.
-    public static let outbox: Outbox = {
-        let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)
-            ?? URL.applicationSupportDirectory
-        return Outbox(directory: container.appendingPathComponent("outbox", isDirectory: true))
-    }()
+    /// The outbox in the App Group container. One instance per process. Without the container there is no fallback:
+    /// a directory of the extension's own would hold listings the host app never sees.
+    public static let outbox = Outbox(
+        directory: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)?
+            .appendingPathComponent("outbox", isDirectory: true)
+    )
 }
