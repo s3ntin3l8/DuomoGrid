@@ -406,5 +406,34 @@ describe("extract a saved exposé document", () => {
     expect(textOnly.ok).toBe(true);
     if (!textOnly.ok) return;
     expect(textOnly.listing).toMatchObject({ priceEur: null, priceOnRequest: false });
+
+    const domLabel = extractHtml(`<!doctype html><html><head><script>
+      keyValues = {"obj_livingSpace":"92","obj_noRooms":"3"};
+      </script></head><body><dl><dt>Kaufpreis</dt><dd>Preis auf Anfrage</dd></dl></body></html>`, "https://www.immobilienscout24.de/expose/999013");
+    expect(domLabel.ok).toBe(true);
+    if (!domLabel.ok) return;
+    expect(domLabel.listing).toMatchObject({ priceEur: null, priceOnRequest: true });
+
+    const iwBuyPayload = JSON.stringify({
+      app: {
+        data: {
+          classified: {
+            metadata: { legacyId: "iw-on-request-1" },
+            rawData: { distributionType: "BUY", propertyType: "APARTMENT" },
+            advertising: { tracking_config: { Wohnflaeche: "88" } },
+            sections: {
+              price: { base: { main: { value: { main: { value: "Preis auf Anfrage" } } } } },
+            },
+          },
+        },
+      },
+    });
+    const iwBuy = extractHtml(
+      `<!doctype html><html><head><script id="__UFRN_LIFECYCLE_SERVERREQUEST__">window["__UFRN_LIFECYCLE_SERVERREQUEST__"]=JSON.parse(${JSON.stringify(iwBuyPayload)});</script></head><body></body></html>`,
+      "https://www.immowelt.de/expose/iw-on-request-1",
+    );
+    expect(iwBuy.ok).toBe(true);
+    if (!iwBuy.ok) return;
+    expect(iwBuy.listing).toMatchObject({ priceEur: null, priceOnRequest: true });
   });
 });

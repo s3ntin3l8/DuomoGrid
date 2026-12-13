@@ -165,6 +165,13 @@ describe("mergeIngest upsert", () => {
     const updated = asUpdate(mergeIngest(stored(), partial.listing, partial.provided, options({ latestPrice: null })));
     expect(updated.row.livingAreaM2).toBe(92);
   });
+
+  it("refuses a buy re-save with no purchase price even when coldRentEur is present", () => {
+    const rentedSale = ingest({ offer: "buy", priceEur: null, coldRentEur: 1200, livingAreaM2: 92, rooms: 3 });
+    expect(mergeIngest(stored(), rentedSale.listing, rentedSale.provided, options({ latestPrice: 465000 })).kind).toBe(
+      "refused",
+    );
+  });
 });
 
 describe("mergeIngest extra fields", () => {

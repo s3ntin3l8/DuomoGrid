@@ -346,8 +346,16 @@
       return Number.isFinite(n) && n > 0 ? n : null;
     };
     const price = amount(track.price) ?? amount(at(sections, ["mortgage", "price"]));
-    if (sale) record.purchasePrice = price;
-    else {
+    if (sale) {
+      record.purchasePrice = price;
+      if (price == null) {
+        const priceText =
+          at(sections, ["price", "base", "main", "value", "main", "value"]) ??
+          at(sections, ["hardFacts", "price", "formatted"]) ??
+          at(sections, ["hardFacts", "price", "value"]);
+        if (typeof priceText === "string" && /anfrage/i.test(priceText)) record.purchasePrice = priceText;
+      }
+    } else {
       record.baseRent = price;
       const costs = sections.price || {};
       const entries = [costs.base?.main, ...(costs.base?.details || [])];
@@ -770,7 +778,8 @@
     if (price == null && coldRent != null && listingKind !== "sale") listingKind = "rent";
     if (price != null) listingKind = "sale";
     const onRequest = (value) => typeof value === "string" && /anfrage/i.test(value);
-    const priceOnRequest = listingKind === "rent" ? onRequest(rawColdRent) : onRequest(rawPrice);
+    const priceOnRequest =
+      listingKind === "rent" ? onRequest(rawColdRent) : onRequest(rawPrice ?? pick(records, ["priceeur"]));
     let propertyType = "other";
     if (blob.includes("wohn") || blob.includes("apartment")) propertyType = "apartment";
     else if (blob.includes("zinshaus") || blob.includes("multi")) propertyType = "multi";

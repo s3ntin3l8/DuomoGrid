@@ -293,13 +293,8 @@ export function mergeIngest(
     return { kind: "refused", error: NO_LISTING_DATA };
   }
 
-  if (
-    existing &&
-    opts.latestPrice != null &&
-    listing.priceEur == null &&
-    listing.coldRentEur == null &&
-    listing.priceOnRequest !== true
-  ) {
+  const incomingPrice = listing.offer === "rent" ? listing.coldRentEur : listing.priceEur;
+  if (existing && opts.latestPrice != null && incomingPrice == null && listing.priceOnRequest !== true) {
     return { kind: "refused", error: PRICE_MISSING };
   }
 
