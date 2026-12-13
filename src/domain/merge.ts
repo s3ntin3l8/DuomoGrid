@@ -247,6 +247,9 @@ function hasListingData(listing: ListingInput): boolean {
 const NO_LISTING_DATA =
   "The save has no price, rent, living area, plot area or rooms. The page has probably not loaded yet; nothing was stored.";
 
+const PRICE_MISSING =
+  "The save has no price, but the stored listing has one. The page has probably not loaded completely; nothing was stored.";
+
 export function mergeIngest(
   existing: MergeExisting | undefined,
   listing: ListingInput,
@@ -288,6 +291,11 @@ export function mergeIngest(
 
   if (existing && !hasListingData(listing)) {
     return { kind: "refused", error: NO_LISTING_DATA };
+  }
+
+  const incomingPrice = listing.offer === "rent" ? listing.coldRentEur : listing.priceEur;
+  if (existing && opts.latestPrice != null && incomingPrice == null && listing.priceOnRequest !== true) {
+    return { kind: "refused", error: PRICE_MISSING };
   }
 
   const id = existing?.id ?? opts.newId;

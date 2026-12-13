@@ -1288,6 +1288,126 @@ describe("listings", () => {
     await app.close();
   });
 
+  it("refuses a re-save with area and rooms but no price over a priced listing unless priceOnRequest is true", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const buyPayload = {
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/777004",
+      externalId: "777004",
+      title: "Altstadt apartment",
+      priceEur: 465000,
+      livingAreaM2: 92,
+      rooms: 3,
+      city: "Landshut",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+    };
+
+    const saved = await app.inject({ method: "POST", url: "/listings", headers, payload: buyPayload });
+    expect(saved.statusCode).toBe(201);
+    const id = saved.json().id as string;
+
+    // 1. Re-save with area and rooms, no price, interstitial title, no priceOnRequest -> 422.
+    const partial = {
+      ...buyPayload,
+      title: "Gleich geht's weiter",
+      priceEur: null,
+      coldRentEur: null,
+    };
+    const refused = await app.inject({ method: "POST", url: "/listings", headers, payload: partial });
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json().error).toBe(
+      "The save has no price, but the stored listing has one. The page has probably not loaded completely; nothing was stored.",
+    );
+    const detailAfterRefusal = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+    expect(detailAfterRefusal.statusCode).toBe(200);
+    expect(detailAfterRefusal.json().listing.title).toBe("Altstadt apartment");
+    expect(detailAfterRefusal.json().listing.priceEur).toBe(465000);
+    expect(detailAfterRefusal.json().observations.map((o: { priceEur: number | null }) => o.priceEur)).toEqual([465000]);
+
+    // 2. Same re-save with priceOnRequest: true -> 200; observations [465000, null].
+    const removed = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { ...partial, priceOnRequest: true },
+    });
+    expect(removed.statusCode).toBe(200);
+    const detailAfterRemoval = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+    expect(detailAfterRemoval.json().listing.title).toBe("Gleich geht's weiter");
+    expect(detailAfterRemoval.json().listing.priceEur).toBeNull();
+    expect(detailAfterRemoval.json().observations.map((o: { priceEur: number | null }) => o.priceEur)).toEqual([null, 465000]);
+
+    // 3. Stored listing whose newest observation is already null, re-saved with no price -> 200.
+    const again = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { ...partial, title: "Updated without price" },
+    });
+    expect(again.statusCode).toBe(200);
+    const detailAfterNull = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+    expect(detailAfterNull.json().listing.title).toBe("Updated without price");
+    expect(detailAfterNull.json().listing.priceEur).toBeNull();
+    expect(detailAfterNull.json().observations.map((o: { priceEur: number | null }) => o.priceEur)).toEqual([null, null, 465000]);
+
+    // 4. Rental with cold rent stored, re-saved with no cold rent and no priceOnRequest -> 422, cold rent kept.
+    const rentPayload = {
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/777005",
+      externalId: "777005",
+      title: "City flat",
+      offer: "rent",
+      coldRentEur: 1200,
+      livingAreaM2: 65,
+      rooms: 2,
+      city: "Landshut",
+      propertyType: "apartment",
+    };
+    const savedRent = await app.inject({ method: "POST", url: "/listings", headers, payload: rentPayload });
+    expect(savedRent.statusCode).toBe(201);
+    const rentId = savedRent.json().id as string;
+
+    const refusedRent = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { ...rentPayload, title: "Gleich geht's weiter", priceEur: null, coldRentEur: null },
+    });
+    expect(refusedRent.statusCode).toBe(422);
+    const rentDetail = await app.inject({ method: "GET", url: `/listings/${rentId}`, headers });
+    expect(rentDetail.json().listing.title).toBe("City flat");
+    expect(rentDetail.json().listing.priceEur).toBe(1200);
+    expect(rentDetail.json().observations.map((o: { priceEur: number | null }) => o.priceEur)).toEqual([1200]);
+
+    // 5. First save with no price but an area -> 201.
+    const firstNoPrice = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        source: "immobilienscout24",
+        sourceUrl: "https://www.immobilienscout24.de/expose/777006",
+        externalId: "777006",
+        title: "New on request",
+        priceEur: null,
+        livingAreaM2: 80,
+      },
+    });
+    expect(firstNoPrice.statusCode).toBe(201);
+    expect(firstNoPrice.json().created).toBe(true);
+    const firstNoPriceId = firstNoPrice.json().id as string;
+    const firstNoPriceDetail = await app.inject({ method: "GET", url: `/listings/${firstNoPriceId}`, headers });
+    expect(firstNoPriceDetail.json().listing.title).toBe("New on request");
+    expect(firstNoPriceDetail.json().listing.priceEur).toBeNull();
+    expect(firstNoPriceDetail.json().observations.map((o: { priceEur: number | null }) => o.priceEur)).toEqual([null]);
+
+    await app.close();
+  });
+
   it("counts prices seen, not rows, and lets the portal's price win over a hand-corrected one", async () => {
     process.env.INGEST_TOKEN = "test-token";
     const app = await buildApp();

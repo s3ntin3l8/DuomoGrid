@@ -151,7 +151,16 @@ document.querySelector("#send").addEventListener("click", async () => {
       body: JSON.stringify(current),
     });
     if (!response.ok) {
-      showStatus(`The server rejected the listing (${response.status}).`);
+      let message = `The server rejected the listing (${response.status}).`;
+      if (response.status === 422) {
+        try {
+          const body = await response.json();
+          if (typeof body?.error === "string" && body.error) message = body.error;
+        } catch {
+          /* non-JSON body */
+        }
+      }
+      showStatus(message);
       return;
     }
     const body = await response.json();

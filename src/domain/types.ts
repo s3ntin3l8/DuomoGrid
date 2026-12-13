@@ -31,6 +31,8 @@ export type ListingInput = {
   title: string;
   offer: Offer;
   priceEur: number | null;
+  /** True only when the portal's price/rent field itself said "auf Anfrage". Not stored in a column. */
+  priceOnRequest?: boolean;
   livingAreaM2: number | null;
   plotAreaM2: number | null;
   rooms: number | null;

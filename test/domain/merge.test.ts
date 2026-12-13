@@ -143,6 +143,35 @@ describe("mergeIngest upsert", () => {
     if (refused.kind !== "refused") return;
     expect(refused.error).toContain("nothing was stored");
   });
+
+  it("refuses a partial save with no price over a priced listing unless priceOnRequest is true", () => {
+    const partial = ingest({ priceEur: null, coldRentEur: null, livingAreaM2: 92, rooms: 3, title: "Gleich geht's weiter" });
+    const refused = mergeIngest(stored(), partial.listing, partial.provided, options({ latestPrice: 465000 }));
+    expect(refused).toEqual({
+      kind: "refused",
+      error: "The save has no price, but the stored listing has one. The page has probably not loaded completely; nothing was stored.",
+    });
+
+    const explicit = ingest({ priceEur: null, coldRentEur: null, livingAreaM2: 92, rooms: 3, priceOnRequest: true });
+    const updated = asUpdate(mergeIngest(stored(), explicit.listing, explicit.provided, options({ latestPrice: 465000 })));
+    expect(updated.observation?.priceEur).toBeNull();
+
+    const unchecked = mergeIngest(stored(), partial.listing, partial.provided, options({ updateOnly: true, latestPrice: 465000 }));
+    expect(unchecked.kind).toBe("unchanged");
+  });
+
+  it("allows a no-price re-save when the stored listing already has no price", () => {
+    const partial = ingest({ priceEur: null, coldRentEur: null, livingAreaM2: 92, rooms: 3 });
+    const updated = asUpdate(mergeIngest(stored(), partial.listing, partial.provided, options({ latestPrice: null })));
+    expect(updated.row.livingAreaM2).toBe(92);
+  });
+
+  it("refuses a buy re-save with no purchase price even when coldRentEur is present", () => {
+    const rentedSale = ingest({ offer: "buy", priceEur: null, coldRentEur: 1200, livingAreaM2: 92, rooms: 3 });
+    expect(mergeIngest(stored(), rentedSale.listing, rentedSale.provided, options({ latestPrice: 465000 })).kind).toBe(
+      "refused",
+    );
+  });
 });
 
 describe("mergeIngest extra fields", () => {

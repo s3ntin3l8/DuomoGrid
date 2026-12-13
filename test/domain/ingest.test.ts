@@ -306,3 +306,21 @@ describe("parseIngest images", () => {
     expect(extensionHosts).toEqual([...IMAGE_HOSTS].sort());
   });
 });
+
+describe("parseIngest priceOnRequest", () => {
+  it("passes true through and treats missing or non-boolean values as false", () => {
+    const yes = parseIngest({ title: "On request", priceOnRequest: true });
+    expect(yes.ok).toBe(true);
+    if (!yes.ok) return;
+    expect(yes.listing.priceOnRequest).toBe(true);
+
+    for (const raw of [undefined, false, "yes", 1, "true"]) {
+      const body: Record<string, unknown> = { title: "Not explicit" };
+      if (raw !== undefined) body.priceOnRequest = raw;
+      const parsed = parseIngest(body);
+      expect(parsed.ok).toBe(true);
+      if (!parsed.ok) return;
+      expect(parsed.listing.priceOnRequest).toBe(false);
+    }
+  });
+});
