@@ -123,9 +123,11 @@ private struct DeskView: UIViewRepresentable {
             pairInFlight = true
             Task { @MainActor [weak self, weak webView] in
                 defer { self?.pairInFlight = false }
-                guard let self, let webView else { return }
+                guard let self, let webView,
+                      Origins.origin(of: webView.url) == self.server
+                else { return }
                 let raw = try? await webView.callAsyncJavaScript(
-                    DeskPair.script, arguments: [:], in: nil, contentWorld: .page
+                    DeskPair.script, arguments: ["server": self.server], in: nil, contentWorld: .page
                 )
                 switch PairResult(from: raw) {
                 case .token(let token):

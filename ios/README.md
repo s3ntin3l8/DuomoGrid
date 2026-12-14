@@ -4,9 +4,11 @@ The household's iOS app (SwiftUI, iOS 17+) for saving listings. It is installed 
 App Store build.
 
 - **Host app:** the desk from your own DuomoGrid server in a web view. The first launch shows a pairing screen for the
-  server URL and the ingest token (`INGEST_TOKEN`). Both are kept in one Keychain item shared with the share extension
-  through an App Group, and the token is handed to the desk as `localStorage["duomo.token"]` only on the paired
-  server's origin, so the desk runs in bearer mode. A link that leaves the server opens in the browser.
+  server URL and an optional ingest token (`INGEST_TOKEN`). If you leave the token empty and sign in through a
+  forward-auth proxy, the app fetches the token automatically once signed in on the paired origin. Both are kept in one
+  Keychain item shared with the share extension through an App Group, and once present the token is handed to the desk
+  as `localStorage["duomo.token"]` only on the paired server's origin, so the desk runs in bearer mode. A link that
+  leaves the server opens in the browser.
 - **Share extension:** in Safari, the ImmoScout24 app or the Immowelt app, tap **Share → DuomoGrid**. In Safari the
   repo's unchanged `extension/extract.js` runs on the page that is already open. A link shared by a portal app is
   loaded in a visible web view first (decline cookies or solve a check there if the portal asks); the script runs once
