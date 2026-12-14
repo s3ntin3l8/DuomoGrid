@@ -34,7 +34,7 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var store: PairingStore
     private var web: WebView? = null
-    private var pairFailedThisLaunch = false
+    private var pairFailureNotice: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +112,7 @@ class MainActivity : Activity() {
                 // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
                 WebStorage.getInstance().deleteAllData()
                 CookieManager.getInstance().removeAllCookies(null)
-                pairFailedThisLaunch = false
+                pairFailureNotice = null
                 val pairing = Pairing(server, token)
                 store.save(pairing)
                 showDesk(pairing)
@@ -142,7 +142,9 @@ class MainActivity : Activity() {
 
         val notice = TextView(this).apply {
             setPadding(dp(12), dp(4), dp(12), dp(8))
-            visibility = View.GONE
+            val savedNotice = if (!pairing.isSignedIn) pairFailureNotice else null
+            text = savedNotice
+            visibility = if (savedNotice != null) View.VISIBLE else View.GONE
         }
         root.addView(notice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
@@ -186,7 +188,7 @@ class MainActivity : Activity() {
                         }
                         return
                     }
-                    if (webMessageListener && !pairFailedThisLaunch && !pairTriedThisPage &&
+                    if (webMessageListener && pairFailureNotice == null && !pairTriedThisPage &&
                         Origins.same(url, pairing.server)
                     ) {
                         pairTriedThisPage = true
@@ -201,8 +203,9 @@ class MainActivity : Activity() {
         }
         if (!pairing.isSignedIn) {
             if (!webMessageListener) {
-                pairFailedThisLaunch = true
-                notice.text = "This Android WebView cannot fetch the token. Enter it under Pairing."
+                val msg = "This Android WebView cannot fetch the token. Enter it under Pairing."
+                pairFailureNotice = msg
+                notice.text = msg
                 notice.visibility = View.VISIBLE
             } else {
                 // Exposed only to the paired origin; never to a third-party sign-in site.
@@ -212,19 +215,21 @@ class MainActivity : Activity() {
                     setOf(pairing.server),
                 ) { _, message, sourceOrigin, isMainFrame, _ ->
                     if (!isMainFrame || !Origins.same(sourceOrigin.toString(), pairing.server)) return@addWebMessageListener
-                    if (pairFailedThisLaunch || isDestroyed) return@addWebMessageListener
+                    if (pairFailureNotice != null || isDestroyed) return@addWebMessageListener
                     val raw = message.data ?: return@addWebMessageListener
                     when (val result = PairResult.parse(raw)) {
                         is PairResult.Token -> {
+                            pairFailureNotice = null
                             val updated = Pairing(pairing.server, result.value)
                             store.save(updated)
                             showDesk(updated)
                         }
                         is PairResult.Failed -> {
-                            pairFailedThisLaunch = true
                             val code = result.status?.let { " ($it)" }.orEmpty()
-                            notice.text =
+                            val msg =
                                 "Signed in, but the server did not hand out its token$code. Enter the token under Pairing."
+                            pairFailureNotice = msg
+                            notice.text = msg
                             notice.visibility = View.VISIBLE
                         }
                     }
