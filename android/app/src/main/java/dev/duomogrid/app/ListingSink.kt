@@ -34,6 +34,10 @@ class ServerSink(
 ) : ListingSink {
 
     override fun save(body: String): SaveResult {
+        val bearer = token()
+        if (bearer.isBlank()) {
+            return SaveResult.Rejected(401, PairingStore.NOT_SIGNED_IN)
+        }
         val conn = try {
             connect(URL(server.trimEnd('/') + "/listings"))
         } catch (e: IOException) {
@@ -47,7 +51,7 @@ class ServerSink(
             conn.readTimeout = 20_000
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty("Authorization", "Bearer ${token()}")
+            conn.setRequestProperty("Authorization", "Bearer $bearer")
             conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val status = conn.responseCode
             val text = try {

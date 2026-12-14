@@ -116,6 +116,11 @@ class ShareActivity : Activity() {
             capture.isEnabled = false
             return
         }
+        if (!current.isSignedIn) {
+            show(PairingStore.NOT_SIGNED_IN)
+            capture.isEnabled = false
+            return
+        }
         flushOutbox(current)
         // Only EXTRA_TEXT. EXTRA_SUBJECT / EXTRA_TITLE can be a bot-check page's title, ClipData a preview image.
         val url = ShareText.firstUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
@@ -175,6 +180,10 @@ class ShareActivity : Activity() {
 
     private fun save(ready: Extracted.Ready) {
         val current = pairing ?: return
+        if (!current.isSignedIn) {
+            show(PairingStore.NOT_SIGNED_IN)
+            return
+        }
         val load = session.load
         val summary = "${ready.title}\n${euros(ready.priceEur)}${if (ready.isRent) " cold rent" else ""}"
         show("Saving…\n$summary")
@@ -199,9 +208,10 @@ class ShareActivity : Activity() {
     }
 
     private fun flushOutbox(pairing: Pairing) {
+        if (!pairing.isSignedIn) return
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
-            val message = outbox.flush(ServerSink(pairing.server, { pairing.token })).summary() ?: return@execute
+            val message = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token })).summary() ?: return@execute
             main.post { if (!isDestroyed) android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show() }
         }
     }
