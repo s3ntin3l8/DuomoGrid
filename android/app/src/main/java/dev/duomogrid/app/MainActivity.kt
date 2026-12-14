@@ -11,6 +11,7 @@ import android.text.InputType
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -38,6 +39,11 @@ class MainActivity : Activity() {
         store = PairingStore(this)
         val pairing = store.load()
         if (pairing == null) showPairing(null) else showDesk(pairing)
+    }
+
+    override fun onPause() {
+        CookieManager.getInstance().flush()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -100,8 +106,9 @@ class MainActivity : Activity() {
                     "Enter the server's https address without a path, for example https://duomogrid.example.org."
                 token.isEmpty() -> status.text = "Enter the ingest token."
                 else -> {
-                    // A new pairing: the old origin's desk must not keep the old token.
+                    // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
                     WebStorage.getInstance().deleteAllData()
+                    CookieManager.getInstance().removeAllCookies(null)
                     val pairing = Pairing(server, token)
                     store.save(pairing)
                     showDesk(pairing)
@@ -139,8 +146,16 @@ class MainActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
-                    if (Origins.same(request.url.toString(), pairing.server)) return false
-                    // A portal link, or anything else: the system browser, never this WebView (and never the token).
+                    if (!DeskNavigation.opensOutside(
+                            pairing.server,
+                            view.url,
+                            request.url.toString(),
+                            request.isRedirect,
+                        )
+                    ) {
+                        return false
+                    }
+                    // A portal link, or a non-http(s) scheme: the system browser, never this WebView (and never the token).
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, request.url).addCategory(Intent.CATEGORY_BROWSABLE))
                     } catch (e: Exception) {

@@ -5,7 +5,8 @@ The household's Android app for saving listings. It is sideloaded; there is no P
 - **Host:** the desk from your own DuomoGrid server in a WebView. The first launch shows a pairing screen for the
   server URL and the ingest token (`INGEST_TOKEN`). The token is stored with `EncryptedSharedPreferences` under an
   Android Keystore key, and handed to the desk as `localStorage["duomo.token"]` only on the paired server's origin, so
-  the desk runs in bearer mode. Links that leave the server open in the browser.
+  the desk runs in bearer mode. Links that leave the server from the desk open in the browser; redirects and pages on a
+  sign-in site stay in the app.
 - **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome, tap **Share → DuomoGrid**. The app takes the
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
@@ -48,6 +49,12 @@ update an installed one; uninstall it first (this deletes the pairing and the ou
 
 The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
 `10.0.2.2`, for testing.
+
+## Behind a sign-in proxy
+
+When the server sits behind a forward-auth proxy (such as Authentik or Authelia), the first launch shows the proxy's
+sign-in page inside the app. Sign in once and the session cookie stays in the app across restarts. Share capture keeps
+using the ingest token and never needs the sign-in.
 
 ## Install and update with Obtainium
 
