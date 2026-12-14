@@ -18,7 +18,11 @@ struct RootView: View {
     var body: some View {
         Group {
             if let pairing, !editingPairing {
-                DeskScreen(pairing: pairing) { editingPairing = true }
+                DeskScreen(
+                    pairing: pairing,
+                    onPaired: { self.pairing = $0 },
+                    editPairing: { editingPairing = true }
+                )
             } else {
                 PairingView(current: pairing) { paired in
                     if let paired { pairing = paired }
@@ -38,7 +42,7 @@ struct RootView: View {
     }
 
     private func flushOutbox() {
-        guard let pairing else { return }
+        guard let pairing, !pairing.token.isEmpty else { return }
         Task {
             let report = await AppGroup.outbox.flush(through: ServerSink(pairing: pairing))
             if let summary = report.summary { outboxMessage = summary }

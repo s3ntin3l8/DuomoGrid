@@ -12,6 +12,9 @@ final class ShareModel: NSObject, ObservableObject {
     @Published private(set) var webView: WKWebView?
     @Published private(set) var canCapture = false
 
+    private let keychain: KeychainStore
+    private let outbox: Outbox
+    private let sinkFactory: (Pairing) -> ListingSink
     private let completeRequest: () -> Void
     private var closed = false
     private var pairing: Pairing?
@@ -21,7 +24,15 @@ final class ShareModel: NSObject, ObservableObject {
     private let extractSource: String = Bundle.main.url(forResource: "extract", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
-    init(completeRequest: @escaping () -> Void) {
+    init(
+        keychain: KeychainStore = AppGroup.keychain,
+        outbox: Outbox = AppGroup.outbox,
+        sinkFactory: @escaping (Pairing) -> ListingSink = { ServerSink(pairing: $0) },
+        completeRequest: @escaping () -> Void
+    ) {
+        self.keychain = keychain
+        self.outbox = outbox
+        self.sinkFactory = sinkFactory
         self.completeRequest = completeRequest
     }
 
@@ -39,13 +50,17 @@ final class ShareModel: NSObject, ObservableObject {
     }
 
     func start(_ providers: [NSItemProvider]) {
-        pairing = AppGroup.keychain.load()
+        pairing = keychain.load()
         guard let pairing else {
             status = "DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again."
             return
         }
+        guard !pairing.token.isEmpty else {
+            status = "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again."
+            return
+        }
         Task {
-            let report = await AppGroup.outbox.flush(through: ServerSink(pairing: pairing))
+            let report = await outbox.flush(through: sinkFactory(pairing))
             outboxNote = report.summary
         }
         Task {
@@ -114,10 +129,10 @@ final class ShareModel: NSObject, ObservableObject {
     }
 
     private func save(_ listing: Listing) async {
-        guard let pairing else { return }
+        guard let pairing, !pairing.token.isEmpty else { return }
         let summary = "\(listing.title)\n\(listing.priceText)"
         status = "Saving…\n\(summary)"
-        switch await AppGroup.outbox.submit(listing, through: ServerSink(pairing: pairing)) {
+        switch await outbox.submit(listing, through: sinkFactory(pairing)) {
         case .saved(let created):
             status = "\(created ? "Saved" : "Updated")\n\(summary)"
         case .retry(let reason):

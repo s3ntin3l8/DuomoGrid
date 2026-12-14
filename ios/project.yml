@@ -63,6 +63,7 @@ targets:
     platform: iOS
     sources:
       - DuomoGridTests
+      - ShareExtension/ShareModel.swift
       # The Vitest suite's saved exposés.
       - path: ../test/extension/fixtures
         type: folder

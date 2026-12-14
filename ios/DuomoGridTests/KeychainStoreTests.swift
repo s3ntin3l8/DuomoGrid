@@ -18,4 +18,10 @@ final class KeychainStoreTests: XCTestCase {
         store.delete()
         XCTAssertNil(store.load())
     }
+
+    func testEmptyTokenRoundTrip() throws {
+        let emptyToken = Pairing(server: "https://duomo.example.test", token: "")
+        try store.save(emptyToken)
+        XCTAssertEqual(store.load(), emptyToken)
+    }
 }

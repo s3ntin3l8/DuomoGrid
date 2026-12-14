@@ -5,9 +5,11 @@ import WebKit
 
 struct DeskScreen: View {
     let pairing: Pairing
+    let onPaired: (Pairing) -> Void
     let editPairing: () -> Void
 
     @State private var failure: String?
+    @State private var pairNotice: String?
     @State private var reload = 0
 
     var body: some View {
@@ -22,9 +24,22 @@ struct DeskScreen: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 6)
+            if let pairNotice {
+                Text(pairNotice)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.bottom, 6)
+            }
             ZStack {
-                DeskView(pairing: pairing, failure: $failure)
-                    .id(reload)
+                DeskView(
+                    pairing: pairing,
+                    failure: $failure,
+                    pairNotice: $pairNotice,
+                    onPaired: onPaired
+                )
+                .id(reload)
                 if let failure {
                     VStack(spacing: 12) {
                         Text(failure).multilineTextAlignment(.center)
@@ -48,16 +63,26 @@ struct DeskScreen: View {
 private struct DeskView: UIViewRepresentable {
     let pairing: Pairing
     @Binding var failure: String?
+    @Binding var pairNotice: String?
+    let onPaired: (Pairing) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(server: pairing.server) { failure = $0 }
+        Coordinator(
+            server: pairing.server,
+            needsToken: pairing.token.isEmpty,
+            onPaired: onPaired,
+            onPairNotice: { pairNotice = $0 },
+            failed: { failure = $0 }
+        )
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.userContentController.addUserScript(WKUserScript(
-            source: DeskToken.script(for: pairing), injectionTime: .atDocumentStart, forMainFrameOnly: true
-        ))
+        if !pairing.token.isEmpty {
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: DeskToken.script(for: pairing), injectionTime: .atDocumentStart, forMainFrameOnly: true
+            ))
+        }
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
@@ -70,11 +95,66 @@ private struct DeskView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private let server: String
+        private let needsToken: Bool
+        private let onPaired: (Pairing) -> Void
+        private let onPairNotice: (String) -> Void
         private let failed: (String) -> Void
+        private var pairInFlight = false
+        private var pairStopped = false
 
-        init(server: String, failed: @escaping (String) -> Void) {
+        init(
+            server: String,
+            needsToken: Bool,
+            onPaired: @escaping (Pairing) -> Void,
+            onPairNotice: @escaping (String) -> Void,
+            failed: @escaping (String) -> Void
+        ) {
             self.server = server
+            self.needsToken = needsToken
+            self.onPaired = onPaired
+            self.onPairNotice = onPairNotice
             self.failed = failed
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard needsToken, !pairStopped, !pairInFlight,
+                  Origins.origin(of: webView.url) == server
+            else { return }
+            pairInFlight = true
+            Task { @MainActor [weak self, weak webView] in
+                defer { self?.pairInFlight = false }
+                guard let self, let webView,
+                      Origins.origin(of: webView.url) == self.server
+                else { return }
+                let raw = try? await webView.callAsyncJavaScript(
+                    DeskPair.script, arguments: ["server": self.server], in: nil, contentWorld: .page
+                )
+                switch PairResult(from: raw) {
+                case .token(let token):
+                    let updated = Pairing(server: self.server, token: token)
+                    do {
+                        try AppGroup.keychain.save(updated)
+                        self.pairStopped = true
+                        self.onPaired(updated)
+                    } catch {
+                        self.pairStopped = true
+                        self.onPairNotice(
+                            "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
+                        )
+                    }
+                case .failed(let status):
+                    self.pairStopped = true
+                    if let status {
+                        self.onPairNotice(
+                            "Signed in, but the server did not hand out its token (\(status)). Enter the token under Pairing."
+                        )
+                    } else {
+                        self.onPairNotice(
+                            "Signed in, but the server did not hand out its token. Enter the token under Pairing."
+                        )
+                    }
+                }
+            }
         }
 
         func webView(

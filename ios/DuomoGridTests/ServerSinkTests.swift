@@ -36,4 +36,16 @@ final class ServerSinkTests: XCTestCase {
             result, .rejected(status: 400, message: "The server rejected the listing (400). source is required")
         )
     }
+
+    func testEmptyTokenNeverBuildsARequestOrSends() async {
+        StubServer.handler = { _, _ in (201, #"{"created":true}"#) }
+        let emptySink = ServerSink(
+            pairing: Pairing(server: "https://duomo.example.test", token: ""),
+            session: StubServer.session()
+        )
+        XCTAssertNil(emptySink.request(for: listing().body))
+        let result = await emptySink.save(listing().body)
+        XCTAssertEqual(result, .retry(reason: "DuomoGrid is not signed in yet."))
+        XCTAssertTrue(StubServer.requests.isEmpty)
+    }
 }

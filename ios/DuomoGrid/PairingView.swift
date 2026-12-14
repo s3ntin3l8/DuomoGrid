@@ -29,13 +29,13 @@ struct PairingView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("Ingest token", text: $token)
+                    SecureField("Ingest token (optional)", text: $token)
                         // Keeps iOS from offering to save the token to Passwords: it belongs in our Keychain item only.
                         .textContentType(.oneTimeCode)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } footer: {
-                    Text("Your DuomoGrid server and its INGEST_TOKEN. The token is kept in the Keychain and is sent only to this server.")
+                    Text("Your DuomoGrid server and its INGEST_TOKEN. The token is kept in the Keychain and is sent only to this server. Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). The app then fetches the token after you sign in.")
                 }
                 Section {
                     Button(attempt == nil ? "Pair" : "Connecting…") {
@@ -72,10 +72,6 @@ struct PairingView: View {
             return
         }
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            message = "Enter the ingest token."
-            return
-        }
         message = "Connecting to the server. If iOS asks for access to your local network, allow it."
         await ServerProbe.reach(origin)
         guard !Task.isCancelled else { return }

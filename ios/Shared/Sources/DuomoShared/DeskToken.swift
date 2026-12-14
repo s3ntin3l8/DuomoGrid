@@ -11,7 +11,7 @@ public enum DeskToken {
             " try { window.localStorage.setItem(\(literal(key)), \(literal(pairing.token))); } catch (e) {} }"
     }
 
-    private static func literal(_ value: String) -> String {
+    static func literal(_ value: String) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed)) ?? Data("\"\"".utf8)
         return String(decoding: data, as: UTF8.self)
     }
