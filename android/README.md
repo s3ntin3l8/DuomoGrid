@@ -3,10 +3,11 @@
 The household's Android app for saving listings. It is sideloaded; there is no Play Store build.
 
 - **Host:** the desk from your own DuomoGrid server in a WebView. The first launch shows a pairing screen for the
-  server URL and the ingest token (`INGEST_TOKEN`). The token is stored with `EncryptedSharedPreferences` under an
-  Android Keystore key, and handed to the desk as `localStorage["duomo.token"]` only on the paired server's origin, so
-  the desk runs in bearer mode. Links that leave the server from the desk open in the browser; redirects and pages on a
-  sign-in site stay in the app.
+  server URL and an optional ingest token (`INGEST_TOKEN`). When the token is left empty behind a sign-in proxy, signing
+  in to the desk lets the app fetch the token automatically via `POST /auth/pair`. The token is stored with
+  `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
+  only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
+  in the browser; redirects and pages on a sign-in site stay in the app.
 - **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome, tap **Share → DuomoGrid**. The app takes the
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
@@ -39,7 +40,8 @@ fails without them; it never falls back to the debug key.
    `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Or download the APK artefact from a CI run, copy it to
    the phone and open it (allow installing from that app when Android asks).
 2. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
-   ingest token, and tap **Pair**. The desk opens.
+   ingest token (or leave the token empty if you sign in through a proxy like Authentik), and tap **Pair**. The desk
+   opens.
 3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The screen shows
    **Saved** or **Updated** with the title and price, the reason the page could not be read, or that the listing was
    queued.
@@ -52,9 +54,11 @@ The server must be https. Plain http is only accepted for `localhost`, `127.0.0.
 
 ## Behind a sign-in proxy
 
-When the server sits behind a forward-auth proxy (such as Authentik or Authelia), the first launch shows the proxy's
-sign-in page inside the app. Sign in once and the session cookie stays in the app across restarts. Share capture keeps
-using the ingest token and never needs the sign-in.
+When the server sits behind a forward-auth proxy (such as Authentik or Authelia), you can leave the token field empty
+when pairing. The first launch shows the proxy's sign-in page inside the app. Once you sign in and the desk loads on the
+paired origin, the app fetches the ingest token from `/auth/pair` using your sign-in session cookie, stores it in
+`EncryptedSharedPreferences`, reloads the desk in bearer mode, and flushes any queued listings. Share capture uses that
+stored token; if you share before signing in, the app asks you to open DuomoGrid and sign in first.
 
 ## Install and update with Obtainium
 

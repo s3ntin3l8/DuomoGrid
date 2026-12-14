@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -33,6 +34,7 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var store: PairingStore
     private var web: WebView? = null
+    private var pairFailedThisLaunch = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +83,8 @@ class MainActivity : Activity() {
         })
         root.addView(TextView(this).apply {
             text = "Enter your DuomoGrid server and its ingest token (INGEST_TOKEN). " +
+                "Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). " +
+                "The app then fetches the token after you sign in. " +
                 "The token is kept encrypted on this phone and is sent only to this server."
             setPadding(0, dp(8), 0, dp(16))
         })
@@ -91,7 +95,7 @@ class MainActivity : Activity() {
             setText(current?.server.orEmpty())
         }
         val tokenField = EditText(this).apply {
-            hint = "Ingest token"
+            hint = "Ingest token (optional)"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             isSingleLine = true
         }
@@ -101,18 +105,17 @@ class MainActivity : Activity() {
         root.addView(button("Pair") {
             val server = Origins.pairable(serverField.text.toString())
             val token = tokenField.text.toString().trim()
-            when {
-                server == null -> status.text =
+            if (server == null) {
+                status.text =
                     "Enter the server's https address without a path, for example https://duomogrid.example.org."
-                token.isEmpty() -> status.text = "Enter the ingest token."
-                else -> {
-                    // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
-                    WebStorage.getInstance().deleteAllData()
-                    CookieManager.getInstance().removeAllCookies(null)
-                    val pairing = Pairing(server, token)
-                    store.save(pairing)
-                    showDesk(pairing)
-                }
+            } else {
+                // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
+                WebStorage.getInstance().deleteAllData()
+                CookieManager.getInstance().removeAllCookies(null)
+                pairFailedThisLaunch = false
+                val pairing = Pairing(server, token)
+                store.save(pairing)
+                showDesk(pairing)
             }
         })
         if (current != null) root.addView(button("Cancel") { showDesk(current) })
@@ -137,7 +140,15 @@ class MainActivity : Activity() {
         bar.addView(button("Pairing") { showPairing(pairing) })
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
+        val notice = TextView(this).apply {
+            setPadding(dp(12), dp(4), dp(12), dp(8))
+            visibility = View.GONE
+        }
+        root.addView(notice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
         val documentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        val webMessageListener = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+        var pairTriedThisPage = false
         val view = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -164,16 +175,61 @@ class MainActivity : Activity() {
                     return true
                 }
 
+                override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                    pairTriedThisPage = false
+                }
+
                 override fun onPageFinished(view: WebView, url: String) {
-                    if (!documentStart && Origins.same(url, pairing.server)) {
-                        view.evaluateJavascript(DeskToken.afterLoadScript(pairing.token), null)
+                    if (pairing.isSignedIn) {
+                        if (!documentStart && Origins.same(url, pairing.server)) {
+                            view.evaluateJavascript(DeskToken.afterLoadScript(pairing.token), null)
+                        }
+                        return
+                    }
+                    if (webMessageListener && !pairFailedThisLaunch && !pairTriedThisPage &&
+                        Origins.same(url, pairing.server)
+                    ) {
+                        pairTriedThisPage = true
+                        view.evaluateJavascript(DeskPair.SCRIPT, null)
                     }
                 }
             }
         }
-        if (documentStart) {
+        if (pairing.isSignedIn && documentStart) {
             // Runs before the desk's own scripts, and only on the paired origin.
             WebViewCompat.addDocumentStartJavaScript(view, DeskToken.documentStartScript(pairing.token), setOf(pairing.server))
+        }
+        if (!pairing.isSignedIn) {
+            if (!webMessageListener) {
+                pairFailedThisLaunch = true
+                notice.text = "This Android WebView cannot fetch the token. Enter it under Pairing."
+                notice.visibility = View.VISIBLE
+            } else {
+                // Exposed only to the paired origin; never to a third-party sign-in site.
+                WebViewCompat.addWebMessageListener(
+                    view,
+                    DeskPair.LISTENER_NAME,
+                    setOf(pairing.server),
+                ) { _, message, sourceOrigin, isMainFrame, _ ->
+                    if (!isMainFrame || !Origins.same(sourceOrigin.toString(), pairing.server)) return@addWebMessageListener
+                    if (pairFailedThisLaunch || isDestroyed) return@addWebMessageListener
+                    val raw = message.data ?: return@addWebMessageListener
+                    when (val result = PairResult.parse(raw)) {
+                        is PairResult.Token -> {
+                            val updated = Pairing(pairing.server, result.value)
+                            store.save(updated)
+                            showDesk(updated)
+                        }
+                        is PairResult.Failed -> {
+                            pairFailedThisLaunch = true
+                            val code = result.status?.let { " ($it)" }.orEmpty()
+                            notice.text =
+                                "Signed in, but the server did not hand out its token$code. Enter the token under Pairing."
+                            notice.visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
         }
         dropWeb()
         web = view
@@ -184,9 +240,10 @@ class MainActivity : Activity() {
     }
 
     private fun flushOutbox(pairing: Pairing) {
+        if (!pairing.isSignedIn) return
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
-            val report = outbox.flush(ServerSink(pairing.server, { pairing.token }))
+            val report = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token }))
             val message = report.summary() ?: return@execute
             main.post { if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
         }

@@ -122,4 +122,12 @@ class ServerSinkTest {
         socket.close()
         assertTrue(ServerSink(base, { "t" }).save(listing) is SaveResult.Retry)
     }
+
+    @Test
+    fun `an empty token never sends a request`() {
+        val result = ServerSink(base, { "" }).save(listing)
+        assertTrue(result is SaveResult.Rejected)
+        assertEquals(401, (result as SaveResult.Rejected).status)
+        assertTrue(requests.isEmpty())
+    }
 }

@@ -68,6 +68,13 @@ class Outbox(private val file: File) {
         return result
     }
 
+    /** Skips the flush and keeps all queued entries while the pairing has no token yet. */
+    @Synchronized
+    fun flush(pairing: Pairing, sink: ListingSink): FlushReport {
+        if (!pairing.isSignedIn) return FlushReport(0, read().size, emptyList())
+        return flush(sink)
+    }
+
     /**
      * Send everything waiting. A 2xx drops the entry, a rejection drops it and reports it, a retryable failure keeps
      * it. The first retryable failure stops the run (the server is unreachable or failing; the rest would only wait

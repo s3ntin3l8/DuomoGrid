@@ -123,4 +123,15 @@ class OutboxTest {
         assertFalse(file.readText().contains(token))
         assertFalse(file.readText().contains("Bearer"))
     }
+
+    @Test
+    fun `an outbox flush with an empty token sends nothing`() {
+        outbox.enqueue(body("1"))
+        val sink = Scripted(SaveResult.Saved(created = true))
+        val report = outbox.flush(Pairing("https://duomogrid.example.org", ""), sink)
+        assertEquals(0, report.sent)
+        assertEquals(1, report.waiting)
+        assertTrue(sink.sent.isEmpty())
+        assertEquals(listOf(body("1")), outbox.pending().map { it.body })
+    }
 }
