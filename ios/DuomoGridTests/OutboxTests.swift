@@ -170,4 +170,21 @@ final class OutboxTests: XCTestCase {
             XCTAssertFalse(String(decoding: body, as: UTF8.self).contains(secret))
         }
     }
+
+    func testFlushWithEmptyTokenSendsNothing() async {
+        StubServer.handler = offline
+        _ = await outbox.submit(listing(), through: sink)
+        StubServer.requests = []
+        answer(201, #"{"created":true}"#)
+        let emptySink = ServerSink(
+            pairing: Pairing(server: "https://duomo.example.test", token: ""),
+            session: StubServer.session()
+        )
+        let report = await outbox.flush(through: emptySink)
+        XCTAssertEqual(report.sent, 0)
+        XCTAssertEqual(report.waiting, 1)
+        XCTAssertTrue(StubServer.requests.isEmpty)
+        let pending = await outbox.pending()
+        XCTAssertEqual(pending.count, 1)
+    }
 }

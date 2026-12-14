@@ -45,8 +45,11 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
 3. Run `xcodegen`, open `DuomoGrid.xcodeproj`, choose the phone and press **Run**. With a free team the install
    expires after seven days; run it again then (the pairing and the outbox stay).
 4. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
-   ingest token, and tap **Pair**. If iOS asks for access to the local network, **Allow** it: without it, saves to a
-   server at home fail and wait in the outbox. The desk opens.
+   ingest token, and tap **Pair**. If your server sits behind a forward-auth proxy (such as Authentik), leave the
+   ingest token empty and tap **Pair**, then sign in to the desk; the app fetches the token automatically once signed
+   in. If iOS asks for access to the local network, **Allow** it: without it, saves to a server at home fail and wait
+   in the outbox. The desk opens. While the token has not been fetched yet, sharing shows that DuomoGrid is not signed
+   in yet and does not queue listings.
 5. Open an exposé in Safari or a portal app, tap **Share** and pick **DuomoGrid** (the first time it may be under
    **More**). The sheet shows **Saved** or **Updated** with the title and price, why the page could not be read, or
    that the listing was queued.

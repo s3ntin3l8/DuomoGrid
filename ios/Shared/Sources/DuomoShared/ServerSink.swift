@@ -20,7 +20,9 @@ public struct ServerSink: ListingSink {
     }()
 
     func request(for body: Data) -> URLRequest? {
-        guard let url = URL(string: pairing.server + "/listings") else { return nil }
+        guard !pairing.token.isEmpty,
+              let url = URL(string: pairing.server + "/listings")
+        else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -31,6 +33,9 @@ public struct ServerSink: ListingSink {
     }
 
     public func save(_ body: Data) async -> SaveResult {
+        guard !pairing.token.isEmpty else {
+            return .retry(reason: "DuomoGrid is not signed in yet.")
+        }
         guard let request = request(for: body) else { return .retry(reason: "The server address is not valid.") }
         do {
             let (data, response) = try await session.data(for: request, delegate: NoRedirects())
