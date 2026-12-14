@@ -49,6 +49,12 @@ update an installed one; uninstall it first (this deletes the pairing and the ou
 The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
 `10.0.2.2`, for testing.
 
+## Behind a sign-in proxy
+
+When the server sits behind a forward-auth proxy (such as Authentik or Authelia), the first launch shows the proxy's
+sign-in page inside the app. Sign in once and the session cookie stays in the app across restarts. Share capture keeps
+using the ingest token and never needs the sign-in.
+
 ## Install and update with Obtainium
 
 Every GitHub release after v0.1.7 carries a signed APK, `duomogrid-android-<version>.apk`, and its `.sha256` file.
