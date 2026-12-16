@@ -470,7 +470,7 @@ export async function executeAgentTool(
     const rawFindings = row
       ? findingsFor(row.descriptionJson, baseInput.description, row.llmExtractionJson)
       : { items: [], renovatedYear: null, heatingReplacedYear: null };
-    const { analysed: baselineInput } = mergeExtractedFacts(baseInput, rawFindings);
+    const { analysed: baselineInput, filledFields } = mergeExtractedFacts(baseInput, rawFindings);
 
     let nextPrice = baselineInput.priceEur;
     if (typeof args.priceEur === "number" && args.priceEur > 0) {
@@ -526,6 +526,7 @@ export async function executeAgentTool(
           }),
           findings: rawFindings.items,
           heatingReplacedYear: rawFindings.heatingReplacedYear,
+          energySourceFromDescription: filledFields.includes("energySource"),
           history: priceHistoryOf({
             observations: ctx.past.get(row.id) ?? [],
             portalPreviousPriceEur: row.portalPreviousPriceEur,
@@ -536,9 +537,12 @@ export async function executeAgentTool(
         }
       : {};
 
+    // A fuel the caller overrides did not come from the description.
+    const simulatedMarket =
+      typeof args.energySource === "string" ? { ...market, energySourceFromDescription: false } : market;
     const baselineAnalysis = analyze(baselineInput, ctx.model, market);
-    const simulatedAnalysis = analyze(simulatedInput, simulatedAssumptions, market);
-    const simulatedMaxOffer = maxOffer(simulatedInput, simulatedAssumptions, market);
+    const simulatedAnalysis = analyze(simulatedInput, simulatedAssumptions, simulatedMarket);
+    const simulatedMaxOffer = maxOffer(simulatedInput, simulatedAssumptions, simulatedMarket);
 
     const everyone = db
       .select()

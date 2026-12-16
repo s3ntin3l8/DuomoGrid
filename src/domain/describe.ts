@@ -1,4 +1,5 @@
 import type { AiSettings, completeJson } from "./ai.js";
+import { fuelOf } from "./analyze.js";
 import { energySourceOf } from "./ingest.js";
 import type { DetailPair, ListingDescription, ListingInput } from "./types.js";
 
@@ -84,6 +85,22 @@ const HEATING_WORD = /heizung|heizkessel|heizanlage|gastherme|brennwert/i;
 const HEATING_VERB = /erneuer|ausgetauscht|installiert|eingebaut/i;
 const PER_UNIT = /monatlich|mtl\.|pro monat|\/\s*monat|pro m²|\/\s*m²|je m²|pro qm|\/\s*qm/i;
 const RESERVE_MIN_EUR = 500;
+/** A heat pump that only makes hot water, and a heat pump tumble dryer, do not heat the home. */
+const NOT_HEATING_PUMP = /(brauch|warm)wasser[\s-]*w(ä|ae)rmepumpen?|w(ä|ae)rmepumpen?[\s-]*(wäsche)?trockner/gi;
+/** "Die Wärmepumpe erwärmt nur das Warmwasser": the sentence limits something to hot water, so its heat pump does not count. */
+const HOT_WATER_ONLY = /\b(nur|ausschlie(ß|ss)lich|lediglich)\b(?:(?!heizung)[^,;])*(warm|brauch)wasser/i;
+/** A clause that says the heat pump itself heats. It counts even when another clause limits something to hot water. */
+const PUMP_HEATS = /w(ä|ae)rmepumpe.*\b(be)?heizt\b|\b(be)?heizt\b.*w(ä|ae)rmepumpe/i;
+/** The first three can fill the fuel. The others are only recognised so that a text naming two fuels fills none. */
+const HEATING_FUELS: { fuel: string; fills: boolean; pattern: RegExp }[] = [
+  { fuel: "Wärmepumpe", fills: true, pattern: /w(ä|ae)rmepumpe/i },
+  { fuel: "Pellets", fills: true, pattern: /pellet/i },
+  { fuel: "Fernwärme", fills: true, pattern: /fernw(ä|ae)rme|fernheizung/i },
+  { fuel: "Gas", fills: false, pattern: /gas[\s-]*(zentral[\s-]*)?heizung|gas[\s-]*therme|gas[\s-]*brennwert|erdgas/i },
+  { fuel: "Öl", fills: false, pattern: /(öl|oel)[\s-]*(zentral[\s-]*)?heizung|heiz(ö|oe)l/i },
+  { fuel: "Strom", fills: false, pattern: /nachtspeicher|elektro[\s-]*heizung|strom[\s-]*heizung|elektrische[nr]?\s+(fu(ß|ss)boden)?heizung|infrarot[\s-]*heizung|direkt[\s-]*heizung|speicher[\s-]*heizung/i },
+  { fuel: "Kohle", fills: false, pattern: /kohle[\s-]*(zentral[\s-]*)?(heizung|(ö|oe|o)fen)/i },
+];
 
 function sentences(text: string): string[] {
   return text
@@ -124,9 +141,30 @@ function germanAmount(raw: string): number | null {
 }
 
 /**
+ * The one heating fuel the text about the building names. Null when it names none, several, or one that is not read
+ * from text (gas, oil, electric, coal). The location text is left out: it describes the neighbourhood.
+ */
+function describedFuel(description: ListingDescription): string | null {
+  const text = [description.object, description.furnishing, description.other].filter(Boolean).join("\n");
+  const named = new Set<(typeof HEATING_FUELS)[number]>();
+  for (const sentence of sentences(text)) {
+    if (NEGATION.test(sentence) || HYPOTHETICAL.test(sentence)) continue;
+    const heating = sentence.replace(NOT_HEATING_PUMP, "");
+    for (const entry of HEATING_FUELS) {
+      const hotWaterOnly = HOT_WATER_ONLY.test(sentence) && !clauses(sentence).some((clause) => PUMP_HEATS.test(clause) && !HOT_WATER_ONLY.test(clause));
+      if (entry.fuel === "Wärmepumpe" && hotWaterOnly) continue;
+      if (entry.pattern.test(heating)) named.add(entry);
+    }
+  }
+  const [only] = named;
+  return named.size === 1 && only.fills ? only.fuel : null;
+}
+
+/**
  * Reads the long description for facts that are worth a second look. A sentence that says no, or only that something
- * is possible or planned, never produces a finding. Findings are shown. Two values reach the analysis: the renovation
- * year, which only fills a missing yearRefurbished, and the heating renewal year, which feeds the energy subscore.
+ * is possible or planned, never produces a finding. Findings are shown. Three values reach the analysis: the renovation
+ * year, which only fills a missing yearRefurbished, the heating renewal year, which feeds the energy subscore, and the
+ * heating fuel, which only fills a fuel the exposé does not state.
  */
 export function describeFindings(description: ListingDescription | null, now = new Date().getUTCFullYear()): DescriptionFindings {
   const empty: DescriptionFindings = { items: [], renovatedYear: null, heatingReplacedYear: null };
@@ -181,7 +219,9 @@ export function describeFindings(description: ListingDescription | null, now = n
 
   if (heating) found.set("heating_replaced", { key: "heating_replaced", label: `Heating renewed ${heating.year}`, snippet: heating.snippet, year: heating.year });
   if (renovated) found.set("renovated", { key: "renovated", label: `Renovated ${renovated.year}`, snippet: renovated.snippet, year: renovated.year });
+  const energySource = describedFuel(description);
   return {
+    ...(energySource ? { extractedFacts: { energySource } } : {}),
     items: [...found.values()],
     renovatedYear: (renovated as { year: number } | null)?.year ?? null,
     heatingReplacedYear: (heating as { year: number } | null)?.year ?? null,
@@ -363,6 +403,7 @@ Rules:
     heatingReplacedYear,
     extractedFacts: {
       ...facts,
+      energySource: facts.energySource ?? regexResult.extractedFacts?.energySource ?? null,
       yearRefurbished: renovatedYear,
       heatingReplacedYear,
     },
@@ -392,7 +433,10 @@ export function mergeExtractedFacts(
     return { analysed, filledFields };
   }
 
-  if (analysed.energySource == null && facts.energySource != null) {
+  // A fuel named only in the combined heating label is stated too.
+  // Solar and coal have no rate, so `fuelOf` does not know them.
+  const stated = fuelOf(analysed) != null || energySourceOf(analysed.heating) === "Solar" || /kohle/i.test(analysed.heating ?? "");
+  if (analysed.energySource == null && !stated && facts.energySource != null) {
     analysed.energySource = facts.energySource;
     filledFields.push("energySource");
   }

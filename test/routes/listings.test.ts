@@ -1574,6 +1574,70 @@ describe("listings price cut", () => {
   });
 });
 
+describe("listings heating fuel from the description", () => {
+  afterEach(() => {
+    delete process.env.INGEST_TOKEN;
+  });
+
+  it("prices and scores a described heat pump the same on both routes, and keeps a stated fuel", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const rates = (await app.inject({ method: "GET", url: "/assumptions", headers })).json().assumptions.energyRates;
+    const payload = {
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/3093359",
+      externalId: "3093359",
+      title: "House with a heat pump in the text",
+      priceEur: 465000,
+      livingAreaM2: 92,
+      city: "Darmstadt",
+      state: "HE",
+      propertyType: "apartment",
+      offer: "buy",
+      condoFeeEur: 285,
+      energyClass: "C",
+      heatingSystem: "Zentralheizung",
+      description: { object: "Beheizt wird das Haus mit einer Luft-Wasser-Wärmepumpe." },
+    };
+    const save = async (body: object) => (await app.inject({ method: "POST", url: "/listings", headers, payload: body })).json();
+    const saved = await save(payload);
+    expect(saved.analysis.heatingEuroPerKwh).toBe(rates.electric);
+
+    const detail = (await app.inject({ method: "GET", url: `/listings/${saved.id}`, headers })).json();
+    const list = (await app.inject({ method: "GET", url: "/listings", headers })).json();
+    const row = list.find((item: { id: string }) => item.id === saved.id);
+    const energy = detail.analysis.subscores.find((item: { key: string }) => item.key === "energy");
+    expect(energy.note).toContain("from the description");
+    expect(detail.analysis.score).not.toBeNull();
+    expect(row.analysis.score).toBe(detail.analysis.score);
+
+    expect(row.analysis.heatingEuroPerKwh).toBe(rates.electric);
+
+    const labelled = await save({ ...payload, heating: "Gas-Zentralheizung" });
+    expect(labelled.analysis.heatingEuroPerKwh).toBe(rates.gas);
+
+    const simulate = async (args: object) => {
+      const response = await app.inject({
+        method: "POST",
+        url: "/mcp",
+        headers,
+        payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "simulate_analysis", arguments: args } },
+      });
+      return JSON.parse(response.json().result.content[0].text).simulated.monthlyHeating;
+    };
+    await save({ ...payload, heating: null });
+    const described = await simulate({ id: saved.id });
+    const overridden = await simulate({ id: saved.id, energySource: "Gas" });
+    expect(overridden).toBeLessThan(described);
+
+    const gas = await save({ ...payload, energySource: "Gas" });
+    expect(gas.analysis.heatingEuroPerKwh).toBe(rates.gas);
+    expect(gas.analysis.subscores.find((item: { key: string }) => item.key === "energy").note).not.toContain("from the description");
+    await app.close();
+  });
+});
+
 describe("listings maximum offer", () => {
   afterEach(() => {
     delete process.env.INGEST_TOKEN;

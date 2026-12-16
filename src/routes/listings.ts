@@ -388,6 +388,7 @@ export function createListingPresenter(db: DbInstance) {
       districtSaleBand,
       findings: findings.items,
       heatingReplacedYear: findings.heatingReplacedYear,
+      energySourceFromDescription: filledFields.includes("energySource"),
       history: priceHistory,
     };
     const analysis = analyze(analysed, model, market);
