@@ -20,6 +20,61 @@ describe("descriptionDigest", () => {
   });
 });
 
+describe("heating fuel from the description", () => {
+  const fuel = (object: string | null, other: string | null = null) =>
+    describeFindings(text(object, other), 2026).extractedFacts?.energySource ?? null;
+
+  it("reads a heat pump, pellets and district heat", () => {
+    expect(fuel("Beheizt wird das Haus mit einer Luft-Wasser-Wärmepumpe.")).toBe("Wärmepumpe");
+    expect(fuel("Geheizt wird mit einer Pelletheizung.")).toBe("Pellets");
+    expect(fuel(null, "Die Wohnung wird mit Fernwärme versorgt.")).toBe("Fernwärme");
+  });
+
+  it.each([
+    "Keine Wärmepumpe vorhanden.",
+    "Für eine Wärmepumpe vorbereitet.",
+    "Fernwärmeanschluss möglich.",
+    "Eine Brauchwasserwärmepumpe liefert das warme Wasser.",
+    "Mit Warmwasserwärmepumpe.",
+    "Mit Warmwasser-Wärmepumpe.",
+    "Ein Wärmepumpentrockner steht im Keller.",
+    "Die Gastherme wird durch eine Wärmepumpe unterstützt.",
+    "Die alte Ölheizung wurde durch eine Wärmepumpe ersetzt.",
+    "Wärmepumpe und Nachtspeicher sind vorhanden.",
+    "Pelletofen und Wärmepumpe.",
+    "Gas-Zentralheizung.",
+  ])("reads no fuel from %s", (sentence) => {
+    expect(fuel(sentence)).toBeNull();
+  });
+
+  it("ignores the location text", () => {
+    const description = { object: null, furnishing: null, location: "Das Viertel wird mit Fernwärme versorgt.", other: null };
+    expect(describeFindings(description, 2026).extractedFacts).toBeUndefined();
+  });
+
+  it("fills the fuel only when the exposé states none, for a regex and an AI fuel", () => {
+    const regex = describeFindings(text("Mit Wärmepumpe."), 2026);
+    const ai = { items: [], renovatedYear: null, heatingReplacedYear: null, source: "llm" as const, extractedFacts: { energySource: "Pellets" } };
+    for (const findings of [regex, ai]) {
+      const stated = { energySource: null, heating: "Gas-Zentralheizung" } as ListingInput;
+      expect(mergeExtractedFacts(stated, findings).analysed.energySource).toBeNull();
+      const source = { energySource: "Solar", heating: null } as ListingInput;
+      expect(mergeExtractedFacts(source, findings).analysed.energySource).toBe("Solar");
+      const unstated = { energySource: null, heating: "Zentralheizung" } as ListingInput;
+      expect(mergeExtractedFacts(unstated, findings).filledFields).toContain("energySource");
+    }
+  });
+
+  it("keeps the regex fuel when the model returns none", async () => {
+    const response = { choices: [{ message: { content: JSON.stringify({ items: [], facts: { energySource: null } }) } }] };
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(response) } as Response);
+    const settings = { provider: "openai", baseUrl: "http://127.0.0.1:11434/v1", apiKey: "", model: "test-model", autoExtractOnSave: false } as const;
+    const found = await extractDescriptionWithLlm(settings, text("Mit Wärmepumpe."), [], null, 2026);
+    expect(found.extractedFacts.energySource).toBe("Wärmepumpe");
+    vi.restoreAllMocks();
+  });
+});
+
 describe("describeFindings", () => {
   it("returns nothing without a description", () => {
     expect(describeFindings(null)).toEqual({ items: [], renovatedYear: null, heatingReplacedYear: null });

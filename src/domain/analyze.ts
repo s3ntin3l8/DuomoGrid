@@ -122,7 +122,7 @@ const FUEL_RATE_KEY: Record<Fuel, EnergyRate> = {
  * is named but not recognised is unknown, not read from the label. Renewable and district heat are checked before
  * gas, so "Fernwärme aus Gas" is district heat and "Biogas" is not fossil.
  */
-function fuelOf(listing: ListingInput): Fuel | null {
+export function fuelOf(listing: ListingInput): Fuel | null {
   const text = (listing.energySource ?? listing.heating ?? "").toLowerCase();
   if (!text.trim()) return null;
   if (/w(ä|ae|a)rmepumpe|heat.?pump|erdw|geotherm/.test(text)) return "heatpump";
@@ -261,6 +261,8 @@ export type AnalysisContext = {
   findings?: DescriptionFinding[];
   /** From the description, so it is a hint and never a stored column. Feeds the energy subscore. */
   heatingReplacedYear?: number | null;
+  /** `energySource` was filled from the description, so the energy note says so. */
+  energySourceFromDescription?: boolean;
   history?: Pick<PriceHistory, "firstKnownPriceEur" | "totalChangeEur" | "totalChangePct" | "reductions" | "daysOnMarket" | "startedBasis"> | null;
   /** For tests. Defaults to the current year. */
   nowYear?: number;
@@ -560,6 +562,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     energyScore = clamp(energyScore + 5);
     energyNote += " · heat pump or district heat";
   }
+  if (market.energySourceFromDescription) energyNote += " · heat source from the description";
 
   // The last resort, after a target and a guide price. A band for another property type is never used.
   const districtBand = market.districtSaleBand?.kind === listing.propertyType ? market.districtSaleBand : null;
