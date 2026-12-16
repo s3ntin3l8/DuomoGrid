@@ -4,7 +4,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DeskListing } from "./api";
 import { eur, num, perM2Text } from "./format";
-import { clustersOf, pinLook, spreadOffsets } from "./mapModel";
+import { clustersOf, pinLook, splitByPoint, spreadOffsets } from "./mapModel";
+import { UnplacedList } from "./UnplacedList";
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -147,10 +148,6 @@ function overlayNode(row: DeskListing, onOpen: (id: string) => void, onClose: ()
   return node;
 }
 
-function placed(rows: DeskListing[]) {
-  return rows.filter((row) => row.listing.latitude != null && row.listing.longitude != null);
-}
-
 /** The point a listing is stored at, for a pin that is moved back after a failed save. */
 function previousPoint(rows: DeskListing[], id: string): [number, number] | null {
   const row = rows.find((item) => item.id === id);
@@ -248,7 +245,7 @@ export function ListingMap({
     const map = mapRef.current;
     if (!map) return;
     const sync = () => {
-      const pins = placed(rows);
+      const pins = splitByPoint(rows).placed;
       const ids = new Set(pins.map((row) => row.id));
       for (const [id, marker] of markers.current) {
         if (!ids.has(id)) {
@@ -461,7 +458,8 @@ export function ListingMap({
     };
   }, [rows, spread]);
 
-  const missing = rows.length - placed(rows).length;
+  const { unplaced } = splitByPoint(rows);
+  const missing = unplaced.length;
   return (
     <section className="map-panel">
       <p className="meta">
@@ -476,6 +474,7 @@ export function ListingMap({
           {missing} in this filter {missing === 1 ? "has" : "have"} no point, so {missing === 1 ? "it is" : "they are"} not on the map.
         </p>
       ) : null}
+      <UnplacedList rows={unplaced} onOpen={onOpen} />
     </section>
   );
 }

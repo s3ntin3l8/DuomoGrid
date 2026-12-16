@@ -24,6 +24,17 @@ export function pinLook(row: DeskListing): PinLook {
   return { className: RENT_CLASS, label: "–" };
 }
 
+/** The listings the map can draw, and the ones it cannot. A point needs both coordinates. */
+export function splitByPoint(rows: DeskListing[]): { placed: DeskListing[]; unplaced: DeskListing[] } {
+  const placed: DeskListing[] = [];
+  const unplaced: DeskListing[] = [];
+  for (const row of rows) {
+    const { latitude, longitude } = row.listing;
+    (latitude != null && longitude != null ? placed : unplaced).push(row);
+  }
+  return { placed, unplaced };
+}
+
 /** A point on the screen, with the listing it belongs to. */
 export type PinPoint = { id: string; x: number; y: number };
 

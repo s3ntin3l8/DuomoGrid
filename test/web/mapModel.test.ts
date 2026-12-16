@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scoreBand } from "../../web/src/format.js";
-import { CLUSTER_RADIUS, clustersOf, FAN_CAP, pinLook, spreadOffsets, type PinPoint } from "../../web/src/mapModel.js";
+import { CLUSTER_RADIUS, clustersOf, FAN_CAP, pinLook, splitByPoint, spreadOffsets, type PinPoint } from "../../web/src/mapModel.js";
 import type { DeskListing } from "../../web/src/api.js";
 
 function listing(overrides: {
@@ -113,5 +113,16 @@ describe("the spread", () => {
   it("groups only pins that already overlap, which is what the desk uses", () => {
     const groups = clustersOf([point("a", 0, 0), point("b", 60, 0)], CLUSTER_RADIUS);
     expect(groups).toHaveLength(2);
+  });
+});
+
+describe("the points", () => {
+  const at = (id: string, latitude: number | null, longitude: number | null) =>
+    ({ id, listing: { latitude, longitude } }) as unknown as DeskListing;
+
+  it("puts a listing on the map only when it has both coordinates", () => {
+    const { placed, unplaced } = splitByPoint([at("a", 48.1, 11.5), at("b", null, null), at("c", 48.1, null), at("d", null, 11.5), at("e", 0, 0)]);
+    expect(placed.map((row) => row.id)).toEqual(["a", "e"]);
+    expect(unplaced.map((row) => row.id)).toEqual(["b", "c", "d"]);
   });
 });

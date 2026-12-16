@@ -167,6 +167,8 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .map-panel { display: grid; gap: 8px; }
 .map-canvas { height: min(70vh, 680px); min-height: 320px; border: 1px solid var(--line); }
 .map-canvas .maplibregl-map { height: 100%; font: inherit; }
+.unplaced { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.unplaced .item { width: 100%; border-color: var(--line); }
 .text-button { border: 0; background: none; color: var(--cedar); padding: 0 0 0 8px; }
 
 /* The pin: a badge with the score, coloured by the server's own verdict band. */
