@@ -5,6 +5,8 @@ const excludedFiles = [
   "src/domain/ai.ts",
   "src/domain/market-rates.ts",
   "src/domain/energy-prices.ts",
+  "src/domain/heating-oil.ts",
+  "src/domain/zip.ts",
   "src/domain/bodenrichtwert.ts",
   "src/services/description-extraction.ts",
   "src/services/district-band-file.ts",

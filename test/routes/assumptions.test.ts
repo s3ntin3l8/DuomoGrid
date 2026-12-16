@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { settings } from "../../src/db/schema.js";
 import { normalizeAssumptions } from "../../src/domain/assumptions.js";
+import { makeBulletin } from "../helpers/xlsx.js";
 
 /** A Bundesbank answer with one observation. */
 const BUNDESBANK_BODY = `"";BBIM1.M.DE.B.A2CC.P.R.A.2250.EUR.N;BBIM1.M.DE.B.A2CC.P.R.A.2250.EUR.N_FLAGS
@@ -440,6 +441,152 @@ describe("routes/assumptions", () => {
     const saved = res.json().assumptions;
     expect(saved.interestProvenance.source).toBe("builtin");
     expect(normalizeAssumptions(saved).interestPercent).toBe(4);
+    await app.close();
+  });
+
+  /** The Bundesbank body for the rates, and a bulletin or a failure for the oil price. */
+  function stubOilFetch({ oil = true, rates = true, price = 1592.9 } = {}) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        if (url.startsWith("https://energy.ec.europa.eu/")) {
+          return oil ? new Response(makeBulletin(price)) : new Response("boom", { status: 500 });
+        }
+        return rates ? new Response(BUNDESBANK_BODY) : new Response("boom", { status: 500 });
+      }),
+    );
+  }
+
+  const headers = { authorization: "Bearer test-token" };
+
+  it("offers the oil price without a GENESIS account", async () => {
+    stubOilFetch();
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const res = await app.inject({ method: "GET", url: "/assumptions", headers });
+    expect(res.json().market.energy).toBeNull();
+    expect(res.json().market.oil).toMatchObject({ eurPerKwh: 0.1593, asOf: "2026-12-07" });
+    expect(res.json().suggestions.energy.oil).toMatchObject({ value: 0.1593, asOf: "2026-12-07" });
+    expect(res.json().suggestions.energy.oil.detail).toContain("1,592.90 EUR per 1,000 litres");
+    expect(res.json().suggestions.energy.oil.detail).toContain("including taxes");
+    expect(res.json().suggestions.energy.oil.detail).toContain("10 kWh per litre");
+    await app.close();
+  });
+
+  it("keeps the other figures and the stored rate when the oil feed fails", async () => {
+    stubOilFetch({ oil: false });
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const res = await app.inject({ method: "PUT", url: "/assumptions", headers, payload: { accept: ["oil"] } });
+    expect(res.json().suggestions.interest.value).toBe(3.91);
+    expect(res.json().suggestions.energy.oil).toBeUndefined();
+    expect(res.json().assumptions.energyRates.oil).toBe(0.1);
+    expect(res.json().assumptions.energyRates.oilProvenance.source).toBe("builtin");
+    await app.close();
+  });
+
+  it("keeps the last known rates when only the oil price can be read", async () => {
+    stubOilFetch();
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    await app.inject({ method: "GET", url: "/assumptions", headers });
+
+    stubOilFetch({ rates: false });
+    const res = await app.inject({ method: "POST", url: "/assumptions/refresh", headers });
+    expect(res.json().market.rates.secured10yPercent).toBe(3.91);
+    expect(res.json().market.note).toMatch(/last known values/);
+    await app.close();
+  });
+
+  it("tries the Bundesbank again after the retry window when only the oil price was read", async () => {
+    stubOilFetch({ rates: false });
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const first = await app.inject({ method: "GET", url: "/assumptions", headers });
+    expect(first.json().market.note).toBe("The interest rates could not be read.");
+    expect(first.json().suggestions.energy.oil.value).toBe(0.1593);
+
+    stubOilFetch();
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now + 10 * 60 * 1000);
+    await app.inject({ method: "GET", url: "/assumptions", headers });
+    await vi.waitFor(async () => {
+      const res = await app.inject({ method: "GET", url: "/assumptions", headers });
+      expect(res.json().market.rates.secured10yPercent).toBe(3.91);
+    });
+    vi.restoreAllMocks();
+    await app.close();
+  });
+
+  it("offers no oil price when the feed fails after a good read", async () => {
+    stubOilFetch();
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    await app.inject({ method: "GET", url: "/assumptions", headers });
+
+    stubOilFetch({ oil: false });
+    const res = await app.inject({ method: "POST", url: "/assumptions/refresh", headers });
+    expect(res.json().market.oil).toBeNull();
+    expect(res.json().suggestions.energy.oil).toBeUndefined();
+    await app.close();
+  });
+
+  it("loads a snapshot stored before there was an oil price", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    app.db
+      .insert(settings)
+      .values({ key: "market:snapshot", value: JSON.stringify({ rates: { secured10yPercent: 3.5 }, energy: null, fetchedAt: "x", note: null }) })
+      .run();
+    const res = await app.inject({ method: "GET", url: "/assumptions", headers });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().market.rates.secured10yPercent).toBe(3.5);
+    expect(res.json().market.oil).toBeNull();
+    expect(res.json().suggestions.energy.oil).toBeUndefined();
+    await app.close();
+  });
+
+  it("reads a stored oil price with a missing figure as none", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    app.db
+      .insert(settings)
+      .values({ key: "market:snapshot", value: JSON.stringify({ rates: { secured10yPercent: 3.5 }, oil: { eurPerKwh: 0.16 }, fetchedAt: "x" }) })
+      .run();
+    const res = await app.inject({ method: "GET", url: "/assumptions", headers });
+    expect(res.json().market.oil).toBeNull();
+    await app.close();
+  });
+
+  it("moves only an accepted oil rate on refresh, and prices an oil-heated listing with it", async () => {
+    stubOilFetch();
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const refresh = async () =>
+      (await app.inject({ method: "POST", url: "/assumptions/refresh", headers })).json().assumptions.energyRates;
+
+    expect((await refresh()).oil).toBe(0.1);
+
+    await app.inject({ method: "PUT", url: "/assumptions", headers, payload: { accept: ["oil"] } });
+    const created = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { title: "Oil-heated house", priceEur: 300000, externalId: "oil-rate", energySource: "Öl" },
+    });
+    expect(created.json().analysis.heatingEuroPerKwh).toBe(0.1593);
+
+    stubOilFetch({ price: 1700 });
+    expect((await refresh()).oil).toBe(0.17);
+
+    await app.inject({
+      method: "PUT",
+      url: "/assumptions",
+      headers,
+      payload: { energyRates: { oil: 0.2, oilProvenance: { source: "user", asOf: null, note: null } } },
+    });
+    expect((await refresh()).oil).toBe(0.2);
     await app.close();
   });
 });

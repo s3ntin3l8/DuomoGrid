@@ -67,7 +67,8 @@ export async function assumptionsRoute(app: FastifyInstance) {
   function isEmpty(snapshot: MarketSnapshot): boolean {
     const hasRates = snapshot.rates?.secured10yPercent != null;
     const hasEnergy = snapshot.energy?.electricityEurPerKwh != null || snapshot.energy?.gasEurPerKwh != null;
-    return !hasRates && !hasEnergy;
+    const hasOil = snapshot.oil?.eurPerKwh != null;
+    return !hasRates && !hasEnergy && !hasOil;
   }
 
   /** The snapshot we already have, from memory or from the stored row. */
@@ -75,6 +76,17 @@ export async function assumptionsRoute(app: FastifyInstance) {
     const stored = readSetting("market:snapshot");
     const previous = stored ? (parseSnapshot(stored) ?? null) : null;
     return cached?.snapshot ?? previous ?? null;
+  }
+
+  /**
+   * The oil price needs no account, so it can be read while the Bundesbank cannot. That read
+   * must not replace the rates already known with nothing.
+   */
+  function keepRates(fresh: MarketSnapshot): MarketSnapshot {
+    const known = knownSnapshot()?.rates;
+    const rates = known?.secured10yPercent != null ? known : fresh.rates;
+    const lastKnown = rates === known ? " The last known values are still in use." : "";
+    return { ...fresh, rates, note: `The interest rates could not be read.${lastKnown}` };
   }
 
   /**
@@ -86,10 +98,15 @@ export async function assumptionsRoute(app: FastifyInstance) {
   async function readSnapshot(): Promise<MarketSnapshot> {
     const fresh = await readMarketSnapshot(genesisCredentials()).catch(() => null);
     if (fresh && !isEmpty(fresh)) {
-      cached = { snapshot: fresh, at: Date.now() };
-      failed = null;
-      writeSetting("market:snapshot", JSON.stringify(fresh));
-      return fresh;
+      // The rates come back as an object of nulls when the Bundesbank cannot be read.
+      const ratesRead = fresh.rates?.secured10yPercent != null;
+      const next = ratesRead ? fresh : keepRates(fresh);
+      // Without the rates this is not a good read: the freshness clock stays where it was, and
+      // the failure window below brings the next attempt.
+      cached = { snapshot: next, at: ratesRead ? Date.now() : (cached?.at ?? 0) };
+      failed = ratesRead ? null : { snapshot: next, until: Date.now() + FAILED_RETRY_MS };
+      writeSetting("market:snapshot", JSON.stringify(next));
+      return next;
     }
     const fallback = knownSnapshot();
     // A failed read is remembered for a short while, so an offline host does not pay the timeout
@@ -102,7 +119,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
     // would push the next attempt six hours out instead of five minutes.
     const stale: MarketSnapshot = fallback
       ? { ...fallback, note: "The market data could not be read. The last known values are still in use." }
-      : { rates: null, energy: null, fetchedAt: new Date().toISOString(), note: "The market data could not be read." };
+      : { rates: null, energy: null, oil: null, fetchedAt: new Date().toISOString(), note: "The market data could not be read." };
     failed = { snapshot: stale, until: Date.now() + FAILED_RETRY_MS };
     return stale;
   }
@@ -164,8 +181,11 @@ export async function assumptionsRoute(app: FastifyInstance) {
     const row = body as Record<string, unknown>;
     const rates = row.rates && typeof row.rates === "object" ? (row.rates as Record<string, unknown>) : null;
     const energy = row.energy && typeof row.energy === "object" ? (row.energy as Record<string, unknown>) : null;
+    const oil = row.oil && typeof row.oil === "object" ? (row.oil as Record<string, unknown>) : null;
     const numberOrNull = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
     const text = (value: unknown): string => (typeof value === "string" ? value : "");
+    const oilEurPerKwh = numberOrNull(oil?.eurPerKwh);
+    const oilEurPer1000Litres = numberOrNull(oil?.eurPer1000Litres);
     const history = Array.isArray(rates?.history)
       ? rates.history.flatMap((point) => {
           const item = point && typeof point === "object" ? (point as Record<string, unknown>) : null;
@@ -202,6 +222,17 @@ export async function assumptionsRoute(app: FastifyInstance) {
             fetchedAt: text(energy.fetchedAt),
           }
         : null,
+      // Without both figures there is no price: the desk formats them, and neither may become 0.
+      oil:
+        oil && oilEurPerKwh != null && oilEurPer1000Litres != null
+          ? {
+              eurPerKwh: oilEurPerKwh,
+              eurPer1000Litres: oilEurPer1000Litres,
+              asOf: text(oil.asOf),
+              source: text(oil.source),
+              fetchedAt: text(oil.fetchedAt),
+            }
+          : null,
       fetchedAt: text(row.fetchedAt),
       note: typeof row.note === "string" ? row.note : null,
     };

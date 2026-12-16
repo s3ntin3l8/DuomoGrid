@@ -165,8 +165,8 @@ export type EnergyRateProvenanceKey = `${EnergyRate}Provenance`;
  * The rates the product ships with.
  *
  * These are rough figures, not prices. The household electricity and gas rates are what a home
- * heated that way used to cost before the published prices were read; the district heat, oil and
- * biomass rates have no national average behind them at all.
+ * heated that way used to cost before the published prices were read, and the oil rate predates the
+ * published one too; the district heat and biomass rates have no national average behind them.
  */
 export const DEFAULT_ENERGY_RATES: EnergyRateAssumptions = {
   electric: 0.32,
