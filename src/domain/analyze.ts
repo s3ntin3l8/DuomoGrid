@@ -60,6 +60,10 @@ export type Analysis = {
   monthlyTotal: number | null;
   monthlyPartial: number | null;
   grossYield: number | null;
+  /** The building's monthly cold rent, for a bought multi-family house only. */
+  monthlyRentEur: number | null;
+  /** That rent minus the loan and every monthly cost except heating. Positive means the rents cover them. Display only. */
+  monthlyAfterRentEur: number | null;
   benchmark: { label: string; eurPerM2: number } | null;
   benchmarkDeltaPct: number | null;
   subscores: Subscore[];
@@ -385,6 +389,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const monthlyTotal = monthlyComplete ? (monthlyParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const grossYield = buy && price != null && price > 0 && listing.coldRentEur != null && listing.coldRentEur > 0 ? ((listing.coldRentEur * 12) / price) * 100 : null;
 
+  const monthlyRentEur = buy && listing.propertyType === "multi" && listing.coldRentEur != null && listing.coldRentEur > 0 ? roundEuro(listing.coldRentEur) : null;
+  // Heating is left out because tenants pay it. `monthlyRunning` is every other part besides the loan.
+  const monthlyAfterRentEur = monthlyRentEur != null && monthlyDebt != null && monthlyRunning != null ? monthlyRentEur - monthlyDebt - monthlyRunning : null;
+
   const flags: Flag[] = [];
   if (!buy) {
     flags.push({ severity: "info", title: "Rental listing", detail: "Purchase costs and financing do not apply. Cold rent, area, and energy are what this row is for." });
@@ -627,6 +635,6 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     extraEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur, monthlyHeating, annualHeating, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
-    monthlyPartial, grossYield, benchmark, benchmarkDeltaPct, subscores: normalized, score, verdict, flags,
+    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, verdict, flags,
   };
 }

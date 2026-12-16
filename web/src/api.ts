@@ -230,6 +230,8 @@ export type DeskListing = {
     monthlyTotal: number | null;
     monthlyPartial: number | null;
     grossYield: number | null;
+    monthlyRentEur: number | null;
+    monthlyAfterRentEur: number | null;
     score: number | null;
     verdict: string;
     flags: Flag[];
