@@ -43,8 +43,16 @@ describe("heating fuel from the description", () => {
     "Wärmepumpe und Nachtspeicher sind vorhanden.",
     "Pelletofen und Wärmepumpe.",
     "Gas-Zentralheizung.",
+    "Wärmepumpe und Direktheizung.",
+    "Wärmepumpe und Speicherheizung.",
+    "Die Wärmepumpe erwärmt nur das Warmwasser.",
+    "Die Wärmepumpe dient nur der Warmwasserbereitung.",
   ])("reads no fuel from %s", (sentence) => {
     expect(fuel(sentence)).toBeNull();
+  });
+
+  it("keeps a heat pump that serves both the heating and the hot water", () => {
+    expect(fuel("Die Wärmepumpe versorgt Heizung und Warmwasser.")).toBe("Wärmepumpe");
   });
 
   it("ignores the location text", () => {
@@ -58,6 +66,10 @@ describe("heating fuel from the description", () => {
     for (const findings of [regex, ai]) {
       const stated = { energySource: null, heating: "Gas-Zentralheizung" } as ListingInput;
       expect(mergeExtractedFacts(stated, findings).analysed.energySource).toBeNull();
+      for (const heating of ["Solar", "Solarheizung"]) {
+        const unrated = { energySource: null, heating } as ListingInput;
+        expect(mergeExtractedFacts(unrated, findings).analysed.energySource).toBeNull();
+      }
       const source = { energySource: "Solar", heating: null } as ListingInput;
       expect(mergeExtractedFacts(source, findings).analysed.energySource).toBe("Solar");
       const unstated = { energySource: null, heating: "Zentralheizung" } as ListingInput;

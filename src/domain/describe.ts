@@ -87,6 +87,8 @@ const PER_UNIT = /monatlich|mtl\.|pro monat|\/\s*monat|pro m²|\/\s*m²|je m²|p
 const RESERVE_MIN_EUR = 500;
 /** A heat pump that only makes hot water, and a heat pump tumble dryer, do not heat the home. */
 const NOT_HEATING_PUMP = /(brauch|warm)wasser[\s-]*w(ä|ae)rmepumpen?|w(ä|ae)rmepumpen?[\s-]*(wäsche)?trockner/gi;
+/** "Die Wärmepumpe erwärmt nur das Warmwasser": the sentence limits something to hot water, so its heat pump does not count. */
+const HOT_WATER_ONLY = /\b(nur|ausschlie(ß|ss)lich|lediglich)\b[^,;]*(warm|brauch)wasser/i;
 /** The first three can fill the fuel. The others are only recognised so that a text naming two fuels fills none. */
 const HEATING_FUELS: { fuel: string; fills: boolean; pattern: RegExp }[] = [
   { fuel: "Wärmepumpe", fills: true, pattern: /w(ä|ae)rmepumpe/i },
@@ -94,7 +96,7 @@ const HEATING_FUELS: { fuel: string; fills: boolean; pattern: RegExp }[] = [
   { fuel: "Fernwärme", fills: true, pattern: /fernw(ä|ae)rme|fernheizung/i },
   { fuel: "Gas", fills: false, pattern: /gas[\s-]*(zentral[\s-]*)?heizung|gas[\s-]*therme|gas[\s-]*brennwert|erdgas/i },
   { fuel: "Öl", fills: false, pattern: /(öl|oel)[\s-]*(zentral[\s-]*)?heizung|heiz(ö|oe)l/i },
-  { fuel: "Strom", fills: false, pattern: /nachtspeicher|elektro[\s-]*heizung|strom[\s-]*heizung|elektrische[nr]?\s+(fu(ß|ss)boden)?heizung|infrarot[\s-]*heizung/i },
+  { fuel: "Strom", fills: false, pattern: /nachtspeicher|elektro[\s-]*heizung|strom[\s-]*heizung|elektrische[nr]?\s+(fu(ß|ss)boden)?heizung|infrarot[\s-]*heizung|direkt[\s-]*heizung|speicher[\s-]*heizung/i },
 ];
 
 function sentences(text: string): string[] {
@@ -146,6 +148,7 @@ function describedFuel(description: ListingDescription): string | null {
     if (NEGATION.test(sentence) || HYPOTHETICAL.test(sentence)) continue;
     const heating = sentence.replace(NOT_HEATING_PUMP, "");
     for (const entry of HEATING_FUELS) {
+      if (entry.fuel === "Wärmepumpe" && HOT_WATER_ONLY.test(sentence)) continue;
       if (entry.pattern.test(heating)) named.add(entry);
     }
   }
@@ -427,7 +430,9 @@ export function mergeExtractedFacts(
   }
 
   // A fuel named only in the combined heating label is stated too.
-  if (analysed.energySource == null && fuelOf(analysed) == null && facts.energySource != null) {
+  // Solar has no rate, so `fuelOf` does not know it.
+  const stated = fuelOf(analysed) != null || energySourceOf(analysed.heating) === "Solar";
+  if (analysed.energySource == null && !stated && facts.energySource != null) {
     analysed.energySource = facts.energySource;
     filledFields.push("energySource");
   }
