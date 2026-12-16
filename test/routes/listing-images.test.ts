@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -314,6 +315,26 @@ describe("listing image copies", () => {
     await app.images.idle();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(rowsOf(id)).toEqual([]);
+  });
+
+  it("keeps copies next to the database when IMAGE_DIR is empty", async () => {
+    const before = { database: process.env.DATABASE_URL, images: process.env.IMAGE_DIR };
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vitest-default-"));
+    await app.close();
+    try {
+      process.env.DATABASE_URL = `file:${path.join(dir, "app.db")}`;
+      delete process.env.IMAGE_DIR;
+      app = await buildApp();
+      stubFetch(() => image());
+      const id = await saved("default-dir", [photo("dd")]);
+      expect(fs.readdirSync(path.join(dir, "images", id))).toEqual([rowsOf(id)[0].id]);
+    } finally {
+      await app.close();
+      process.env.DATABASE_URL = before.database;
+      process.env.IMAGE_DIR = before.images;
+      fs.rmSync(dir, { recursive: true, force: true });
+      app = await buildApp();
+    }
   });
 
   it("ends a running download when the server closes", async () => {

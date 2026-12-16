@@ -105,7 +105,7 @@ Each rule below is a mistake that looks fine on its own but breaks something els
 ## 8. The desk's types are a hand-written mirror
 - `web/src/api.ts` (`DeskListing`, `Assumptions`, `Flag`, `Subscore`) re-declares the server's `present()` output and `Analysis` by hand. `web/tsconfig.json` doesn't import `src/`, so **`make typecheck` won't catch a renamed or removed field**. Update both sides in the same change.
 - `bodenrichtwert` on that payload is `null` when the listing has no point. With a point it is `unknown` until `GET /listings/:id` fills it, then `none`, `published`, or `unpublished`.
-- `descriptionFindings` is `null` on the list and an object on the detail route, so the desk treats a row with `null` findings as not yet loaded and asks `GET /listings/:id` for it (`web/src/App.tsx`). `listing.description`, `listing.details` and `listing.images` are only filled there; `coverUrl` is on both.
+- `descriptionFindings` is `null` on the list and an object on the detail route, so the desk treats a row with `null` findings as not yet loaded and asks `GET /listings/:id` for it (`web/src/App.tsx`). `listing.description`, `listing.details` and `listing.images` are only filled there; `coverUrl` and `coverCopyPath` are on both.
 - `districtSaleBand` is `null` when there is no band. Otherwise it is the published range (`name`, `stateName`, `year`, `band`, `kind`).
 - Listing status values `open | visit | offer | pass` are spelled out in the PATCH handler, `ListingStatus`, and the filter list in `web/src/App.tsx`.
 
