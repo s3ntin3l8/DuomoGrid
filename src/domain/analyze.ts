@@ -79,6 +79,9 @@ const CLASS_SCORE: Record<string, number> = {
   "A+": 100, A: 90, B: 78, C: 64, D: 50, E: 36, F: 22, G: 12, H: 6,
 };
 
+/** Price subscore by the ratio of the price per m2 to its reference. It never rises with the price. */
+const PRICE_CURVE: [number, number][] = [[0.75, 100], [1, 68], [1.25, 40], [1.6, 8]];
+
 function clamp(value: number, min = 0, max = 100): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -558,6 +561,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     energyNote += " · heat pump or district heat";
   }
 
+  // The last resort, after a target and a guide price. A band for another property type is never used.
+  const districtBand = market.districtSaleBand?.kind === listing.propertyType ? market.districtSaleBand : null;
+  const districtRange = buy && reference == null && districtBand ? bandRange(districtBand.band) : null;
+
   let priceScore = 58;
   let priceNote = "No target and no city guide price";
   if (listing.leasehold) {
@@ -566,8 +573,23 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   }
   if (pricePerLivingM2 != null && reference != null && !listing.leasehold) {
     const ratio = pricePerLivingM2 / reference;
-    priceScore = clamp(lerp(ratio, [[0.75, 100], [1, 68], [1.25, 40], [1.6, 8]]));
+    priceScore = clamp(lerp(ratio, PRICE_CURVE));
     priceNote = assumptions.targetEurPerM2 ? `Against your target of ${Math.round(reference)} EUR/m2` : `Against a guide of ${Math.round(reference)} EUR/m2`;
+  } else if (pricePerLivingM2 != null && districtBand && districtRange && !listing.leasehold) {
+    const { floor, ceiling } = districtRange;
+    let position: "Below" | "Inside" | "Above" = "Inside";
+    if (floor != null && pricePerLivingM2 < floor) {
+      position = "Below";
+      priceScore = clamp(lerp(pricePerLivingM2 / floor, PRICE_CURVE));
+    } else if (ceiling == null) {
+      // No upper end, so the band cannot show that a price is high. The score stays neutral.
+      priceScore = 58;
+    } else if (pricePerLivingM2 >= ceiling) {
+      position = "Above";
+      priceScore = clamp(lerp(pricePerLivingM2 / ceiling, PRICE_CURVE));
+    } else priceScore = 68;
+    priceNote = `${position} the ${districtBand.year} district sale band for ${districtBand.name} (${districtBand.band} EUR/m2)`;
+    if (ceiling == null) priceNote += ", which has no upper end";
   } else if (listing.propertyType === "land" && pricePerPlotM2 != null) {
     priceNote = "Plot, no living-area comparison";
     priceScore = 55;

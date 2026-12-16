@@ -90,6 +90,20 @@ describe("maxOffer score price", () => {
   });
 });
 
+describe("maxOffer score price from a district sale band", () => {
+  const listing = built({ propertyType: "house", city: "Nirgendwo", energyClass: "A", heating: "Wärmepumpe" });
+
+  it.each(["2750 bis unter 3250", "3500 und mehr", "bis unter 1500"])("is null or the edge of worth a look (%s)", (band) => {
+    const market = { nowYear: 2026, districtSaleBand: { name: "Landshut, Ldkr.", stateName: "Bayern", year: 2024, band, kind: "house" as const } };
+    const price = maxOffer(listing, DEFAULT_ASSUMPTIONS, market)?.scorePriceEur ?? null;
+    if (band === "2750 bis unter 3250") expect(price).not.toBeNull();
+    if (price == null) return;
+    const score = (priceEur: number) => analyze({ ...listing, priceEur }, DEFAULT_ASSUMPTIONS, market).score ?? Number.NaN;
+    expect(score(price)).toBeGreaterThanOrEqual(WORTH_A_LOOK);
+    expect(score(price + 1)).toBeLessThan(WORTH_A_LOOK);
+  });
+});
+
 describe("maxOffer score target", () => {
   it("is the score at which the verdict reads worth a look", () => {
     const listing = built();

@@ -406,7 +406,11 @@ describe("listings", () => {
     expect(unmatched.json().districtSaleBand).toBeNull();
     expect(landshut.json().analysis.score).toEqual(expect.any(Number));
     expect(landshut.json().analysis.score).toBe(unmatched.json().analysis.score);
-    expect(landshut.json().analysis.subscores).toEqual(unmatched.json().analysis.subscores);
+    // Above the floor of an open band the price score stays neutral; only the note names the band.
+    const scoresOf = (body: { analysis: { subscores: { score: number }[] } }) => body.analysis.subscores.map((part) => part.score);
+    expect(scoresOf(landshut.json())).toEqual(scoresOf(unmatched.json()));
+    const banded = await app.inject({ method: "GET", url: `/listings/${house.json().id}`, headers });
+    expect(banded.json().analysis.subscores[0].note).toBe("Inside the 2024 district sale band for München (3500 und mehr EUR/m2), which has no upper end");
 
     const rented = await app.inject({
       method: "POST",
