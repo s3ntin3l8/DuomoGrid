@@ -527,6 +527,7 @@ export async function executeAgentTool(
           findings: rawFindings.items,
           heatingReplacedYear: rawFindings.heatingReplacedYear,
           energySourceFromDescription: filledFields.includes("energySource"),
+          leaseholdFromDescription: filledFields.includes("leasehold"),
           history: priceHistoryOf({
             observations: ctx.past.get(row.id) ?? [],
             portalPreviousPriceEur: row.portalPreviousPriceEur,

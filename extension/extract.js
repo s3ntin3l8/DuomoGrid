@@ -711,6 +711,52 @@
     return raw.slice(0, 60);
   }
 
+  /** A copy of `HYPOTHETICAL` in src/domain/describe.ts. Change them together. */
+  const HYPOTHETICAL = /\b(geeignet|vorbereitet|vorbereitung|nachr(ü|ue)stbar|nachr(ü|ue)stung|m(ö|oe)glich|m(ö|oe)glichkeit|optional|auf wunsch|denkbar|k(ö|oe)nnte|k(ö|oe)nnen|kann|geplant|plant)\b/i;
+  const FLAG_MENTION = {
+    leasehold: /erbbaurecht|erbpacht/gi,
+    monument: /denkmalschutz|denkmalgesch(ü|ue)tzt/gi,
+    tenantOccupied: /\bvermietet\b/gi,
+  };
+  /** "kein", "ohne": up to two words may stand between it and the mention. */
+  const NEGATED_BEFORE = /\b(kein|keine|keinen|keinem|keiner|ohne|frei von)\s+(?:[^\s,;.!?:]+\s+){0,2}$/i;
+  const PAST_TENANCY = /\b(war|zuletzt|ehemals|früher|vormals)\b/i;
+
+  /** A copy of `sentences` in src/domain/describe.ts. Change them together. */
+  function sentences(text) {
+    return text
+      // A sentence ends before a capital. "ca. 2015" and "ca. im Jahr" do not end one.
+      .split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n+/)
+      .map((part) => part.replace(/\s+/g, " ").trim())
+      .filter((part) => part.length > 0);
+  }
+
+  /** Same rule as `flagSentence` in src/domain/describe.ts. Change them together. */
+  function flagSentence(text, flag) {
+    // A line that ends in a negation goes on in the next one. A list value ("Provision: keine") ends there.
+    const unwrapped = String(text ?? "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/(?<!:[ \t]*)\b(nicht|nicht unter|kein|keine|keinen|keinem|keiner|ohne|frei von)[ \t]*\n[ \t]*/gi, "$1 ");
+    for (const sentence of sentences(unwrapped)) {
+      // A plan or a possibility says nothing about a listing or a tenancy. A leasehold "can be extended" and still is one.
+      if (flag !== "leasehold" && HYPOTHETICAL.test(sentence)) continue;
+      for (const match of sentence.matchAll(FLAG_MENTION[flag])) {
+        const before = sentence.slice(0, match.index);
+        const clause = before.split(/[;,]|\bund\b|\bsowie\b/i).at(-1) ?? "";
+        // The word holding the mention may be a compound ("Bodendenkmalschutz"), so it is not one of the words between.
+        if (NEGATED_BEFORE.test(before.replace(/[^\s]*$/, "")) || /\bnicht\b/i.test(clause)) continue;
+        if (flag === "tenantOccupied" && PAST_TENANCY.test(clause)) continue;
+        return sentence;
+      }
+    }
+    return null;
+  }
+
+  /** A copy of `flagFromText` in src/domain/describe.ts. Change them together. */
+  function flagFromText(text, flag) {
+    return flagSentence(text, flag) != null;
+  }
+
   /** The installation, not the fuel. IS24 keys are snake_case English, Immowelt text is already German. */
   function heatingSystemOf(value) {
     const raw = cleanText(value);
@@ -817,9 +863,8 @@
     };
     const hasDescription = Object.values(descriptionParts).some((part) => part != null);
     // The collected description comes first; the meta description or page text only fills a gap.
-    const description = String(descriptionParts.object ?? pick(records, ["objdescription", "description", "snippet"]) ?? page.text ?? "")
-      .replace(/\s+/g, " ")
-      .trim();
+    const rawDescription = String(descriptionParts.object ?? pick(records, ["objdescription", "description", "snippet"]) ?? page.text ?? "");
+    const description = rawDescription.replace(/\s+/g, " ").trim();
     const parking = parkingFrom(pick(records, ["parkingtext"]));
     const heatingSystem = heatingSystemOf(pick(records, ["heatingsystem"])) ?? heatingSystemOf(heatingType);
     const energySource = energySourceOf(pick(records, ["energysource"]) ?? firing);
@@ -829,9 +874,9 @@
     for (const image of Array.isArray(page.images) ? page.images : []) {
       if (image && withinQuota(imageList, image.kind === "floorplan" ? "floorplan" : "photo")) imageList.push(image);
     }
-    const leasehold = yes(pick(records, ["objleasehold", "leasehold", "erbpacht"])) || /\b(erbpacht|erbbaurecht)\b/i.test(description);
-    const monument = yes(pick(records, ["objlisted", "listed", "denkmal", "monument"])) || /denkmalschutz/i.test(description);
-    const rentedOut = yes(pick(records, ["objrented", "rented", "vermietet"])) || /(?<!nicht\s)\bvermietet\b/i.test(description);
+    const leasehold = yes(pick(records, ["objleasehold", "leasehold", "erbpacht"])) || flagFromText(rawDescription, "leasehold");
+    const monument = yes(pick(records, ["objlisted", "listed", "denkmal", "monument"])) || flagFromText(rawDescription, "monument");
+    const rentedOut = yes(pick(records, ["objrented", "rented", "vermietet"])) || flagFromText(rawDescription, "tenantOccupied");
     const features = [];
     const featureMap = [
       ["objbalcony", "Balcony"],
@@ -995,4 +1040,5 @@
   globalThis.duomoBuildListing = buildListing;
   globalThis.duomoParseCoordinate = parseCoordinate;
   globalThis.duomoJoinStreet = joinStreet;
+  globalThis.duomoFlagFromText = flagFromText;
 })();

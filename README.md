@@ -72,7 +72,6 @@ These are published statistics, not quotes and not a valuation. The desk names t
 Trends are the medians of listings you saved. These are tracked as issues:
 
 - Showing the server's copies of photos and floor plans in the desk; the server already keeps them (#104). The "no requests" rule is about portal pages, which nothing fetches. The extension popup does ask GitHub, at most once an hour, whether a newer release zip exists.
-- Leasehold, listed-building and tenant flags driven by the description on the server (#28).
 - A check of the Immowelt rental layout against a real saved rental page (#29).
 
 ## Development

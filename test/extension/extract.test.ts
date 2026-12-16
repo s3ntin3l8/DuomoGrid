@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { JSDOM } from "jsdom";
+import { FLAG_SENTENCES } from "../fixtures/flag-sentences.js";
 
 type ExtractGlobals = typeof globalThis & {
   duomoParseCoordinate: (value: unknown) => number | null;
@@ -100,6 +101,21 @@ describe("extract helpers", () => {
     if (!free.ok || !rented.ok) return;
     expect(free.listing.rentedOut).toBe(false);
     expect(rented.listing.rentedOut).toBe(true);
+  });
+
+  it.each(FLAG_SENTENCES)("reads the %s flag from %j as %s, like the server", (flag, sentence, expected) => {
+    const { duomoFlagFromText } = globalThis as ExtractGlobals & { duomoFlagFromText: (text: string, flag: string) => boolean };
+    expect(duomoFlagFromText(sentence, flag)).toBe(expected);
+  });
+
+  it("keeps a structured yes when the text says no, and reads line breaks in the description", () => {
+    const { duomoBuildListing } = globalThis as ExtractGlobals & {
+      duomoBuildListing: (r: Record<string, unknown>[], p: typeof page) => { ok: boolean; listing?: { leasehold: boolean; monument: boolean } };
+    };
+    const structured = duomoBuildListing([{ objleasehold: "y", description: "Kein Erbbaurecht. Ohne Denkmalschutz." }], page);
+    expect(structured.listing).toMatchObject({ leasehold: true, monument: false });
+    const wrapped = duomoBuildListing([{ descriptionobject: "Kein Aufzug\nErbbaurecht bis 2090" }], page);
+    expect(wrapped.listing?.leasehold).toBe(true);
   });
 
   it("takes the town instead of the Kreis in every spelling, and keeps a real city", () => {

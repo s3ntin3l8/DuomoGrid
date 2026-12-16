@@ -12,6 +12,7 @@ import { cohortSummary, rentAgainstBuy, type CohortRow, type PurchaseSnapshot } 
 import { maxOffer } from "../domain/max-offer.js";
 import {
   describeFindings,
+  withTextFlags,
   mergeExtractedFacts,
   sanitizeExtractedFacts,
   type DescriptionFindings,
@@ -284,7 +285,8 @@ export function findingsFor(
           items: parsed.items,
           renovatedYear: parsed.renovatedYear ?? null,
           heatingReplacedYear: parsed.heatingReplacedYear ?? null,
-          extractedFacts: sanitizeExtractedFacts(parsed.extractedFacts),
+          // An extraction cached before the text rule may hold `null` for a flag.
+          extractedFacts: withTextFlags(sanitizeExtractedFacts(parsed.extractedFacts), describeFindings(description).extractedFacts),
           source: "llm",
           model: parsed.model ?? null,
         };
@@ -403,6 +405,7 @@ export function createListingPresenter(db: DbInstance) {
       findings: findings.items,
       heatingReplacedYear: findings.heatingReplacedYear,
       energySourceFromDescription: filledFields.includes("energySource"),
+      leaseholdFromDescription: filledFields.includes("leasehold"),
       history: priceHistory,
     };
     const analysis = analyze(analysed, model, market);

@@ -165,7 +165,7 @@ export function Detail({
             {buy ? <Line label="Loan" value={eur(analysis.monthlyDebt)} /> : null}
             <Line label="Heating estimate" value={eur(analysis.monthlyHeating)} />
             <Line label="Condo fee" value={eur(analysis.monthlyCondoFee)} />
-            {listing.leasehold ? <Line label="Ground rent" value={eur(analysis.monthlyGroundRent)} /> : null}
+            {listing.leasehold || row.descriptionFindings?.filledFields?.includes("leasehold") ? <Line label="Ground rent" value={eur(analysis.monthlyGroundRent)} /> : null}
             {buy && (listing.propertyType === "house" || listing.propertyType === "multi") ? (
               <>
                 {listing.condoFeeEur == null ? <Line label="Maintenance" value={eur(analysis.monthlyMaintenance)} /> : null}

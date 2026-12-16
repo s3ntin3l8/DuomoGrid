@@ -76,7 +76,7 @@ const ALLOWED_FINDING_KEYS = new Set<DescriptionFindingKey>([
 
 /** "kein", "nicht", "ohne": a sentence that says no never produces a finding. */
 const NEGATION = /\b(kein|keine|keinen|keiner|keinem|nicht|ohne|frei von|entf(ä|ae)llt)\b/i;
-/** A possibility or a plan is not a fact about the building. Only the positive findings skip these. */
+/** A possibility or a plan is not a fact about the building. Only the positive findings skip these. Copied in extension/extract.js; change them together. */
 const HYPOTHETICAL = /\b(geeignet|vorbereitet|vorbereitung|nachr(ü|ue)stbar|nachr(ü|ue)stung|m(ö|oe)glich|m(ö|oe)glichkeit|optional|auf wunsch|denkbar|k(ö|oe)nnte|k(ö|oe)nnen|kann|geplant|plant)\b/i;
 /** A calendar year that is not part of a longer number such as 2.500 or 20.000. */
 const YEAR = /(?<![\d.,])((?:19|20)\d{2})(?![\d]|[.,]\d{3})/g;
@@ -85,6 +85,11 @@ const HEATING_WORD = /heizung|heizkessel|heizanlage|gastherme|brennwert/i;
 const HEATING_VERB = /erneuer|ausgetauscht|installiert|eingebaut/i;
 const PER_UNIT = /monatlich|mtl\.|pro monat|\/\s*monat|pro m²|\/\s*m²|je m²|pro qm|\/\s*qm/i;
 const RESERVE_MIN_EUR = 500;
+const TEXT_FLAGS = [
+  { flag: "tenantOccupied", key: "rented", label: "Rented out" },
+  { flag: "leasehold", key: "leasehold", label: "Leasehold mentioned" },
+  { flag: "monument", key: "monument", label: "Listed building mentioned" },
+] as const;
 /** A heat pump that only makes hot water, and a heat pump tumble dryer, do not heat the home. */
 const NOT_HEATING_PUMP = /(brauch|warm)wasser[\s-]*w(ä|ae)rmepumpen?|w(ä|ae)rmepumpen?[\s-]*(wäsche)?trockner/gi;
 /** "Die Wärmepumpe erwärmt nur das Warmwasser": the sentence limits something to hot water, so its heat pump does not count. */
@@ -102,6 +107,7 @@ const HEATING_FUELS: { fuel: string; fills: boolean; pattern: RegExp }[] = [
   { fuel: "Kohle", fills: false, pattern: /kohle[\s-]*(zentral[\s-]*)?(heizung|(ö|oe|o)fen)/i },
 ];
 
+/** Copied in extension/extract.js; change them together. */
 function sentences(text: string): string[] {
   return text
     // A sentence ends before a capital. "ca. 2015" and "ca. im Jahr" do not end one.
@@ -113,6 +119,46 @@ function sentences(text: string): string[] {
 /** Clauses split on commas, semicolons and "und", so a year only pairs with the verb in its own clause. */
 function clauses(sentence: string): string[] {
   return sentence.split(/[;,]|\bund\b|\bsowie\b/i).map((part) => part.trim()).filter((part) => part.length > 0);
+}
+
+export type TextFlag = "leasehold" | "monument" | "tenantOccupied";
+
+const FLAG_MENTION: Record<TextFlag, RegExp> = {
+  leasehold: /erbbaurecht|erbpacht/gi,
+  monument: /denkmalschutz|denkmalgesch(ü|ue)tzt/gi,
+  tenantOccupied: /\bvermietet\b/gi,
+};
+/** "kein", "ohne": up to two words may stand between it and the mention. */
+const NEGATED_BEFORE = /\b(kein|keine|keinen|keinem|keiner|ohne|frei von)\s+(?:[^\s,;.!?:]+\s+){0,2}$/i;
+const PAST_TENANCY = /\b(war|zuletzt|ehemals|früher|vormals)\b/i;
+
+/**
+ * The first sentence that says the listing has this flag, or null. Same rule as `flagSentence` in
+ * extension/extract.js. Change them together.
+ */
+export function flagSentence(text: string, flag: TextFlag): string | null {
+  // A line that ends in a negation goes on in the next one. A list value ("Provision: keine") ends there.
+  const unwrapped = text
+    .replace(/\r\n?/g, "\n")
+    .replace(/(?<!:[ \t]*)\b(nicht|nicht unter|kein|keine|keinen|keinem|keiner|ohne|frei von)[ \t]*\n[ \t]*/gi, "$1 ");
+  for (const sentence of sentences(unwrapped)) {
+    // A plan or a possibility says nothing about a listing or a tenancy. A leasehold "can be extended" and still is one.
+    if (flag !== "leasehold" && HYPOTHETICAL.test(sentence)) continue;
+    for (const match of sentence.matchAll(FLAG_MENTION[flag])) {
+      const before = sentence.slice(0, match.index);
+      const clause = before.split(/[;,]|\bund\b|\bsowie\b/i).at(-1) ?? "";
+      // The word holding the mention may be a compound ("Bodendenkmalschutz"), so it is not one of the words between.
+      if (NEGATED_BEFORE.test(before.replace(/[^\s]*$/, "")) || /\bnicht\b/i.test(clause)) continue;
+      if (flag === "tenantOccupied" && PAST_TENANCY.test(clause)) continue;
+      return sentence;
+    }
+  }
+  return null;
+}
+
+/** Whether the text says the listing has this flag. A copy lives in extension/extract.js. Change them together. */
+export function flagFromText(text: string, flag: TextFlag): boolean {
+  return flagSentence(text, flag) != null;
 }
 
 function snippetOf(sentence: string): string {
@@ -162,9 +208,9 @@ function describedFuel(description: ListingDescription): string | null {
 
 /**
  * Reads the long description for facts that are worth a second look. A sentence that says no, or only that something
- * is possible or planned, never produces a finding. Findings are shown. Three values reach the analysis: the renovation
- * year, which only fills a missing yearRefurbished, the heating renewal year, which feeds the energy subscore, and the
- * heating fuel, which only fills a fuel the exposé does not state.
+ * is possible or planned, never produces a finding. Findings are shown. The renovation year (which only fills a missing
+ * yearRefurbished), the heating renewal year (energy subscore), the heating fuel (only a fuel the exposé does not
+ * state) and the leasehold, listed-building and tenant flags (only ever raised, see `flagSentence`) reach the analysis.
  */
 export function describeFindings(description: ListingDescription | null, now = new Date().getUTCFullYear()): DescriptionFindings {
   const empty: DescriptionFindings = { items: [], renovatedYear: null, heatingReplacedYear: null };
@@ -212,16 +258,24 @@ export function describeFindings(description: ListingDescription | null, now = n
         add({ key: "maintenance_reserve", label: `Maintenance reserve about ${new Intl.NumberFormat("de-DE").format(amount)} EUR`, snippet, amountEur: amount });
       }
     }
-    if (!negated && /erbbaurecht|erbpacht/i.test(sentence)) add({ key: "leasehold", label: "Leasehold mentioned", snippet });
-    if (!negated && /\bvermietet\b/i.test(sentence)) add({ key: "rented", label: "Rented out", snippet });
-    if (!negated && /denkmalschutz|denkmalgesch(ü|ue)tzt/i.test(sentence)) add({ key: "monument", label: "Listed building mentioned", snippet });
+  }
+
+  // The three flags reach the analysis, so the location text is left out: it describes the neighbourhood.
+  const building = [description.object, description.furnishing, description.other].filter(Boolean).join("\n");
+  const flagged: ExtractedFacts = {};
+  for (const { flag, key, label } of TEXT_FLAGS) {
+    const sentence = flagSentence(building, flag);
+    if (sentence == null) continue;
+    flagged[flag] = true;
+    add({ key, label, snippet: snippetOf(sentence) });
   }
 
   if (heating) found.set("heating_replaced", { key: "heating_replaced", label: `Heating renewed ${heating.year}`, snippet: heating.snippet, year: heating.year });
   if (renovated) found.set("renovated", { key: "renovated", label: `Renovated ${renovated.year}`, snippet: renovated.snippet, year: renovated.year });
   const energySource = describedFuel(description);
+  const extractedFacts: ExtractedFacts = { ...(energySource ? { energySource } : {}), ...flagged };
   return {
-    ...(energySource ? { extractedFacts: { energySource } } : {}),
+    ...(Object.keys(extractedFacts).length ? { extractedFacts } : {}),
     items: [...found.values()],
     renovatedYear: (renovated as { year: number } | null)?.year ?? null,
     heatingReplacedYear: (heating as { year: number } | null)?.year ?? null,
@@ -276,6 +330,16 @@ export function sanitizeExtractedFacts(raw: unknown, now = new Date().getUTCFull
     coldRentEur: validPositive(obj.coldRentEur, 100_000),
     parkingSpaces: validCount(obj.parkingSpaces, 99),
     parkingPriceEur: validPositive(obj.parkingPriceEur, 500_000),
+  };
+}
+
+/** An explicit yes or no from the model wins. Where it says nothing, the text rule decides. */
+export function withTextFlags(facts: ExtractedFacts, fromText: ExtractedFacts | undefined): ExtractedFacts {
+  return {
+    ...facts,
+    leasehold: facts.leasehold ?? fromText?.leasehold ?? null,
+    monument: facts.monument ?? fromText?.monument ?? null,
+    tenantOccupied: facts.tenantOccupied ?? fromText?.tenantOccupied ?? null,
   };
 }
 
@@ -402,7 +466,7 @@ Rules:
     renovatedYear,
     heatingReplacedYear,
     extractedFacts: {
-      ...facts,
+      ...withTextFlags(facts, regexResult.extractedFacts),
       energySource: facts.energySource ?? regexResult.extractedFacts?.energySource ?? null,
       yearRefurbished: renovatedYear,
       heatingReplacedYear,
