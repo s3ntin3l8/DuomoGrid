@@ -128,8 +128,8 @@ const FLAG_MENTION: Record<TextFlag, RegExp> = {
   monument: /denkmalschutz|denkmalgesch(ü|ue)tzt/gi,
   tenantOccupied: /\bvermietet\b/gi,
 };
-/** "kein", "ohne": up to two words may stand between it and the mention. */
-const NEGATED_BEFORE = /\b(kein|keine|keinen|keinem|keiner|ohne|frei von)\s+(?:[^\s,;.!?:]+\s+){0,2}$/i;
+/** "kein", "ohne": up to two words of the same clause may stand between it and the mention. A lone dash is no word. */
+const NEGATED_BEFORE = /\b(kein|keine|keinen|keinem|keiner|ohne|frei von)\s+(?:[^\s,;.!?:]*[\p{L}\d][^\s,;.!?:]*\s+){0,2}$/iu;
 const PAST_TENANCY = /\b(war|zuletzt|ehemals|früher|vormals)\b/i;
 
 /**
@@ -148,7 +148,7 @@ export function flagSentence(text: string, flag: TextFlag): string | null {
       const before = sentence.slice(0, match.index);
       const clause = before.split(/[;,]|\bund\b|\bsowie\b/i).at(-1) ?? "";
       // The word holding the mention may be a compound ("Bodendenkmalschutz"), so it is not one of the words between.
-      if (NEGATED_BEFORE.test(before.replace(/[^\s]*$/, "")) || /\bnicht\b/i.test(clause)) continue;
+      if (NEGATED_BEFORE.test(clause.replace(/[^\s([]*$/, "")) || /\bnicht\b/i.test(clause)) continue;
       if (flag === "tenantOccupied" && PAST_TENANCY.test(clause)) continue;
       return sentence;
     }
