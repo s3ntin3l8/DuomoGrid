@@ -31,6 +31,7 @@ import { AssumptionsForm } from "./Assumptions";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { Detail } from "./Detail";
+import { DeskToken, StoredImage } from "./StoredImage";
 import { eur, historyText, historyTone, perM2Text, statusLabel } from "./format";
 
 const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
@@ -269,7 +270,7 @@ export function App() {
     );
   }
 
-  return (
+  const desk = (
     <div className={reading ? "shell reading" : "shell"}>
       <aside className="rail">
         <div className="brand">
@@ -312,7 +313,7 @@ export function App() {
                 onChange={() => togglePick(row.id)}
               />
               <button type="button" className={row.id === active?.id ? "item on" : "item"} onClick={() => open(row.id)}>
-                {row.coverUrl ? <img className="thumb" src={row.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : null}
+                {row.coverUrl ? <StoredImage className="thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
                 <strong>{row.listing.title}</strong>
                 <span>{row.analysis.score ?? (row.listing.offer === "rent" ? "Rent" : "—")}</span>
                 <small>
@@ -477,4 +478,6 @@ export function App() {
       </main>
     </div>
   );
+  // The same token the API calls send: none behind a sign-in proxy.
+  return <DeskToken.Provider value={session === "proxy" ? "" : token}>{desk}</DeskToken.Provider>;
 }
