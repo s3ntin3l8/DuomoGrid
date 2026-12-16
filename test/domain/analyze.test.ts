@@ -228,30 +228,32 @@ describe("asking-price flags", () => {
   });
 
   it("compares the asking price with the district sale band of the same kind", () => {
-    const plain = analyze(buy, assumptions);
-    const inside = analyze(buy, assumptions, { districtSaleBand: band });
+    // With a target the band is not a price reference, so only the flags differ.
+    const targeted = { ...assumptions, targetEurPerM2: 3500 };
+    const plain = analyze(buy, targeted);
+    const inside = analyze(buy, targeted, { districtSaleBand: band });
     const insideFlag = inside.flags.find((flag) => flag.title === "Inside the district sale band");
     expect(insideFlag?.detail).toContain('district sale band for used apartments in Landshut (2024) is "3250 und mehr"');
     expect(insideFlag?.detail.toLowerCase()).not.toContain("market value");
     expect(inside.score).toBe(plain.score);
     expect(inside.subscores).toEqual(plain.subscores);
 
-    const below = analyze(buy, assumptions, { districtSaleBand: { ...band, band: "4000 bis unter 4500" } });
+    const below = analyze(buy, targeted, { districtSaleBand: { ...band, band: "4000 bis unter 4500" } });
     expect(below.flags.some((flag) => flag.title === "Below the district sale band" && flag.severity === "good")).toBe(true);
     expect(below.score).toBe(plain.score);
 
-    const above = analyze(buy, assumptions, { districtSaleBand: { ...band, band: "bis unter 3000" } });
+    const above = analyze(buy, targeted, { districtSaleBand: { ...band, band: "bis unter 3000" } });
     expect(above.flags.some((flag) => flag.title === "Above the district sale band" && flag.severity === "warn")).toBe(true);
     expect(above.score).toBe(plain.score);
 
-    const otherKind = analyze(buy, assumptions, { districtSaleBand: { ...band, kind: "house", band: "3500 und mehr" } });
+    const otherKind = analyze(buy, targeted, { districtSaleBand: { ...band, kind: "house", band: "3500 und mehr" } });
     expect(otherKind.flags.some((flag) => flag.title.toLowerCase().includes("district sale band"))).toBe(false);
     expect(otherKind.score).toBe(plain.score);
 
     const house = listing({ ...buy, title: "House", propertyType: "house", livingAreaM2: 140, priceEur: 350000, plotAreaM2: null });
-    const houseFlag = analyze(house, assumptions, { districtSaleBand: { ...band, kind: "house", band: "3500 und mehr" } });
+    const houseFlag = analyze(house, targeted, { districtSaleBand: { ...band, kind: "house", band: "3500 und mehr" } });
     expect(houseFlag.flags.find((flag) => flag.title === "Below the district sale band")?.detail).toContain("detached and semi-detached houses");
-    expect(houseFlag.score).toBe(analyze(house, assumptions).score);
+    expect(houseFlag.score).toBe(analyze(house, targeted).score);
   });
 
   it("does not flag a rental", () => {
@@ -771,5 +773,85 @@ describe("monthly result of a multi-family house after rent", () => {
     const result = run({ ...partial, coldRentEur: 4000 });
     expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([null, null]);
     expect(unchanged(result)).toEqual(EXPECTED[name]);
+  });
+});
+
+describe("district sale band as the price reference", () => {
+  const house = listing({ title: "House", offer: "buy", priceEur: 440000, livingAreaM2: 160, city: "Nirgendwo", state: "BY", propertyType: "house" });
+  const band = (text: string) => ({ name: "Landshut, Ldkr.", stateName: "Bayern", year: 2024, band: text, kind: "house" as const });
+  const price = (perM2: number, text: string) => {
+    const result = analyze({ ...house, priceEur: perM2 * 160 }, assumptions, { districtSaleBand: band(text) });
+    return result.subscores.find((part) => part.key === "price");
+  };
+  const source = "2024 district sale band for Landshut, Ldkr.";
+
+  it.each([
+    ["2750 bis unter 3250", 2062.5, 100, "Below"],
+    ["2750 bis unter 3250", 2406.25, 84, "Below"],
+    ["2750 bis unter 3250", 2750, 68, "Inside"],
+    ["2750 bis unter 3250", 3000, 68, "Inside"],
+    ["2750 bis unter 3250", 3250, 68, "Above"],
+    ["2750 bis unter 3250", 4062.5, 40, "Above"],
+    ["3500 und mehr", 2625, 100, "Below"],
+    ["3500 und mehr", 3500, 58, "Inside"],
+    ["3500 und mehr", 9000, 58, "Inside"],
+    ["bis unter 1500", 1000, 68, "Inside"],
+    ["bis unter 1500", 1875, 40, "Above"],
+  ])("scores %s at %s EUR/m2 as %s", (text, perM2, score, position) => {
+    const part = price(perM2, text);
+    expect(part?.score).toBe(score);
+    const openEnd = text.endsWith("und mehr") ? ", which has no upper end" : "";
+    expect(part?.note).toBe(`${position} the ${source} (${text} EUR/m2)${openEnd}`);
+  });
+
+  it.each(["2750 bis unter 3250", "3500 und mehr", "bis unter 1500"])("never raises the price score as the price rises (%s)", (text) => {
+    let last = 100;
+    for (let perM2 = 500; perM2 <= 8000; perM2 += 6.25) {
+      const score = price(perM2, text)?.score ?? Number.NaN;
+      expect(score).toBeLessThanOrEqual(last);
+      last = score;
+    }
+  });
+
+  it("comes after the target and the city guide price", () => {
+    const targeted = { ...assumptions, targetEurPerM2: 3000 };
+    const guided = listing({ ...house, propertyType: "apartment", city: "Darmstadt" });
+    const apartmentBand = { ...band("2750 bis unter 3250"), kind: "apartment" as const };
+    for (const [subject, model, market] of [
+      [house, targeted, band("2750 bis unter 3250")],
+      [guided, assumptions, apartmentBand],
+    ] as const) {
+      const without = analyze(subject, model);
+      const withBand = analyze(subject, model, { districtSaleBand: market });
+      expect(withBand.score).toBe(without.score);
+      expect(withBand.subscores).toEqual(without.subscores);
+    }
+  });
+
+  it("leaves a listing without a band at the neutral price score", () => {
+    const part = analyze(house, assumptions).subscores.find((item) => item.key === "price");
+    expect(part?.score).toBe(58);
+    expect(part?.note).toBe("No target and no city guide price");
+  });
+
+  it("stays out of a leasehold, a rental, a plot, a multi, another kind and an unreadable band", () => {
+    const market = { districtSaleBand: band("2750 bis unter 3250") };
+    const leasehold = analyze({ ...house, priceEur: 100000, leasehold: true }, assumptions, market);
+    expect(leasehold.subscores.find((part) => part.key === "price")?.score).toBeLessThanOrEqual(42);
+    const cases = [
+      { ...house, leasehold: true },
+      { ...house, offer: "rent" as const, priceEur: 1500 },
+      { ...house, propertyType: "land" as const, plotAreaM2: 500 },
+      { ...house, propertyType: "multi" as const },
+      { ...house, propertyType: "apartment" as const },
+    ];
+    for (const subject of cases) {
+      const without = analyze(subject, assumptions);
+      const withBand = analyze(subject, assumptions, market);
+      expect(withBand.score).toBe(without.score);
+      expect(withBand.subscores).toEqual(without.subscores);
+    }
+    const unreadable = analyze(house, assumptions, { districtSaleBand: band("NA") });
+    expect(unreadable.subscores).toEqual(analyze(house, assumptions).subscores);
   });
 });
