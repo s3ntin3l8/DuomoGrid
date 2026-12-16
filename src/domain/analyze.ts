@@ -145,6 +145,34 @@ function figure(value: number): string {
   return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
 }
 
+/** A price down this far is worth a flag, and down the larger figure a stronger one. */
+const CUT_PCT = 1;
+const LARGE_CUT_PCT = 5;
+const LONG_ONLINE_DAYS = 120;
+
+type History = NonNullable<AnalysisContext["history"]>;
+
+/** Shared by the flags and the price bonus, so the two cannot disagree. */
+function priceCutBy(history: History, pct: number): history is History & { firstKnownPriceEur: number; totalChangePct: number } {
+  return history.reductions > 0 && history.totalChangePct != null && history.totalChangePct <= -pct && history.firstKnownPriceEur != null;
+}
+
+/** Only the portal's listing date counts: the day this desk first saw a listing says nothing about how long it was online. */
+function longOnline(history: History): boolean {
+  return history.startedBasis === "portal" && history.daysOnMarket >= LONG_ONLINE_DAYS;
+}
+
+/** One bonus on the price subscore, the largest that applies, never a stack. A cut is named before the time online. */
+function negotiationBonus(history: History): { points: number; reason: string } | null {
+  const large = priceCutBy(history, LARGE_CUT_PCT);
+  if (large || priceCutBy(history, CUT_PCT)) {
+    const percent = Math.round(Math.abs(history.totalChangePct ?? 0) * 10) / 10;
+    return { points: large ? 5 : 3, reason: `price cut by ${percent} percent` };
+  }
+  if (longOnline(history)) return { points: 3, reason: `online for ${history.daysOnMarket} days` };
+  return null;
+}
+
 function bandRange(band: string): { floor: number | null; ceiling: number | null } | null {
   const text = band.trim();
   const bounded = text.match(/^(\d+)\s+bis unter\s+(\d+)$/);
@@ -437,7 +465,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const bandFlag = districtBandFlag(buy, listing, pricePerLivingM2, market.districtSaleBand);
   if (bandFlag) flags.push(bandFlag);
 
-  // Flags only. None of the following feeds a subscore.
+  // Flags. Only the price cut and the time on the market also reach a score, as one bonus on the price subscore.
   if (buy && parkingEur != null && parkingUnitEur != null && parkingSpaces != null) {
     const count = parkingSpacesAssumed ? "One space is assumed because the exposé gives no number. " : "";
     const reading =
@@ -451,15 +479,15 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     });
   }
   const history = market.history;
-  if (buy && history && history.reductions > 0 && history.totalChangePct != null && history.totalChangePct <= -1 && history.firstKnownPriceEur != null) {
+  if (buy && history && priceCutBy(history, CUT_PCT)) {
     const cutTimes = history.reductions === 1 ? "once" : `${history.reductions} times`;
     flags.push({
-      severity: history.totalChangePct <= -5 ? "good" : "info",
+      severity: priceCutBy(history, LARGE_CUT_PCT) ? "good" : "info",
       title: "Price has been reduced",
       detail: `Down ${figure(Math.abs(Math.round(history.totalChangeEur ?? 0)))} EUR (${figure(Math.abs(Math.round(history.totalChangePct * 10) / 10))} percent) from the first known ${figure(history.firstKnownPriceEur)} EUR, cut ${cutTimes}. A seller who has cut before may be open to a further offer.`,
     });
   }
-  if (buy && history && history.startedBasis === "portal" && history.daysOnMarket >= 120) {
+  if (buy && history && longOnline(history)) {
     flags.push({
       severity: "info",
       title: "Long on the market",
@@ -541,6 +569,13 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     priceNote = "Leasehold — do not compare this price per square meter with freehold";
   }
 
+  const priceApplicable = buy && (pricePerLivingM2 != null || pricePerPlotM2 != null);
+  const bonus = priceApplicable && !listing.leasehold && history ? negotiationBonus(history) : null;
+  if (bonus) {
+    priceScore = clamp(priceScore + bonus.points);
+    priceNote += ` · ${bonus.reason}`;
+  }
+
   let costScore = 50;
   let costNote = "State is missing, so transfer tax is open";
   const costApplicable = Boolean(buy && price != null && extraEur != null && price > 0);
@@ -573,7 +608,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const dataScore = Math.round((dataChecks.filter(Boolean).length / dataChecks.length) * 100);
   const dataNote = `${dataChecks.filter(Boolean).length} of ${dataChecks.length} core fields are present`;
   const parts: Subscore[] = [
-    { key: "price", label: "Price", score: priceScore, weight: 0.35, note: priceNote, applicable: buy && (pricePerLivingM2 != null || pricePerPlotM2 != null) },
+    { key: "price", label: "Price", score: priceScore, weight: 0.35, note: priceNote, applicable: priceApplicable },
     { key: "energy", label: "Energy", score: energyScore, weight: 0.25, note: energyNote, applicable: energyApplicable },
     { key: "costs", label: "Purchase costs", score: costScore, weight: 0.15, note: costNote, applicable: costApplicable },
     { key: "budget", label: "Affordability", score: budgetScore, weight: 0.15, note: budgetNote, applicable: budgetApplicable },

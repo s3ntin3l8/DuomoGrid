@@ -1527,6 +1527,49 @@ describe("listings", () => {
   });
 });
 
+describe("listings price cut", () => {
+  afterEach(() => {
+    delete process.env.INGEST_TOKEN;
+  });
+
+  it("raises the price subscore beyond the effect of the lower price", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const save = async (externalId: string, priceEur: number) => {
+      const response = await app.inject({
+        method: "POST",
+        url: "/listings",
+        headers,
+        payload: {
+          source: "immowelt",
+          sourceUrl: `https://www.immowelt.de/expose/${externalId}`,
+          externalId,
+          title: "Cut",
+          priceEur,
+          livingAreaM2: 92,
+          city: "Darmstadt",
+          state: "HE",
+          propertyType: "apartment",
+          listingKind: "sale",
+        },
+      });
+      const body = response.json() as { analysis: { subscores: { key: string; score: number; note: string }[] } };
+      const price = body.analysis.subscores.find((part) => part.key === "price");
+      if (!price) throw new Error("no price subscore");
+      return price;
+    };
+
+    await save("cut1", 500000);
+    const cut = await save("cut1", 465000);
+    const fresh = await save("fresh1", 465000);
+    expect(cut.score).toBe(fresh.score + 5);
+    expect(cut.note).toContain("price cut by 7 percent");
+    expect(fresh.note).not.toContain("price cut");
+    await app.close();
+  });
+});
+
 describe("listings maximum offer", () => {
   afterEach(() => {
     delete process.env.INGEST_TOKEN;
