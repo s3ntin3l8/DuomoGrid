@@ -30,6 +30,12 @@ updates:
       # PR #17. Lift when typescript-eslint ships TS 7 support.
       - dependency-name: "typescript"
         versions: [">=6.1.0"]
+      # fastify@5 depends on @fastify/proxy-addr ^5, and src/app.ts compiles
+      # `trustedPeer` from the same package. A newer major installs a second copy,
+      # so the auth guard and Fastify's trustProxy could drift apart. Lift when
+      # fastify accepts ^6.
+      - dependency-name: "@fastify/proxy-addr"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "docker"
     directory: "/"
