@@ -74,12 +74,19 @@ export const HEATING_OIL_HEADER = " Gas oil de chauffage Heating gas oil Heizöl
 /** The bulletin as published: the header, the date and units, then one row per country. */
 export function makeBulletin(
   germany: Cell = 1592.9,
-  { date = 46363, unit = "1000 l", extra = {} }: { date?: Cell; unit?: string; extra?: Record<string, string> } = {},
+  {
+    date = 46363,
+    unit = "1000 l",
+    extra = {},
+    fillerRows = 0,
+  }: { date?: Cell; unit?: string; extra?: Record<string, string>; fillerRows?: number } = {},
 ): Uint8Array<ArrayBuffer> {
   return makeXlsx([
     ["in EUR", "Euro-super 95  (I)", "Gas oil automobile", HEATING_OIL_HEADER, "Fuel oil"],
     [date, "1000 l", "1000 l", unit, "t"],
     ["France", 1954.35, 1962.28, 1471.44, 600],
     ["Germany", 1925, 2080, germany, 760],
+    // Rows nothing reads, to grow the sheet. They repeat, so they deflate to very little.
+    ...Array.from({ length: fillerRows }, (): Cell[] => [1, 1, 1, 1, 1]),
   ], extra);
 }

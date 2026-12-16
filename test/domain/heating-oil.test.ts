@@ -77,6 +77,14 @@ describe("fetchHeatingOilPrice", () => {
     expect(await read(large)).toBeNull();
   });
 
+  it("refuses a sheet that inflates past 2 MB", async () => {
+    expect((await read(makeBulletin(1592.9, { fillerRows: 10 })))?.eurPerKwh).toBe(0.1593);
+    // The archive itself stays under the body limit, so only the inflate limit can refuse it.
+    const bomb = makeBulletin(1592.9, { fillerRows: 20_000 });
+    expect(bomb.byteLength).toBeLessThan(2 * 1024 * 1024);
+    expect(await read(bomb)).toBeNull();
+  });
+
   it("has no price when the network fails", async () => {
     const fetcher = vi.fn(async () => {
       throw new Error("no network");
