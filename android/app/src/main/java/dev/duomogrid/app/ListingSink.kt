@@ -70,6 +70,8 @@ class ServerSink(
 
     companion object {
         fun classify(status: Int, text: String): SaveResult = when {
+            // HttpURLConnection reports -1 when what came back is not HTTP, so nothing has answered yet.
+            status < 0 -> SaveResult.Retry("The server's answer could not be read.")
             status in 200..299 -> SaveResult.Saved(created = createdFlag(text))
             status == 408 || status == 429 || status >= 500 -> SaveResult.Retry("The server answered $status.")
             else -> SaveResult.Rejected(status, rejection(status, text))
