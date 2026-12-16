@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { buildApp } from "../../src/app.js";
 import { listings, observations } from "../../src/db/schema.js";
+import { descriptionDigest } from "../../src/services/description-extraction.js";
 
 describe("listings", () => {
   afterEach(() => {
@@ -1708,6 +1709,95 @@ describe("listings rent comparison", () => {
     // A rental has no comparison.
     const rentals = (await app.inject({ method: "GET", url: "/listings", headers })).json() as { listing: { offer: string }; rentComparison: unknown }[];
     expect(rentals.filter((row) => row.listing.offer === "rent").every((row) => row.rentComparison === null)).toBe(true);
+    await app.close();
+  });
+});
+
+describe("listings flags from the description", () => {
+  afterEach(() => {
+    delete process.env.INGEST_TOKEN;
+  });
+
+  type Body = {
+    id: string;
+    listing: { leasehold: boolean };
+    analysis: { score: number; subscores: { key: string; score: number }[]; flags: { title: string; detail: string }[] };
+  };
+
+  async function setup() {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const save = async (externalId: string, extra: object): Promise<Body> =>
+      (
+        await app.inject({
+          method: "POST",
+          url: "/listings",
+          headers,
+          payload: {
+            source: "immowelt",
+            sourceUrl: `https://www.immowelt.de/expose/${externalId}`,
+            externalId,
+            title: "Flags",
+            priceEur: 250000,
+            livingAreaM2: 92,
+            city: "Darmstadt",
+            state: "HE",
+            propertyType: "apartment",
+            listingKind: "sale",
+            leasehold: false,
+            ...extra,
+          },
+        })
+      ).json();
+    const get = async (id: string): Promise<Body> => (await app.inject({ method: "GET", url: `/listings/${id}`, headers })).json();
+    const list = async (): Promise<Body[]> => (await app.inject({ method: "GET", url: "/listings", headers })).json();
+    return { app, save, get, list };
+  }
+
+  const price = (body: Body) => body.analysis.subscores.find((part) => part.key === "price")?.score;
+  const leaseholdFlag = (body: Body) => body.analysis.flags.find((flag) => flag.title === "Leasehold");
+
+  it("scores a described leasehold the same on both routes, quotes it and leaves the column alone", async () => {
+    const { app, save, get, list } = await setup();
+    const freehold = await save("flag-free", {});
+    const saved = await save("flag-lease", { description: { object: "Erbbaurecht bis 2090." } });
+    const detail = await get(saved.id);
+    const row = (await list()).find((item) => item.id === saved.id)!;
+    expect(price(freehold)).toBeGreaterThan(42);
+    expect(price(detail)).toBeLessThanOrEqual(42);
+    expect(row.analysis.score).toBe(detail.analysis.score);
+    expect(price(row)).toBe(price(detail));
+    expect(leaseholdFlag(detail)?.detail).toContain('"Erbbaurecht bis 2090." Check the land register.');
+    expect(leaseholdFlag(row)).toEqual(leaseholdFlag(detail));
+    expect(detail.analysis.flags.map((flag) => flag.title)).not.toContain("Leasehold mentioned in the text");
+    expect(app.db.select().from(listings).where(eq(listings.id, saved.id)).all()[0].leasehold).toBe(false);
+    await app.close();
+  });
+
+  it("never clears a stored flag", async () => {
+    const { app, save, get } = await setup();
+    const saved = await save("flag-stored", { leasehold: true, description: { object: "Kein Erbbaurecht." } });
+    const detail = await get(saved.id);
+    expect(detail.listing.leasehold).toBe(true);
+    expect(leaseholdFlag(detail)?.detail).not.toContain("description");
+    await app.close();
+  });
+
+  it("applies the text rule to a cached extraction that says nothing, and keeps an explicit no", async () => {
+    const { app, save, get } = await setup();
+    const saved = await save("flag-cached", { description: { object: "Erbbaurecht bis 2090." } });
+    const stored = app.db.select().from(listings).where(eq(listings.id, saved.id)).all()[0].descriptionJson!;
+    const cache = async (leasehold: boolean | null) => {
+      app.db
+        .update(listings)
+        .set({ llmExtractionJson: JSON.stringify({ descriptionHash: descriptionDigest(stored), items: [], extractedFacts: { leasehold } }) })
+        .where(eq(listings.id, saved.id))
+        .run();
+      return get(saved.id);
+    };
+    expect(leaseholdFlag(await cache(null))?.detail).toContain("Read from the description. Check the land register.");
+    expect(leaseholdFlag(await cache(false))).toBeUndefined();
     await app.close();
   });
 });

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   describeFindings,
+  flagFromText,
   mergeExtractedFacts,
   sanitizeExtractedFacts,
 } from "../../src/domain/describe.js";
 import type { ListingInput } from "../../src/domain/types.js";
+import { FLAG_SENTENCES } from "../fixtures/flag-sentences.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../../src/services/description-extraction.js";
 
 const text = (object: string | null, other: string | null = null) => ({ object, furnishing: null, location: null, other });
@@ -335,5 +337,32 @@ describe("describeFindings", () => {
     expect(clean.heatingReplacedYear).toBe(2019);
     expect(clean.condoFeeEur).toBeNull();
     expect(clean.energySource).toBe("Wärmepumpe");
+  });
+});
+
+describe("flagFromText", () => {
+  it.each(FLAG_SENTENCES)("%s: %j is %s", (flag, sentence, expected) => {
+    expect(flagFromText(sentence, flag)).toBe(expected);
+  });
+
+  it("raises the three facts and their findings from the building texts, not from the location", () => {
+    const found = describeFindings(text("Erbbaurecht bis 2090. Die Wohnung ist vermietet.", "Das Gebäude ist denkmalgeschützt."), 2026);
+    expect(found.extractedFacts).toEqual({ leasehold: true, monument: true, tenantOccupied: true });
+    const nearby = describeFindings({ object: null, furnishing: null, location: "Nebenan steht die denkmalgeschützte Kirche.", other: null }, 2026);
+    expect(nearby.extractedFacts).toBeUndefined();
+    expect(nearby.items).toEqual([]);
+  });
+
+  it("lets an explicit answer from the model win, and uses the text where the model says nothing", async () => {
+    const settings = { provider: "openai" as const, baseUrl: "http://127.0.0.1:11434/v1", apiKey: "", model: "m", autoExtractOnSave: true };
+    const content = JSON.stringify({ items: [], facts: { leasehold: false, monument: null, tenantOccupied: true } });
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content } }] }),
+    } as Response);
+    const found = await extractDescriptionWithLlm(settings, text("Erbbaurecht bis 2090. Das Gebäude ist denkmalgeschützt."), [], null, 2026);
+    expect(found.extractedFacts).toMatchObject({ leasehold: false, monument: true, tenantOccupied: true });
+    expect(found.items.map((item) => item.key)).toEqual(["monument"]);
+    spy.mockRestore();
   });
 });

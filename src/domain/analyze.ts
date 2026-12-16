@@ -263,6 +263,8 @@ export type AnalysisContext = {
   heatingReplacedYear?: number | null;
   /** `energySource` was filled from the description, so the energy note says so. */
   energySourceFromDescription?: boolean;
+  /** `leasehold` was filled from the description, so its flag quotes the sentence. */
+  leaseholdFromDescription?: boolean;
   history?: Pick<PriceHistory, "firstKnownPriceEur" | "totalChangeEur" | "totalChangePct" | "reductions" | "daysOnMarket" | "startedBasis"> | null;
   /** For tests. Defaults to the current year. */
   nowYear?: number;
@@ -399,15 +401,17 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const monthlyAfterRentEur = monthlyRentEur != null && monthlyDebt != null && monthlyRunning != null ? monthlyRentEur - monthlyDebt - monthlyRunning : null;
 
   const flags: Flag[] = [];
+  const findings = market.findings ?? [];
   if (!buy) {
     flags.push({ severity: "info", title: "Rental listing", detail: "Purchase costs and financing do not apply. Cold rent, area, and energy are what this row is for." });
   }
   if (listing.leasehold) {
-    flags.push({
-      severity: "bad",
-      title: "Leasehold",
-      detail: listing.groundRentEur ? `Not freehold. Ground rent is about ${listing.groundRentEur} EUR per month, on top of the loan.` : "Not freehold. The price per square meter is not comparable with freehold homes.",
-    });
+    let detail = listing.groundRentEur ? `Not freehold. Ground rent is about ${listing.groundRentEur} EUR per month, on top of the loan.` : "Not freehold. The price per square meter is not comparable with freehold homes.";
+    if (market.leaseholdFromDescription) {
+      const quoted = findings.find((finding) => finding.key === "leasehold");
+      detail += quoted ? ` Read from the description: "${quoted.snippet}" Check the land register.` : " Read from the description. Check the land register.";
+    }
+    flags.push({ severity: "bad", title: "Leasehold", detail });
   }
   if (listing.monument) {
     flags.push({ severity: "warn", title: "Listed building", detail: "Tax depreciation can help. Facade, windows, and floor plan are often restricted and more expensive to change." });
@@ -517,7 +521,6 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       });
     }
   }
-  const findings = market.findings ?? [];
   const levy = findings.find((finding) => finding.key === "special_levy");
   if (buy && levy) {
     flags.push({ severity: "warn", title: "Special levy mentioned", detail: `The description mentions a special levy: "${levy.snippet}" Ask the management for the minutes and the reserve.` });
