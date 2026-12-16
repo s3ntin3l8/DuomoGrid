@@ -469,4 +469,45 @@ describe("routes/mcp", () => {
 
     await app.close();
   });
+
+  it("reports the monthly result after rent in simulate_analysis", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const saved = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        source: "immobilienscout24",
+        sourceUrl: "https://www.immobilienscout24.de/expose/301",
+        externalId: "301",
+        title: "Mehrfamilienhaus",
+        offer: "buy",
+        priceEur: 350000,
+        livingAreaM2: 140,
+        city: "Darmstadt",
+        postalCode: "64283",
+        state: "HE",
+        propertyType: "multi",
+        coldRentEur: 4000,
+      },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/mcp",
+      headers,
+      payload: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "simulate_analysis", arguments: { id: saved.json().id, coldRentEur: 5000 } },
+      },
+    });
+    const data = JSON.parse(res.json().result.content[0].text as string);
+    expect(data.baseline.monthlyAfterRentEur).toEqual(expect.any(Number));
+    // Only the rent differs, so the result moves by exactly as much.
+    expect(data.simulated.monthlyAfterRentEur).toBe(data.baseline.monthlyAfterRentEur + 1000);
+    await app.close();
+  });
 });

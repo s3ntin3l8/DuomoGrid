@@ -648,6 +648,13 @@ describe("monthly result of a multi-family house after rent", () => {
   // The total, score and flags below are what `analyze` returned before the rent result existed.
   const unchanged = (result: ReturnType<typeof run>) => [result.monthlyTotal, result.score, titles(result)];
 
+  const EXPECTED = {
+    apartment: [null, 80, ["Condo fee missing", "Commission assumed", "Below the city guide price"]],
+    house: [1810, 63, ["Commission assumed"]],
+    plot: [null, 64, ["Commission assumed"]],
+    rental: [null, null, ["Rental listing"]],
+  };
+
   it("takes the loan and every cost but heating from the cold rent", () => {
     const result = run({ coldRentEur: 4000 });
     expect([result.monthlyDebt, result.monthlyHeating, result.monthlyCondoFee, result.monthlyMaintenance, result.monthlyPropertyTax, result.monthlyInsurance]).toEqual([1457, 123, 0, 163, 38, 29]);
@@ -698,10 +705,9 @@ describe("monthly result of a multi-family house after rent", () => {
     ["house", { propertyType: "house" }],
     ["plot", { propertyType: "land" }],
     ["rental", { offer: "rent", priceEur: 1800 }],
-  ] as const)("has neither figure for this case: %s", (_name, partial) => {
-    const withRent = run({ ...partial, coldRentEur: 4000 });
-    const without = run(partial);
-    expect([withRent.monthlyRentEur, withRent.monthlyAfterRentEur]).toEqual([null, null]);
-    expect(unchanged(withRent)).toEqual(unchanged(without));
+  ] as const)("has neither figure for this case: %s", (name, partial) => {
+    const result = run({ ...partial, coldRentEur: 4000 });
+    expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([null, null]);
+    expect(unchanged(result)).toEqual(EXPECTED[name]);
   });
 });
