@@ -435,7 +435,7 @@ describe("analyze with the added exposé data", () => {
     expect(oil).not.toContain("Fossil heating may need replacing");
   });
 
-  it("raises flags from the history, the portal estimate and the text without moving any score", () => {
+  it("raises flags from the history, the portal estimate and the text, and only the history moves the price subscore", () => {
     const plain = analyze(home, assumptions);
     const history = { firstKnownPriceEur: 500000, totalChangeEur: -35000, totalChangePct: -7, reductions: 2, daysOnMarket: 150, startedBasis: "portal" as const };
     const findings = [
@@ -443,8 +443,9 @@ describe("analyze with the added exposé data", () => {
       { key: "leasehold" as const, label: "Leasehold mentioned", snippet: "Erbbaurecht bis 2090." },
     ];
     const flagged = analyze(listing({ ...home, portalMarketEurPerM2: 5500 }), assumptions, { history, findings });
-    expect(flagged.score).toBe(plain.score);
-    expect(flagged.subscores).toEqual(plain.subscores);
+    const price = (result: ReturnType<typeof analyze>) => result.subscores.find((part) => part.key === "price")?.score ?? 0;
+    expect(price(flagged)).toBe(price(plain) + 5);
+    expect(flagged.subscores.filter((part) => part.key !== "price")).toEqual(plain.subscores.filter((part) => part.key !== "price"));
     expect(titles(flagged)).toEqual(expect.arrayContaining(["Price has been reduced", "Long on the market", "Below the portal's own estimate", "Special levy mentioned", "Leasehold mentioned in the text"]));
     expect(flagged.flags.find((flag) => flag.title === "Price has been reduced")?.severity).toBe("good");
     expect(flagged.flags.find((flag) => flag.title === "Price has been reduced")?.detail).toContain("35.000 EUR");
@@ -467,6 +468,67 @@ describe("analyze with the added exposé data", () => {
     });
     expect(rent.score).toBeNull();
     expect(titles(rent).filter((title) => ["Price has been reduced", "Long on the market", "Special levy mentioned"].includes(title))).toEqual([]);
+  });
+});
+
+describe("price bonus for a cut or a long time on the market", () => {
+  const home = listing({ title: "Flat", offer: "buy", priceEur: 465000, livingAreaM2: 92, city: "Darmstadt", state: "HE", energyClass: "C" });
+  type Change = { pct?: number; reductions?: number; days?: number; basis?: "portal" | "saved" };
+  const history = ({ pct = 0, reductions = pct < 0 ? 1 : 0, days = 10, basis = "portal" }: Change) => ({
+    firstKnownPriceEur: 500000,
+    totalChangeEur: pct * 5000,
+    totalChangePct: pct,
+    reductions,
+    daysOnMarket: days,
+    startedBasis: basis,
+  });
+  const price = (result: ReturnType<typeof analyze>) => {
+    const part = result.subscores.find((item) => item.key === "price");
+    if (!part) throw new Error("no price subscore");
+    return part;
+  };
+  const plain = price(analyze(home, assumptions));
+
+  it.each([
+    ["a cut of 6 percent", { pct: -6 }, 5, "price cut by 6 percent"],
+    ["a cut of exactly 5 percent", { pct: -5 }, 5, "price cut by 5 percent"],
+    ["a cut of 6.5 percent", { pct: -6.5 }, 5, "price cut by 6.5 percent"],
+    ["a cut of 2 percent", { pct: -2 }, 3, "price cut by 2 percent"],
+    ["a cut of exactly 1 percent", { pct: -1 }, 3, "price cut by 1 percent"],
+    ["140 days on the portal", { days: 140 }, 3, "online for 140 days"],
+    ["120 days on the portal", { days: 120 }, 3, "online for 120 days"],
+    ["a large cut and 140 days", { pct: -6, days: 140 }, 5, "price cut by 6 percent"],
+    ["a small cut and 140 days", { pct: -2, days: 140 }, 3, "price cut by 2 percent"],
+  ])("adds one bonus for %s and names it", (_name, change, points, reason) => {
+    const result = price(analyze(home, assumptions, { history: history(change) }));
+    expect(result.score).toBe(plain.score + points);
+    expect(result.note).toBe(`${plain.note} · ${reason}`);
+  });
+
+  it.each([
+    ["a cut of 0.5 percent", { pct: -0.5 }],
+    ["119 days on the portal", { days: 119 }],
+    ["140 days since the first save", { days: 140, basis: "saved" as const }],
+    ["a net increase after a cut", { pct: 4, reductions: 1 }],
+  ])("adds nothing for %s", (_name, change) => {
+    expect(price(analyze(home, assumptions, { history: history(change) }))).toEqual(plain);
+  });
+
+  it("stops at 100", () => {
+    // 4900 EUR/m2 against a target of 6400 is a subscore of 98.
+    const cheap = listing({ ...home, priceEur: 490000, livingAreaM2: 100 });
+    const targeted = { ...assumptions, targetEurPerM2: 6400 };
+    expect(price(analyze(cheap, targeted)).score).toBe(98);
+    expect(price(analyze(cheap, targeted, { history: history({ pct: -6 }) })).score).toBe(100);
+  });
+
+  it("leaves a leasehold alone, and a rental without a score", () => {
+    const leased = listing({ ...home, leasehold: true });
+    const context = { history: history({ pct: -6, days: 140 }) };
+    expect(analyze(leased, assumptions, context).subscores).toEqual(analyze(leased, assumptions).subscores);
+    const rent = listing({ ...home, offer: "rent", priceEur: 1450, coldRentEur: 1450 });
+    expect(analyze(rent, assumptions, context).score).toBeNull();
+    expect(price(analyze(rent, assumptions, context))).toEqual(price(analyze(rent, assumptions)));
   });
 });
 
