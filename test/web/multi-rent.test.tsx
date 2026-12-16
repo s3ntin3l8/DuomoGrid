@@ -22,7 +22,7 @@ function row(propertyType: ListingInput["propertyType"], coldRentEur: number | n
     ...partial,
   } as unknown as ListingInput;
   return {
-    id: "l1", status: "open", notes: "", coverUrl: null, listing,
+    id: "l1", status: "open", notes: "", coverUrl: null, coverCopyPath: null, listing,
     analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, observations: [],
