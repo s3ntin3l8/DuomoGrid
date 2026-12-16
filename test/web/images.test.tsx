@@ -93,6 +93,12 @@ describe("a stored image", () => {
     expect(img()?.getAttribute("src")).toBe(PORTAL);
   });
 
+  it("falls back to the portal when the copy path is not a valid address", async () => {
+    await render(picture("http://["), "secret");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(img()?.getAttribute("src")).toBe(PORTAL);
+  });
+
   it("never uses the portal address while a working copy loads or shows", async () => {
     let answer: (response: Response) => void = () => {};
     fetchMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)));

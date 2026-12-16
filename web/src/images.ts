@@ -15,9 +15,9 @@ type Copy = { users: number; objectUrl: string | null; controller: AbortControll
 const copies = new Map<string, Copy>();
 
 async function fetchCopy(path: string, token: string, signal: AbortSignal): Promise<Blob | null> {
-  // The token goes to the desk's own origin and nowhere else.
-  if (new URL(path, window.location.origin).origin !== window.location.origin) return null;
   try {
+    // The token goes to the desk's own origin and nowhere else. Inside the try: a bad path throws.
+    if (new URL(path, window.location.origin).origin !== window.location.origin) return null;
     const response = await fetch(path, { headers: authHeaders(token), signal, redirect: "error" });
     return response.ok ? await response.blob() : null;
   } catch {
