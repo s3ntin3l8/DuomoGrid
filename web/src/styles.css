@@ -265,13 +265,19 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .findings li { display: grid; gap: 2px; }
 
 .item .thumb { grid-column: 1 / -1; width: 100%; height: 84px; object-fit: cover; margin-bottom: 4px; background: var(--line); }
+.image-box { display: block; background: var(--line); }
+.shot .image-box, .lightbox .image-box { display: grid; place-items: center; padding: 6px; text-align: center; font-size: 13px; color: var(--muted); }
+.strip .shot .image-box { width: 160px; height: 120px; }
+.plans .shot .image-box { width: 100%; height: 160px; background: #fff; }
+.lightbox .image-box { width: min(600px, 80vw); height: 50vh; background: #fff; }
+.map-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .strip { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 4px; padding-bottom: 4px; }
 .shot { padding: 0; border: 1px solid var(--line); background: var(--line); cursor: zoom-in; flex: 0 0 auto; display: block; }
 .strip .shot img { height: 120px; width: auto; display: block; }
 .plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .plans .shot { width: 100%; text-align: left; }
 .plans .shot img { width: 100%; height: 160px; object-fit: contain; display: block; background: #fff; }
-.plans .shot span { display: block; padding: 4px 6px; font-size: 13px; color: var(--muted); }
+.plans .shot span:not(.image-box) { display: block; padding: 4px 6px; font-size: 13px; color: var(--muted); }
 .lightbox { position: fixed; inset: 0; background: rgba(20, 16, 12, 0.82); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .lightbox figure { margin: 0; max-width: min(1100px, 100%); display: grid; gap: 8px; justify-items: center; }
 .lightbox img { max-width: 100%; max-height: 74vh; background: #fff; }

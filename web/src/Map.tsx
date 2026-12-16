@@ -1,10 +1,12 @@
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { DeskListing } from "./api";
 import { eur, num, perM2Text } from "./format";
+import { imageNode } from "./images";
 import { clustersOf, pinLook, splitByPoint, spreadOffsets } from "./mapModel";
+import { DeskToken } from "./StoredImage";
 import { UnplacedList } from "./UnplacedList";
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -59,8 +61,13 @@ function tooltipNode(row: DeskListing): HTMLElement {
 /**
  * The overlay on a click: the most important facts about the house, and a link to the
  * detail view. It stays on the map, so the other pins are still there to compare against.
+ * The photo loads only once the caller shows it, and the caller releases it when the card closes.
  */
-function overlayNode(row: DeskListing, onOpen: (id: string) => void, onClose: () => void): HTMLElement {
+function overlayNode(
+  row: DeskListing,
+  onOpen: (id: string) => void,
+  onClose: () => void,
+): { node: HTMLElement; photo: ReturnType<typeof imageNode> | null } {
   const { listing, analysis } = row;
   const buy = listing.offer === "buy";
   const node = document.createElement("div");
@@ -87,16 +94,8 @@ function overlayNode(row: DeskListing, onOpen: (id: string) => void, onClose: ()
 
   const body = document.createElement("div");
   body.className = "map-card-body";
-  if (row.coverUrl) {
-    // Hotlinked from the portal CDN, like every other thumbnail in the desk.
-    const photo = document.createElement("img");
-    photo.className = "map-card-photo";
-    photo.src = row.coverUrl;
-    photo.alt = "";
-    photo.loading = "lazy";
-    photo.referrerPolicy = "no-referrer";
-    body.append(photo);
-  }
+  const photo = row.coverUrl ? imageNode({ copyPath: row.coverCopyPath, url: row.coverUrl }, "map-card-photo") : null;
+  if (photo) body.append(photo.node);
   const facts = document.createElement("div");
   facts.className = "map-card-facts";
   facts.append(text(eur(listing.priceEur), "map-card-price"));
@@ -145,7 +144,7 @@ function overlayNode(row: DeskListing, onOpen: (id: string) => void, onClose: ()
     onClose();
   });
 
-  return node;
+  return { node, photo };
 }
 
 /** The point a listing is stored at, for a pin that is moved back after a failed save. */
@@ -169,6 +168,10 @@ export function ListingMap({
   const markers = useRef(new Map<string, maplibregl.Marker>());
   const tooltips = useRef(new Map<string, maplibregl.Popup>());
   const signatures = useRef(new Map<string, string>());
+  /** Each pin's card, so its photo can be released. */
+  const cards = useRef(new Map<string, ReturnType<typeof overlayNode>>());
+  const tokenRef = useRef("");
+  tokenRef.current = useContext(DeskToken);
   /** The listing's own point, which a spread pin does not change. */
   const truth = useRef(new Map<string, [number, number]>());
   const fitted = useRef("");
@@ -236,6 +239,8 @@ export function ListingMap({
       tooltips.current.forEach((tooltip) => tooltip.remove());
       tooltips.current.clear();
       signatures.current.clear();
+      cards.current.forEach((card) => card.photo?.release());
+      cards.current.clear();
       map.remove();
       mapRef.current = null;
     };
@@ -251,6 +256,8 @@ export function ListingMap({
         if (!ids.has(id)) {
           tooltips.current.get(id)?.remove();
           tooltips.current.delete(id);
+          cards.current.get(id)?.photo?.release();
+          cards.current.delete(id);
           marker.remove();
           markers.current.delete(id);
           signatures.current.delete(id);
@@ -270,6 +277,8 @@ export function ListingMap({
         if (marker && signatures.current.get(row.id) !== signature) {
           tooltips.current.get(row.id)?.remove();
           tooltips.current.delete(row.id);
+          cards.current.get(row.id)?.photo?.release();
+          cards.current.delete(row.id);
           marker.remove();
           markers.current.delete(row.id);
           marker = undefined;
@@ -281,19 +290,20 @@ export function ListingMap({
           // The overlay and the tooltip read the row as it is now, not as it was when
           // the pin was made, so a changed price shows right away.
           const currentRow = () => rowsRef.current.find((item) => item.id === id) ?? row;
+          const card = overlayNode(
+            currentRow(),
+            (openId) => onOpenRef.current(openId),
+            () => marker?.getPopup()?.remove(),
+          );
+          cards.current.set(id, card);
+          // The overlay opens beside the pin, so the pin and the other pins stay
+          // visible while it is open.
+          const overlay = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: 18, anchor: "left", maxWidth: "300px" }).setDOMContent(card.node);
+          overlay.on("open", () => cards.current.get(id)?.photo?.show(tokenRef.current));
+          overlay.on("close", () => cards.current.get(id)?.photo?.release());
           marker = new maplibregl.Marker({ draggable: true, element: markerElement(row), anchor: "bottom" })
             .setLngLat(next)
-            .setPopup(
-              // The overlay opens beside the pin, so the pin and the other pins stay
-              // visible while it is open.
-              new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: 18, anchor: "left", maxWidth: "300px" }).setDOMContent(
-                overlayNode(
-                  currentRow(),
-                  (openId) => onOpenRef.current(openId),
-                  () => marker?.getPopup()?.remove(),
-                ),
-              ),
-            )
+            .setPopup(overlay)
             .addTo(map);
           const element = marker.getElement();
           const hideTooltip = () => {
@@ -419,13 +429,16 @@ export function ListingMap({
           // The overlay shows the listing as it is now, so a changed price shows right away.
           const popup = marker.getPopup();
           if (popup?.isOpen()) {
-            popup.setDOMContent(
-              overlayNode(
-                row,
-                (openId) => onOpenRef.current(openId),
-                () => marker?.getPopup()?.remove(),
-              ),
+            const card = overlayNode(
+              row,
+              (openId) => onOpenRef.current(openId),
+              () => marker?.getPopup()?.remove(),
             );
+            popup.setDOMContent(card.node);
+            // The new photo takes its hold before the old one lets go, so a copy on screen is not fetched again.
+            card.photo?.show(tokenRef.current);
+            cards.current.get(row.id)?.photo?.release();
+            cards.current.set(row.id, card);
           }
         }
       }

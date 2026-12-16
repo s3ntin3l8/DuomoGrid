@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import type { DeskListing } from "./api";
+import { StoredImage } from "./StoredImage";
 
 type Image = DeskListing["listing"]["images"][number];
 type Open = { list: Image[]; index: number } | null;
 
-/** referrerPolicy keeps the desk's address out of the request, so a CDN has no reason to refuse a hotlink. */
-function Picture({ image, className }: { image: Image; className?: string }) {
-  return <img className={className} src={image.url} alt={image.caption ?? ""} loading="lazy" referrerPolicy="no-referrer" />;
+const GONE = "Image no longer available";
+const PORTAL_NOTE = "Images load from the portal and disappear when the listing is taken down.";
+
+function Picture({ image }: { image: Image }) {
+  return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={GONE} />;
+}
+
+function fromPortal(images: Image[]): boolean {
+  return images.some((image) => !image.copyPath);
 }
 
 function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose: () => void; onStep: (by: number) => void }) {
@@ -24,7 +31,7 @@ function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose:
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={image.caption ?? "Image"} onClick={onClose}>
       <figure onClick={(event) => event.stopPropagation()}>
-        <img src={image.url} alt={image.caption ?? ""} referrerPolicy="no-referrer" />
+        <Picture image={image} />
         <figcaption>
           {image.caption ? `${image.caption} · ` : ""}
           {open.index + 1} of {open.list.length}
@@ -70,7 +77,7 @@ export function Gallery({ row, part }: { row: DeskListing; part: "photos" | "flo
     return (
       <>
         {strip}
-        <p className="meta">Images load from the portal and disappear when the listing is taken down.</p>
+        {fromPortal(list) ? <p className="meta">{PORTAL_NOTE}</p> : null}
         {lightbox}
       </>
     );
@@ -79,10 +86,8 @@ export function Gallery({ row, part }: { row: DeskListing; part: "photos" | "flo
     <section className="block">
       <h3>Floor plans</h3>
       {strip}
-      {/* The photo strip carries this note. Without photos the plans must say it themselves. */}
-      {all.some((image) => image.kind === "photo") ? null : (
-        <p className="meta">Images load from the portal and disappear when the listing is taken down.</p>
-      )}
+      {/* The photo strip carries this note. When it does not, the plans must say it themselves. */}
+      {fromPortal(list) && !fromPortal(all.filter((image) => image.kind === "photo")) ? <p className="meta">{PORTAL_NOTE}</p> : null}
       {lightbox}
     </section>
   );
