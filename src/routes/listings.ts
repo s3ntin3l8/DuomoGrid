@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
 import {
   isAiConfigured,
@@ -32,13 +32,15 @@ import { fetchBodenrichtwert, type Bodenrichtwert } from "../domain/bodenrichtwe
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { listings, observations, settings } from "../db/schema.js";
+import { listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 
 export type ListingRow = typeof listings.$inferSelect;
 type DbInstance = ReturnType<typeof getDb>;
+/** Listing id to image URL to the id of its copy. */
+type CopyMap = Map<string, Map<string, string>>;
 
 function jsonOr<T>(text: string | null, fallback: T): T {
   if (!text) return fallback;
@@ -347,6 +349,17 @@ export function createListingPresenter(db: DbInstance) {
     return map;
   }
 
+  /** Every image copy, read once per response. */
+  function copies(): CopyMap {
+    const map: CopyMap = new Map();
+    for (const row of db.select().from(listingImages).all()) {
+      const byUrl = map.get(row.listingId) ?? new Map<string, string>();
+      byUrl.set(row.url, row.id);
+      map.set(row.listingId, byUrl);
+    }
+    return map;
+  }
+
   /**
    * `full` adds the long description, the detail pairs and the findings read from the description.
    * The list leaves them out, but analysis sees the same input either way, so a score never depends on which route asked.
@@ -356,6 +369,7 @@ export function createListingPresenter(db: DbInstance) {
     priceMap: Map<string, number | null>,
     past: Map<string, { seenAt: string; priceEur: number | null }[]>,
     model: Assumptions,
+    copied: CopyMap,
     full = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
@@ -392,6 +406,11 @@ export function createListingPresenter(db: DbInstance) {
       history: priceHistory,
     };
     const analysis = analyze(analysed, model, market);
+    const copyPath = (url: string | undefined) => {
+      const imageId = url == null ? undefined : copied.get(row.id)?.get(url);
+      return imageId ? `/listings/${row.id}/images/${imageId}` : null;
+    };
+    const coverUrl = input.images.find((image) => image.kind === "photo")?.url;
     const everyone = db
       .select()
       .from(listings)
@@ -403,9 +422,12 @@ export function createListingPresenter(db: DbInstance) {
       status: row.status,
       notes: row.notes,
       updatedAt: row.updatedAt,
-      listing: full ? input : { ...input, description: null, details: [], images: [] },
+      listing: full
+        ? { ...input, images: input.images.map((image) => ({ ...image, copyPath: copyPath(image.url) })) }
+        : { ...input, description: null, details: [], images: [] },
       // The list shows a thumbnail, so the first photo travels with every row. The rest stays on the detail route.
-      coverUrl: input.images.find((image) => image.kind === "photo")?.url ?? null,
+      coverUrl: coverUrl ?? null,
+      coverCopyPath: copyPath(coverUrl),
       descriptionFindings: full ? findings : null,
       analysis,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
@@ -420,7 +442,7 @@ export function createListingPresenter(db: DbInstance) {
   }
 
   function context() {
-    return { priceMap: prices(), past: history(), model: assumptions() };
+    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies() };
   }
 
   return {
@@ -499,7 +521,7 @@ export async function listingsRoute(app: FastifyInstance) {
       .select()
       .from(listings)
       .all()
-      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model));
+      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies));
   });
 
   app.get<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
@@ -507,7 +529,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, true);
+    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
   });
 
   app.patch<{
@@ -598,16 +620,39 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, true);
+    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
   });
+
+  // A gallery asks for every picture at once, which would use up the default limit.
+  app.get<{ Params: { id: string; imageId: string } }>(
+    "/listings/:id/images/:imageId",
+    { config: { rateLimit: { max: 1000, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      // The path on disk comes from the row, never from the request.
+      const image = app.db
+        .select()
+        .from(listingImages)
+        .where(and(eq(listingImages.id, request.params.imageId), eq(listingImages.listingId, request.params.id)))
+        .all()[0];
+      const file = image ? await app.images.read(image.listingId, image.id) : null;
+      if (!image || !file) return reply.code(404).send({ error: "Image not found." });
+      return reply
+        .header("x-content-type-options", "nosniff")
+        .header("cache-control", "private, max-age=31536000, immutable")
+        .type(image.mime)
+        .send(file);
+    },
+  );
 
   app.delete<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
+      tx.delete(listingImages).where(eq(listingImages.listingId, row.id)).run();
       tx.delete(observations).where(eq(observations.listingId, row.id)).run();
       tx.delete(listings).where(eq(listings.id, row.id)).run();
     });
+    app.images.remove(row.id);
     return { deleted: true };
   });
 
@@ -654,8 +699,10 @@ export async function listingsRoute(app: FastifyInstance) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const fresh = context();
       reply.code(200);
-      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model) };
+      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies) };
     }
+    // Only another non-empty list retires copies. A save without images, or with all of them refused, removes nothing.
+    if (listing.images.length > 0) app.images.prune(id, listing.images.map((image) => image.url));
     const created = merged.kind === "insert";
     const stored = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
     const aiSettings = loadCurrentAiSettings(app.db, app.config, app.encryption);
@@ -688,6 +735,9 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const ctx = context();
     reply.code(created ? 201 : 200);
-    return { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model) };
+    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies) };
+    // Not awaited: the save answers before any image is downloaded.
+    app.images.sync(id);
+    return response;
   });
 }

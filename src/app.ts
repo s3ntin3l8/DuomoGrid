@@ -9,6 +9,7 @@ import { envPlugin, parseTrustProxy, proxyAddressList } from "./plugins/env.js";
 import { loggingPlugin } from "./plugins/logging.js";
 import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
+import { imagesPlugin } from "./plugins/images.js";
 import { rootRoute } from "./routes/root.js";
 import { healthRoute } from "./routes/health.js";
 import { usersRoute } from "./routes/users.js";
@@ -46,6 +47,7 @@ export async function buildApp() {
   await app.register(sensible);
   await app.register(securityPlugin);
   await app.register(dbPlugin);
+  await app.register(imagesPlugin);
 
   const assetsPath = path.resolve("web/dist/assets");
   if (fs.existsSync(assetsPath)) {

@@ -248,6 +248,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
       status: "open",
       notes: "",
       coverUrl: null,
+      coverCopyPath: null,
       listing: {
         source: "immobilienscout24",
         sourceUrl: "https://www.immobilienscout24.de/expose/1",

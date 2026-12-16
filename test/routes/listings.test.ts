@@ -1056,8 +1056,8 @@ describe("listings", () => {
 
     const detail = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
     expect(detail.json().listing.images).toEqual([
-      { url: plan.url, caption: "1. OG", kind: "floorplan" },
-      { url: photo.url, caption: "Titelbild", kind: "photo" },
+      { url: plan.url, caption: "1. OG", kind: "floorplan", copyPath: null },
+      { url: photo.url, caption: "Titelbild", kind: "photo", copyPath: null },
     ]);
 
     const observed = app.db.select().from(observations).where(eq(observations.listingId, id)).all()[0];
