@@ -35,6 +35,14 @@ export function Detail({
 }) {
   const { listing, analysis } = row;
   const buy = listing.offer === "buy";
+  const wholeBuilding = buy && listing.propertyType === "multi";
+  const totalLabel = wholeBuilding
+    ? analysis.monthlyTotal != null
+      ? "Whole building"
+      : "Whole building, known so far"
+    : analysis.monthlyTotal != null
+      ? "Total"
+      : "Known so far";
   const place = [listing.district, listing.city, listing.postalCode].filter(Boolean).join(", ");
   return (
     <article className="detail">
@@ -165,8 +173,21 @@ export function Detail({
                 {listing.condoFeeEur == null ? <Line label="Insurance" value={eur(analysis.monthlyInsurance)} /> : null}
               </>
             ) : null}
-            <Line label={analysis.monthlyTotal != null ? "Total" : "Known so far"} value={eur(analysis.monthlyTotal ?? analysis.monthlyPartial)} total />
+            <Line label={totalLabel} value={eur(analysis.monthlyTotal ?? analysis.monthlyPartial)} total />
+            {wholeBuilding && analysis.monthlyRentEur != null ? (
+              <>
+                <Line label="Cold rent" value={eur(analysis.monthlyRentEur)} />
+                <Line label="After rent, without heating" value={eur(analysis.monthlyAfterRentEur)} />
+              </>
+            ) : null}
           </dl>
+          {wholeBuilding ? (
+            <p className="note">
+              {analysis.monthlyRentEur != null
+                ? "Heating is left out because tenants pay it. Vacancy is not counted, and part of the property tax and insurance can usually be passed on."
+                : "The exposé states no rent, so this is the cost of the whole building, not your own share."}
+            </p>
+          ) : null}
           {analysis.grossYield != null ? <p className="note">Gross yield {num(analysis.grossYield, 1)}% on the cold rent you entered.</p> : null}
           <MaxOffer row={row} />
           <Cohort row={row} />

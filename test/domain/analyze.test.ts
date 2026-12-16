@@ -628,3 +628,80 @@ describe("what owning costs apart from the loan and the heating", () => {
     expect(analyze({ ...base, offer: "rent", priceEur: 1500 }, assumptions, context).monthlyRunning).toBeNull();
   });
 });
+
+describe("monthly result of a multi-family house after rent", () => {
+  const multi = listing({
+    title: "Multi-family house",
+    offer: "buy",
+    priceEur: 350000,
+    livingAreaM2: 140,
+    propertyType: "multi",
+    city: "Darmstadt",
+    postalCode: "64283",
+    state: "HE",
+    yearBuilt: 1990,
+    energyClass: "C",
+  });
+  const context = { nowYear: 2026 };
+  const run = (partial: Partial<ListingInput> = {}) => analyze({ ...multi, ...partial }, assumptions, context);
+  const titles = (result: ReturnType<typeof run>) => result.flags.map((flag) => flag.title);
+  // The total, score and flags below are what `analyze` returned before the rent result existed.
+  const unchanged = (result: ReturnType<typeof run>) => [result.monthlyTotal, result.score, titles(result)];
+
+  it("takes the loan and every cost but heating from the cold rent", () => {
+    const result = run({ coldRentEur: 4000 });
+    expect([result.monthlyDebt, result.monthlyHeating, result.monthlyCondoFee, result.monthlyMaintenance, result.monthlyPropertyTax, result.monthlyInsurance]).toEqual([1457, 123, 0, 163, 38, 29]);
+    expect(result.monthlyRentEur).toBe(4000);
+    expect(result.monthlyAfterRentEur).toBe(4000 - 1457 - 163 - 38 - 29);
+    expect(result.monthlyAfterRentEur).toBe(2313);
+    expect(unchanged(result)).toEqual([1810, 63, ["Commission assumed"]]);
+  });
+
+  it("is negative when the rents do not cover the costs, and rounds the rent", () => {
+    const result = run({ coldRentEur: 1200.4 });
+    expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([1200, -487]);
+    expect(unchanged(result)).toEqual([1810, 63, ["Commission assumed"]]);
+  });
+
+  it("counts a stated Hausgeld and ground rent", () => {
+    const result = run({ coldRentEur: 4000, condoFeeEur: 250, leasehold: true, groundRentEur: 100 });
+    expect(result.monthlyAfterRentEur).toBe(4000 - 1457 - 250 - 100 - 38);
+  });
+
+  it.each([null, 0])("has neither figure with a cold rent of %s", (coldRentEur) => {
+    const result = run({ coldRentEur });
+    expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([null, null]);
+    expect(unchanged(result)).toEqual([1810, 63, ["Commission assumed"]]);
+  });
+
+  it("has no result without a loan figure", () => {
+    const result = run({ coldRentEur: 4000, state: null, postalCode: null });
+    expect(result.monthlyDebt).toBeNull();
+    expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([4000, null]);
+    expect(unchanged(result)).toEqual([null, 61, ["Commission assumed"]]);
+  });
+
+  it("has no result when a running cost is unknown", () => {
+    expect(run({ coldRentEur: 4000, livingAreaM2: null }).monthlyAfterRentEur).toBeNull();
+    expect(run({ coldRentEur: 4000, leasehold: true, groundRentEur: null }).monthlyAfterRentEur).toBeNull();
+  });
+
+  it("still has a result when only the heating is unknown", () => {
+    const result = run({ coldRentEur: 4000, energyClass: null });
+    expect(result.monthlyHeating).toBeNull();
+    expect(result.monthlyAfterRentEur).toBe(2313);
+    expect(unchanged(result)).toEqual([null, 53, ["Energy certificate missing", "Commission assumed"]]);
+  });
+
+  it.each([
+    ["apartment", { propertyType: "apartment" }],
+    ["house", { propertyType: "house" }],
+    ["plot", { propertyType: "land" }],
+    ["rental", { offer: "rent", priceEur: 1800 }],
+  ] as const)("has neither figure for this case: %s", (_name, partial) => {
+    const withRent = run({ ...partial, coldRentEur: 4000 });
+    const without = run(partial);
+    expect([withRent.monthlyRentEur, withRent.monthlyAfterRentEur]).toEqual([null, null]);
+    expect(unchanged(withRent)).toEqual(unchanged(without));
+  });
+});
