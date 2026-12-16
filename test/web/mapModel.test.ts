@@ -120,9 +120,9 @@ describe("the points", () => {
   const at = (id: string, latitude: number | null, longitude: number | null) =>
     ({ id, listing: { latitude, longitude } }) as unknown as DeskListing;
 
-  it("puts a listing on the map only when it has both coordinates", () => {
-    const { placed, unplaced } = splitByPoint([at("a", 48.1, 11.5), at("b", null, null), at("c", 48.1, null), at("d", null, 11.5), at("e", 0, 0)]);
-    expect(placed.map((row) => row.id)).toEqual(["a", "e"]);
-    expect(unplaced.map((row) => row.id)).toEqual(["b", "c", "d"]);
+  it("puts a listing on the map only when it has a real point", () => {
+    const { placed, unplaced } = splitByPoint([at("a", 48.1, 11.5), at("b", null, null), at("c", 48.1, null), at("d", null, 11.5), at("e", 0, 0), at("f", 0, 11.5)]);
+    expect(placed.map((row) => row.id)).toEqual(["a", "f"]);
+    expect(unplaced.map((row) => row.id)).toEqual(["b", "c", "d", "e"]);
   });
 });
