@@ -92,6 +92,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   codes, city benchmarks), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
+  `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`.
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
@@ -139,7 +140,7 @@ The full list, with reasons, is in `.claude/skills/duomogrid/SKILL.md`. Read it 
 - Each route plugin that serves user data calls `installIngestGuard(app, prefix)` itself. The hook is encapsulated, and an empty token means 503.
 - `POST /assumptions/refresh` is covered by the existing `/assumptions` guard: the prefix match is `url.startsWith(prefix)`. It needs no new route plugin and no new vite proxy entry.
 - Each market-ish assumption carries a provenance (`user`, `market`, `builtin`). A refresh moves only a `market` value; a `user` or `builtin` value never moves.
-- The heating rates live in `assumptions.energyRates`, one per fuel with its own provenance: `electric`, `gas`, `district`, `oil`, `biomass`, and `unknown` for a home whose heating is not named. The eight fuels the analysis knows collapse into the first five, because a heat pump, an electric heater and night storage all burn electricity, and biogas is sold as gas. Only electricity and gas have a published price to accept.
+- The heating rates live in `assumptions.energyRates`, one per fuel with its own provenance: `electric`, `gas`, `district`, `oil`, `biomass`, and `unknown` for a home whose heating is not named. The eight fuels the analysis knows collapse into the first five, because a heat pump, an electric heater and night storage all burn electricity, and biogas is sold as gas. Only electricity, gas and heating oil have a published price to accept.
 - Rentals are never scored. For `offer: "rent"`, `priceEur` is the cold rent.
 - A listing's price is its newest `observations` row. `listings` has no price column.
 - Unknown amounts stay `null` in analysis. They are never coerced to `0`.

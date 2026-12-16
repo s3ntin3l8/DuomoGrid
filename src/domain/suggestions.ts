@@ -1,4 +1,5 @@
 import { fetchEnergyPrices, type EnergyPrices, type GenesisCredentials } from "./energy-prices.js";
+import { fetchHeatingOilPrice, KWH_PER_LITRE, type HeatingOilPrice } from "./heating-oil.js";
 import { fetchMarketRates, suggestInterestRate, type MarketRates, type RateSuggestion } from "./market-rates.js";
 import { ENERGY_RATES, type Assumptions, type EnergyRate, type EnergyRateProvenanceKey, type Provenance } from "./types.js";
 
@@ -26,6 +27,8 @@ export type MarketSnapshot = {
   rates: MarketRates | null;
   /** The energy prices, or null when there is no account or the feed failed. */
   energy: EnergyPrices | null;
+  /** The heating oil price, or null when the bulletin could not be read. */
+  oil: HeatingOilPrice | null;
   /** When the snapshot was taken, as an ISO timestamp. */
   fetchedAt: string;
   /** Why a part of the snapshot is missing, when it is. */
@@ -42,7 +45,7 @@ export type Suggestions = {
   notary: Suggestion | null;
   register: Suggestion | null;
   commission: Suggestion | null;
-  /** The heating rate for electricity, and the one for gas. The other fuels have no published price. */
+  /** The heating rates for electricity, gas and oil. The other fuels have no published price. */
   energy: Partial<Record<EnergyRate, Suggestion>>;
 };
 
@@ -98,21 +101,35 @@ export function suggestionsFor(snapshot: MarketSnapshot | null): Suggestions {
     notary: ruleSuggestion(NOTARY_SUGGESTION),
     register: ruleSuggestion(REGISTER_SUGGESTION),
     commission: ruleSuggestion(COMMISSION_SUGGESTION),
-    energy: energySuggestions(snapshot?.energy ?? null),
+    energy: energySuggestions(snapshot?.energy ?? null, snapshot?.oil ?? null),
   };
 }
 
 /**
  * The heating rates on offer.
  *
- * Only electricity and gas have a published household price, so only those two get a suggestion.
- * District heat, oil and biomass are sold locally at prices that vary far more than any average
- * would suggest, so the desk offers the owner's own figure for them and no market one.
+ * Electricity, gas and heating oil have a published household price, so only those three get a
+ * suggestion. District heat and biomass are the owner's own figures, and the desk offers no market
+ * one for them.
  */
-function energySuggestions(prices: EnergyPrices | null): Partial<Record<EnergyRate, Suggestion>> {
-  if (!prices) return {};
+function energySuggestions(
+  prices: EnergyPrices | null,
+  oil: HeatingOilPrice | null,
+): Partial<Record<EnergyRate, Suggestion>> {
   const suggestions: Partial<Record<EnergyRate, Suggestion>> = {};
-  if (prices.electricityEurPerKwh != null) {
+  if (oil) {
+    const litres = oil.eurPer1000Litres.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    suggestions.oil = {
+      value: oil.eurPerKwh,
+      asOf: oil.asOf,
+      source: oil.source,
+      lowPercent: null,
+      highPercent: null,
+      preliminary: false,
+      detail: `Heating oil cost ${litres} EUR per 1,000 litres in Germany on ${oil.asOf}, including taxes. At ${KWH_PER_LITRE} kWh per litre that is ${(oil.eurPerKwh * 100).toFixed(2)} cents per kWh.`,
+    };
+  }
+  if (prices?.electricityEurPerKwh != null) {
     suggestions.electric = {
       value: prices.electricityEurPerKwh,
       asOf: prices.electricityAsOf,
@@ -123,7 +140,7 @@ function energySuggestions(prices: EnergyPrices | null): Partial<Record<EnergyRa
       detail: `Households paid an average of ${(prices.electricityEurPerKwh * 100).toFixed(2)} cents per kWh for electricity in ${prices.electricityAsOf}, including taxes and levies. A heat pump, an electric heater and night storage all burn electricity at this rate.`,
     };
   }
-  if (prices.gasEurPerKwh != null) {
+  if (prices?.gasEurPerKwh != null) {
     suggestions.gas = {
       value: prices.gasEurPerKwh,
       asOf: prices.gasAsOf,
@@ -232,26 +249,27 @@ export function refreshAssumptions(assumptions: Assumptions, suggestions: Sugges
 }
 
 /**
- * Read the market data. The rates need no account. The energy prices need a GENESIS account, and
- * without one only the energy part is missing.
+ * Read the market data. The rates and the oil price need no account. The household energy prices
+ * need a GENESIS account, and without one only that part is missing.
  */
 export async function readMarketSnapshot(
   credentials: GenesisCredentials | null,
   fetcher: typeof fetch = fetch,
   now: Date = new Date(),
 ): Promise<MarketSnapshot> {
-  const [rates, energy] = await Promise.all([
+  const [rates, energy, oil] = await Promise.all([
     fetchMarketRates(fetcher, now).catch(() => null),
     fetchEnergyPrices(credentials, fetcher, now).catch(() => null),
+    fetchHeatingOilPrice(fetcher, now),
   ]);
-  const note = !rates && !energy
+  const note = !rates && !energy && !oil
     ? "The market data could not be read. The last known values are still in use."
     : rates && !energy
       ? credentials
         ? "The energy prices could not be read. The rates are current."
-        : "No GENESIS account is configured, so there are no energy prices. Set DESTATIS_API_TOKEN to add them."
+        : "No GENESIS account is configured, so there are no electricity and gas prices. Set DESTATIS_API_TOKEN to add them."
       : null;
-  return { rates, energy, fetchedAt: now.toISOString(), note };
+  return { rates, energy, oil, fetchedAt: now.toISOString(), note };
 }
 
-export type { EnergyPrices, MarketRates, RateSuggestion };
+export type { EnergyPrices, HeatingOilPrice, MarketRates, RateSuggestion };

@@ -28,7 +28,7 @@ const ENERGY_FIELDS: { field: EnergyRate; label: string; detail: string }[] = [
   { field: "electric", label: "Electricity", detail: "A heat pump, an electric heater and night storage all burn electricity." },
   { field: "gas", label: "Gas", detail: "Biogas is sold at the gas rate." },
   { field: "district", label: "District heat", detail: "There is no national average. Local tariffs vary by more than double, so use your own." },
-  { field: "oil", label: "Heating oil", detail: "Sold by the dealer. There is no published household price." },
+  { field: "oil", label: "Heating oil", detail: "Sold by the dealer. The offered figure is a weekly average for Germany." },
   { field: "biomass", label: "Wood and pellets", detail: "Sold by the dealer. There is no published household price." },
   { field: "unknown", label: "Fuel not named", detail: "The price of the heat itself, for a home whose heating the exposé does not name." },
 ];
@@ -250,9 +250,9 @@ export function AssumptionsForm({
       <section className="block">
         <h3>Heating</h3>
         <p className="meta">
-          What a kWh of heat costs you, per fuel. Electricity and gas have a published household
-          price. District heat, oil and biomass are sold locally, and a home that names no fuel
-          uses its own rate.
+          What a kWh of heat costs you, per fuel. Electricity, gas and heating oil have a published
+          household price. District heat and biomass are sold locally, and a home that names no
+          fuel uses its own rate.
         </p>
         <div className="fields">
           {ENERGY_FIELDS.map(({ field, label, detail }) => (
@@ -318,8 +318,19 @@ export function AssumptionsForm({
 /** The rates panel: what the market is doing, and where the numbers come from. */
 function RatesPanel({ market }: { market: MarketSnapshot }) {
   const rates = market.rates;
+  const oil = market.oil ? (
+    <p className="meta">
+      Heating oil {market.oil.eurPer1000Litres.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR
+      per 1,000 litres on {market.oil.asOf}, including taxes. {market.oil.source}.
+    </p>
+  ) : null;
   if (!rates) {
-    return <p className="meta">{market.note ?? "The market data is not available right now."}</p>;
+    return (
+      <>
+        <p className="meta">{market.note ?? "The market data is not available right now."}</p>
+        {oil}
+      </>
+    );
   }
   return (
     <div className="fields">
@@ -352,6 +363,7 @@ function RatesPanel({ market }: { market: MarketSnapshot }) {
           {market.energy.gasAsOf ? `, gas ${market.energy.gasAsOf}` : ""}.
         </p>
       ) : null}
+      {oil}
       {rates.history.length > 1 ? (
         <p className="meta">
           Recent: {rates.history.map((point) => `${point.period} ${point.percent.toFixed(2)} %`).join(" · ")}

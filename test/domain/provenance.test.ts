@@ -20,6 +20,7 @@ const SNAPSHOT: MarketSnapshot = {
     fetchedAt: "2026-11-15T10:00:00.000Z",
   },
   energy: null,
+  oil: null,
   fetchedAt: "2026-11-15T10:00:00.000Z",
   note: null,
 };
@@ -190,7 +191,7 @@ describe("refreshAssumptions", () => {
 });
 
 describe("energy rates", () => {
-  it("offers the published electricity and gas prices, and nothing for the fuels without one", () => {
+  it("offers the published electricity and gas prices, and nothing for the other fuels", () => {
     const suggestions = suggestionsFor({
       ...SNAPSHOT,
       energy: {
@@ -206,7 +207,7 @@ describe("energy rates", () => {
     expect(suggestions.energy.electric?.value).toBe(0.3618);
     expect(suggestions.energy.electric?.asOf).toBe("2026-H1");
     expect(suggestions.energy.gas?.value).toBe(0.1156);
-    // District heat, oil and biomass have no published household price.
+    // District heat and biomass have no published price, and this snapshot has no oil price.
     expect(suggestions.energy.district).toBeUndefined();
     expect(suggestions.energy.oil).toBeUndefined();
     expect(suggestions.energy.biomass).toBeUndefined();

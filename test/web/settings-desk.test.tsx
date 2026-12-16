@@ -45,6 +45,7 @@ const MARKET: MarketSnapshot = {
     source: "Statistisches Bundesamt, Durchschnittspreise für Strom und Gas",
     fetchedAt: "2026-11-15T10:00:00.000Z",
   },
+  oil: null,
   fetchedAt: "2026-11-15T10:00:00.000Z",
   note: null,
 };
@@ -318,12 +319,38 @@ describe("web settings screen", () => {
     for (const fuel of ["Electricity", "Gas", "District heat", "Heating oil", "Wood and pellets", "Fuel not named"]) {
       expect(host.textContent).toContain(fuel);
     }
-    // The two with a published price offer it.
+    // The two with a suggestion offer it.
     expect(host.textContent).toContain("Use 0.3618 €/kWh");
     expect(host.textContent).toContain("Use 0.1156 €/kWh");
-    // The three without one do not.
+    // The others do not.
     expect(host.textContent).toContain("There is no national average");
     expect(host.textContent).toContain("Sold by the dealer");
+  });
+
+  it("shows the oil price, date and source without a GENESIS account or interest rates", async () => {
+    const oil = {
+      eurPerKwh: 0.1593,
+      eurPer1000Litres: 1592.9,
+      asOf: "2026-12-07",
+      source: "European Commission, Weekly Oil Bulletin",
+      fetchedAt: "x",
+    };
+    for (const market of [{ ...MARKET, energy: null, oil }, { ...MARKET, rates: null, energy: null, oil }]) {
+      await act(async () => {
+        root.render(
+          <AssumptionsForm
+            initial={INITIAL}
+            states={[]}
+            market={market}
+            suggestions={SUGGESTIONS}
+            onSave={vi.fn().mockResolvedValue(undefined)}
+            onRefresh={vi.fn().mockResolvedValue(undefined)}
+          />,
+        );
+      });
+      expect(host.textContent).toContain("Heating oil 1,592.90 EUR per 1,000 litres on 2026-12-07");
+      expect(host.textContent).toContain("European Commission, Weekly Oil Bulletin");
+    }
   });
 
   it("accepts a published heating rate and saves it as the market value", async () => {
@@ -476,7 +503,7 @@ describe("web settings screen", () => {
         <AssumptionsForm
           initial={INITIAL}
           states={[]}
-          market={{ rates: null, energy: null, fetchedAt: "x", note: "The market data could not be read." }}
+          market={{ rates: null, energy: null, oil: null, fetchedAt: "x", note: "The market data could not be read." }}
           suggestions={{ interest: null, notary: SUGGESTIONS.notary, register: SUGGESTIONS.register, commission: SUGGESTIONS.commission }}
           onSave={vi.fn().mockResolvedValue(undefined)}
           onRefresh={vi.fn().mockResolvedValue(undefined)}

@@ -7,6 +7,8 @@
  * the rates, and only an accepted value reaches the analysis.
  */
 
+import { readZipEntry } from "./zip.js";
+
 /** The GENESIS tables this reads. */
 const ELECTRICITY_TABLE = "61243-0001";
 const GAS_TABLE = "61243-0010";
@@ -278,53 +280,11 @@ async function fetchTable(
   return parseGenesisCsv(text);
 }
 
-/**
- * Read the single csv out of a zip. Only stored (uncompressed) and deflated entries are handled,
- * which is what GENESIS returns.
- */
+/** Read the single csv out of the zip GENESIS answers with. */
 export async function readZipCsv(bytes: Uint8Array): Promise<string> {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  // The end-of-central-directory record sits in the last 22 bytes, plus a comment length.
-  let eocd = -1;
-  for (let offset = bytes.length - 22; offset >= Math.max(0, bytes.length - 65_557); offset -= 1) {
-    if (view.getUint32(offset, true) === 0x06054b50) {
-      eocd = offset;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error("The GENESIS answer is not a zip file.");
-  const count = view.getUint16(eocd + 10, true);
-  let offset = view.getUint32(eocd + 16, true);
-  for (let index = 0; index < count; index += 1) {
-    if (view.getUint32(offset, true) !== 0x02014b50) throw new Error("The GENESIS zip is malformed.");
-    const method = view.getUint16(offset + 10, true);
-    const compressedSize = view.getUint32(offset + 20, true);
-    const nameLength = view.getUint16(offset + 28, true);
-    const extraLength = view.getUint16(offset + 30, true);
-    const commentLength = view.getUint16(offset + 32, true);
-    const localOffset = view.getUint32(offset + 42, true);
-    const name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
-    if (name.toLowerCase().endsWith(".csv")) {
-      const localNameLength = view.getUint16(localOffset + 26, true);
-      const localExtraLength = view.getUint16(localOffset + 28, true);
-      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-      const data = bytes.subarray(dataStart, dataStart + compressedSize);
-      if (method === 0) return new TextDecoder().decode(data);
-      if (method === 8) return new TextDecoder().decode(await inflate(data));
-      throw new Error(`The GENESIS zip uses an unsupported compression (${method}).`);
-    }
-    offset += 46 + nameLength + extraLength + commentLength;
-  }
-  throw new Error("The GENESIS answer holds no csv file.");
-}
-
-/** Inflate a raw deflate stream. Node's zlib is the only way to do this without a dependency. */
-async function inflate(data: Uint8Array): Promise<Uint8Array> {
-  const { inflateRaw } = await import("node:zlib");
-  const { promisify } = await import("node:util");
-  const run = promisify(inflateRaw);
-  const result = (await run(data)) as Buffer;
-  return new Uint8Array(result);
+  const data = await readZipEntry(bytes, (name) => name.toLowerCase().endsWith(".csv"));
+  if (!data) throw new Error("The GENESIS answer holds no csv file.");
+  return new TextDecoder().decode(data);
 }
 
 /**

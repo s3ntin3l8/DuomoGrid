@@ -133,8 +133,8 @@ export const BUILTIN_PROVENANCE: Provenance = { source: "builtin", asOf: null, n
  *
  * The eight fuels the analysis knows collapse into six rates, because what matters is what
  * burns: a heat pump, an electric heater and night storage all burn electricity, and biogas is
- * sold as gas. District heat, oil and biomass have no national average price, so they get a rate
- * of their own and no market suggestion.
+ * sold as gas. Oil gets a market suggestion from the European Commission's Weekly Oil Bulletin.
+ * District heat and biomass have no published price, so their rates are the owner's to set.
  *
  * The last rate is for a fuel that is not named at all: the price of the heat itself, rather than
  * the price of a carrier, which is what the analysis falls back on.
@@ -165,8 +165,8 @@ export type EnergyRateProvenanceKey = `${EnergyRate}Provenance`;
  * The rates the product ships with.
  *
  * These are rough figures, not prices. The household electricity and gas rates are what a home
- * heated that way used to cost before the published prices were read; the district heat, oil and
- * biomass rates have no national average behind them at all.
+ * heated that way used to cost before the published prices were read, and the oil rate predates the
+ * published one too; the district heat and biomass rates have no national average behind them.
  */
 export const DEFAULT_ENERGY_RATES: EnergyRateAssumptions = {
   electric: 0.32,
