@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.1.9](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.8...v0.1.9) (2026-12-16)
+
+
+### Features
+
+* **extension:** pair the Android app by signing in to the desk ([cfbe8f9](https://github.com/s3ntin3l8/DuomoGrid/commit/cfbe8f93cf621bf97e7e9b10c3d0f3ae7025bf40))
+* **extension:** pair the iOS app by signing in to the desk ([4712418](https://github.com/s3ntin3l8/DuomoGrid/commit/4712418bcf00de70a0cb8f5dbaed53d7a6ee6eb5))
+* list the saved listings the map cannot show ([#99](https://github.com/s3ntin3l8/DuomoGrid/issues/99)) ([04e5566](https://github.com/s3ntin3l8/DuomoGrid/commit/04e5566eaa0db4059ca25563cf67cb236bc18e91))
+* **listings:** keep server copies of listing photos and floor plans ([ca13a7d](https://github.com/s3ntin3l8/DuomoGrid/commit/ca13a7d209bd6cff066e040f03f33496e437a5d2))
+* **listings:** show the stored image copies in the desk ([9050e54](https://github.com/s3ntin3l8/DuomoGrid/commit/9050e54cb640ae585a8e9e58312a6dcfbfd68889))
+* **score:** let price cuts and time on the market raise the price subscore ([5c588b1](https://github.com/s3ntin3l8/DuomoGrid/commit/5c588b1d597fc257e2997a104be30c974511ba12)), closes [#105](https://github.com/s3ntin3l8/DuomoGrid/issues/105)
+* **score:** let the description set the leasehold, listed-building and tenant flags ([c4123df](https://github.com/s3ntin3l8/DuomoGrid/commit/c4123df8264dae14d1685bd94d3636bb28471537))
+* **score:** show a multi-family house's monthly result after rent ([e0445ca](https://github.com/s3ntin3l8/DuomoGrid/commit/e0445cac6404f5111c2d6a32a4489a7df15f3fd6))
+* **score:** take the heating fuel from the description when the exposé names none ([ef63f8a](https://github.com/s3ntin3l8/DuomoGrid/commit/ef63f8a42e2a928391a2e1a403cc3b55ce9d2738))
+* **score:** use the district sale band as the price reference when there is no other ([cf1e4df](https://github.com/s3ntin3l8/DuomoGrid/commit/cf1e4dfdf96cb01fc4d020caa0a02e05d63c053d))
+* **settings:** offer the published heating oil price as a heating rate ([aa23072](https://github.com/s3ntin3l8/DuomoGrid/commit/aa2307223a05d8db40f624404753adeed8be8aa9))
+
+
+### Bug Fixes
+
+* **deps:** update semver to 7.8.6 to close a ReDoS advisory ([#103](https://github.com/s3ntin3l8/DuomoGrid/issues/103)) ([399ac83](https://github.com/s3ntin3l8/DuomoGrid/commit/399ac83d0984f5dc98cf8daa1026cbeb1b26860c))
+* **extension:** keep a forward-auth sign-in inside the Android app's desk ([bdb2d76](https://github.com/s3ntin3l8/DuomoGrid/commit/bdb2d76847629187b393fb9623c5893ddd002843))
+* **extension:** retry an Android save with no readable status, and steady its unreachable-server test ([#113](https://github.com/s3ntin3l8/DuomoGrid/issues/113)) ([43a6495](https://github.com/s3ntin3l8/DuomoGrid/commit/43a6495bc077add7ff2798a9aa06acdeae0669db))
+
 ## [0.1.8](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.7...v0.1.8) (2026-12-13)
 
 
