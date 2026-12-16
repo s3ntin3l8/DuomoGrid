@@ -7,8 +7,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.OutputStream
+import java.net.ConnectException
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.URL
 import kotlin.concurrent.thread
 
 /** Runs [ServerSink] against a minimal HTTP/1.1 server on a loopback socket and records each request. */
@@ -119,8 +123,23 @@ class ServerSinkTest {
 
     @Test
     fun `an unreachable server is retryable`() {
-        socket.close()
-        assertTrue(ServerSink(base, { "t" }).save(listing) is SaveResult.Retry)
+        // Refused by a stub: a just-closed loopback port is not reliably unreachable.
+        val refused = { url: URL ->
+            object : HttpURLConnection(url) {
+                override fun connect() = throw ConnectException("Connection refused")
+                override fun getOutputStream(): OutputStream = throw ConnectException("Connection refused")
+                override fun disconnect() = Unit
+                override fun usingProxy() = false
+            }
+        }
+        val result = ServerSink(base, { "t" }, refused).save(listing)
+        assertTrue("was $result", result is SaveResult.Retry)
+    }
+
+    @Test
+    fun `an answer with no readable status is retryable`() {
+        val result = ServerSink.classify(-1, "")
+        assertTrue("was $result", result is SaveResult.Retry)
     }
 
     @Test

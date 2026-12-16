@@ -18,7 +18,7 @@ sealed interface SaveResult {
     /** The server answered and will answer the same again (401, 400, other 4xx). Shown, never retried. */
     data class Rejected(val status: Int, val message: String) : SaveResult
 
-    /** Offline, a timeout, or a 5xx. The listing waits in the outbox. */
+    /** Offline, a timeout, a 5xx or an unreadable status. The listing waits in the outbox. */
     data class Retry(val reason: String) : SaveResult
 }
 
@@ -70,6 +70,8 @@ class ServerSink(
 
     companion object {
         fun classify(status: Int, text: String): SaveResult = when {
+            // HttpURLConnection reports -1 when it could read no HTTP status, so nothing has answered yet.
+            status < 0 -> SaveResult.Retry("The server's answer could not be read.")
             status in 200..299 -> SaveResult.Saved(created = createdFlag(text))
             status == 408 || status == 429 || status >= 500 -> SaveResult.Retry("The server answered $status.")
             else -> SaveResult.Rejected(status, rejection(status, text))
