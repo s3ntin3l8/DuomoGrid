@@ -24,6 +24,11 @@ const schema = {
       type: "string",
       default: "file:./data/app.db",
     },
+    // Where the image copies go. Empty means an `images` directory next to the SQLite file.
+    IMAGE_DIR: {
+      type: "string",
+      default: "",
+    },
     DB_ENCRYPTION_KEY: {
       type: "string",
       default: "",
@@ -168,6 +173,7 @@ declare module "fastify" {
       PORT: number;
       LOG_LEVEL: "fatal" | "error" | "warn" | "info" | "debug" | "trace";
       DATABASE_URL: string;
+      IMAGE_DIR: string;
       DB_ENCRYPTION_KEY: string;
       CORS_ORIGIN: string;
       RATE_LIMIT_MAX: number;

@@ -78,11 +78,12 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **Plugins** (`src/plugins/`, all wrapped in `fastify-plugin`): `env` (validated
   config on `app.config`), `logging`, `security` (helmet, rate-limit, CORS), `db`
   (runs migrations, decorates `app.db` and `app.encryption`, closes the DB on
-  shutdown).
+  shutdown), `images` (decorates `app.images`, stops downloads before the DB closes; `IMAGE_DIR`,
+  by default `images` next to the SQLite file).
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, PATCH notes/status), `assumptions`
+  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status), `assumptions`
   (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), and `mcp` (Streamable HTTP Model Context Protocol endpoint).
   All four are guarded by `src/auth/guard.ts`. `root` serves the built desk.
@@ -96,6 +97,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`.
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
+- **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
+  `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.

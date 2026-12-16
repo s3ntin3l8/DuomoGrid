@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -95,3 +95,19 @@ export const observations = sqliteTable("observations", {
   condoFeeEur: real("condo_fee_eur"),
   rawJson: text("raw_json").notNull(),
 });
+
+/** Server copies of listing images. The file is `<IMAGE_DIR>/<listing_id>/<id>`, never a column. */
+export const listingImages = sqliteTable(
+  "listing_images",
+  {
+    id: text("id").primaryKey(),
+    listingId: text("listing_id")
+      .notNull()
+      .references(() => listings.id),
+    url: text("url").notNull(),
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("listing_images_listing_url").on(table.listingId, table.url)],
+);

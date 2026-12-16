@@ -13,6 +13,9 @@ const tmpDb = path.join(
 );
 
 process.env.DATABASE_URL = `file:${tmpDb}`;
+// Image copies would otherwise land in one `images` directory shared by every file in the temp directory.
+const tmpImages = fs.mkdtempSync(path.join(os.tmpdir(), "vitest-images-"));
+process.env.IMAGE_DIR = tmpImages;
 
 // The suite must not depend on an external service. The server reads the Bundesbank's
 // interest rates and the Destatis energy prices, so a request to /assumptions would
@@ -31,4 +34,5 @@ beforeEach(() => {
 
 afterAll(() => {
   fs.rmSync(tmpDb, { force: true });
+  fs.rmSync(tmpImages, { recursive: true, force: true });
 });

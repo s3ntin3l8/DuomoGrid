@@ -64,6 +64,13 @@
       "when": 1794695248833,
       "tag": "0008_plain_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797448750211,
+      "tag": "0009_milky_shinobi_shaw",
+      "breakpoints": true
     }
   ]
 }

@@ -88,6 +88,24 @@ const ABSENT = /^(no[_ ]information|keine angabe|n\/a)$/i;
 
 const IMAGE_URL_MAX = 2048;
 
+/**
+ * The address when it may be loaded as a listing image: https, one of `IMAGE_HOSTS`, the default port and no
+ * credentials. Ingest drops everything else, and the server checks again before it requests a copy.
+ */
+export function imageUrlOf(raw: string): URL | null {
+  if (raw.length > IMAGE_URL_MAX) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !(IMAGE_HOSTS as readonly string[]).includes(url.hostname)) return null;
+  // The desk's CSP allows the host on its default port only, so another port is a broken image, not a CDN URL.
+  if (url.username || url.password || url.port) return null;
+  return url;
+}
+
 /** https only, and only from the two portal CDNs. Anything else is dropped, not rewritten. */
 function imagesOf(value: unknown): ImageRef[] {
   if (!Array.isArray(value)) return [];
@@ -98,17 +116,8 @@ function imagesOf(value: unknown): ImageRef[] {
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
     const body = item as Record<string, unknown>;
-    const raw = String(body.url ?? "");
-    if (raw.length > IMAGE_URL_MAX) continue;
-    let url: URL;
-    try {
-      url = new URL(raw);
-    } catch {
-      continue;
-    }
-    if (url.protocol !== "https:" || !(IMAGE_HOSTS as readonly string[]).includes(url.hostname)) continue;
-    // The desk's CSP allows the host on its default port only, so another port is a broken image, not a CDN URL.
-    if (url.username || url.password || url.port) continue;
+    const url = imageUrlOf(String(body.url ?? ""));
+    if (!url) continue;
     const href = url.toString();
     if (seen.has(href)) continue;
     const kind = body.kind === "floorplan" ? "floorplan" : "photo";
