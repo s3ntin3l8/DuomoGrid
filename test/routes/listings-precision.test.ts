@@ -1,0 +1,409 @@
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { buildApp } from "../../src/app.js";
+import { listings } from "../../src/db/schema.js";
+import { clearIngestTokenAfterEach } from "../helpers/ingest-token.js";
+
+describe("listings", () => {
+  clearIngestTokenAfterEach();
+
+  it("caches a Bavarian land value on the detail and does not score it", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const realFetch = globalThis.fetch;
+    const calls: string[] = [];
+    let body = "bodenrichtwertszonenname = Untere Altstadt\nbodenrichtwert = 2.000\nstichtag = 01.01.2026\n";
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(body, { status: 200 });
+    }) as typeof fetch;
+    const headers = { authorization: "Bearer test-token" };
+    const payload = {
+      v: 1,
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/456",
+      externalId: "456",
+      title: "Altstadt apartment",
+      priceEur: 465000,
+      livingAreaM2: 92,
+      city: "Landshut",
+      postalCode: "84028",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+    };
+    try {
+      const created = await app.inject({ method: "POST", url: "/listings", headers, payload });
+      expect(created.statusCode).toBe(201);
+      const id = created.json().id as string;
+      const score = created.json().analysis.score as number;
+      const bare = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(bare.json().bodenrichtwert).toBeNull();
+      expect(calls).toHaveLength(0);
+
+      const placed = await app.inject({
+        method: "POST",
+        url: "/listings",
+        headers,
+        payload: { ...payload, latitude: "48.537", longitude: "12.152" },
+      });
+      expect(placed.json().listing.latitude).toBe(48.537);
+      const listed = await app.inject({ method: "GET", url: "/listings", headers });
+      const row = listed.json().find((item: { id: string }) => item.id === id);
+      expect(row.bodenrichtwert).toEqual({ status: "unknown", zone: null, eurPerM2: null, stichtag: null });
+      expect(calls).toHaveLength(0);
+
+      const detail = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(detail.statusCode).toBe(200);
+      expect(detail.json().bodenrichtwert).toEqual({
+        status: "published",
+        zone: "Untere Altstadt",
+        eurPerM2: 2000,
+        stichtag: "01.01.2026",
+      });
+      expect(detail.json().analysis.score).toBe(score);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).toContain("bodenrichtwerte_2026");
+      expect(calls[0]).toContain("EPSG%3A4326");
+
+      const again = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(again.json().bodenrichtwert.eurPerM2).toBe(2000);
+      expect(calls).toHaveLength(1);
+
+      const kept = await app.inject({ method: "POST", url: "/listings", headers, payload });
+      expect(kept.json().bodenrichtwert.eurPerM2).toBe(2000);
+      expect(calls).toHaveLength(1);
+
+      body = "";
+      await app.inject({
+        method: "PATCH",
+        url: `/listings/${id}`,
+        headers,
+        payload: { latitude: 49.8728, longitude: 8.6512 },
+      });
+      const outside = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(outside.json().bodenrichtwert).toEqual({ status: "none", zone: null, eurPerM2: null, stichtag: null });
+      expect(outside.json().analysis.score).toBe(score);
+      await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(calls).toHaveLength(2);
+
+      body = "bodenrichtwertszonenname = Marienplatz\nbodenrichtwert = Information gebührenpflichtig\nstichtag = 01.01.2026\n";
+      const moved = await app.inject({
+        method: "PATCH",
+        url: `/listings/${id}`,
+        headers,
+        payload: { latitude: 48.1374, longitude: 11.5755 },
+      });
+      expect(moved.json().bodenrichtwert.status).toBe("unknown");
+      expect(moved.json().analysis.score).toBe(score);
+      const paywalled = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(paywalled.json().bodenrichtwert).toEqual({
+        status: "unpublished",
+        zone: "Marienplatz",
+        eurPerM2: null,
+        stichtag: "01.01.2026",
+      });
+      expect(paywalled.json().analysis.score).toBe(score);
+      expect(calls).toHaveLength(3);
+
+      body = "bodenrichtwertszonenname = Acker\nbodenrichtwert = 0,4\nstichtag = 01.01.2026\n";
+      await app.inject({
+        method: "PATCH",
+        url: `/listings/${id}`,
+        headers,
+        payload: { latitude: 48.8, longitude: 12.4 },
+      });
+      const decimal = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(decimal.json().bodenrichtwert).toEqual({
+        status: "published",
+        zone: "Acker",
+        eurPerM2: 0.4,
+        stichtag: "01.01.2026",
+      });
+      expect(decimal.json().analysis.score).toBe(score);
+
+      let failures = 0;
+      globalThis.fetch = (async () => {
+        failures += 1;
+        throw new Error("offline");
+      }) as typeof fetch;
+      const shifted = await app.inject({
+        method: "PATCH",
+        url: `/listings/${id}`,
+        headers,
+        payload: { latitude: 48.5748, longitude: 13.4609 },
+      });
+      expect(shifted.statusCode).toBe(200);
+      const failed = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(failed.statusCode).toBe(200);
+      expect(failed.json().bodenrichtwert.status).toBe("unknown");
+      expect(failed.json().analysis.score).toBe(score);
+      const failedAgain = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
+      expect(failedAgain.json().bodenrichtwert.status).toBe("unknown");
+      expect(failures).toBe(1);
+
+      const cleared = await app.inject({
+        method: "PATCH",
+        url: `/listings/${id}`,
+        headers,
+        payload: { clearPoint: true },
+      });
+      expect(cleared.json().bodenrichtwert).toBeNull();
+    } finally {
+      globalThis.fetch = realFetch;
+      await app.close();
+    }
+  });
+
+  it("shows a district sale band for a buy and not for a rental", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const base = {
+      v: 1,
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/789",
+      externalId: "789",
+      title: "Munich apartment",
+      priceEur: 700000,
+      livingAreaM2: 80,
+      city: "München",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+    };
+    const created = await app.inject({ method: "POST", url: "/listings", headers, payload: base });
+    expect(created.statusCode).toBe(201);
+    expect(created.json().districtSaleBand).toEqual({
+      name: "München",
+      stateName: "Bayern",
+      year: 2024,
+      band: "3250 und mehr",
+      kind: "apartment",
+    });
+
+    const house = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        ...base,
+        externalId: "790",
+        sourceUrl: "https://www.immobilienscout24.de/expose/790",
+        propertyType: "house",
+        title: "Munich house",
+      },
+    });
+    expect(house.json().districtSaleBand).toMatchObject({ kind: "house", band: "3500 und mehr", name: "München" });
+
+    const landshut = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        ...base,
+        externalId: "792",
+        sourceUrl: "https://www.immobilienscout24.de/expose/792",
+        city: "Landshut",
+        title: "Landshut apartment",
+      },
+    });
+    expect(landshut.json().districtSaleBand).toMatchObject({ name: "Landshut", kind: "apartment", year: 2024 });
+    const unmatched = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        ...base,
+        externalId: "793",
+        sourceUrl: "https://www.immobilienscout24.de/expose/793",
+        city: "Nowhere",
+        title: "Unmatched apartment",
+      },
+    });
+    expect(unmatched.json().districtSaleBand).toBeNull();
+    expect(landshut.json().analysis.score).toEqual(expect.any(Number));
+    expect(landshut.json().analysis.score).toBe(unmatched.json().analysis.score);
+    // Above the floor of an open band the price score stays neutral; only the note names the band.
+    const scoresOf = (body: { analysis: { subscores: { score: number }[] } }) => body.analysis.subscores.map((part) => part.score);
+    expect(scoresOf(landshut.json())).toEqual(scoresOf(unmatched.json()));
+    const banded = await app.inject({ method: "GET", url: `/listings/${house.json().id}`, headers });
+    expect(banded.json().analysis.subscores[0].note).toBe("Inside the 2024 district sale band for München (3500 und mehr EUR/m2), which has no upper end");
+
+    const rented = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: {
+        ...base,
+        externalId: "791",
+        sourceUrl: "https://www.immobilienscout24.de/expose/791",
+        listingKind: "rent",
+        priceEur: 1800,
+        title: "Munich rent",
+      },
+    });
+    expect(rented.json().districtSaleBand).toBeNull();
+    expect(rented.json().analysis.score).toBeNull();
+    expect(rented.json().analysis.verdict).toBe("rent");
+    expect(rented.json().analysis.flags.some((flag: { title: string; detail: string }) => /bodenrichtwert|district sale band/i.test(`${flag.title} ${flag.detail}`))).toBe(false);
+    await app.close();
+  });
+
+  it("flags a published land value and a district sale band without changing the score", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response("bodenrichtwertszonenname = Untere Altstadt\nbodenrichtwert = 2.000\nstichtag = 01.01.2026\n", { status: 200 })) as typeof fetch;
+    const headers = { authorization: "Bearer test-token" };
+    try {
+      const created = await app.inject({
+        method: "POST",
+        url: "/listings",
+        headers,
+        payload: {
+          v: 1,
+          source: "immobilienscout24",
+          sourceUrl: "https://www.immobilienscout24.de/expose/794",
+          externalId: "794",
+          title: "Landshut apartment",
+          priceEur: 280000,
+          livingAreaM2: 80,
+          city: "Landshut",
+          state: "BY",
+          propertyType: "apartment",
+          listingKind: "sale",
+          latitude: "48.537",
+          longitude: "12.152",
+        },
+      });
+      expect(created.statusCode).toBe(201);
+      const score = created.json().analysis.score;
+      expect(created.json().analysis.flags.some((flag: { title: string }) => flag.title === "Inside the district sale band")).toBe(true);
+      expect(created.json().analysis.flags.some((flag: { title: string }) => /bodenrichtwert/i.test(flag.title))).toBe(false);
+
+      const detail = await app.inject({ method: "GET", url: `/listings/${created.json().id}`, headers });
+      expect(detail.json().bodenrichtwert).toMatchObject({ status: "published", eurPerM2: 2000 });
+      expect(detail.json().analysis.score).toBe(score);
+      expect(detail.json().analysis.subscores).toEqual(created.json().analysis.subscores);
+      const land = detail.json().analysis.flags.find((flag: { title: string }) => flag.title === "Bodenrichtwert is a land value");
+      expect(land.detail).toContain("2.000 EUR/m2 of land");
+      expect(land.detail).toContain("not the same unit");
+      expect(detail.json().analysis.flags.some((flag: { title: string }) => flag.title === "Inside the district sale band")).toBe(true);
+    } finally {
+      globalThis.fetch = realFetch;
+      await app.close();
+    }
+  });
+
+  it("keeps a point the user placed when a later save carries only an approximate one", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const payload = {
+      v: 1,
+      source: "immowelt",
+      sourceUrl: "https://www.immowelt.de/expose/aaaa",
+      externalId: "aaaa",
+      title: "Hepberg",
+      priceEur: 319000,
+      livingAreaM2: 100,
+      city: "Hepberg",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+      latitude: 48.8,
+      longitude: 11.46,
+      locationPrecision: "approximate",
+    };
+    const first = await app.inject({ method: "POST", url: "/listings", headers, payload });
+    expect(first.statusCode).toBe(201);
+    expect(first.json().listing.locationPrecision).toBe("approximate");
+    const id = first.json().id as string;
+
+    // An approximate point may be replaced by a newer approximate one.
+    const nudged = await app.inject({ method: "POST", url: "/listings", headers, payload: { ...payload, latitude: 48.81 } });
+    expect(nudged.json().listing.latitude).toBe(48.81);
+    expect(nudged.json().listing.locationPrecision).toBe("approximate");
+
+    // Dragging the pin makes it exact.
+    const dragged = await app.inject({ method: "PATCH", url: `/listings/${id}`, headers, payload: { latitude: 48.83, longitude: 11.47 } });
+    expect(dragged.json().listing.locationPrecision).toBe("exact");
+
+    // A re-save from the portal must not undo that.
+    const resaved = await app.inject({ method: "POST", url: "/listings", headers, payload });
+    expect(resaved.statusCode).toBe(200);
+    expect(resaved.json().listing.latitude).toBe(48.83);
+    expect(resaved.json().listing.longitude).toBe(11.47);
+    expect(resaved.json().listing.locationPrecision).toBe("exact");
+
+    // An exact point from the portal still replaces it.
+    const exact = await app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { ...payload, latitude: 48.9, longitude: 11.5, locationPrecision: "exact" },
+    });
+    expect(exact.json().listing.latitude).toBe(48.9);
+    expect(exact.json().listing.locationPrecision).toBe("exact");
+    await app.close();
+  });
+
+  it("handles precision across saves: first save, old extensions, and a pin move with a cached land value", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const payload = {
+      source: "immobilienscout24",
+      sourceUrl: "https://www.immobilienscout24.de/expose/7",
+      externalId: "7",
+      title: "Koesching",
+      priceEur: 549000,
+      livingAreaM2: 128,
+      city: "Kösching",
+      state: "BY",
+      propertyType: "apartment",
+      listingKind: "sale",
+      latitude: 48.815,
+      longitude: 11.509,
+      locationPrecision: "approximate",
+    };
+    const first = await app.inject({ method: "POST", url: "/listings", headers, payload });
+    expect(first.json().listing.locationPrecision).toBe("approximate");
+    const id = first.json().id as string;
+    const cache = { brwStatus: "published", brwZone: "Zone", brwEurPerM2: 2000, brwStichtag: "01.01.2026" };
+    app.db.update(listings).set(cache).where(eq(listings.id, id)).run();
+
+    // Sending the stored numbers back through PATCH does not make the point exact, and keeps the cache.
+    const same = await app.inject({ method: "PATCH", url: `/listings/${id}`, headers, payload: { latitude: 48.815, longitude: 11.509 } });
+    expect(same.json().listing.locationPrecision).toBe("approximate");
+    expect(app.db.select().from(listings).where(eq(listings.id, id)).all()[0]?.brwStatus).toBe("published");
+
+    // The same point again keeps the cached land value.
+    await app.inject({ method: "POST", url: "/listings", headers, payload });
+    expect(app.db.select().from(listings).where(eq(listings.id, id)).all()[0]?.brwStatus).toBe("published");
+
+    // A different approximate point clears it.
+    await app.inject({ method: "POST", url: "/listings", headers, payload: { ...payload, latitude: 48.82 } });
+    expect(app.db.select().from(listings).where(eq(listings.id, id)).all()[0]?.brwStatus).toBeNull();
+
+    // An older extension sends no precision, so its point is trusted as exact and replaces the approximate one.
+    const { locationPrecision: _dropped, ...old } = payload;
+    const relabelled = await app.inject({ method: "POST", url: "/listings", headers, payload: { ...old, latitude: 48.83 } });
+    expect(relabelled.json().listing.locationPrecision).toBe("exact");
+    expect(relabelled.json().listing.latitude).toBe(48.83);
+
+    // Moving an approximate pin with PATCH flips it to exact and clears the cached land value together.
+    await app.inject({ method: "DELETE", url: `/listings/${id}`, headers });
+    const again = await app.inject({ method: "POST", url: "/listings", headers, payload });
+    const id2 = again.json().id as string;
+    app.db.update(listings).set(cache).where(eq(listings.id, id2)).run();
+    const moved = await app.inject({ method: "PATCH", url: `/listings/${id2}`, headers, payload: { latitude: 48.9, longitude: 11.6 } });
+    expect(moved.json().listing.locationPrecision).toBe("exact");
+    const row = app.db.select().from(listings).where(eq(listings.id, id2)).all()[0];
+    expect(row?.brwStatus).toBeNull();
+    expect(row?.brwEurPerM2).toBeNull();
+    await app.close();
+  });
+});
