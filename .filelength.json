@@ -1,0 +1,4 @@
+{
+  "limit": 1200,
+  "exclude": ["drizzle/"]
+}
