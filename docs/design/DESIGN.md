@@ -23,8 +23,8 @@ desk and never show `0` for an unknown one.
    user presses "Make these my assumptions".
 5. **Say what is unknown.** A missing value reads "not stated" or "ask", with the question to put to
    the agent. Rentals and plots show "not scored" and no number.
-6. **Plain words.** English UI. City names and listing text stay as published. Labels say what a
-   thing is ("Each month", "Cash to close"), not what the code calls it.
+6. **Plain words.** Labels say what a thing is ("Each month", "Cash to close"), not what the code
+   calls it. City names and listing text stay as published, in every language.
 
 ## Tokens
 
@@ -74,6 +74,53 @@ real photos and the real map there.
   under Settings ("Numbers and dates"): English (`€289,000`, `3.6%`, `14 Dec 2026`), which is what
   the desk does today and the default, or German (`289.000 €`, `3,6 %`, `14.12.2026`), which is
   what the mockups show. It changes how figures are written, never the language of the interface.
+
+## Language
+
+The interface is in English or German. The mockups show the English text; it is the reference for
+what a label says, and the German text says the same thing.
+
+- **Setting:** "Language" under Settings, with English and Deutsch, kept on the device next to
+  "Numbers and dates". English is the default. The two settings are independent.
+- **Every visible text** in the desk comes from the message catalog (`web/src/i18n/`), in both
+  languages. A text written straight into a component is a defect.
+- **Text from the analysis** (flags, score notes, verdicts) is translated from a code, not from the
+  English sentence.
+- **Never translated:** listing titles, addresses, the seller's text, the user's notes, and the
+  questions for the agent, which are written in German in either language.
+- **The popup and the apps' own screens** follow the language of the browser or the phone, as those
+  platforms expect. They have no language setting of their own.
+- **German wording:** write without "du" or "Sie" where possible
+  ("Zur Merkliste hinzufügen"), otherwise "du". Use the terms of German listings and loan offers:
+
+| English | German |
+|---|---|
+| Shortlist | Merkliste |
+| Compare | Vergleich |
+| Assumptions | Annahmen |
+| Settings | Einstellungen |
+| Each month | Monatlich |
+| Cash to close | Benötigtes Eigenkapital |
+| Buying costs | Kaufnebenkosten |
+| Property transfer tax | Grunderwerbsteuer |
+| Notary and land register | Notar und Grundbuch |
+| Agent's commission | Maklerprovision |
+| Equity | Eigenkapital |
+| Interest rate | Sollzins |
+| Repayment in the first year | Anfängliche Tilgung |
+| Fixed for | Zinsbindung |
+| Loan payment | Kreditrate |
+| Running costs | Laufende Kosten |
+| Condo fee | Hausgeld |
+| Cold rent, warm rent | Kaltmiete, Warmmiete |
+| Deposit | Kaution |
+| Land value | Bodenrichtwert |
+| Your limit | Dein Limit |
+| Questions for the agent | Fragen an den Makler |
+| Seller's text | Text des Anbieters |
+| Not stated | Keine Angabe |
+| Not scored | Ohne Bewertung |
+| Open, Visit, Offer, Pass | Offen, Besichtigung, Angebot, Verworfen |
 
 ## Widths
 
