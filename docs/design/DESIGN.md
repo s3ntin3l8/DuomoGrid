@@ -146,6 +146,7 @@ assumption, not a measured device width; the layout must hold across the whole m
 | Assistant, full page | `#/ask` | `Assistant`, `PhoneAsk` |
 | Assistant, side panel | over a listing or Compare | `DetailAsk`, `PhoneDetailAsk` |
 | Settings | `#/settings` | `Settings`, `PhoneSettings` |
+| Upcoming | `#/upcoming` | none; a single column of days |
 | Sign-in | before anything else | `Gate`, `PhoneGate` |
 | Viewer, dialog, banners | over a screen | `Overlays` |
 | Print summary | print of a listing | `Print` |
@@ -158,9 +159,24 @@ A header (kind, title, one line of facts), the photo, and a **verdict card**: sc
 verdict in words, four figures (price, per m², each month, cash to close), the status buttons, and
 "Draft questions for the agent" as the one cedar button.
 
-Below it the tabs, in this order: **Overview**, **Costs and financing**, **Property and energy**,
-**Seller's text**, **Questions for the agent**, **Location and market**, **History**. The tab is part
-of the address. On a phone the tabs scroll sideways as pills.
+Below it nine tabs, in this order, with short names so they fit one line on a desktop. The tab is
+part of the address. On a phone the tabs scroll sideways as pills.
+
+| Tab | Holds |
+|---|---|
+| **Overview** | the reasons behind the verdict, the maximum offer, the shared notes, the comments, a notice when this may be the same home as another saved one |
+| **Costs** | the calculator: buying costs, financing, running costs; a renovation budget as its own line; for a plot, "Plot plus house" |
+| **Property** | facts, energy, the form to correct them; for a plot the application deadline and the duty to build |
+| **Seller's text** | the description and what was read from it |
+| **Questions** | the questions for the agent and the draft message |
+| **Visit** | viewings and deadlines, the viewing checklist, the household's own photos and documents |
+| **Location** | the listing on a map, distances and travel times to the household's places, what is nearby, flood zone, heritage protection |
+| **Value** | the estimated value with its methods and inputs (including a Mietspiegel), saved listings like it, the district sale band, the land value, rent against buying |
+| **History** | price history and observations |
+
+The verdict card also carries the rating (Like, Unsure, No) with everyone's view, under the four
+figures, and the next viewing or deadline next to the status buttons. A listing linked to the same
+home on another portal says "Also on Immowelt" with that price in the header.
 
 The Costs tab is a calculator: a dark summary band, then numbered blocks "1 · Buying costs",
 "2 · Financing" (equity, interest, repayment in the first year), "3 · Running costs", and what the
@@ -174,7 +190,8 @@ Rentals, plots and multi-family houses use the same frame with their own figures
 A one-sentence verdict, then "Try other numbers for all three", then the table. The column heads stay
 visible while scrolling: thumbnail, score and remove button on one line, the title on one line below
 (cut with an ellipsis), then place and verdict. Row groups in this order: Each month (a stacked bar
-of loan and running costs against the limit line), Cash you need, What to check, Price, The property.
+of loan and running costs against the limit line), Cash you need, What to check, Price, The property. A
+group "Location" follows when the household has places.
 
 ### Assumptions
 
@@ -183,18 +200,54 @@ Where you look are collapsed and show their key figure in the closed header.
 
 ## Where open feature work lands
 
-Features filed before this design keep their scope. This is where their desk part goes:
+Features outside the redesign keep their scope. Where their issue names a place in the old desk
+("in the detail", "in Settings", "a toolbar entry", `web/src/Detail.tsx`, `web/src/App.tsx`), this
+table says where that is now. It holds in either order: a feature built before a screen is
+redesigned moves to this place when the screen is; one built after goes there directly.
 
-| Feature | Place in the new layout |
+| Feature | Place |
 |---|---|
-| Search, sort and filter | the filter bar above the shortlist (`Changes.html`) |
-| Viewings and deadlines | the status area of the verdict card and the Overview tab; "Upcoming" is an entry in the shortlist's bar |
-| Ratings and comments | the verdict card (rating) and the Overview tab (comments) |
-| Own photos and documents | the Property and energy tab |
-| Plot plus house | block 3 of a plot's Costs tab |
-| Estimated value | the Location and market tab |
-| Distances and daily needs | the Location and market tab |
-| Placing a listing on the map by hand | the map of the shortlist |
+| Search, sort, filters, "Our view" | the bar above the shortlist: a search field that is always visible, "Filters · n" opening the panel, and "Sort" (`Changes.html`) |
+| Upcoming viewings and deadlines | a button "Upcoming · n" in the shortlist's bar; the list by day is its own address, `#/upcoming` |
+| "Who is using this device?" | a dismissible bar under the navigation, on every screen |
+| Rating and everyone's view | the verdict card of a listing |
+| Comments | Overview tab |
+| Viewings and deadlines, viewing checklist, own photos and documents | Visit tab |
+| Renovation budget | a field and a line in the Costs tab; a row under "Cash you need" in Compare |
+| Plot plus house | block 3 of a plot's Costs tab; the planned living area is entered there, the building price comes from the assumptions |
+| A plot's application deadline and duty to build | Property tab ("The plot"), and "What decides a plot"; the deadline also shows in the row and under Upcoming |
+| Distances, travel times, nearby, flood zone, heritage | Location tab; distances and travel times also as a group "Location" in Compare |
+| Estimated value, Mietspiegel choices, district bands, land value | Value tab |
+| The same home on two portals | a notice on the Overview tab; "Also on …" in the header; linked rows leave the shortlist and the map |
+| Placing a listing on the map by hand | placing mode on the shortlist's map; the button is in the list of listings without a point and on the Location tab |
+| Saving all plots of an area | one more state of the popup and of the share screens: the area's name, its available plots, "Save N plots" |
+| Reloading when the page becomes visible | no place of its own; it must keep the address, the open tab, the filters and a calculator's trial |
+
+### A row of the shortlist
+
+A row can carry a lot. Its lines, in this order, each left out when it has nothing to say:
+
+1. the title;
+2. place, kind and size;
+3. price, the monthly cost for a purchase, and the price trend;
+4. the first line of the shared note;
+5. marks: "Both like" (or "Everyone likes"), one mark per person with initial and rating, the number
+   of comments, and what comes next ("Viewing Sat 11:00", "Deadline in 3 days", "Offer 275.000 €,
+   countered").
+
+The score sits on the right. Marks never rely on colour alone.
+
+### Settings and assumptions
+
+What a feature's issue calls "Settings" is one of two pages now.
+
+- **Assumptions** (`#/assumptions`): every figure the analysis uses. The building price per m² and
+  its ancillary percentage go in a collapsed section "Building a house"; the construction price index
+  goes in "Market today" with its suggestion.
+- **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
+  1100 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
+  `PhoneSettings.html`). On a phone each card is a row that opens its own page.
 
 ## What needs the server
 
@@ -206,7 +259,8 @@ the desk leaves the element out.
 - Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
 - "If you save now" on the Assumptions page (a score preview before saving).
-- The date, time and companion of a visit come with the viewings feature.
+- The visit card in `Status.html` is a sketch. Its fields are those of the viewings feature (kind,
+  date, time, duration, note); it has no companion field, and the calendar is the feed under Settings.
 
 ## Accessibility
 
