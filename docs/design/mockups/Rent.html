@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1700px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 32px 56px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><a href="Main.html" style="padding: 10px 0; font-weight: 500">← Shortlist · Open</a></div>
+<p class="note" style="margin-bottom: 4px">Rent · Apartment</p>
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15">2-Zimmer-Wohnung am Kanal</h1>
+<p style="margin: 6px 0 20px; color: #5f574f">Lindenau, Leipzig, 04177 · 61 m² · 2 rooms · 3rd floor · built 1912 · free from 1 March</p>
+<div style="display: flex; gap: 24px; align-items: stretch">
+<div data-picture-slot style="flex: 1; min-width: 0; min-height: 300px; background: #b8c1c6; border-radius: 10px; display: grid; place-items: center; color: #3d362f">Listing photo</div>
+<aside class="card" style="flex: none; width: 420px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 16px; align-items: center"><div style="width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 2px dashed #5f574f; box-sizing: border-box; font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2">Rentals are not scored</div><div><div class="serif" style="font-size: 24px; font-weight: 500">Fair rent</div><div class="sub">Inside the district range. Contract type is not stated.</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; border-top: 1px solid #e4ddd0; padding-top: 16px">
+<div class="kpi"><span class="sub">Cold rent</span><b>780 €</b><span class="sub">unchanged since saved</span></div>
+<div class="kpi"><span class="sub">Per m²</span><b>12,79 €</b><span class="sub">district 10,50 to 13,00</span></div>
+<div class="kpi"><span class="sub">Warm rent</span><b>960 €</b><span class="sub">1.073 € all in</span></div>
+<div class="kpi"><span class="sub">To move in</span><b>3.300 €</b><span class="sub">deposit and first month</span></div>
+</div>
+<div style="border-top: 1px solid #e4ddd0; padding-top: 16px; display: grid; gap: 10px"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Status"><button type="button" class="st" aria-pressed="true" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">Open</button><button type="button" class="st">Visit</button><button type="button" class="st">Applied</button><button type="button" class="st">Pass</button></div><button type="button" class="st" style="font-size: 15px; font-weight: 500; background: #9c4228; border-color: #9c4228; color: #fff">Draft questions for the agent</button></div>
+</aside>
+</div>
+<div role="tablist" style="display: flex; gap: 22px; flex-wrap: wrap; margin: 24px 0; border-bottom: 1px solid #d9d2c5"><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Overview</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid #9c4228; font-weight: 600">Costs</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Property and energy</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Landlord's text</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Questions for the agent</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Location and market</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">History</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; background: #1c1712; color: #faf7f1; border-radius: 10px; padding: 18px 22px; margin-bottom: 20px"><div><div style="font-size: 13px; opacity: .8">Warm rent</div><div class="serif num" style="font-size: 26px">960 €</div><div style="font-size: 13px; opacity: .8">cold 780 € plus 180 €</div></div><div><div style="font-size: 13px; opacity: .8">All in each month</div><div class="serif num" style="font-size: 26px">1.073 €</div><div style="font-size: 13px; opacity: .8">577 € under your limit</div></div><div><div style="font-size: 13px; opacity: .8">Cash to move in</div><div class="serif num" style="font-size: 26px">3.300 €</div><div style="font-size: 13px; opacity: .8">deposit 2.340 €</div></div><div><div style="font-size: 13px; opacity: .8">Rent or buy</div><div class="serif num" style="font-size: 26px">Rent</div><div style="font-size: 13px; opacity: .8">ahead for your 10 years</div></div></div>
+<div class="two">
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">1 · Each month</h2>
+<p class="sub" style="margin: 4px 0 12px">What leaves your account, including what the rent does not cover.</p>
+<div class="line"><span>Cold rent</span><span>780 €</span></div>
+<div class="line"><span>Service charges <span class="sub">advance payment</span></span><span>110 €</span></div>
+<div class="line"><span>Heating <span class="sub">advance payment</span></span><span>70 €</span></div>
+<div class="sum"><span>Warm rent</span><span>960 €</span></div>
+<div style="height: 12px"></div><div class="line"><span>Electricity <span class="sub">estimated, your own contract</span></span><span>55 €</span></div>
+<div class="line"><span>Internet and broadcasting fee</span><span>58 €</span></div>
+<div class="sum"><span>All in</span><span>1.073 €</span></div>
+<div style="margin-top: 14px"><div style="height: 8px; border-radius: 4px; background: #e4ddd0"><span style="display: block; width: 65%; height: 100%; border-radius: 4px; background: #21543a"></span></div><p class="sub" style="margin-top: 6px">577 € under your 1.650 € limit.</p></div>
+</section>
+<section class="card">
+<h2 class="h2">2 · To move in</h2>
+<p class="sub" style="margin: 4px 0 12px">Paid once, before you get the keys.</p>
+<div class="line"><span>Deposit <span class="sub">3 cold rents, the legal maximum</span></span><span>2.340 €</span></div>
+<div class="line"><span>First month, warm</span><span>960 €</span></div>
+<div class="line"><span>Agent's commission <span class="sub">paid by the landlord</span></span><span>0 €</span></div>
+<div class="sum"><span>Cash to move in</span><span>3.300 €</span></div>
+</section>
+</div>
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">3 · How the rent may rise</h2>
+<p class="sub" style="margin: 4px 0 12px">The exposé does not say which kind of contract this is.</p>
+<div style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 10px; height: 10px; border: 2px solid #7a4f0e; box-sizing: border-box; margin-top: 6px; flex: none"></span><div><strong style="font-weight: 600">Ask: index rent, stepped rent or neither?</strong><br><span class="sub">With your assumption of 2,0 % a year the cold rent would be 951 € after ten years.</span></div></div>
+</section>
+<section class="card">
+<h2 class="h2">4 · Rent this or buy something like it</h2>
+<p class="sub" style="margin: 4px 0 12px">A similar 61 m² apartment in Lindenau, on your assumptions.</p>
+<div class="line"><span>Buying it <span class="sub">about 226.000 €, 3.705 € per m²</span></span><span>1.268 € a month</span></div>
+<div class="line"><span>Renting this one</span><span>1.073 € a month</span></div>
+<div class="line"><span>Cash tied up when buying</span><span>85.018 €</span></div>
+<p style="margin-top: 12px"><strong style="font-weight: 600">Renting stays ahead for the 10 years you plan to stay.</strong> Buying would catch up after about 14 years.</p>
+</section>
+</div>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1720px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 32px 56px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><a href="Main.html" style="padding: 10px 0; font-weight: 500">← Shortlist · Open</a></div>
+<p class="note" style="margin-bottom: 4px">Buy · Plot</p>
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15">Baugrundstück am Ortsrand</h1>
+<p style="margin: 6px 0 20px; color: #5f574f">Taucha, 04425 · 640 m² of land · no building · on the portal for 12 days</p>
+<div style="display: flex; gap: 24px; align-items: stretch">
+<div data-picture-slot style="flex: 1; min-width: 0; min-height: 300px; background: #bfc7b4; border-radius: 10px; display: grid; place-items: center; color: #3d362f">Listing photo</div>
+<aside class="card" style="flex: none; width: 420px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 16px; align-items: center"><div style="width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 2px dashed #5f574f; box-sizing: border-box; font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2">Plots are not scored</div><div><div class="serif" style="font-size: 24px; font-weight: 500">Needs facts</div><div class="sub">Three things that decide a plot are not in the exposé.</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; border-top: 1px solid #e4ddd0; padding-top: 16px">
+<div class="kpi"><span class="sub">Price</span><b>172.000 €</b><span class="sub">unchanged since saved</span></div>
+<div class="kpi"><span class="sub">Per m² of land</span><b>269 €</b><span class="sub">no land value on record here</span></div>
+<div class="kpi"><span class="sub">Buying costs</span><b>19.040 €</b><span class="sub">11,07 % of the price</span></div>
+<div class="kpi"><span class="sub">Cash to close</span><b>79.040 €</b><span class="sub">equity plus buying costs</span></div>
+</div>
+<div style="border-top: 1px solid #e4ddd0; padding-top: 16px; display: grid; gap: 10px"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Status"><button type="button" class="st" aria-pressed="true" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">Open</button><button type="button" class="st">Visit</button><button type="button" class="st">Offer</button><button type="button" class="st">Pass</button></div><button type="button" class="st" style="font-size: 15px; font-weight: 500; background: #9c4228; border-color: #9c4228; color: #fff">Draft questions for the agent</button></div>
+</aside>
+</div>
+<div role="tablist" style="display: flex; gap: 22px; flex-wrap: wrap; margin: 24px 0; border-bottom: 1px solid #d9d2c5"><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Overview</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid #9c4228; font-weight: 600">Costs</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">The plot</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Seller's text</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Questions for the agent</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Location and market</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">History</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; background: #1c1712; color: #faf7f1; border-radius: 10px; padding: 18px 22px; margin-bottom: 20px"><div><div style="font-size: 13px; opacity: .8">Land with buying costs</div><div class="serif num" style="font-size: 26px">191.040 €</div><div style="font-size: 13px; opacity: .8">price 172.000 €</div></div><div><div style="font-size: 13px; opacity: .8">Loan payment, land only</div><div class="serif num" style="font-size: 26px">523 €</div><div style="font-size: 13px; opacity: .8">a month</div></div><div><div style="font-size: 13px; opacity: .8">With a 140 m² house</div><div class="serif num" style="font-size: 26px">597.040 €</div><div style="font-size: 13px; opacity: .8">known so far</div></div><div><div style="font-size: 13px; opacity: .8">Whole project</div><div class="serif num" style="font-size: 26px">2.506 €</div><div style="font-size: 13px; opacity: .8">a month, 856 € over</div></div></div>
+<div class="two">
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">1 · Buying the land</h2>
+<p class="sub" style="margin: 4px 0 12px">Paid once, on top of the price.</p>
+<div class="line"><span>Price</span><span>172.000 €</span></div>
+<div class="line"><span>Property transfer tax <span class="sub">Saxony, 5,5 %</span></span><span>9.460 €</span></div>
+<div class="line"><span>Notary and land register <span class="sub">2,0 %</span></span><span>3.440 €</span></div>
+<div class="line"><span>Agent's commission <span class="sub">3,57 %, stated</span></span><span>6.140 €</span></div>
+<div class="sum"><span>Land with buying costs</span><span>191.040 €</span></div>
+</section>
+<section class="card">
+<h2 class="h2">2 · Financing the land</h2>
+<p class="sub" style="margin: 4px 0 12px">On your assumptions: 60.000 € equity, 3,6 %, 2 % repayment.</p>
+<div class="line"><span>Loan</span><span>112.000 €</span></div>
+<div class="line"><span>Loan payment</span><span>523 € a month</span></div>
+<p class="sub" style="margin-top: 10px">Many banks finance land and building together. This is the land alone.</p>
+</section>
+</div>
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">3 · What building would add</h2>
+<p class="sub" style="margin: 4px 0 12px">A rough frame, not a quote. Change the two figures to match your plans.</p>
+<div class="grid2" style="margin-bottom: 12px"><label class="fl">House size<span class="in">140 m²</span></label>
+<label class="fl">Building cost per m²<span class="in">2.900 €</span></label>
+</div>
+<div class="line"><span>Building</span><span>406.000 €</span></div>
+<div class="line"><span>Connections and site work <span class="sub">not stated in the exposé</span></span><span>ask</span></div>
+<div class="line"><span>Land with buying costs</span><span>191.040 €</span></div>
+<div class="sum"><span>Project, known so far</span><span>597.040 €</span></div>
+<div class="line"><span>Loan payment for the whole project</span><span>2.506 € a month</span></div>
+<p style="margin-top: 10px; color: #8c2f2f; font-weight: 500">856 € over your 1.650 € limit before running costs.</p>
+</section>
+<section class="card">
+<h2 class="h2">What decides a plot</h2>
+<p class="sub" style="margin: 4px 0 12px">None of these is in the exposé.</p>
+<div style="display: flex; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 10px; height: 10px; border: 2px solid #7a4f0e; box-sizing: border-box; margin-top: 6px; flex: none"></span><div><strong style="font-weight: 600">Is it fully developed?</strong><br><span class="sub">Road, water, sewer, power. Open development costs fall on the buyer.</span></div></div><div style="display: flex; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 10px; height: 10px; border: 2px solid #7a4f0e; box-sizing: border-box; margin-top: 6px; flex: none"></span><div><strong style="font-weight: 600">What may be built?</strong><br><span class="sub">Development plan, floors, building window.</span></div></div><div style="display: flex; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 10px; height: 10px; border: 2px solid #7a4f0e; box-sizing: border-box; margin-top: 6px; flex: none"></span><div><strong style="font-weight: 600">Soil and old burdens</strong><br><span class="sub">Ask for a soil report and the register of contaminated sites.</span></div></div></section>
+</div>
+</div>
+</div>
+</div>
+</body></html>

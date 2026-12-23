@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+</style>
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden">
+<main style="flex: 1; position: relative; overflow: hidden; background: #e6e0d2">
+<div style="position: absolute; left: 30%; top: -5%; width: 14%; height: 110%; background: #cfd8c4; border-radius: 40%; transform: rotate(8deg)" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 46%; width: 100%; height: 5px" aria-hidden="true"></div>
+<div class="road" style="left: 55%; top: 0; width: 5px; height: 100%" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 22%; width: 100%; height: 3px; transform: rotate(-6deg)" aria-hidden="true"></div>
+<div class="road" style="left: 18%; top: 0; width: 3px; height: 100%; transform: rotate(4deg)" aria-hidden="true"></div>
+<span class="place" style="left: 50%; top: 10%">Gohlis</span>
+<span class="place" style="left: 6%; top: 30%">Lindenau</span>
+<span class="place" style="left: 10%; top: 47%">Plagwitz</span>
+<span class="place" style="left: 60%; top: 40%">Zentrum</span>
+<span class="place" style="left: 50%; top: 55%">Südvorstadt</span>
+<span class="pin" style="left: 58%; top: 14%; background: #8c2f2f">41</span>
+<span class="pin" style="left: 12%; top: 22%; background: #3d4c5c; font-size: 10px">Rent</span>
+<span class="pin" style="left: 54%; top: 60%; background: #7a4f0e">58</span>
+<span class="pin" style="left: 68%; top: 24%; background: #faf7f1; border: 3px solid #5f574f; color: #1c1712; box-sizing: border-box">—</span>
+<span class="pin" style="left: 24%; top: 38%; width: 44px; height: 44px; font-size: 16px; background: #9c4228; outline: 3px solid #1c1712">72</span>
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 14px 16px; display: flex; gap: 8px; overflow-x: auto"><button type="button" class="chip on" style="box-shadow: 0 1px 4px rgba(28,23,18,.25)">Open 6</button><button type="button" class="chip" style="box-shadow: 0 1px 4px rgba(28,23,18,.25)">Visit 2</button><button type="button" class="chip" style="box-shadow: 0 1px 4px rgba(28,23,18,.25)">Buy and rent</button></div>
+<div style="position: absolute; right: 16px; top: 78px; display: flex; flex-direction: column; gap: 6px"><button type="button" class="chip" aria-label="Zoom in" style="width: 44px; padding: 0; justify-content: center; border-radius: 8px">+</button><button type="button" class="chip" aria-label="Zoom out" style="width: 44px; padding: 0; justify-content: center; border-radius: 8px">−</button></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #faf7f1; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(28,23,18,.18); padding: 8px 16px 16px">
+<div aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; background: #cfc7b9; margin: 0 auto 12px"></div>
+<div style="display: flex; gap: 12px"><span class="thumb" style="width: 88px; height: 88px; background: #cdbfa8"></span><span style="flex: 1; min-width: 0"><strong style="font-weight: 600">Helle 3-Zimmer-Wohnung mit Balkon</strong><br><span class="sub">Plagwitz · 78 m² · 3 rooms</span><br><span class="num">289.000 € <span class="sub">· 1.623 € a month</span></span></span><span class="score" style="background: #9c4228">72</span></div>
+<div style="display: flex; gap: 8px; margin-top: 12px"><a href="PhoneDetail.html" class="btn solid" style="flex: 1; min-height: 48px">Open listing</a><button type="button" class="btn" style="min-height: 48px">Add to compare</button></div>
+<p class="sub" style="margin-top: 10px">1 listing has no location yet. <a href="#" style="text-decoration: underline">Place it</a></p>
+</div>
+</main>
+<nav style="display: flex; background: #faf7f1; border-top: 1px solid #d9d2c5;" aria-label="Main">
+<a href="PhoneList.html" class="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>Shortlist</a>
+<a href="PhoneMap.html" class="tab" style="color: #9c4228; font-weight: 600"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg>Map</a>
+<a href="PhoneCompare.html" class="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M17 4v16M3 8h8M13 14h8"></path></svg>Compare</a>
+<a href="PhoneAsk.html" class="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z"></path></svg>Ask</a>
+<a href="PhoneSettings.html" class="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>Settings</a>
+</nav>
+</div>
+</body></html>

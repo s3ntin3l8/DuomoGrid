@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1080px">
+<div style="background: #1c1712; color: #faf7f1; height: 720px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 16px; padding: 12px 20px"><div role="tablist" style="display: flex; gap: 6px; flex: 1"><button type="button" role="tab" aria-selected="true" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #faf7f1; background: #faf7f1; color: #1c1712; font: inherit; font-weight: 500">Photos · 18</button><button type="button" role="tab" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #6f675f; background: transparent; color: #faf7f1; font: inherit; font-weight: 500">Floor plans · 2</button></div><span class="num">3 of 18</span><button type="button" aria-label="Close" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #6f675f; background: transparent; color: #faf7f1; font: inherit; font-size: 22px">×</button></div>
+<div style="flex: 1; display: flex; align-items: center; gap: 16px; padding: 0 20px; min-height: 0"><button type="button" aria-label="Previous photo" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #6f675f; background: transparent; color: #faf7f1; font: inherit; font-size: 20px; flex: none">‹</button><div data-picture-slot style="flex: 1; align-self: stretch; background: #cdbfa8; border-radius: 6px; display: grid; place-items: center; color: #3d362f">Photo at full size, kept on your server</div><button type="button" aria-label="Next photo" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #6f675f; background: transparent; color: #faf7f1; font: inherit; font-size: 20px; flex: none">›</button></div>
+<div style="display: flex; gap: 8px; padding: 14px 20px; overflow: hidden"><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #d6cbb8; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #c7bca9; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #cdbfa8; outline: 3px solid #faf7f1; outline-offset: 2px"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #b9c2ad; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #d3c4b4; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #c4b9aa; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #bfc7b4; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #b8c1c6; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #d6cbb8; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #c7bca9; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #cdbfa8; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #b9c2ad; opacity: .7"></span><span style="width: 92px; height: 64px; border-radius: 4px; flex: none; background: #d3c4b4; opacity: .7"></span></div>
+</div>
+<div style="padding: 32px 24px 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Remove a listing</span><div class="card" role="alertdialog" aria-label="Remove this listing?" style="box-shadow: 0 8px 24px rgba(28,23,18,.2); border-color: #1c1712"><h2 class="h2">Remove this listing?</h2><p style="margin: 8px 0 16px; color: #5f574f">Helle 3-Zimmer-Wohnung mit Balkon, with its 18 photos, your notes and its price history. This cannot be undone.</p><div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap"><button type="button" class="btn quiet">Keep it</button><button type="button" class="btn quiet">Move to Passed instead</button><button type="button" class="btn" style="background: #8c2f2f; border-color: #8c2f2f; color: #fff">Remove</button></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Server not reachable, shown under the top bar</span><div style="background: #f6e4e1; border: 1px solid #8c2f2f; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between"><span><strong style="font-weight: 600; color: #8c2f2f">Your server is not answering.</strong><br><span class="sub">You see what was loaded at 14:02. Changes are not saved until it is back.</span></span><button type="button" class="btn">Try again</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Listing taken offline, shown on its page</span><div style="background: #efe9dc; border: 1px solid #5f574f; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between"><span><strong style="font-weight: 600">No longer on the portal since 19 December.</strong><br><span class="sub">Photos, text and numbers are your saved copy.</span></span><button type="button" class="btn">Move to Passed</button></div></div>
+</div>
+</div>
+</body></html>
