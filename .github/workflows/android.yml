@@ -14,6 +14,12 @@ on:
       - "extension/extract.js"
       - ".github/workflows/android.yml"
 
+# Only a pull request's older run is cancelled. Every other run gets its own
+# group (run_id), so pushes, tags and schedules are never cancelled or dropped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
