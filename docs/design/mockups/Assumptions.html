@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1560px; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="flex: 1; display: flex; gap: 32px; align-items: flex-start; padding: 28px 24px 24px; max-width: 1100px; width: 100%; box-sizing: border-box; margin: 0 auto">
+<main style="flex: 1; min-width: 0; max-width: 740px">
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em">Assumptions</h1>
+<p style="margin: 6px 0 18px; color: #5f574f">The numbers every listing is calculated with. A market figure is only a suggestion until you take it.</p>
+<div role="group" aria-label="Assumption sets" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px"><span class="sub">Set</span><button type="button" class="chip on" aria-pressed="true">Everyday · in use</button><button type="button" class="chip" aria-pressed="false">Cautious</button><button type="button" class="chip" aria-pressed="false">With family help</button><button type="button" class="chip" style="border-style: dashed">New set</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #e8edf1; border: 1px solid #3d4c5c; border-radius: 10px; padding: 12px 12px 12px 16px; margin-bottom: 16px"><span><strong style="font-weight: 600">2 market figures have moved</strong> since you last took them: interest rate and electricity.</span><button type="button" class="btn solid">Take both</button></div>
+<details open style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Your money</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">60.000 € · 1.650 € a month <span aria-hidden="true" style="margin-left: 8px">−</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div class="grid2">
+<div class="fl">Equity<span style="display: flex; gap: 8px"><span class="in" style="flex: 1">60.000 €</span><span role="group" aria-label="Equity as" style="display: flex; border: 1px solid #1c1712; border-radius: 8px; overflow: hidden"><button type="button" aria-pressed="true" style="min-width: 44px; min-height: 44px; border: 0; background: #1c1712; color: #faf7f1; font: inherit">€</button><button type="button" aria-pressed="false" style="min-width: 44px; min-height: 44px; border: 0; background: transparent; font: inherit; color: #1c1712">%</button></span></span></div>
+<label class="fl">Monthly limit, all in<span class="in">1.650 €</span><span class="sub" style="font-weight: 400">Optional. Listings above it are marked.</span></label>
+<label class="fl">Fixed-rate period<span class="in">10 years</span></label>
+<label class="fl">Loan term<span class="in">30 years</span></label>
+<label class="fl">Your target price per m²<span class="in">3.800 €</span><span class="sub" style="font-weight: 400">Optional</span></label>
+</div>
+</div>
+</details>
+<details open style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Financing</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">3,60 % · 2 % repayment <span aria-hidden="true" style="margin-left: 8px">−</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Interest rate</span> <span class="tag" style="border-color: #3d4c5c; background: transparent; color: #3d4c5c">Market</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Interest rate">3,60 %</span>
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #e8edf1; border-radius: 8px; padding: 8px 8px 8px 14px"><span>Secured loans over 10 years are now at 3,52 %.</span><span style="display: flex; gap: 8px"><button type="button" class="btn solid" style="min-height: 40px">Use 3,52 %</button><button type="button" class="btn quiet" style="min-height: 40px">Keep mine</button></span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Repayment in the first year</span> <span class="tag" style="border-color: #1c1712; background: #1c1712; color: #faf7f1">Yours</span><br><span class="sub">Each listing can try other rates in its own calculator.</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Repayment in the first year">2,0 %</span>
+</div>
+</div>
+</details>
+<p class="note" style="margin: 22px 0 10px">Changed less often</p>
+<details style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Buying costs</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">11,07 % in Saxony <span aria-hidden="true" style="margin-left: 8px">+</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Property transfer tax</span> <span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span><br><span class="sub">Set by the state: Saxony. Other states are applied per listing.</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Property transfer tax">5,5 %</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Notary</span> <span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Notary">1,5 %</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Land register</span> <span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Land register">0,5 %</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Buyer commission if the listing names none</span> <span class="tag" style="border-color: #1c1712; background: #1c1712; color: #faf7f1">Yours</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Buyer commission if the listing names none">3,57 %</span>
+</div>
+</div>
+</details>
+<details style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Heating</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">6 fuels · <span class="tag" style="border-color: #3d4c5c; color: #3d4c5c">1 moved</span> <span aria-hidden="true" style="margin-left: 8px">+</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Electricity, per kWh</span> <span class="tag" style="border-color: #3d4c5c; background: transparent; color: #3d4c5c">Market</span><br><span class="sub">Heat pumps, electric heaters and night storage</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Electricity, per kWh">0,36 €</span>
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #e8edf1; border-radius: 8px; padding: 8px 8px 8px 14px"><span>The published household price is now 0,34 € per kWh.</span><span style="display: flex; gap: 8px"><button type="button" class="btn solid" style="min-height: 40px">Use 0,34 €</button><button type="button" class="btn quiet" style="min-height: 40px">Keep mine</button></span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Gas, per kWh</span> <span class="tag" style="border-color: #3d4c5c; background: transparent; color: #3d4c5c">Market</span><br><span class="sub">Also used for biogas</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Gas, per kWh">0,11 €</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">District heat, per kWh</span> <span class="tag" style="border-color: #1c1712; background: #1c1712; color: #faf7f1">Yours</span><br><span class="sub">Sold locally, no published price</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="District heat, per kWh">0,13 €</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Heating oil, per kWh</span> <span class="tag" style="border-color: #3d4c5c; background: transparent; color: #3d4c5c">Market</span><br><span class="sub">From the weekly oil bulletin</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Heating oil, per kWh">0,10 €</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e3dccf;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Biomass, per kWh</span> <span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span><br><span class="sub">Pellets and wood, sold locally</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Biomass, per kWh">0,08 €</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 0;">
+<div style="flex: 1 1 240px; min-width: 0"><span style="font-weight: 500">Heating not named, per kWh</span> <span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span><br><span class="sub">For a home whose exposé names no fuel</span></div>
+<span class="in" style="width: 130px; justify-content: flex-end" role="textbox" aria-label="Heating not named, per kWh">0,12 €</span>
+</div>
+</div>
+</details>
+<details style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Owning and renting</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">7 figures for houses and rent-or-buy <span aria-hidden="true" style="margin-left: 8px">+</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div class="grid2">
+<label class="fl">House upkeep, € per m² and year<span class="in">12,00</span></label>
+<label class="fl">House property tax, € per year<span class="in">420</span></label>
+<label class="fl">House insurance, € per m² and year<span class="in">3,50</span></label>
+<label class="fl">Rent or buy: years you would stay<span class="in">10</span></label>
+<label class="fl">Return on money kept out of the home, % a year<span class="in">3,0</span></label>
+<label class="fl">Home price change, % a year<span class="in">1,5</span></label>
+<label class="fl">Rent increase, % a year<span class="in">2,0</span></label>
+</div>
+</div>
+</details>
+<details style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Market today</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">3,52 % · read on 20 December <span aria-hidden="true" style="margin-left: 8px">+</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px"><div><div class="sub">Secured, 10 years or more</div><div class="serif num" style="font-size: 22px">3,52 %</div></div><div><div class="sub">Unsecured, 10 years or more</div><div class="serif num" style="font-size: 22px">3,71 %</div></div><div><div class="sub">All new business</div><div class="serif num" style="font-size: 22px">3,64 %</div></div><div><div class="sub">Existing, up to one year</div><div class="serif num" style="font-size: 22px">4,90 %</div></div><div><div class="sub">Risk spread</div><div class="serif num" style="font-size: 22px">0,19 %</div></div></div>
+</div>
+</details>
+<details style="margin-bottom: 12px">
+<summary style="min-height: 64px; padding: 0 20px"><span class="h2">Where you look</span><span class="sub num" style="font-weight: 400; font-size: 14px; text-align: right">Saxony <span aria-hidden="true" style="margin-left: 8px">+</span></span></summary>
+<div style="padding: 0 20px 20px">
+<div class="grid2">
+<label class="fl">Default state<span class="in">Saxony · 5,5 % transfer tax</span></label>
+</div>
+</div>
+</details>
+</main>
+<aside style="flex: none; width: 290px; position: sticky; top: 20px">
+<div class="card">
+<h2 class="h2" style="font-size: 19px">If you save now</h2>
+<p class="sub" style="margin: 6px 0 12px; font-size: 14px">2 changes not saved yet: monthly limit, commission.</p>
+<div style="padding: 10px 0; border-top: 1px solid #e3dccf"><strong style="font-weight: 600">Helle 3-Zimmer-Wohnung</strong><br><span class="sub">Score 72, unchanged · now 27 € under your limit</span></div>
+<div style="padding: 10px 0; border-top: 1px solid #e3dccf"><strong style="font-weight: 600">Reihenhaus mit Garten</strong><br><span class="sub">Score 81 → 79 · 760 € over your limit</span></div>
+<div style="padding: 10px 0; border-top: 1px solid #e3dccf"><strong style="font-weight: 600">Altbau, 4 Zimmer</strong><br><span class="sub">Score 58 → 55 · 1.140 € over your limit</span></div>
+<p class="sub" style="padding-top: 10px; border-top: 1px solid #e3dccf">9 other listings keep their score.</p>
+</div>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="tag" style="border-color: #1c1712; background: #1c1712; color: #faf7f1">Yours</span><span class="sub">You typed it. Never moved for you.</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span class="tag" style="border-color: #3d4c5c; background: transparent; color: #3d4c5c">Market</span><span class="sub">Taken from a published figure.</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span class="tag" style="border-color: #cfc7b9; background: transparent; color: #5f574f">Built-in</span><span class="sub">The default it ships with.</span></div>
+</div>
+</aside>
+</div>
+<div style="position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 24px; background: #1c1712; color: #faf7f1"><span><strong style="font-weight: 600">2 changes not saved</strong> in the set "Everyday" · scores are recalculated when you save</span><span style="display: flex; gap: 10px"><a href="#" style="padding: 10px 14px; color: #faf7f1">Discard</a><a href="#" style="padding: 10px 18px; border-radius: 8px; background: #faf7f1; color: #1c1712; font-weight: 600">Save assumptions</a></span></div>
+</div>
+</body></html>

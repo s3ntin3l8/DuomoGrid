@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1900px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 12px 32px 56px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><a href="Main.html" style="padding: 10px 0; font-weight: 500">← Shortlist · Open</a></div>
+<p class="note" style="margin-bottom: 4px">Buy · Multi-family house · rented out</p>
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15">Mehrfamilienhaus, 6 Einheiten</h1>
+<p style="margin: 6px 0 20px; color: #5f574f">Gohlis, Leipzig, 04157 · 412 m² living area · 6 units, 5 rented · built 1905 · 680 m² of land</p>
+<div style="display: flex; gap: 24px; align-items: stretch">
+<div data-picture-slot style="flex: 1; min-width: 0; min-height: 300px; background: #c4b9aa; border-radius: 10px; display: grid; place-items: center; color: #3d362f">Listing photo</div>
+<aside class="card" style="flex: none; width: 420px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 16px; align-items: center"><div style="width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(#8c2f2f 41%, #e4ddd0 0)"><b class="serif" style="width: 66px; height: 66px; border-radius: 50%; background: #faf7f1; display: grid; place-items: center; font-size: 26px; font-weight: 500">41</b></div><div><div class="serif" style="font-size: 24px; font-weight: 500">Does not carry itself</div><div class="sub">Rent covers 65 % of the monthly cost on your assumptions.</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; border-top: 1px solid #e4ddd0; padding-top: 16px">
+<div class="kpi"><span class="sub">Price</span><b>1.150.000 €</b><span class="sub">unchanged since saved</span></div>
+<div class="kpi"><span class="sub">Per m²</span><b>2.791 €</b><span class="sub">district 2.600 to 3.300</span></div>
+<div class="kpi"><span class="sub">Rent coming in</span><b>3.890 €</b><span class="sub">a month, cold, 5 units</span></div>
+<div class="kpi"><span class="sub">Gross yield</span><b>4,1 %</b><span class="sub">2,8 % net</span></div>
+</div>
+<div style="border-top: 1px solid #e4ddd0; padding-top: 16px; display: grid; gap: 10px"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Status"><button type="button" class="st" aria-pressed="true" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">Open</button><button type="button" class="st">Visit</button><button type="button" class="st">Offer</button><button type="button" class="st">Pass</button></div><button type="button" class="st" style="font-size: 15px; font-weight: 500; background: #9c4228; border-color: #9c4228; color: #fff">Draft questions for the agent</button></div>
+</aside>
+</div>
+<div role="tablist" style="display: flex; gap: 22px; flex-wrap: wrap; margin: 24px 0; border-bottom: 1px solid #d9d2c5"><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Overview</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid #9c4228; font-weight: 600">Costs and return</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Property</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Seller's text</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Questions</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Visit</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Location</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">Value</span><span role="tab" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent">History</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; background: #1c1712; color: #faf7f1; border-radius: 10px; padding: 18px 22px; margin-bottom: 20px"><div><div style="font-size: 13px; opacity: .8">Rent coming in</div><div class="serif num" style="font-size: 26px">3.890 €</div><div style="font-size: 13px; opacity: .8">a month, cold</div></div><div><div style="font-size: 13px; opacity: .8">Going out</div><div class="serif num" style="font-size: 26px">5.980 €</div><div style="font-size: 13px; opacity: .8">loan and running costs</div></div><div><div style="font-size: 13px; opacity: .8">From your pocket</div><div class="serif num" style="font-size: 26px">−2.090 €</div><div style="font-size: 13px; opacity: .8">a month, known so far</div></div><div><div style="font-size: 13px; opacity: .8">Cash to close</div><div class="serif num" style="font-size: 26px">187.305 €</div><div style="font-size: 13px; opacity: .8">67.305 € short</div></div></div>
+<div class="two">
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">1 · Buying costs</h2>
+<p class="sub" style="margin: 4px 0 12px">Paid once, on top of the price.</p>
+<div class="line"><span>Property transfer tax <span class="sub">Saxony, 5,5 %</span></span><span>63.250 €</span></div>
+<div class="line"><span>Notary and land register <span class="sub">2,0 %</span></span><span>23.000 €</span></div>
+<div class="line"><span>Agent's commission <span class="sub">3,57 %, assumed</span></span><span>41.055 €</span></div>
+<div class="sum"><span>Buying costs</span><span>127.305 €</span></div>
+</section>
+<section class="card">
+<h2 class="h2">2 · Financing</h2>
+<p class="sub" style="margin: 4px 0 12px">On your assumptions. Equity of 60.000 € covers less than the buying costs.</p>
+<div class="line"><span>Loan <span class="sub">95 % of the price</span></span><span>1.090.000 €</span></div>
+<div class="line"><span>Loan payment</span><span>5.087 € a month</span></div>
+<p style="margin-top: 10px; color: #8c2f2f; font-weight: 500">Buying costs are 67.305 € more than your equity. Most banks will not lend that part.</p>
+</section>
+<section class="card">
+<h2 class="h2">3 · Costs the tenants do not pay</h2>
+<p class="sub" style="margin: 4px 0 12px">Known so far. Two lines are missing.</p>
+<div class="line"><span>Maintenance reserve <span class="sub">12 € per m² and year</span></span><span>412 €</span></div>
+<div class="line"><span>Property management</span><span>180 €</span></div>
+<div class="line"><span>Vacancy allowance <span class="sub">1 of 6 units is empty</span></span><span>301 €</span></div>
+<div class="line"><span>Insurance and property tax not passed on</span><span>not stated</span></div>
+<div class="sum"><span>Running costs</span><span>893 € a month</span></div>
+</section>
+</div>
+<div style="display: grid; gap: 20px">
+<section class="card">
+<h2 class="h2">4 · What comes in and what goes out</h2>
+<p class="sub" style="margin: 4px 0 12px">Each month, before tax.</p>
+<div class="line"><span>Cold rent from 5 rented units</span><span>+3.890 €</span></div>
+<div class="line"><span>Loan payment</span><span>−5.087 €</span></div>
+<div class="line"><span>Running costs</span><span>−893 €</span></div>
+<div class="sum"><span>From your own pocket</span><span>−2.090 € a month</span></div>
+<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><div class="kpi"><span class="sub">Gross yield</span><b>4,1 %</b><span class="sub">rent ÷ price</span></div><div class="kpi"><span class="sub">Net yield</span><b>2,8 %</b><span class="sub">after running and buying costs</span></div><div class="kpi"><span class="sub">Price to rent</span><b>24,6</b><span class="sub">years of rent</span></div></div>
+</section>
+<section class="card">
+<h2 class="h2">The units</h2>
+<p class="sub" style="margin: 4px 0 12px">From the seller's text.</p>
+<table style="font-size: 14px"><thead><tr><th style="padding: 8px 10px 8px 0">Unit</th><th style="padding: 8px 10px">Size</th><th style="padding: 8px 10px">Cold rent</th><th style="padding: 8px 0 8px 10px">Per m²</th></tr></thead><tbody><tr><td style="padding: 8px 10px 8px 0">Ground floor left</td><td class="num" style="padding: 8px 10px">62 m²</td><td class="num" style="padding: 8px 10px">690 €</td><td class="num" style="padding: 8px 0 8px 10px">11,13 €</td></tr><tr><td style="padding: 8px 10px 8px 0">Ground floor right</td><td class="num" style="padding: 8px 10px">58 m²</td><td class="num" style="padding: 8px 10px">empty</td><td class="num" style="padding: 8px 0 8px 10px">—</td></tr><tr><td style="padding: 8px 10px 8px 0">1st floor left</td><td class="num" style="padding: 8px 10px">74 m²</td><td class="num" style="padding: 8px 10px">810 €</td><td class="num" style="padding: 8px 0 8px 10px">10,95 €</td></tr><tr><td style="padding: 8px 10px 8px 0">1st floor right</td><td class="num" style="padding: 8px 10px">71 m²</td><td class="num" style="padding: 8px 10px">790 €</td><td class="num" style="padding: 8px 0 8px 10px">11,13 €</td></tr><tr><td style="padding: 8px 10px 8px 0">2nd floor left</td><td class="num" style="padding: 8px 10px">74 m²</td><td class="num" style="padding: 8px 10px">820 €</td><td class="num" style="padding: 8px 0 8px 10px">11,08 €</td></tr><tr><td style="padding: 8px 10px 8px 0">2nd floor right</td><td class="num" style="padding: 8px 10px">73 m²</td><td class="num" style="padding: 8px 10px">780 €</td><td class="num" style="padding: 8px 0 8px 10px">10,68 €</td></tr></tbody></table>
+<p class="sub" style="margin-top: 10px">District rents are 10,50 to 13,00 € per m². Shown only when the exposé lists the units.</p>
+</section>
+</div>
+</div>
+</div>
+</div>
+</body></html>

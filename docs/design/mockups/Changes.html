@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1080px; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #d9d2c5">
+<div style="display: flex; gap: 24px" role="tablist" aria-label="Status"><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid #9c4228; font-weight: 600">Open <span class="sub">6</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent">Visit planned <span class="sub">2</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent">Offer made <span class="sub">1</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent">Passed <span class="sub">4</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent">Everything <span class="sub">13</span></a></div>
+<div style="display: flex; gap: 8px; padding: 8px 0; align-items: center"><span class="in" role="searchbox" aria-label="Search the saved listings" style="width: 200px; min-height: 40px; color: #5f574f">Search title, town, notes</span><button type="button" class="chip on" style="border-radius: 8px" aria-expanded="true">Filters · 2</button><button type="button" class="chip" style="border-radius: 8px">Sort: Score ▾</button><button type="button" class="chip" style="border-radius: 8px">Upcoming · 2</button><button type="button" class="chip on" style="border-radius: 8px" aria-expanded="true">3 changes</button></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding: 14px 24px; background: #faf7f1; border-bottom: 1px solid #d9d2c5">
+<div style="display: flex; gap: 6px; align-items: center"><span class="sub" style="margin-right: 4px">Offer</span><button type="button" class="chip on" aria-pressed="true" style="min-height: 40px">Buy</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Rent</button></div>
+<div style="display: flex; gap: 6px; align-items: center"><span class="sub" style="margin-right: 4px">Kind</span><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Apartment</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">House</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Plot</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Multi-family</button></div>
+<div style="display: flex; gap: 6px; align-items: center"><span class="sub" style="margin-right: 4px">Place</span><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Leipzig</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Markkleeberg</button><button type="button" class="chip" aria-pressed="false" style="min-height: 40px">Taucha</button></div>
+<div style="display: flex; gap: 8px; align-items: center"><span class="sub">Price</span><span class="in" style="width: 96px; min-height: 40px; color: #5f574f">from</span><span class="in" style="width: 124px; min-height: 40px">500.000 €</span></div><div style="display: flex; gap: 8px; align-items: center"><span class="sub">Our view</span><span class="chip">All</span><span class="chip">Both like</span><span class="chip">Not rated by me</span></div><button type="button" class="btn quiet" style="min-height: 40px; margin-left: auto">Clear filters</button>
+</div>
+<div style="flex: 1; display: flex; align-items: stretch">
+<main style="flex: 1 1 520px; max-width: 640px; min-width: 0; box-sizing: border-box; padding: 16px 16px 24px 24px; display: flex; flex-direction: column; gap: 8px">
+<p class="sub" style="margin-bottom: 4px">3 of 6 open listings match · sorted by score</p>
+<div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><input type="checkbox" aria-label="Compare Helle 3-Zimmer-Wohnung mit Balkon" style="width: 18px; height: 18px; flex: none"><a href="Detail.html" style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0"><span class="thumb" style="width: 84px; height: 84px; background: #cdbfa8"></span><span style="flex: 1; min-width: 0"><strong style="font-weight: 600">Helle 3-Zimmer-Wohnung mit Balkon</strong><br><span class="sub">Plagwitz · Apartment · 78 m² · 3 rooms</span><br><span class="num">289.000 € <span class="sub">· 1.623 € a month</span></span> <svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#21543a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align: -5px"><polyline points="2,5 20,5 20,9 38,9 38,14 54,14"></polyline></svg> <span style="font-size: 13px; color: #21543a">−10.000 €</span><br><span class="sub" style="font-style: italic">Your note: balcony faces the courtyard, ask about the façade work</span><br><span style="display: inline-flex; gap: 6px; align-items: center; margin-top: 4px"><span class="tag" style="border-color: #21543a; color: #21543a">Both like</span><span class="tag" title="Jonas likes it">J ✓</span><span class="tag" title="Anna likes it">A ✓</span><span class="sub">2 comments · Viewing Sat 11:00</span></span></span><span class="score" style="background: #9c4228">72</span></a></div>
+<div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><input type="checkbox" aria-label="Compare Reihenhaus mit Garten und Carport" style="width: 18px; height: 18px; flex: none"><a href="Detail.html" style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0"><span class="thumb" style="width: 84px; height: 84px; background: #b9c2ad"></span><span style="flex: 1; min-width: 0"><strong style="font-weight: 600">Reihenhaus mit Garten und Carport</strong><br><span class="sub">Markkleeberg · House · 124 m² · 5 rooms</span><br><span class="num">465.000 € <span class="sub">· 2.410 € a month</span></span> <svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#5f574f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align: -5px"><polyline points="2,10 54,10"></polyline></svg> <span class="sub">no change in 21 days</span><br><span class="sub" style="font-style: italic">Your note: visit on Saturday 9 January, 11:00</span></span><span class="score" style="background: #21543a">81</span></a></div>
+<div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><input type="checkbox" aria-label="Compare Altbau, 4 Zimmer, Stuck und Dielen" style="width: 18px; height: 18px; flex: none"><a href="Detail.html" style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0"><span class="thumb" style="width: 84px; height: 84px; background: #d3c4b4"></span><span style="flex: 1; min-width: 0"><strong style="font-weight: 600">Altbau, 4 Zimmer, Stuck und Dielen</strong><br><span class="sub">Südvorstadt · Apartment · 112 m² · 4 rooms</span><br><span class="num">498.000 € <span class="sub">· 2.790 € a month</span></span> <svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#7a4f0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align: -5px"><polyline points="2,14 30,14 30,6 54,6"></polyline></svg> <span style="font-size: 13px; color: #7a4f0e">+8.000 €</span></span><span class="score" style="background: #7a4f0e">58</span></a></div>
+<p class="note" style="margin: 14px 0 4px">No longer on the portal</p>
+<div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: transparent; border-style: dashed"><span style="width: 18px; flex: none"></span><span class="thumb" style="width: 84px; height: 64px; background: #d9d2c5"></span><span style="flex: 1; min-width: 0"><strong style="font-weight: 600">Dachgeschoss mit Galerie</strong> <span class="tag">Taken offline 19 Dec</span><br><span class="sub">Connewitz · Apartment · 94 m² · last price 362.000 €</span><br><span class="sub">Your copy with photos and numbers is kept.</span> <a href="#" style="font-size: 13px; text-decoration: underline">Move to Passed</a></span></div>
+</main>
+<section aria-label="Map" style="flex: 999 1 480px; position: relative; overflow: hidden; background: #e6e0d2; border-left: 1px solid #d9d2c5">
+<div style="position: absolute; left: 30%; top: -5%; width: 14%; height: 110%; background: #cfd8c4; border-radius: 40%; transform: rotate(8deg)" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 46%; width: 100%; height: 5px" aria-hidden="true"></div>
+<div class="road" style="left: 55%; top: 0; width: 5px; height: 100%" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 22%; width: 100%; height: 3px; transform: rotate(-6deg)" aria-hidden="true"></div>
+<div class="road" style="left: 18%; top: 0; width: 3px; height: 100%; transform: rotate(4deg)" aria-hidden="true"></div>
+<span class="pin" style="left: 22%; top: 52%; background: #9c4228">72</span><span class="pin" style="left: 30%; top: 80%; background: #21543a">81</span><span class="pin" style="left: 24%; top: 68%; background: #7a4f0e">58</span>
+<div class="card" style="position: absolute; right: 16px; top: 16px; width: 360px; box-shadow: 0 4px 16px rgba(28,23,18,.18); padding: 16px 18px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2" style="font-size: 19px">Since your last visit</h2><span class="sub">18 December</span></div>
+<div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #e3dccf; margin-top: 10px"><span aria-hidden="true" style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid #21543a; margin-top: 6px; flex: none"></span><span><strong style="font-weight: 600">Price down 10.000 €</strong><br><span class="sub">Helle 3-Zimmer-Wohnung · now 289.000 € · score 70 → 72</span></span></div>
+<div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #e3dccf; margin-top: 10px"><span aria-hidden="true" style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #7a4f0e; margin-top: 5px; flex: none"></span><span><strong style="font-weight: 600">Price up 8.000 €</strong><br><span class="sub">Altbau, 4 Zimmer · now 498.000 € · score 60 → 58</span></span></div>
+<div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #e3dccf; margin-top: 10px"><span aria-hidden="true" style="width: 10px; height: 10px; border: 2px solid #5f574f; box-sizing: border-box; margin-top: 6px; flex: none"></span><span><strong style="font-weight: 600">Taken offline</strong><br><span class="sub">Dachgeschoss mit Galerie · last seen 19 December</span></span></div>
+<div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #e3dccf; margin-top: 10px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #3d4c5c; margin-top: 6px; flex: none"></span><span><strong style="font-weight: 600">Market: interest now 3,52 %</strong><br><span class="sub">You use 3,60 %. <a href="Assumptions.html" style="text-decoration: underline">Look at it</a></span></span></div>
+<button type="button" class="btn quiet" style="width: 100%; margin-top: 12px">Mark all as seen</button>
+</div>
+</section>
+</div>
+</div>
+</body></html>

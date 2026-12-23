@@ -1,0 +1,128 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.rail{flex:none;width:84px;background:#faf7f1;border-right:1px solid #d9d2c5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0;border-radius:10px;font-size:12px;font-weight:500}
+</style>
+
+<div style="min-height: 1800px; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<button type="button" onClick="" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font: inherit; font-weight: 500; background: transparent; color: #1c1712">Ask the assistant</button>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<main style="flex: 1; padding: 28px 24px 40px; max-width: 1312px; width: 100%; box-sizing: border-box; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; margin-bottom: 20px">
+<div style="flex: 1 1 560px; max-width: 760px">
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em">Compare</h1>
+<p class="serif" style="margin-top: 8px; font-size: 21px; line-height: 1.35">Only the Helle 3-Zimmer-Wohnung fits your 1.650 € limit. The Reihenhaus scores highest but is 760 € over.</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="chip" aria-pressed="false">Only show differences</button>
+<button type="button" class="chip">Add a listing</button>
+<button type="button" class="btn solid" onClick="">Ask the assistant about these</button>
+</div>
+</div>
+<section class="card" aria-label="Try other numbers" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-end">
+<div style="flex: 1 1 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><strong style="font-weight: 600">Try other numbers for all three</strong> <span class="sub">Your saved assumptions stay as they are.</span></div><button type="button" class="st" onClick="" style="padding: 0 14px">Back to your assumptions</button></div>
+<div style="flex: 1 1 260px; display: grid; gap: 8px"><label for="ceq" style="display: flex; justify-content: space-between"><span>Equity</span><strong class="num" style="font-weight: 600">60.000 €</strong></label><input id="ceq" type="range" min="0" max="250000" step="5000" value="60000" onChange="" style="width: 100%; accent-color: #9c4228"></div>
+<div style="flex: 1 1 260px; display: grid; gap: 8px"><label for="crt" style="display: flex; justify-content: space-between"><span>Interest rate</span><strong class="num" style="font-weight: 600">3,6 %</strong></label><input id="crt" type="range" min="1" max="7" step="0.1" value="3.6" onChange="" style="width: 100%; accent-color: #9c4228"></div>
+<div style="flex: 1 1 260px; display: grid; gap: 8px"><span>Repayment in the first year</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Repayment"><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">1 %</button><button type="button" class="st" onClick="" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">2 %</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">3 %</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">4 %</button></div></div>
+</section>
+<div class="card" style="padding: 0">
+<table>
+<thead>
+<tr>
+<th style="width: 220px; background: #faf7f1; position: sticky; top: 0; z-index: 5; border-radius: 10px 0 0 0; vertical-align: bottom"><span class="sub">The best value in a row is labelled.</span></th>
+<th style="background: #faf7f1; position: sticky; top: 0; z-index: 5; font-weight: 400; vertical-align: top; padding-top: 16px">
+<span style="display: flex; gap: 10px; align-items: center"><span class="thumb" style="width: 88px; height: 62px; background: #cdbfa8"></span><span style="flex: 1"></span><span class="score" style="background: #9c4228">72</span><button type="button" aria-label="Remove Helle 3-Zimmer-Wohnung mit Balkon from the comparison" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid #cfc7b9; background: transparent; font: inherit; font-size: 18px; color: #1c1712; flex: none">×</button></span><a href="Detail.html" style="display: block; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="font-weight: 600">Helle 3-Zimmer-Wohnung mit Balkon</strong></a><span class="sub" style="display: block; margin-top: 2px">Plagwitz · Apartment · Worth a look</span>
+</th>
+<th style="background: #faf7f1; position: sticky; top: 0; z-index: 5; font-weight: 400; vertical-align: top; padding-top: 16px">
+<span style="display: flex; gap: 10px; align-items: center"><span class="thumb" style="width: 88px; height: 62px; background: #b9c2ad"></span><span style="flex: 1"></span><span class="score" style="background: #21543a">81</span><button type="button" aria-label="Remove Reihenhaus mit Garten und Carport from the comparison" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid #cfc7b9; background: transparent; font: inherit; font-size: 18px; color: #1c1712; flex: none">×</button></span><a href="Detail.html" style="display: block; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="font-weight: 600">Reihenhaus mit Garten und Carport</strong></a><span class="sub" style="display: block; margin-top: 2px">Markkleeberg · House · Strong</span>
+</th>
+<th style="background: #faf7f1; position: sticky; top: 0; z-index: 5; font-weight: 400; border-radius: 0 10px 0 0; vertical-align: top; padding-top: 16px">
+<span style="display: flex; gap: 10px; align-items: center"><span class="thumb" style="width: 88px; height: 62px; background: #d3c4b4"></span><span style="flex: 1"></span><span class="score" style="background: #7a4f0e">58</span><button type="button" aria-label="Remove Altbau, 4 Zimmer, Stuck und Dielen from the comparison" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid #cfc7b9; background: transparent; font: inherit; font-size: 18px; color: #1c1712; flex: none">×</button></span><a href="Detail.html" style="display: block; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="font-weight: 600">Altbau, 4 Zimmer, Stuck und Dielen</strong></a><span class="sub" style="display: block; margin-top: 2px">Südvorstadt · Apartment · Check first</span>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">Each month</span> <span class="sub" style="text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 12px"><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; background: #5f574f; border-radius: 2px; vertical-align: -1px"></span> loan <span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; background: #b9a98f; border-radius: 2px; vertical-align: -1px; margin-left: 8px"></span> running costs <span aria-hidden="true" style="display: inline-block; width: 3px; height: 14px; background: #9c4228; vertical-align: -2px; margin-left: 8px"></span> your 1.650 € limit</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">All in, against your limit</th><td class="num"><div style="position: relative; height: 16px; background: #e4ddd0; border-radius: 4px; margin: 2px 0 8px" role="img" aria-label="Loan and running costs against your limit"><div style="display: flex; height: 100%; border-radius: 4px; overflow: hidden"><span style="width: 33.4%; background: #5f574f"></span><span style="width: 17.3%; background: #b9a98f"></span></div><span aria-hidden="true" style="position: absolute; left: 51.6%; top: -5px; bottom: -5px; width: 3px; background: #9c4228"></span></div><strong>1.623 €</strong> · <span style="color: #21543a; font-weight: 500">27 € under</span></td><td class="num"><div style="position: relative; height: 16px; background: #e4ddd0; border-radius: 4px; margin: 2px 0 8px" role="img" aria-label="Loan and running costs against your limit"><div style="display: flex; height: 100%; border-radius: 4px; overflow: hidden"><span style="width: 59.1%; background: #5f574f"></span><span style="width: 16.3%; background: #b9a98f"></span></div><span aria-hidden="true" style="position: absolute; left: 51.6%; top: -5px; bottom: -5px; width: 3px; background: #9c4228"></span></div><strong>2.410 €</strong> · <span style="color: #8c2f2f; font-weight: 500">760 € over</span></td><td class="num"><div style="position: relative; height: 16px; background: #e4ddd0; border-radius: 4px; margin: 2px 0 8px" role="img" aria-label="Loan and running costs against your limit"><div style="display: flex; height: 100%; border-radius: 4px; overflow: hidden"><span style="width: 63.9%; background: #5f574f"></span><span style="width: 23.3%; background: #b9a98f"></span></div><span aria-hidden="true" style="position: absolute; left: 51.6%; top: -5px; bottom: -5px; width: 3px; background: #9c4228"></span></div><strong>2.790 €</strong> · <span style="color: #8c2f2f; font-weight: 500">1.140 € over</span></td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Loan payment</th><td class="num">1.069 €</td><td class="num">1.890 €</td><td class="num">2.044 €</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Running costs</th><td class="num">554 €</td><td class="num">520 € <span class="tag" style="border-color: #21543a; color: #21543a">Lowest</span></td><td class="num">746 €</td></tr>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">Cash you need</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Cash to close</th><td class="num"><strong>91.992 €</strong></td><td class="num"><strong>111.476 €</strong></td><td class="num"><strong>115.129 €</strong></td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Of that, buying costs</th><td class="num">31.992 €</td><td class="num">51.476 €</td><td class="num">55.129 €</td></tr>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">What to check</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Open points</th><td class="num">3</td><td class="num">1 <span class="tag" style="border-color: #21543a; color: #21543a">Fewest</span></td><td class="num">5</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">First one</th><td class="num">Size of the building reserve is not stated</td><td class="num">Roof is from 1998</td><td class="num">Class F with a 1994 boiler: ask for the renewal plan</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Rent or buy</th><td class="num">Buying is ahead after 11 years</td><td class="num">Buying is ahead after 9 years</td><td class="num">Renting stays ahead for 15 years</td></tr>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">Price</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Asking price</th><td class="num">289.000 €</td><td class="num">465.000 €</td><td class="num">498.000 €</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Per m² living area</th><td class="num">3.705 € <span class="tag" style="border-color: #21543a; color: #21543a">Lowest</span></td><td class="num">3.750 €</td><td class="num">4.446 €</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Against the district</th><td class="num">Inside 3.400 to 4.100 €</td><td class="num">Inside 3.300 to 4.000 €</td><td class="num">Above 3.600 to 4.300 €</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Since you saved it</th><td class="num">−10.000 € <span class="tag" style="border-color: #21543a; color: #21543a">Dropped</span></td><td class="num">No change</td><td class="num">+8.000 €</td></tr>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">The property</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Living area</th><td class="num">78 m²</td><td class="num">124 m² <span class="tag" style="border-color: #21543a; color: #21543a">Largest</span></td><td class="num">112 m²</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Rooms</th><td class="num">3</td><td class="num">5</td><td class="num">4</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Built</th><td class="num">1908</td><td class="num">1998</td><td class="num">1912</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Energy class</th><td class="num">D</td><td class="num">C <span class="tag" style="border-color: #21543a; color: #21543a">Best</span></td><td class="num">F</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Heating</th><td class="num">Gas</td><td class="num">District heat</td><td class="num">Gas, boiler from 1994</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">Condo fee</th><td class="num">310 € a month</td><td class="num">None, it is a house</td><td class="num">420 € a month</td></tr>
+<tr><th colspan="4" style="background: #efe9dc; padding: 10px 16px"><span class="note">Location</span></th></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">To Jonas's work</th><td class="num">3,8 km · 16 min by bike <span class="tag" style="border-color: #21543a; color: #21543a">Nearest</span></td><td class="num">11,2 km · 24 min by train</td><td class="num">4,1 km · 17 min by bike</td></tr>
+<tr><th scope="row" style="font-weight: 400; color: #5f574f">To Anna's work</th><td class="num">9,6 km · 28 min by train</td><td class="num">2,3 km · 9 min by bike <span class="tag" style="border-color: #21543a; color: #21543a">Nearest</span></td><td class="num">7,4 km · 22 min by train</td></tr>
+</tbody>
+</table>
+</div>
+<p class="sub" style="margin-top: 14px">Rentals can be compared with each other on warm rent. A rental next to a purchase only shows the rent-or-buy row.</p>
+</main>
+
+</div>
+</body></html>

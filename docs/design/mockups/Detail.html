@@ -1,0 +1,212 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px}
+.h{margin:0 0 4px;font-family:'Source Serif 4',Georgia,serif;font-size:21px;font-weight:500;letter-spacing:-.01em}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4ddd0}
+.line>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.btn{display:block;text-align:center;padding:11px 14px;border-radius:8px;border:1px solid #1c1712;font-weight:500}
+.st{padding:10px 6px;border-radius:8px;border:1px solid #cfc7b9;background:transparent;color:#1c1712;font:inherit;font-size:14px;min-height:44px}
+.tab{border:0;background:none;font:inherit;color:#1c1712;cursor:pointer}
+.track{height:8px;border-radius:4px;background:#e4ddd0}
+.track span{display:block;height:100%;border-radius:4px;background:#9c4228}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.ctl{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e4ddd0}
+.ctl input[type=range]{width:100%;accent-color:#9c4228}
+.t{width:100%;border-collapse:separate;border-spacing:0}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #e4ddd0;text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
+.t thead th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5f574f}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+
+<div>
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<button type="button" onClick="" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font: inherit; font-weight: 500; background: transparent; color: #1c1712">Ask the assistant</button>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+
+<div style="max-width: 1200px; margin: 0 auto 0 auto; box-sizing: border-box; padding: 12px 32px 72px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px">
+<a href="Main.html" style="padding: 10px 0; font-weight: 500">← Shortlist · Open</a>
+<span class="sub" style="display: flex; gap: 12px; align-items: center">1 of 6 <a href="#" style="padding: 9px 12px; border: 1px solid #cfc7b9; border-radius: 8px">Previous</a><a href="#" style="padding: 9px 12px; border: 1px solid #cfc7b9; border-radius: 8px">Next</a></span>
+</div>
+
+<p class="sub" style="margin: 0 0 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 600">Buy · Apartment</p>
+<h1 class="serif" style="margin: 0; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15">Helle 3-Zimmer-Wohnung mit Balkon</h1>
+<p style="margin: 6px 0 20px; color: #5f574f">Plagwitz, Leipzig, 04229 · Weißenfelser Straße · 78 m² · 3 rooms · 2nd floor · built 1908 · <a href="#" style="text-decoration: underline">Open on ImmoScout24</a></p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<div style="flex: 999 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div data-picture-slot style="grid-column: span 3; aspect-ratio: 16 / 9; background: #cdbfa8; border-radius: 10px; display: grid; place-items: center; color: #3d362f">Listing photo</div>
+<div style="background: #d6cbb8; border-radius: 10px; min-height: 90px"></div>
+<div style="background: #c7bca9; border-radius: 10px"></div>
+<a href="#" style="background: #1c1712; color: #faf7f1; border-radius: 10px; display: grid; place-items: center; font-weight: 500; text-align: center; padding: 8px">18 photos · 2 floor plans</a>
+</div>
+
+<aside class="card" aria-label="Verdict and your decision" style="flex: 1 1 360px; max-width: 420px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; gap: 16px; align-items: center">
+<div style="width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(#9c4228 72%, #e4ddd0 0)"><b class="serif" style="width: 66px; height: 66px; border-radius: 50%; background: #faf7f1; display: grid; place-items: center; font-size: 26px; font-weight: 500">72</b></div>
+<div><div class="serif" style="font-size: 24px; font-weight: 500">Worth a look</div><div class="sub">Fair price, costs fit your budget. Energy is the weak point.</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; border-top: 1px solid #e4ddd0; padding-top: 16px">
+<div class="kpi"><span class="sub">Price</span><b>289.000 €</b><span style="font-size: 13px; color: #21543a">−10.000 € on 14 Dec</span></div>
+<div class="kpi"><span class="sub">Per m²</span><b>3.705 €</b><span class="sub">district 3.400 to 4.100</span></div>
+<div class="kpi"><span class="sub">Each month</span><b>1.623 €</b><span class="sub">your limit 1.650 €</span></div>
+<div class="kpi"><span class="sub">Cash to close</span><b>91.992 €</b><span class="sub">equity plus buying costs</span></div>
+</div>
+<div style="border-top: 1px solid #e4ddd0; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Status">
+<button type="button" class="st" aria-pressed="true" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">Open</button>
+<button type="button" class="st">Visit</button>
+<button type="button" class="st">Offer</button>
+<button type="button" class="st">Pass</button>
+</div>
+<button type="button" class="st" onClick="" style="padding: 11px 14px; font-size: 15px; font-weight: 500; background: #9c4228; border-color: #9c4228; color: #fff">Draft questions for the agent</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="btn" onClick="" style="background: transparent; font: inherit; color: #1c1712; font-weight: 500">Ask the assistant</button><a href="#" class="btn">Add to compare</a></div>
+</div>
+</aside>
+</div>
+
+<div role="tablist" aria-label="Listing sections" style="display: flex; gap: 22px; flex-wrap: wrap; margin: 24px 0 24px; border-bottom: 1px solid #d9d2c5">
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Overview</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid #9c4228; font-weight: 600">Costs</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Property</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Seller's text</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Questions</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Visit</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Location</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">Value</button>
+
+<button type="button" role="tab" class="tab" onClick="" style="padding: 12px 2px 9px; border-bottom: 3px solid transparent; font-weight: 400">History</button>
+
+</div>
+
+
+
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; background: #1c1712; color: #faf7f1; border-color: #1c1712">
+<div class="kpi"><span style="font-size: 13px; color: #d9d2c5">One-off, from your own money</span><b>91.992 €</b></div>
+<div class="kpi"><span style="font-size: 13px; color: #d9d2c5">Loan</span><b>229.000 €</b></div>
+<div class="kpi"><span style="font-size: 13px; color: #d9d2c5">Each month, all in</span><b>1.623 €</b></div>
+<div class="kpi"><span style="font-size: 13px; color: #d9d2c5">Still owed after 10 years</span><b>173.969 €</b></div>
+</div>
+
+<div class="two">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section class="card">
+<h2 class="h">1 · Buying costs</h2>
+<p class="sub" style="margin: 0 0 8px">Paid once, on top of the price. A bank does not lend these.</p>
+<div class="line"><span>Transfer tax <span class="sub">5,5 % · Saxony</span></span><span>15.895 €</span></div>
+<div class="line"><span>Notary <span class="sub">1,5 %</span></span><span>4.335 €</span></div>
+<div class="line"><span>Land register <span class="sub">0,5 %</span></span><span>1.445 €</span></div>
+<div class="line"><span>Agent's commission <span class="sub">3,57 % · assumed</span></span><span>10.317 €</span></div>
+<div class="line"><span>Extra costs <span class="sub">renovation, moving</span></span><span>0 €</span></div>
+<div class="sum"><span>Buying costs <span class="sub" style="font-weight: 400">11,1 % of the price</span></span><span>31.992 €</span></div>
+</section>
+
+<section class="card">
+<h2 class="h">3 · Running costs</h2>
+<p class="sub" style="margin: 0 0 8px">Each month, whatever the loan looks like.</p>
+<div class="line"><span>Condo fee <span class="sub">from the exposé</span></span><span>310 €</span></div>
+<div class="line"><span>Heating estimate <span class="sub">gas · 98 kWh/m²·a</span></span><span>244 €</span></div>
+<div class="line"><span>Property tax, maintenance, insurance <span class="sub">in the condo fee</span></span><span>—</span></div>
+<div class="sum"><span>Running costs</span><span>554 €</span></div>
+</section>
+</div>
+
+<section class="card">
+<h2 class="h">2 · Financing</h2>
+<p class="sub" style="margin: 0">Try other terms for this listing. Your saved assumptions stay as they are.</p>
+<div class="ctl"><label for="eq" style="display: flex; justify-content: space-between"><span>Equity towards the price</span><strong style="font-weight: 600; font-variant-numeric: tabular-nums">60.000 €</strong></label><input id="eq" type="range" min="0" max="150000" step="5000" value="60000" onChange=""></div>
+<div class="ctl"><label for="rt" style="display: flex; justify-content: space-between"><span>Interest rate <span class="sub">market 3,6 % on 19 Dec</span></span><strong style="font-weight: 600; font-variant-numeric: tabular-nums">3,6 %</strong></label><input id="rt" type="range" min="1" max="7" step="0.1" value="3.6" onChange=""></div>
+<div class="ctl"><span>Repayment in the first year</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Repayment">
+<button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">1 %</button><button type="button" class="st" onClick="" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">2 %</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">3 %</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">4 %</button>
+</div></div>
+<div class="ctl"><span>Rate fixed for</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Fixed period">
+<button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">5 years</button><button type="button" class="st" onClick="" style="background: #1c1712; color: #faf7f1; border-color: #1c1712">10 years</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">15 years</button><button type="button" class="st" onClick="" style="background: transparent; color: #1c1712; border-color: #cfc7b9">20 years</button>
+</div></div>
+<div class="line" style="margin-top: 6px"><span>Loan <span class="sub">79 % of the price</span></span><span>229.000 €</span></div>
+<div class="line"><span>Interest in the first month</span><span>687 €</span></div>
+<div class="line"><span>Repayment in the first month</span><span>382 €</span></div>
+<div class="line"><span>Still owed after 10 years</span><span>173.969 €</span></div>
+<div class="line"><span>Paid off after</span><span>about 29 years</span></div>
+<div class="sum"><span>Loan payment</span><span>1.069 €</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><button type="button" class="st" onClick="" style="padding: 10px 14px">Back to your assumptions</button><button type="button" class="st" style="padding: 10px 14px; border-color: #1c1712">Make these my assumptions</button></div>
+</section>
+</div>
+
+<div class="two">
+<section class="card">
+<h2 class="h">Each month, all in</h2>
+<div class="line" style="margin-top: 8px"><span>Loan payment</span><span>1.069 €</span></div>
+<div class="line"><span>Running costs</span><span>554 €</span></div>
+<div class="sum"><span>Total</span><span>1.623 €</span></div>
+<div class="track" style="margin: 16px 0 6px"><span style="width: 98%; background: #21543a"></span></div>
+<p class="sub" style="margin: 0">27 € under your 1.650 € limit. Renting something similar here costs about 1.010 € cold.</p>
+</section>
+<section class="card">
+<h2 class="h">When the fixed rate ends</h2>
+<p class="sub" style="margin: 0 0 8px">The same payoff pace on what is still owed after 10 years.</p>
+<div class="line"><span>Rate unchanged</span><span>812 € a month</span></div>
+<div class="line"><span>Rate 1 point higher</span><span>957 € a month</span></div>
+<div class="line" style="border-bottom: 0"><span>Rate 2 points higher</span><span>1.102 € a month</span></div>
+</section>
+</div>
+
+<section class="card">
+<h2 class="h">Repayment options side by side</h2>
+<p class="sub" style="margin: 0 0 8px">At 3,6 % interest and 60.000 € equity, fixed for 10 years.</p>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 24%; text-align: left">Repayment</th><th scope="col" style="width: 19%">Loan payment</th><th scope="col" style="width: 19%">Each month, all in</th><th scope="col" style="width: 19%">Still owed</th><th scope="col" style="width: 19%">Paid off after</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left">1 %</th><td>878 €</td><td>1.432 €</td><td>201.485 €</td><td>42 years</td></tr>
+<tr><th scope="row" style="text-align: left">2 %</th><td>1.069 €</td><td>1.623 €</td><td>173.969 €</td><td>29 years</td></tr>
+<tr><th scope="row" style="text-align: left">3 %</th><td>1.260 €</td><td>1.814 €</td><td>146.454 €</td><td>22 years</td></tr>
+<tr><th scope="row" style="text-align: left">4 %</th><td>1.450 €</td><td>2.004 €</td><td>118.938 €</td><td>18 years</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+</div>
+
+</body></html>

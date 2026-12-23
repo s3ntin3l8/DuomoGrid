@@ -1,0 +1,407 @@
+# DESIGN.md — the desk and the apps' own screens
+
+The agreed design for DuomoGrid's desk (`web/`), the extension popup and the share screens of the
+Android and iOS apps. Read it before changing `web/`, `extension/popup.*` or a native share screen.
+
+The mockups in `mockups/` are static HTML, one file per screen. Open a file in a browser to see it,
+or read it for exact sizes, colours and wording. They are the reference for layout and copy. They are
+not code to copy: the desk stays React with plain CSS.
+
+Sample data in the mockups is invented (Leipzig listings). Where a mockup shows a figure the server
+does not return today, the table in "What needs the server" says so. Never invent such a figure in the
+desk and never show `0` for an unknown one.
+
+## Principles
+
+1. **The decision first.** Every screen leads with the answer (verdict, monthly cost against the
+   limit, cash needed) and puts property facts after it.
+2. **One place per thing.** Shortlist, a listing, Compare, Assumptions, the assistant and Settings are
+   separate screens with their own address. Nothing is a mode of another screen.
+3. **Cost types stay apart.** Buying costs (once), financing, and running costs (monthly) are separate
+   blocks with their own totals. They are never one table.
+4. **Try, then keep.** A changed figure in a calculator is a trial. It changes nothing saved until the
+   user presses "Make these my assumptions".
+5. **Say what is unknown.** A missing value reads "not stated" or "ask", with the question to put to
+   the agent. Rentals and plots show "not scored" and no number.
+6. **Plain words.** Labels say what a thing is ("Each month", "Cash to close"), not what the code
+   calls it. City names and listing text stay as published, in every language.
+
+## Tokens
+
+The target values. They will live as CSS custom properties in `web/src/tokens.css`, a file the
+redesign adds; until then the desk's colours are in `web/src/styles.css`, some with other values
+(`--muted`, `--warn`, `--line`). Components use the tokens, never the raw values.
+
+There are two themes, light and dark, and neither is the main one. The device chooses under
+Settings ("Appearance": System, Light, Dark; System is the default and follows
+`prefers-color-scheme`). The choice is kept on the device, like the language. Every token has a
+value in both; a component never names a theme.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--paper` | `#f3efe6` | `#16130f` | page background |
+| `--sheet` | `#faf7f1` | `#1f1b16` | cards, bars, panels |
+| `--sunk` | `#efe9dc` | `#110f0c` | group headers, quiet boxes |
+| `--band` | `#1c1712` | `#2a251f` | the summary band of a Costs tab and the bar of picked listings |
+| `--on-band` | `#faf7f1` | `#f1ebdf` | text on `--band` |
+| `--ink` | `#1c1712` | `#f1ebdf` | text, primary buttons |
+| `--muted` | `#5f574f` | `#a89e90` | secondary text |
+| `--cedar` | `#9c4228` | `#e08a6c` | the one accent: main call to action, active tab, limit line |
+| `--good` | `#21543a` | `#6cc494` | under the limit, price down, strong score |
+| `--warn` | `#7a4f0e` | `#e0b25c` | check first, price up |
+| `--bad` | `#8c2f2f` | `#ef8a80` | over the limit, errors, destructive buttons |
+| `--info` | `#3d4c5c` | `#9fb4cc` | rentals, market notes |
+| `--line` | `#d9d2c5` | `#3a342b` | card borders |
+| `--line-strong` | `#cfc7b9` | `#51493e` | button and chip borders |
+| `--line-field` | `#8c8375` | `#857b6d` | the border of a text field, checkbox or switch: at least 3:1 against `--sheet`, because the border is all that marks a field |
+| `--line-soft` | `#e3dccf` | `#2a251f` | row separators |
+| `--on-solid` | `#faf7f1` | `#16130f` | text on `--ink`, `--cedar`, `--good`, `--warn`, `--bad` and `--info` fills |
+| `--track` | `#e4ddd0` | `#2e2922` | the empty part of a bar or ring, and a loading placeholder |
+| `--bar-second` | `#b9a98f` | `#7d705c` | the second part of a stacked bar (running costs) |
+| `--good-soft` | `#e3ede6` | `#1c2e24` | background of a good tag or notice |
+| `--warn-soft` | `#f6ead9` | `#33290f` | background of a warn tag or notice |
+| `--bad-soft` | `#f6e4e1` | `#3a1e1c` | background of an error notice |
+| `--info-soft` | `#e8edf1` | `#1e2731` | background of an info tag or notice |
+
+In the dark theme a filled button is light with dark text, so `--on-solid` turns dark. The summary
+band does not turn light; it has its own pair. Every text colour is at least 4.5:1 on `--paper`,
+`--sheet` and `--sunk` in both themes, and `--on-solid` is at least 4.5:1 on every fill; a test
+checks this from `tokens.css`. The map uses a dark style in the dark theme. Photos are never
+dimmed. `DetailDark.html`, `MainDark.html` and `PhoneListDark.html` show the dark theme; every
+other mockup is drawn in the light one.
+
+Other colours in the mockups are stand-ins and get no token: the flat blocks in place of photos
+(`#cdbfa8` and similar) and the drawn map (`#e6e0d2` ground, green and white shapes). The desk shows
+real photos and the real map there.
+
+- **Type:** Inter for text and controls, Source Serif 4 for page titles, card titles and large
+  figures. The redesign bundles both with the desk, so nothing is loaded from another host (the mockups load
+  them from Google Fonts; the desk today uses system fonts). Figures use tabular numbers.
+  Body 15 px, secondary 13 px, labels 12 px uppercase with letter spacing, page title 32 px.
+- **Shape:** cards 12 px radius with a 1 px border and no shadow. Controls 8 px. Chips and the toast
+  are pills. Only things that float without a scrim have a shadow (popover, menu, toast): one
+  shadow, `0 12px 32px` of black at 22 % in the light theme and 50 % in the dark one. A dialog or
+  panel over a scrim has none.
+- **Space:** a 4 px scale (4, 8, 12, 16, 24, 32, 48).
+- **Touch:** every control is at least 44 px high, on a desktop too.
+- **Score colours:** `--good`, `--cedar`, `--warn` and `--bad` from best to worst, on the verdict
+  bands the analysis already uses (`WORTH_A_LOOK` in `src/domain/analyze.ts` is the lower edge of
+  cedar). A score is always shown with its number and verdict words, never by colour alone.
+- **Numbers and dates:** always through `web/src/format.ts`. The format is a setting of the device
+  under Settings ("Numbers and dates"): English (`€289,000`, `3.6%`, `14 Dec 2026`), which is what
+  the desk does today and the default, or German (`289.000 €`, `3,6 %`, `14.12.2026`), which is
+  what the mockups show. It changes how figures are written, never the language of the interface.
+
+## Language
+
+The interface is in English or German. The mockups show the English text; it is the reference for
+what a label says, and the German text says the same thing.
+
+- **Setting:** "Language" under Settings, with English and Deutsch, kept on the device next to
+  "Numbers and dates". English is the default. The two settings are independent.
+- **Every visible text** in the desk comes from the message catalog (`web/src/i18n/`, a folder the redesign adds), in both
+  languages. A text written straight into a component is a defect.
+- **Text from the analysis** (flags, score notes, verdicts) is translated from a code, not from the
+  English sentence.
+- **Never translated:** listing titles, addresses, the seller's text, the user's notes, and the
+  questions for the agent, which are written in German in either language.
+- **The popup and the apps' own screens** follow the language of the browser or the phone, as those
+  platforms expect. They have no language setting of their own.
+- **German wording:** write without "du" or "Sie" where possible
+  ("Zur Merkliste hinzufügen"), otherwise "du". Use the terms of German listings and loan offers:
+
+| English | German |
+|---|---|
+| Shortlist | Merkliste |
+| Compare | Vergleich |
+| Assumptions | Annahmen |
+| Settings | Einstellungen |
+| Each month | Monatlich |
+| Cash to close | Benötigtes Eigenkapital |
+| Buying costs | Kaufnebenkosten |
+| Property transfer tax | Grunderwerbsteuer |
+| Notary and land register | Notar und Grundbuch |
+| Agent's commission | Maklerprovision |
+| Equity | Eigenkapital |
+| Interest rate | Sollzins |
+| Repayment in the first year | Anfängliche Tilgung |
+| Fixed for | Zinsbindung |
+| Loan payment | Kreditrate |
+| Running costs | Laufende Kosten |
+| Condo fee | Hausgeld |
+| Cold rent, warm rent | Kaltmiete, Warmmiete |
+| Deposit | Kaution |
+| Land value | Bodenrichtwert |
+| Your limit | Dein Limit |
+| Questions for the agent | Fragen an den Makler |
+| Seller's text | Text des Anbieters |
+| Not stated | Keine Angabe |
+| Not scored | Ohne Bewertung |
+| Open, Visit, Offer, Pass | Offen, Besichtigung, Angebot, Verworfen |
+
+## Widths
+
+| Name | Width | Navigation | Example |
+|---|---|---|---|
+| phone | under 760 px | bottom bar: Shortlist, Map, Compare, Ask, Settings | `PhoneList.html` |
+| medium | 760 to 1199 px | rail on the left: Shortlist, Compare, Ask, Settings | `FoldList.html` (an unfolded foldable) |
+| desktop | 1200 px and wider | top bar: Shortlist, Compare, Assumptions, "Ask the assistant", Settings | `Main.html` |
+
+The apps show the desk in a web view, so these widths are also the apps' layouts. On a phone and at
+medium width, Assumptions is reached from Settings. The 880 px width of the foldable mockups is an
+assumption, not a measured device width; the layout must hold across the whole medium range.
+
+## Screens
+
+| Screen | Address | Mockups |
+|---|---|---|
+| Shortlist beside the map | `#/` | `Main`, `PhoneList`, `PhoneMap`, `FoldList`, `Empty`, `PhoneEmpty` |
+| Shortlist with filters and changes | `#/` | `Changes` |
+| A listing | `#/listing/<id>/<tab>` | `Detail`, `PhoneDetail`, `FoldDetail`, `Rent`, `Plot`, `MultiFamily`, `Status` |
+| Compare | `#/compare` | `Compare`, `PhoneCompare` |
+| Assumptions | `#/assumptions` | `Assumptions`, `PhoneAssumptions` |
+| Assistant, full page | `#/ask` | `Assistant`, `PhoneAsk` |
+| Assistant, side panel | over a listing or Compare | `DetailAsk`, `PhoneDetailAsk` |
+| Settings | `#/settings` | `Settings`, `PhoneSettings` |
+| Upcoming | `#/upcoming` | none; a single column of days |
+| Saved, loading, failed | every screen | `States` |
+| The dark theme | every screen | `DetailDark`, `MainDark`, `PhoneListDark` |
+| Sign-in | before anything else | `Gate`, `PhoneGate` |
+| Viewer, dialog, banners | over a screen | `Overlays` |
+| Print summary | print of a listing | `Print` |
+| Extension popup | `extension/popup.html` | `Save` |
+| Share screen of the apps | native | `PhoneShare`, `PhoneShareQueued` |
+
+### A listing
+
+A header (kind, title, one line of facts), the photo, and a **verdict card**: score ring with the
+verdict in words, four figures (price, per m², each month, cash to close), the status buttons, and
+"Draft questions for the agent" as the one cedar button.
+
+Below it nine tabs, in this order, with short names so they fit one line on a desktop. The tab is
+part of the address. On a phone the tabs scroll sideways as pills.
+
+| Tab | Holds |
+|---|---|
+| **Overview** | the reasons behind the verdict, the maximum offer, the shared notes, the comments, a notice when this may be the same home as another saved one |
+| **Costs** | the calculator: buying costs, financing, running costs; a renovation budget as its own line; for a plot, "Plot plus house" |
+| **Property** | facts, energy, the form to correct them; for a plot the application deadline and the duty to build |
+| **Seller's text** | the description and what was read from it |
+| **Questions** | the questions for the agent and the draft message |
+| **Visit** | viewings and deadlines, the viewing checklist, the household's own photos and documents |
+| **Location** | the listing on a map, distances and travel times to the household's places, what is nearby, flood zone, heritage protection |
+| **Value** | the estimated value with its methods and inputs (including a Mietspiegel), saved listings like it, the district sale band, the land value, rent against buying |
+| **History** | price history and observations |
+
+The verdict card also carries the rating (Like, Unsure, No) with everyone's view, under the four
+figures, and the next viewing or deadline next to the status buttons. A listing linked to the same
+home on another portal says "Also on Immowelt" with that price in the header.
+
+The Costs tab is a calculator: a dark summary band, then numbered blocks "1 · Buying costs",
+"2 · Financing" (equity, interest, repayment in the first year), "3 · Running costs", and what the
+loan looks like after the fixed period. Changing a figure recalculates in the browser.
+
+Rentals, plots and multi-family houses use the same frame with their own figures and blocks
+(`Rent`, `Plot`, `MultiFamily`).
+
+### Compare
+
+A one-sentence verdict, then "Try other numbers for all three", then the table. The column heads stay
+visible while scrolling: thumbnail, score and remove button on one line, the title on one line below
+(cut with an ellipsis), then place and verdict. Row groups in this order: Each month (a stacked bar
+of loan and running costs against the limit line), Cash you need, What to check, Price, The property. A
+group "Location" follows when the household has places.
+
+### Assumptions
+
+"Your money" and "Financing" are open. Buying costs, Heating, Owning and renting, Market today and
+Where you look are collapsed and show their key figure in the closed header.
+
+## Saving and feedback
+
+A change is confirmed in one way everywhere (`States.html`).
+
+- **Saves at once:** a control that is valid by itself: the status, a rating, a checklist answer, a
+  switch, a segmented choice, the language, the theme. The control shows the new value
+  immediately, the request runs, and a toast says "Saved" with **Undo**. If the request fails the
+  control goes back to the value the server holds and the toast says "Could not save" with
+  **Retry**. When saves overlap, their requests go out in order and only the newest one decides
+  what the control shows and which toast appears.
+- **Saves on Enter or on leaving the field:** a text or number field of a setting or an assumption,
+  and the shared note, only if it changed and is valid. Same toast.
+- **Keeps a button:** anything valid only as a whole or that sends something: the "Correct" form, a
+  comment, an offer, the assistant's settings, a new place or person. After the button, the same
+  toast without Undo where undoing is impossible.
+- **Never toasts:** a trial in a calculator (principle 4), filters, sorting, the open tab, the
+  picked listings.
+- **Confirms first:** removing a listing, a photo, a document, a person or a place opens a dialog
+  that names the thing; then the toast.
+
+**The toast:** one at a time, bottom centre, above the bottom bar on a phone; a pill on `--sheet`
+with the floating shadow, an icon, the message and one text action; at most 22rem wide from 760 px,
+full width less the margins below. Success closes after 4 seconds, failure after 8 and is announced
+assertively; the timer stops while the pointer or the focus is on it. A failure toast is not red:
+the icon and the words carry it. There are no "Saved" lines next to a section and no
+unsaved-changes bars.
+
+## Loading, empty and failed
+
+Every screen has four states, and the frame (navigation, title, tabs, the bar above a list) is the
+same in all of them, so nothing jumps when the data arrives.
+
+- **Loading:** placeholders in `--track`, the size and shape of what they stand for: rows in the
+  shortlist, the verdict card and tab row of a listing, columns in Compare, fields in Assumptions.
+  A light sweep moves across them. They appear only if the wait passes 150 ms, and screens already
+  shown once draw their last data while they reload.
+- **Empty:** says what is missing and the one next step (`Empty.html`).
+- **Failed:** a card in place of the content: what did not load, that saved data is safe, and "Try
+  again" (`States.html`, D). A part that fails inside a screen (the map, the assistant, a market
+  figure) fails in its own box and leaves the rest usable.
+- **Waiting on an action:** the button that started it shows a spinner in place of its icon and is
+  disabled; its width does not change.
+
+## Motion
+
+Short and functional. Every animation is a named custom property in `tokens.css`
+(`--motion-overlay-in`, `--motion-pop-in`, `--motion-panel-in`, `--motion-sheet-in`,
+`--motion-shimmer` and their `-out` partners), and one `prefers-reduced-motion` block sets them all
+to `none`. A component never writes a duration of its own.
+
+| What | Motion |
+|---|---|
+| scrim, dialog | fade, 150 ms in, 120 ms out |
+| popover, menu, toast | fade and a 4 px rise, 160 ms in, 110 ms out |
+| side panel (assistant, filters) | slides in from the right, 220 ms in, 160 ms out |
+| bottom sheet on a phone | rises from the bottom, 220 ms in, 160 ms out |
+| tab change, route change | cross-fade, 150 ms; no slide |
+| a figure that a calculator changes | no animation: the number changes at once |
+| a button being pressed | scales to 98 % |
+| loading placeholder | a sweep every 1.6 s |
+
+Entering eases out (`cubic-bezier(0.22, 1, 0.36, 1)`); leaving eases in. Interaction never changes
+the size of a card: a result that arrives later fills space that was already there.
+
+## Overlays and the back button
+
+- One dialog component serves the confirm dialog, the photo viewer and the forms; one panel
+  component serves the assistant and the filters. Below 760 px a dialog is a bottom sheet with
+  full-width buttons and a panel is a full-height page with a back button. The same component is
+  restyled by width; a second one is never swapped in.
+- **Back closes the top overlay.** Opening an overlay adds one history entry; the browser's or the
+  phone's back button closes it and leaves the screen underneath as it was. Closing it another way
+  (Escape, the close button, the scrim) removes that entry again. With two overlays open, back
+  closes the upper one only. This matters most in the Android app, where back would otherwise
+  leave the listing.
+- The photo viewer and the assistant panel are part of the address (`?photo=3`, `?ask=1`), so a
+  link opens them and a reload keeps them. An unknown value leaves them closed.
+- Focus moves into an overlay, stays inside a dialog, and returns to the control that opened it.
+- On Android the app answers a few moments with a short vibration: a listing saved from the share
+  screen, a removal confirmed. Never an ordinary tap.
+
+## How the design is checked
+
+- **Tests on the tokens:** contrast of every text colour on every surface in both themes; every
+  `--motion-*` property is `none` under reduced motion; no colour value and no `box-shadow` outside
+  `tokens.css`.
+- **A visual check:** `visual/scenes.json`, a file the redesign adds, names every screen and state. A change to the desk
+  renders the scenes it touches before and after, at 390, 880 and 1360 px, in both themes and both
+  languages. German is longer and the dark theme hides different mistakes, so a screen is not done
+  until it has been looked at in all four.
+- A screen is checked with the keyboard alone and at 200 % zoom before it is called done.
+
+## Shared with pocket
+
+DuomoGrid has its own look (paper ground, serif titles, one accent, bordered cards). It shares
+these with pocket on purpose, so both apps behave alike in the hand: the widths (760 and 1200 px),
+44 px controls, tabular figures, flat surfaces with one floating shadow, the save rule and its
+toast, the motion timings, back closing an overlay, a settings page as
+one scrolling page with a list of its sections, and colour only where it states a fact.
+
+## Where open feature work lands
+
+Features outside the redesign keep their scope. Where their issue names a place in the old desk
+("in the detail", "in Settings", "a toolbar entry", `web/src/Detail.tsx`, `web/src/App.tsx`), this
+table says where that is now. It holds in either order: a feature built before a screen is
+redesigned moves to this place when the screen is; one built after goes there directly.
+
+| Feature | Place |
+|---|---|
+| Search, sort, filters, "Our view" | the bar above the shortlist: a search field that is always visible, "Filters · n" opening the panel, and "Sort" (`Changes.html`) |
+| Upcoming viewings and deadlines | a button "Upcoming · n" in the shortlist's bar; the list by day is its own address, `#/upcoming` |
+| "Who is using this device?" | a dismissible bar under the navigation, on every screen |
+| Rating and everyone's view | the verdict card of a listing |
+| Comments | Overview tab |
+| Viewings and deadlines, viewing checklist, own photos and documents | Visit tab |
+| Renovation budget | a field and a line in the Costs tab; a row under "Cash you need" in Compare |
+| Plot plus house | block 3 of a plot's Costs tab; the planned living area is entered there, the building price comes from the assumptions |
+| A plot's application deadline and duty to build | Property tab ("The plot"), and "What decides a plot"; the deadline also shows in the row and under Upcoming |
+| Distances, travel times, nearby, flood zone, heritage | Location tab; distances and travel times also as a group "Location" in Compare |
+| Estimated value, Mietspiegel choices, district bands, land value | Value tab |
+| The same home on two portals | a notice on the Overview tab; "Also on …" in the header; linked rows leave the shortlist and the map |
+| Placing a listing on the map by hand | placing mode on the shortlist's map; the button is in the list of listings without a point and on the Location tab |
+| Saving all plots of an area | one more state of the popup and of the share screens: the area's name, its available plots, "Save N plots" |
+| Reloading when the page becomes visible | no place of its own; it must keep the address, the open tab, the filters and a calculator's trial |
+
+### A row of the shortlist
+
+A row can carry a lot. Its lines, in this order, each left out when it has nothing to say:
+
+1. the title;
+2. place, kind and size;
+3. price, the monthly cost for a purchase, and the price trend;
+4. the first line of the shared note;
+5. marks: "Both like" (or "Everyone likes"), one mark per person with initial and rating, the number
+   of comments, and what comes next ("Viewing Sat 11:00", "Deadline in 3 days", "Offer 275.000 €,
+   countered").
+
+The score sits on the right. Marks never rely on colour alone.
+
+### Settings and assumptions
+
+What a feature's issue calls "Settings" is one of two pages now.
+
+- **Assumptions** (`#/assumptions`): every figure the analysis uses. The building price per m² and
+  its ancillary percentage go in a collapsed section "Building a house"; the construction price index
+  goes in "Market today" with its suggestion.
+- **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
+  1200 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
+  `PhoneSettings.html`). On a phone each card is a row that opens its own page.
+
+## What needs the server
+
+Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
+the desk leaves the element out.
+
+- Offer amount, answer and counter-offer; the reason for passing (`Status`).
+- "Since your last visit" and "No longer on the portal" (`Changes`).
+- Named sets of assumptions (`Assumptions`).
+- The table of units in a multi-family house (`MultiFamily`).
+- "If you save now" on the Assumptions page (a score preview before saving).
+- A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
+  them; these come with the viewings feature. There is no separate field for who comes along: that
+  goes in the note. The calendar is the feed under Settings, not a button on the card.
+
+## Accessibility
+
+- Text contrast of at least 4.5:1 against its background; the tokens above meet it on `--paper` and
+  `--sheet`.
+- Every control is reachable and usable with the keyboard, with a visible focus ring (2 px `--ink`,
+  2 px offset).
+- Tabs, dialogs, popovers and the side panel follow the WAI-ARIA patterns: focus moves in, is
+  trapped in a dialog, and returns to the opener on close; Escape closes.
+- Bars and sparklines have a text equivalent next to them.
+- Motion follows the section "Motion" and is off under `prefers-reduced-motion`.
+- Under `prefers-contrast: more` borders use `--ink`; in forced colours nothing relies on a
+  background colour alone.
+
+## Known deviations
+
+Where the mockups or the code do not follow this file yet. Each is a fault to fix, not an
+exception; remove the entry when it is fixed.
+
+- The mockups draw field borders in `#b9b0a1`, which is below 3:1. Use `--line-field`.
+- Some small buttons in the mockups are 36 or 40 px high. Use 44 px.
+- The mockups write text on filled buttons as `#ffffff` in places. Use `--on-solid`.
+- `PhoneCompare.html` predates the group "Location"; `Compare.html` shows it.
+- Only three mockups show the dark theme and none shows German; the visual check covers the rest.

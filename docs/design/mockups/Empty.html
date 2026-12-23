@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+</style>
+
+<div style="min-height: 1000px; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #d9d2c5; background: #faf7f1">
+<span class="serif" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">DuomoGrid</span>
+<nav style="display: flex; gap: 4px; flex: 1" aria-label="Main">
+<a href="Main.html" style="padding: 10px 14px; border-radius: 8px; background: #1c1712; color: #faf7f1; font-weight: 500">Shortlist</a>
+<a href="Compare.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Compare</a>
+<a href="Assumptions.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Assumptions</a>
+</nav>
+<a href="Assistant.html" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #1c1712; font-weight: 500">Ask the assistant</a>
+<a href="Settings.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 500">Settings</a>
+</header>
+<div style="display: flex; gap: 24px; padding: 0 24px; border-bottom: 1px solid #d9d2c5" role="tablist" aria-label="Status"><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid #9c4228; font-weight: 600">Open <span class="sub">0</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent; color: #5f574f">Visit planned <span class="sub">0</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent; color: #5f574f">Offer made <span class="sub">0</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent; color: #5f574f">Passed <span class="sub">0</span></a><a href="#" role="tab" style="padding: 14px 2px 11px; border-bottom: 3px solid transparent; color: #5f574f">Everything <span class="sub">0</span></a></div>
+<div style="display: flex; align-items: stretch; min-height: 560px">
+<main style="flex: 1 1 520px; max-width: 640px; box-sizing: border-box; padding: 40px 32px 40px 24px">
+<h1 class="serif" style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em">Nothing saved yet</h1>
+<p style="color: #5f574f; margin: 8px 0 24px">Listings come in from the portal page you have open. The desk never searches by itself.</p>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<li class="card" style="display: flex; gap: 14px; align-items: flex-start"><span class="serif" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #1c1712; display: grid; place-items: center; font-weight: 600; flex: none">1</span><span><strong style="font-weight: 600">Add the browser extension, or the phone app</strong><br><span class="sub" style="font-size: 14px">Give it this server's address and the token, once.</span></span></li>
+<li class="card" style="display: flex; gap: 14px; align-items: flex-start"><span class="serif" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #1c1712; display: grid; place-items: center; font-weight: 600; flex: none">2</span><span><strong style="font-weight: 600">Open an exposé on ImmoScout24 or Immowelt</strong><br><span class="sub" style="font-size: 14px">Buy or rent, apartment, house or plot.</span></span></li>
+<li class="card" style="display: flex; gap: 14px; align-items: flex-start"><span class="serif" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #1c1712; display: grid; place-items: center; font-weight: 600; flex: none">3</span><span><strong style="font-weight: 600">Press Save</strong><br><span class="sub" style="font-size: 14px">It appears here with costs, a monthly figure and a score.</span></span></li>
+</ol>
+<div style="display: flex; gap: 10px; margin-top: 24px"><a href="Settings.html" class="btn solid">Set up the extension</a><a href="Assumptions.html" class="btn">Set your assumptions first</a></div>
+</main>
+<section aria-label="Map" style="flex: 999 1 480px; position: relative; overflow: hidden; background: #e6e0d2; border-left: 1px solid #d9d2c5">
+<div style="position: absolute; left: 30%; top: -5%; width: 14%; height: 110%; background: #cfd8c4; border-radius: 40%; transform: rotate(8deg)" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 46%; width: 100%; height: 5px" aria-hidden="true"></div>
+<div class="road" style="left: 55%; top: 0; width: 5px; height: 100%" aria-hidden="true"></div>
+<div class="road" style="left: 0; top: 22%; width: 100%; height: 3px; transform: rotate(-6deg)" aria-hidden="true"></div>
+<div class="road" style="left: 18%; top: 0; width: 3px; height: 100%; transform: rotate(4deg)" aria-hidden="true"></div>
+<div class="card" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 280px">Saved listings appear here as pins, coloured by score.</div>
+</section>
+</div>
+<div style="padding: 32px 24px 40px; border-top: 1px solid #d9d2c5">
+<h2 class="note" style="margin-bottom: 14px">Other empty states</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">A filter with no matches</span><div class="card" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><strong class="serif" style="font-size: 19px; font-weight: 600">No rentals in Visit planned</strong><span class="sub" style="font-size: 14px">You have 2 purchases with a visit planned.</span><button type="button" class="btn" style="margin-top: auto; align-self: flex-start">Show buy and rent</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Compare, nothing picked</span><div class="card" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><strong class="serif" style="font-size: 19px; font-weight: 600">Pick two or more listings</strong><span class="sub" style="font-size: 14px">Tick them in the shortlist, then compare side by side.</span><button type="button" class="btn" style="margin-top: auto; align-self: flex-start">Go to the shortlist</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Assistant, no model set</span><div class="card" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><strong class="serif" style="font-size: 19px; font-weight: 600">The assistant needs a language model</strong><span class="sub" style="font-size: 14px">A local one such as Ollama works. Costs and scores do not need it.</span><button type="button" class="btn" style="margin-top: auto; align-self: flex-start">Choose a model</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="note">Listing without a place</span><div class="card" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><strong class="serif" style="font-size: 19px; font-weight: 600">This listing has no location yet</strong><span class="sub" style="font-size: 14px">The exposé gave no address. Place it yourself to see it on the map.</span><button type="button" class="btn" style="margin-top: auto; align-self: flex-start">Place it on the map</button></div></div>
+</div>
+</div>
+</div>
+</body></html>
