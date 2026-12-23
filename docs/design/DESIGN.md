@@ -32,28 +32,43 @@ The target values. They will live as CSS custom properties in `web/src/tokens.cs
 redesign adds; until then the desk's colours are in `web/src/styles.css`, some with other values
 (`--muted`, `--warn`, `--line`). Components use the tokens, never the raw values.
 
-| Token | Value | Use |
-|---|---|---|
-| `--paper` | `#f3efe6` | page background |
-| `--sheet` | `#faf7f1` | cards, bars, panels |
-| `--sunk` | `#efe9dc` | group headers, quiet boxes |
-| `--ink` | `#1c1712` | text, primary buttons |
-| `--muted` | `#5f574f` | secondary text |
-| `--cedar` | `#9c4228` | the one accent: main call to action, active tab, limit line |
-| `--good` | `#21543a` | under the limit, price down, strong score |
-| `--warn` | `#7a4f0e` | check first, price up |
-| `--bad` | `#8c2f2f` | over the limit, errors, destructive buttons |
-| `--info` | `#3d4c5c` | rentals, market notes |
-| `--line` | `#d9d2c5` | card borders |
-| `--line-strong` | `#cfc7b9` | input and button borders |
-| `--line-soft` | `#e3dccf` | row separators |
-| `--on-solid` | `#ffffff` | text on `--ink`, `--cedar`, `--good`, `--warn`, `--bad` and `--info` fills |
-| `--track` | `#e4ddd0` | the empty part of a bar or ring |
-| `--bar-second` | `#b9a98f` | the second part of a stacked bar (running costs) |
-| `--good-soft` | `#e3ede6` | background of a good tag or notice |
-| `--warn-soft` | `#f6ead9` | background of a warn tag or notice |
-| `--bad-soft` | `#f6e4e1` | background of an error notice |
-| `--info-soft` | `#e8edf1` | background of an info tag or notice |
+There are two themes, light and dark, and neither is the main one. The device chooses under
+Settings ("Appearance": System, Light, Dark; System is the default and follows
+`prefers-color-scheme`). The choice is kept on the device, like the language. Every token has a
+value in both; a component never names a theme.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--paper` | `#f3efe6` | `#16130f` | page background |
+| `--sheet` | `#faf7f1` | `#1f1b16` | cards, bars, panels |
+| `--sunk` | `#efe9dc` | `#110f0c` | group headers, quiet boxes |
+| `--band` | `#1c1712` | `#2a251f` | the summary band of a Costs tab and the bar of picked listings |
+| `--on-band` | `#faf7f1` | `#f1ebdf` | text on `--band` |
+| `--ink` | `#1c1712` | `#f1ebdf` | text, primary buttons |
+| `--muted` | `#5f574f` | `#a89e90` | secondary text |
+| `--cedar` | `#9c4228` | `#e08a6c` | the one accent: main call to action, active tab, limit line |
+| `--good` | `#21543a` | `#6cc494` | under the limit, price down, strong score |
+| `--warn` | `#7a4f0e` | `#e0b25c` | check first, price up |
+| `--bad` | `#8c2f2f` | `#ef8a80` | over the limit, errors, destructive buttons |
+| `--info` | `#3d4c5c` | `#9fb4cc` | rentals, market notes |
+| `--line` | `#d9d2c5` | `#3a342b` | card borders |
+| `--line-strong` | `#cfc7b9` | `#51493e` | button and chip borders |
+| `--line-field` | `#8c8375` | `#857b6d` | the border of a text field, checkbox or switch: at least 3:1 against `--sheet`, because the border is all that marks a field |
+| `--line-soft` | `#e3dccf` | `#2a251f` | row separators |
+| `--on-solid` | `#faf7f1` | `#16130f` | text on `--ink`, `--cedar`, `--good`, `--warn`, `--bad` and `--info` fills |
+| `--track` | `#e4ddd0` | `#2e2922` | the empty part of a bar or ring, and a loading placeholder |
+| `--bar-second` | `#b9a98f` | `#7d705c` | the second part of a stacked bar (running costs) |
+| `--good-soft` | `#e3ede6` | `#1c2e24` | background of a good tag or notice |
+| `--warn-soft` | `#f6ead9` | `#33290f` | background of a warn tag or notice |
+| `--bad-soft` | `#f6e4e1` | `#3a1e1c` | background of an error notice |
+| `--info-soft` | `#e8edf1` | `#1e2731` | background of an info tag or notice |
+
+In the dark theme a filled button is light with dark text, so `--on-solid` turns dark. The summary
+band does not turn light; it has its own pair. Every text colour is at least 4.5:1 on `--paper`,
+`--sheet` and `--sunk` in both themes, and `--on-solid` is at least 4.5:1 on every fill; a test
+checks this from `tokens.css`. The map uses a dark style in the dark theme. Photos are never
+dimmed. `DetailDark.html`, `MainDark.html` and `PhoneListDark.html` show the dark theme; every
+other mockup is drawn in the light one.
 
 Other colours in the mockups are stand-ins and get no token: the flat blocks in place of photos
 (`#cdbfa8` and similar) and the drawn map (`#e6e0d2` ground, green and white shapes). The desk shows
@@ -63,10 +78,12 @@ real photos and the real map there.
   figures. The redesign bundles both with the desk, so nothing is loaded from another host (the mockups load
   them from Google Fonts; the desk today uses system fonts). Figures use tabular numbers.
   Body 15 px, secondary 13 px, labels 12 px uppercase with letter spacing, page title 32 px.
-- **Shape:** cards 12 px radius with a 1 px border and no shadow. Controls 8 px. Chips are pills.
-  Only overlays (panel, dialog, popover) have a shadow.
+- **Shape:** cards 12 px radius with a 1 px border and no shadow. Controls 8 px. Chips and the toast
+  are pills. Only things that float without a scrim have a shadow (popover, menu, toast): one
+  shadow, `0 12px 32px` of black at 22 % in the light theme and 50 % in the dark one. A dialog or
+  panel over a scrim has none.
 - **Space:** a 4 px scale (4, 8, 12, 16, 24, 32, 48).
-- **Touch:** every control is at least 44 px high on a phone and 36 px on a desktop.
+- **Touch:** every control is at least 44 px high, on a desktop too.
 - **Score colours:** `--good`, `--cedar`, `--warn` and `--bad` from best to worst, on the verdict
   bands the analysis already uses (`WORTH_A_LOOK` in `src/domain/analyze.ts` is the lower edge of
   cedar). A score is always shown with its number and verdict words, never by colour alone.
@@ -126,9 +143,9 @@ what a label says, and the German text says the same thing.
 
 | Name | Width | Navigation | Example |
 |---|---|---|---|
-| phone | under 600 px | bottom bar: Shortlist, Map, Compare, Ask, Settings | `PhoneList.html` |
-| medium | 600 to 1099 px | rail on the left: Shortlist, Compare, Ask, Settings | `FoldList.html` (an unfolded foldable) |
-| desktop | 1100 px and wider | top bar: Shortlist, Compare, Assumptions, "Ask the assistant", Settings | `Main.html` |
+| phone | under 760 px | bottom bar: Shortlist, Map, Compare, Ask, Settings | `PhoneList.html` |
+| medium | 760 to 1199 px | rail on the left: Shortlist, Compare, Ask, Settings | `FoldList.html` (an unfolded foldable) |
+| desktop | 1200 px and wider | top bar: Shortlist, Compare, Assumptions, "Ask the assistant", Settings | `Main.html` |
 
 The apps show the desk in a web view, so these widths are also the apps' layouts. On a phone and at
 medium width, Assumptions is reached from Settings. The 880 px width of the foldable mockups is an
@@ -147,6 +164,8 @@ assumption, not a measured device width; the layout must hold across the whole m
 | Assistant, side panel | over a listing or Compare | `DetailAsk`, `PhoneDetailAsk` |
 | Settings | `#/settings` | `Settings`, `PhoneSettings` |
 | Upcoming | `#/upcoming` | none; a single column of days |
+| Saved, loading, failed | every screen | `States` |
+| The dark theme | every screen | `DetailDark`, `MainDark`, `PhoneListDark` |
 | Sign-in | before anything else | `Gate`, `PhoneGate` |
 | Viewer, dialog, banners | over a screen | `Overlays` |
 | Print summary | print of a listing | `Print` |
@@ -198,6 +217,106 @@ group "Location" follows when the household has places.
 "Your money" and "Financing" are open. Buying costs, Heating, Owning and renting, Market today and
 Where you look are collapsed and show their key figure in the closed header.
 
+## Saving and feedback
+
+A change is confirmed in one way everywhere (`States.html`).
+
+- **Saves at once:** a control that is valid by itself: the status, a rating, a checklist answer, a
+  switch, a segmented choice, the language, the theme. The control shows the new value
+  immediately, the request runs, and a toast says "Saved" with **Undo**. If the request fails the
+  control goes back to the value the server holds and the toast says "Could not save" with
+  **Retry**. When saves overlap, their requests go out in order and only the newest one decides
+  what the control shows and which toast appears.
+- **Saves on Enter or on leaving the field:** a text or number field of a setting or an assumption,
+  and the shared note, only if it changed and is valid. Same toast.
+- **Keeps a button:** anything valid only as a whole or that sends something: the "Correct" form, a
+  comment, an offer, the assistant's settings, a new place or person. After the button, the same
+  toast without Undo where undoing is impossible.
+- **Never toasts:** a trial in a calculator (principle 4), filters, sorting, the open tab, the
+  picked listings.
+- **Confirms first:** removing a listing, a photo, a document, a person or a place opens a dialog
+  that names the thing; then the toast.
+
+**The toast:** one at a time, bottom centre, above the bottom bar on a phone; a pill on `--sheet`
+with the floating shadow, an icon, the message and one text action; at most 22rem wide from 760 px,
+full width less the margins below. Success closes after 4 seconds, failure after 8 and is announced
+assertively; the timer stops while the pointer or the focus is on it. A failure toast is not red:
+the icon and the words carry it. There are no "Saved" lines next to a section and no
+unsaved-changes bars.
+
+## Loading, empty and failed
+
+Every screen has four states, and the frame (navigation, title, tabs, the bar above a list) is the
+same in all of them, so nothing jumps when the data arrives.
+
+- **Loading:** placeholders in `--track`, the size and shape of what they stand for: rows in the
+  shortlist, the verdict card and tab row of a listing, columns in Compare, fields in Assumptions.
+  A light sweep moves across them. They appear only if the wait passes 150 ms, and screens already
+  shown once draw their last data while they reload.
+- **Empty:** says what is missing and the one next step (`Empty.html`).
+- **Failed:** a card in place of the content: what did not load, that saved data is safe, and "Try
+  again" (`States.html`, D). A part that fails inside a screen (the map, the assistant, a market
+  figure) fails in its own box and leaves the rest usable.
+- **Waiting on an action:** the button that started it shows a spinner in place of its icon and is
+  disabled; its width does not change.
+
+## Motion
+
+Short and functional. Every animation is a named custom property in `tokens.css`
+(`--motion-overlay-in`, `--motion-pop-in`, `--motion-panel-in`, `--motion-sheet-in`,
+`--motion-shimmer` and their `-out` partners), and one `prefers-reduced-motion` block sets them all
+to `none`. A component never writes a duration of its own.
+
+| What | Motion |
+|---|---|
+| scrim, dialog | fade, 150 ms in, 120 ms out |
+| popover, menu, toast | fade and a 4 px rise, 160 ms in, 110 ms out |
+| side panel (assistant, filters) | slides in from the right, 220 ms in, 160 ms out |
+| bottom sheet on a phone | rises from the bottom, 220 ms in, 160 ms out |
+| tab change, route change | cross-fade, 150 ms; no slide |
+| a figure that a calculator changes | no animation: the number changes at once |
+| a button being pressed | scales to 98 % |
+| loading placeholder | a sweep every 1.6 s |
+
+Entering eases out (`cubic-bezier(0.22, 1, 0.36, 1)`); leaving eases in. Interaction never changes
+the size of a card: a result that arrives later fills space that was already there.
+
+## Overlays and the back button
+
+- One dialog component serves the confirm dialog, the photo viewer and the forms; one panel
+  component serves the assistant and the filters. Below 760 px a dialog is a bottom sheet with
+  full-width buttons and a panel is a full-height page with a back button. The same component is
+  restyled by width; a second one is never swapped in.
+- **Back closes the top overlay.** Opening an overlay adds one history entry; the browser's or the
+  phone's back button closes it and leaves the screen underneath as it was. Closing it another way
+  (Escape, the close button, the scrim) removes that entry again. With two overlays open, back
+  closes the upper one only. This matters most in the Android app, where back would otherwise
+  leave the listing.
+- The photo viewer and the assistant panel are part of the address (`?photo=3`, `?ask=1`), so a
+  link opens them and a reload keeps them. An unknown value leaves them closed.
+- Focus moves into an overlay, stays inside a dialog, and returns to the control that opened it.
+- On Android the app answers a few moments with a short vibration: a listing saved from the share
+  screen, a removal confirmed. Never an ordinary tap.
+
+## How the design is checked
+
+- **Tests on the tokens:** contrast of every text colour on every surface in both themes; every
+  `--motion-*` property is `none` under reduced motion; no colour value and no `box-shadow` outside
+  `tokens.css`.
+- **A visual check:** `visual/scenes.json` names every screen and state. A change to the desk
+  renders the scenes it touches before and after, at 390, 880 and 1360 px, in both themes and both
+  languages. German is longer and the dark theme hides different mistakes, so a screen is not done
+  until it has been looked at in all four.
+- A screen is checked with the keyboard alone and at 200 % zoom before it is called done.
+
+## Shared with pocket
+
+DuomoGrid has its own look (paper ground, serif titles, one accent, bordered cards). It shares
+these with pocket on purpose, so both apps behave alike in the hand: the widths (760 and 1200 px),
+44 px controls, tabular figures, flat surfaces with one floating shadow, the save rule and its
+toast, the motion timings, back closing an overlay, a settings page as
+one scrolling page with a list of its sections, and colour only where it states a fact.
+
 ## Where open feature work lands
 
 Features outside the redesign keep their scope. Where their issue names a place in the old desk
@@ -245,7 +364,7 @@ What a feature's issue calls "Settings" is one of two pages now.
   its ancillary percentage go in a collapsed section "Building a house"; the construction price index
   goes in "Market today" with its suggestion.
 - **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
-  1100 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  1200 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
   Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
   `PhoneSettings.html`). On a phone each card is a row that opens its own page.
 
@@ -271,4 +390,16 @@ the desk leaves the element out.
 - Tabs, dialogs, popovers and the side panel follow the WAI-ARIA patterns: focus moves in, is
   trapped in a dialog, and returns to the opener on close; Escape closes.
 - Bars and sparklines have a text equivalent next to them.
-- Motion is limited to panel and dialog transitions and is off under `prefers-reduced-motion`.
+- Motion follows the section "Motion" and is off under `prefers-reduced-motion`.
+- Under `prefers-contrast: more` borders use `--ink`; in forced colours nothing relies on a
+  background colour alone.
+
+## Known deviations
+
+Where the mockups or the code do not follow this file yet. Each is a fault to fix, not an
+exception; remove the entry when it is fixed.
+
+- The mockups draw field borders in `#b9b0a1`, which is below 3:1. Use `--line-field`.
+- Some small buttons in the mockups are 36 or 40 px high. Use 44 px.
+- The mockups write text on filled buttons as `#ffffff` in places. Use `--on-solid`.
+- Only three mockups show the dark theme and none shows German; the visual check covers the rest.

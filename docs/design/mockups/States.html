@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+body{margin:0;background:#f3efe6;color:#1c1712;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+a{color:#1c1712;text-decoration:none}a:hover{color:#9c4228}
+h1,h2,h3,p{margin:0}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.sub{color:#5f574f;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #1c1712;font:inherit;font-weight:500;background:transparent;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.solid{background:#1c1712;color:#faf7f1}
+a.solid:hover{color:#faf7f1}
+.quiet{border-color:#cfc7b9}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc7b9;background:#faf7f1;font:inherit;color:#1c1712;box-sizing:border-box;white-space:nowrap}
+.on{background:#1c1712;color:#faf7f1;border-color:#1c1712}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid #cfc7b9;white-space:nowrap;vertical-align:middle}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.thumb{border-radius:8px;flex:none;display:block}
+.score{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.in{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9b0a1;border-radius:8px;background:#fff;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#1c1712;color:#f3efe6;border-radius:8px;padding:14px 16px;white-space:pre;overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #e3dccf;vertical-align:top}
+.note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f;font-weight:600}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;border:2px solid #faf7f1;box-shadow:0 1px 4px rgba(28,23,18,.4)}
+.place{position:absolute;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f574f}
+.road{position:absolute;background:#faf7f1}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;font-size:12px;font-weight:500;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details{background:#faf7f1;border:1px solid #d9d2c5;border-radius:10px}
+.sk{background:#e4ddd0;border-radius:6px;display:block}
+.toast{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px 0 16px;border-radius:999px;background:#faf7f1;border:1px solid #d9d2c5;box-shadow:0 12px 32px rgba(28,23,18,.22);width:352px;box-sizing:border-box}
+</style>
+
+<div style="width: 1360px; max-width: 100%; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<div><h1 class="serif" style="font-size: 28px; font-weight: 500">Feedback and loading</h1><p class="sub" style="margin-top: 4px">How the desk answers a save, a wait and a failure, on every screen.</p></div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px"><span class="note">A · Saved, with Undo</span><div class="card" style="display: flex; flex-direction: column; gap: 16px; min-height: 250px"><div style="display: flex; justify-content: space-between; align-items: center"><div><strong style="font-weight: 600">Status</strong><br><span class="sub">Changed from Open to Visit. It saved at once.</span></div><span class="chip on">Visit</span></div><div style="margin-top: auto; display: flex; justify-content: center"><div class="toast" role="status"><span aria-hidden="true" style="font-weight: 600">✓</span><span style="flex: 1">Saved</span><button type="button" style="min-height: 36px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-weight: 600; text-decoration: underline; color: #1c1712">Undo</button></div></div><p class="sub">Bottom centre, one at a time, gone after 4 seconds. A calculator trial and a filter never show one.</p></div></div>
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px"><span class="note">B · Could not save</span><div class="card" style="display: flex; flex-direction: column; gap: 16px; min-height: 250px"><div style="display: flex; justify-content: space-between; align-items: center"><div><strong style="font-weight: 600">Status</strong><br><span class="sub">The control is back on Open.</span></div><span class="chip on">Open</span></div><div style="margin-top: auto; display: flex; justify-content: center"><div class="toast" role="status"><span aria-hidden="true" style="font-weight: 600">!</span><span style="flex: 1">Could not save</span><button type="button" style="min-height: 36px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-weight: 600; text-decoration: underline; color: #1c1712">Retry</button></div></div><p class="sub">Stays 8 seconds and is announced at once. No red fill; the words carry it.</p></div></div>
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px"><span class="note">D · Could not load</span><div class="card" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; min-height: 250px"><h2 class="h2">The listings did not load</h2><p>The server at duomo.example did not answer. What you saved is safe.</p><p class="sub">Tried 14:02 · timed out after 10 seconds</p><button type="button" class="btn solid" style="margin-top: auto">Try again</button></div></div>
+</div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px"><span class="note">C · Loading the shortlist</span><div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; gap: 22px; border-bottom: 1px solid #d9d2c5; padding-bottom: 10px"><strong style="font-weight: 600">Open</strong><span class="sub" style="font-size: 15px">Visit planned</span><span class="sub" style="font-size: 15px">Offer made</span><span class="sub" style="font-size: 15px">Passed</span></div><div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><span class="sk" style="width: 84px; height: 64px; border-radius: 8px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 70%; height: 14px"></span><span class="sk" style="width: 52%; height: 11px"></span><span class="sk" style="width: 38%; height: 14px"></span></span><span class="sk" style="width: 38px; height: 38px; border-radius: 50%"></span></div><div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><span class="sk" style="width: 84px; height: 64px; border-radius: 8px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 58%; height: 14px"></span><span class="sk" style="width: 61%; height: 11px"></span><span class="sk" style="width: 38%; height: 14px"></span></span><span class="sk" style="width: 38px; height: 38px; border-radius: 50%"></span></div><div class="card" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px"><span class="sk" style="width: 84px; height: 64px; border-radius: 8px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 66%; height: 14px"></span><span class="sk" style="width: 44%; height: 11px"></span><span class="sk" style="width: 38%; height: 14px"></span></span><span class="sk" style="width: 38px; height: 38px; border-radius: 50%"></span></div><p class="sub">The navigation and the tabs are real from the first frame; only the rows are placeholders, the size of a real row. A light sweep moves across them, and stands still under reduced motion.</p></div></div>
+</div>
+</div>
+</body></html>
