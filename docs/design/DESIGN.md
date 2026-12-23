@@ -70,9 +70,10 @@ real photos and the real map there.
 - **Score colours:** `--good`, `--cedar`, `--warn` and `--bad` from best to worst, on the verdict
   bands the analysis already uses (`WORTH_A_LOOK` in `src/domain/analyze.ts` is the lower edge of
   cedar). A score is always shown with its number and verdict words, never by colour alone.
-- **Numbers and dates:** through `web/src/format.ts`, unchanged: English formats such as `€289,000`,
-  `3.6%` and `14 Dec 2026`. The mockups write figures the German way (`289.000 €`, `3,6 %`); that is
-  sample text, not the format to build.
+- **Numbers and dates:** always through `web/src/format.ts`. The format is a setting of the device
+  under Settings ("Numbers and dates"): English (`€289,000`, `3.6%`, `14 Dec 2026`), which is what
+  the desk does today and the default, or German (`289.000 €`, `3,6 %`, `14.12.2026`), which is
+  what the mockups show. It changes how figures are written, never the language of the interface.
 
 ## Widths
 
