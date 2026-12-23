@@ -99,7 +99,7 @@ what a label says, and the German text says the same thing.
 
 - **Setting:** "Language" under Settings, with English and Deutsch, kept on the device next to
   "Numbers and dates". English is the default. The two settings are independent.
-- **Every visible text** in the desk comes from the message catalog (`web/src/i18n/`), in both
+- **Every visible text** in the desk comes from the message catalog (`web/src/i18n/`, a folder the redesign adds), in both
   languages. A text written straight into a component is a defect.
 - **Text from the analysis** (flags, score notes, verdicts) is translated from a code, not from the
   English sentence.
@@ -303,7 +303,7 @@ the size of a card: a result that arrives later fills space that was already the
 - **Tests on the tokens:** contrast of every text colour on every surface in both themes; every
   `--motion-*` property is `none` under reduced motion; no colour value and no `box-shadow` outside
   `tokens.css`.
-- **A visual check:** `visual/scenes.json` names every screen and state. A change to the desk
+- **A visual check:** `visual/scenes.json`, a file the redesign adds, names every screen and state. A change to the desk
   renders the scenes it touches before and after, at 390, 880 and 1360 px, in both themes and both
   languages. German is longer and the dark theme hides different mistakes, so a screen is not done
   until it has been looked at in all four.
@@ -378,8 +378,9 @@ the desk leaves the element out.
 - Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
 - "If you save now" on the Assumptions page (a score preview before saving).
-- The visit card in `Status.html` is a sketch. Its fields are those of the viewings feature (kind,
-  date, time, duration, note); it has no companion field, and the calendar is the feed under Settings.
+- A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
+  them; these come with the viewings feature. There is no separate field for who comes along: that
+  goes in the note. The calendar is the feed under Settings, not a button on the card.
 
 ## Accessibility
 
@@ -402,4 +403,5 @@ exception; remove the entry when it is fixed.
 - The mockups draw field borders in `#b9b0a1`, which is below 3:1. Use `--line-field`.
 - Some small buttons in the mockups are 36 or 40 px high. Use 44 px.
 - The mockups write text on filled buttons as `#ffffff` in places. Use `--on-solid`.
+- `PhoneCompare.html` predates the group "Location"; `Compare.html` shows it.
 - Only three mockups show the dark theme and none shows German; the visual check covers the rest.
