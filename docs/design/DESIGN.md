@@ -28,8 +28,9 @@ desk and never show `0` for an unknown one.
 
 ## Tokens
 
-Defined once as CSS custom properties in `web/src/tokens.css`. Components use the tokens, never the
-raw values.
+The target values. They will live as CSS custom properties in `web/src/tokens.css`, a file the
+redesign adds; until then the desk's colours are in `web/src/styles.css`, some with other values
+(`--muted`, `--warn`, `--line`). Components use the tokens, never the raw values.
 
 | Token | Value | Use |
 |---|---|---|
@@ -46,9 +47,21 @@ raw values.
 | `--line` | `#d9d2c5` | card borders |
 | `--line-strong` | `#cfc7b9` | input and button borders |
 | `--line-soft` | `#e3dccf` | row separators |
+| `--on-solid` | `#ffffff` | text on `--ink`, `--cedar`, `--good`, `--warn`, `--bad` and `--info` fills |
+| `--track` | `#e4ddd0` | the empty part of a bar or ring |
+| `--bar-second` | `#b9a98f` | the second part of a stacked bar (running costs) |
+| `--good-soft` | `#e3ede6` | background of a good tag or notice |
+| `--warn-soft` | `#f6ead9` | background of a warn tag or notice |
+| `--bad-soft` | `#f6e4e1` | background of an error notice |
+| `--info-soft` | `#e8edf1` | background of an info tag or notice |
+
+Other colours in the mockups are stand-ins and get no token: the flat blocks in place of photos
+(`#cdbfa8` and similar) and the drawn map (`#e6e0d2` ground, green and white shapes). The desk shows
+real photos and the real map there.
 
 - **Type:** Inter for text and controls, Source Serif 4 for page titles, card titles and large
-  figures. Both are bundled with the desk, not loaded from another host. Figures use tabular numbers.
+  figures. The redesign bundles both with the desk, so nothing is loaded from another host (the mockups load
+  them from Google Fonts; the desk today uses system fonts). Figures use tabular numbers.
   Body 15 px, secondary 13 px, labels 12 px uppercase with letter spacing, page title 32 px.
 - **Shape:** cards 12 px radius with a 1 px border and no shadow. Controls 8 px. Chips are pills.
   Only overlays (panel, dialog, popover) have a shadow.
@@ -57,7 +70,9 @@ raw values.
 - **Score colours:** `--good`, `--cedar`, `--warn` and `--bad` from best to worst, on the verdict
   bands the analysis already uses (`WORTH_A_LOOK` in `src/domain/analyze.ts` is the lower edge of
   cedar). A score is always shown with its number and verdict words, never by colour alone.
-- **Numbers and dates:** German formats as today (`289.000 €`, `3,6 %`), through `web/src/format.ts`.
+- **Numbers and dates:** through `web/src/format.ts`, unchanged: English formats such as `€289,000`,
+  `3.6%` and `14 Dec 2026`. The mockups write figures the German way (`289.000 €`, `3,6 %`); that is
+  sample text, not the format to build.
 
 ## Widths
 
