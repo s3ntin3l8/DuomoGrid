@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: ["main"]
 
+# Only a pull request's older run is cancelled. Every other run gets its own
+# group (run_id), so pushes, tags and schedules are never cancelled or dropped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -50,6 +56,9 @@ jobs:
 
   build-docker:
     needs: [test-node]
+    # Skipped on release-please pull requests: they change only versions, the
+    # changelog and lockfiles, and the push to main already built the code.
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--')) }}
     permissions:
       contents: read
       packages: write
