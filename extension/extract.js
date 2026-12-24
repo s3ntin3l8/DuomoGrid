@@ -1092,7 +1092,7 @@
     const shownText = cleanText(shown?.querySelector("span")?.textContent ?? shown?.textContent);
     const price = meta > 0 ? meta : /anfrage/i.test(shownText) ? shownText : positive(shownText);
 
-    const size = /Grundstücksgröße\s*:\s*([\d.,]+)\s*(?:qm|m²)/i.exec(cleanText(offer?.textContent));
+    const size = /Grundstücksgröße\s*:\s*(?:(?:ca\.?|circa)\s*)?([\d.,]+)\s*(?:qm|m²)/i.exec(cleanText(offer?.textContent));
 
     const crumbs = Array.from(doc.querySelectorAll(".breadcrumb a"));
     const place = crumbs.map((a) => /^(\d{5})\s+(.+)$/.exec(cleanText(a.textContent))).find(Boolean);
@@ -1130,7 +1130,8 @@
       immotype: "land",
       marketingtype: "sale",
       purchaseprice: price,
-      plotarea: positive(fact("Fläche")) ?? size?.[1],
+      // parseDeNumber would keep the period of "ca." and read 499 as 0.499.
+      plotarea: positive(fact("Fläche")?.replace(/^(?:ca\.?|circa)\s*/i, "")) ?? size?.[1],
       postalcode: place?.[1],
       city: place?.[2],
       state,

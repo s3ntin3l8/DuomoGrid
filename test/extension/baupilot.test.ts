@@ -134,6 +134,12 @@ describe("extract a building plot from baupilot.com", () => {
     expect(listing(html)).toMatchObject({ plotAreaM2: 499, street: null });
   });
 
+  it.each(["ca. 499 qm", "circa 499 m²"])("reads an approximate area written as %s", (value) => {
+    expect(listing(swap("<td>499 qm</td>", `<td>${value}</td>`)).plotAreaM2).toBe(499);
+    const offerOnly = swap("<tr><td>Fläche</td><td>499 qm</td></tr>", "").replace("Grundstücksgröße: 499 qm", `Grundstücksgröße: ${value}`);
+    expect(listing(offerOnly).plotAreaM2).toBe(499);
+  });
+
   it.each(["keine Angabe", "n/a", "auf Anfrage"])("takes the area from the offer when the facts say %s", (value) => {
     expect(listing(swap("<td>499 qm</td>", `<td>${value}</td>`)).plotAreaM2).toBe(499);
   });
