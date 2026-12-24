@@ -605,7 +605,28 @@
       const parts = url.pathname.split("/").filter(Boolean);
       return { source: "immowelt", externalId: parts[parts.length - 1] || null };
     }
+    // One plot is /<town>/<area>/<plot>. Its id is on the page, not in the address.
+    if (host === "baupilot.com" && url.pathname.split("/").filter(Boolean).length === 3) {
+      return { source: "baupilot", externalId: null };
+    }
     return null;
+  }
+
+  function hostOf(href) {
+    try {
+      return new URL(href).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }
+
+  function notAListing(href) {
+    const host = hostOf(href);
+    if (host === "baupilot.com") return BAUPILOT_REFUSAL;
+    // On one of these two portals the person is on a results page; anywhere else, name everything that can be saved.
+    return /(^|\.)(immobilienscout24|immowelt)\.de$/.test(host)
+      ? "Open a single listing on ImmoScout24 or Immowelt, not a results page."
+      : "Open a single listing on ImmoScout24, Immowelt or baupilot.com, not a results page.";
   }
 
   function parseProvision(text, hasCourtage) {
@@ -804,7 +825,7 @@
   function buildListing(records, page) {
     const detected = detect(page.href);
     if (!detected) {
-      return { ok: false, reason: "Open a single listing on ImmoScout24 or Immowelt, not a results page." };
+      return { ok: false, reason: notAListing(page.href) };
     }
     const rawPrice = pick(records, ["objpurchaseprice", "purchaseprice", "kaufpreis", "buyprice"]);
     const rawColdRent = pick(records, ["objbaserent", "baserent", "kaltmiete", "coldrent", "coldrenteur"]);
@@ -1003,11 +1024,134 @@
     return (main?.innerText || main?.textContent || "").slice(0, 5000);
   }
 
-  function extractListing(doc, href) {
-    const detected = detect(href);
-    if (!detected) {
-      return { ok: false, reason: "Open a single listing on ImmoScout24 or Immowelt, not a results page." };
+  const BAUPILOT_REFUSAL = "Open a single building plot on baupilot.com, not the whole development area.";
+
+  /** Telephone numbers and e-mail addresses a seller typed into a text are cut out, not sent. */
+  function withoutContacts(text) {
+    return String(text)
+      .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "…")
+      .replace(/\b(Tel(?:efon)?|Fax|Mobil|Fon)\b([.:]*[ \t]*)\+?[(\d][\d ()\/-]{2,}\d/gi, "$1$2…")
+      .replace(/(?<![\w.,\/])(?:\+\d{2}[ -]*(?:\(0\)[ -]*)?|\(?0)[1-9]\d{1,4}\)?[ \/-]*\d{2,}(?:[ -]?\d+)*/g,
+        // Fewer than seven digits is a postal code such as 01067, not a number to call.
+        (found) => (found.replace(/\D/g, "").length >= 7 ? "…" : found));
+  }
+
+  /** Text of an element with its paragraphs and line breaks kept. */
+  function blockText(node) {
+    if (node.nodeType === 3) return (node.textContent || "").replace(/\s+/g, " ");
+    const tag = String(node.tagName || "").toUpperCase();
+    if (tag === "BR") return "\n";
+    if (tag === "SCRIPT" || tag === "STYLE") return "";
+    const inner = Array.from(node.childNodes || []).map(blockText).join("");
+    return /^(P|DIV|LI|UL|OL|H[1-6]|TR|TABLE)$/.test(tag) ? `\n${inner}\n` : inner;
+  }
+
+  /** What follows each heading that matches, up to the next heading. */
+  function sectionText(doc, heading) {
+    const parts = [];
+    for (const title of doc.querySelectorAll("h2, h3, h4")) {
+      if (!heading.test(cleanText(title.textContent))) continue;
+      for (let next = title.nextElementSibling; next && !/^H[1-4]$/i.test(next.tagName); next = next.nextElementSibling) {
+        parts.push(blockText(next));
+      }
     }
+    return parts.join("\n").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n\n").trim();
+  }
+
+  /** The rows of the "Fakten" table as published. An icon-only cell reads as its title ("ja", "nein"). */
+  function baupilotFacts(doc) {
+    const heading = Array.from(doc.querySelectorAll("h3")).find((el) => cleanText(el.textContent) === "Fakten");
+    let table = heading?.nextElementSibling;
+    while (table && String(table.tagName).toUpperCase() !== "TABLE") table = table.nextElementSibling;
+    const facts = [];
+    for (const row of table ? table.querySelectorAll("tr") : []) {
+      const [head, cell] = row.querySelectorAll("td, th");
+      const label = cleanText(head?.textContent);
+      // A contact row is never read.
+      if (!label || !cell || /ansprechpartner|kontakt|telefon|e-?mail|\bfax\b/i.test(label)) continue;
+      const value = cleanText(cell.textContent) || cleanText(cell.querySelector("[title]")?.getAttribute("title"));
+      if (value) facts.push({ label, value: withoutContacts(value) });
+    }
+    return facts;
+  }
+
+  /** One building plot on baupilot.com. The page has no JSON-LD and no coordinates, so it is read by its own markup. */
+  function extractBaupilot(doc, href) {
+    const refused = { ok: false, reason: BAUPILOT_REFUSAL };
+    if (!detect(href)) return refused;
+    const externalId = cleanText(doc.querySelector('[itemprop="identifier"]')?.textContent);
+    if (!/^GR\d+$/.test(externalId)) return refused;
+
+    const facts = baupilotFacts(doc);
+    const fact = (label) => facts.find((row) => row.label === label)?.value ?? null;
+    const offer = doc.querySelector('[itemprop="offers"]');
+
+    // The meta tag is a plain decimal ("102315.00"), which the German parser must not see as a string.
+    const meta = Number(doc.querySelector('meta[itemprop="price"]')?.getAttribute("content") || NaN);
+    const shown = Array.from(offer?.querySelectorAll("strong") ?? []).find((el) => /kaufpreis/i.test(el.textContent || ""));
+    const shownText = cleanText(shown?.querySelector("span")?.textContent ?? shown?.textContent);
+    const price = meta > 0 ? meta : /anfrage/i.test(shownText) ? shownText : positive(shownText);
+
+    const size = /Grundstücksgröße\s*:\s*(?:(?:ca\.?|circa)\s*)?([\d.,]+)\s*(?:qm|m²)/i.exec(cleanText(offer?.textContent));
+
+    const crumbs = Array.from(doc.querySelectorAll(".breadcrumb a"));
+    const place = crumbs.map((a) => /^(\d{5})\s+(.+)$/.exec(cleanText(a.textContent))).find(Boolean);
+    // Postal codes starting 88 and 89 span two states, so the state comes from the region menu, not the server.
+    const region = crumbs.map((a) => a.getAttribute("href")).find((path) => path?.startsWith("/region/"));
+    const state = region
+      ? Array.from(doc.querySelectorAll("[data-state]"))
+          .find((entry) => Array.from(entry.querySelectorAll("a")).some((a) => a.getAttribute("href") === region))
+          ?.getAttribute("data-state")
+      : null;
+
+    const details = [...facts];
+    const add = (label, value) => {
+      if (value) details.push({ label, value: withoutContacts(value) });
+    };
+    const deadline = Array.from(doc.querySelectorAll("a"))
+      .map((a) => /Bewerbungsfrist\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})/.exec(cleanText(a.textContent)))
+      .find(Boolean);
+    add("Bewerbungsfrist", deadline?.[1]);
+    const title = pageTitle(doc);
+    const area = crumbs.find((a) => /^\/(?!region\/)[^/]+\/[^/]+\/?$/.test(a.getAttribute("href") ?? ""));
+    add("Baugebiet", cleanText(area?.textContent) || /Baugebiet\s+(.+)$/.exec(title)?.[1].replace(/^['„"]+|['“"]+$/g, ""));
+    const included = Array.from(offer?.querySelectorAll("small") ?? [])
+      .flatMap((el) => cleanText(el.textContent).split(/(?=\b(?:inkl|exkl|zzgl)\.)/))
+      .filter((part) => part.startsWith("inkl."))
+      .map((part) => part.slice(5).replace(/[\s,;.]+$/, "").trim())
+      .filter(Boolean);
+    add("Im Kaufpreis enthalten", included.join(", "));
+
+    const marked = doc.querySelector('[itemprop="description"]:not(meta)');
+    const object = marked ? blockText(marked) : sectionText(doc, /beschreibung/i);
+    const record = {
+      externalid: externalId,
+      listingtitle: title,
+      immotype: "land",
+      marketingtype: "sale",
+      purchaseprice: price,
+      // parseDeNumber would keep the period of "ca." and read 499 as 0.499.
+      plotarea: positive(fact("Fläche")?.replace(/^(?:ca\.?|circa)\s*/i, "")) ?? size?.[1],
+      postalcode: place?.[1],
+      city: place?.[2],
+      state,
+      street: fact("Straße / Hausnummer"),
+      leasehold: /erbbaurecht|erbpacht/i.test(fact("Angebotsart") ?? ""),
+      descriptionobject: withoutContacts(object),
+      descriptionlocation: withoutContacts(sectionText(doc, /^(lage\b|standort|umgebung)|lagebeschreibung/i)),
+    };
+    // No page text: it holds the contact box.
+    const result = buildListing([record], { href, title, text: "", details });
+    // A municipality charges no commission. Anyone else's is unknown.
+    if (result.ok && /^(Gemeinde|Gemeindeverwaltung|Stadt|Stadtverwaltung|Markt|Marktgemeinde|Landkreis|Landratsamt)(?![a-zäöüß])/i.test(fact("Anbieter") ?? "")) {
+      result.listing.provisionPercent = 0;
+    }
+    return result;
+  }
+
+  function extractListing(doc, href) {
+    if (hostOf(href) === "baupilot.com") return loaded(extractBaupilot(doc, href));
+    if (!detect(href)) return { ok: false, reason: notAListing(href) };
     const blob = scriptBlob(doc);
     const records = [];
     const classified = immoweltClassified(doc);
@@ -1024,6 +1168,10 @@
     const details = classified ? immoweltDetails(classified) : dlPairs(doc);
     const images = classified ? immoweltImages(classified) : is24Images(blob);
     const result = buildListing(records, { href, title: pageTitle(doc), text: pageText(doc), details, images });
+    return loaded(result);
+  }
+
+  function loaded(result) {
     if (!result.ok) return result;
     // A portal bot check answers the exposé URL before the page has loaded ("Gleich geht's weiter"). It parses as an
     // empty listing under the right id. Saving it would blank the stored title, area and rooms of a real exposé, so

@@ -465,7 +465,7 @@ export function App() {
             <section className="empty">
               <h2 className="mark">Nothing saved yet.</h2>
               <p className="lede">
-                Open one exposé on ImmoScout24 or Immowelt and use the extension. It sends that page here. This desk does not go looking for listings.
+                Open one exposé on ImmoScout24 or Immowelt, or one building plot on baupilot.com, and use the extension. It sends that page here. This desk does not go looking for listings.
               </p>
             </section>
           ) : (

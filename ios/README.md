@@ -9,7 +9,7 @@ App Store build.
   Keychain item shared with the share extension through an App Group, and once present the token is handed to the desk
   as `localStorage["duomo.token"]` only on the paired server's origin, so the desk runs in bearer mode. A link that
   leaves the server opens in the browser.
-- **Share extension:** in Safari, the ImmoScout24 app or the Immowelt app, tap **Share → DuomoGrid**. In Safari the
+- **Share extension:** in Safari (also on a baupilot.com plot page), the ImmoScout24 app or the Immowelt app, tap **Share → DuomoGrid**. In Safari the
   repo's unchanged `extension/extract.js` runs on the page that is already open. A link shared by a portal app is
   loaded in a visible web view first (decline cookies or solve a check there if the portal asks); the script runs once
   a second for up to 20 s, and **Capture** runs it again.

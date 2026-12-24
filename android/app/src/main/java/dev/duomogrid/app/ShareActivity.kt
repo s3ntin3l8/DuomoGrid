@@ -105,7 +105,7 @@ class ShareActivity : Activity() {
         main.removeCallbacks(tick)
         session.reset()
         if (intent.action != Intent.ACTION_SEND) {
-            show("Share an exposé from ImmoScout24, Immowelt or the browser to save it.")
+            show("Share an exposé from ImmoScout24, Immowelt, baupilot.com or the browser to save it.")
             return
         }
         // Read per share: the activity is reused (singleTop), and the user may have paired again since.
