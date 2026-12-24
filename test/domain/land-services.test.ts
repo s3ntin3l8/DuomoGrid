@@ -105,6 +105,13 @@ describe("state land value answers", () => {
     });
   });
 
+  it("treats a building-land value written another way as a failed lookup", () => {
+    expect(() => parseBerlin(berlin(["W - Wohngebiet", "1.100,0"]))).toThrow(/lookup failed/);
+    expect(() => parseBrandenburg(brandenburg({ value: "900,0" }))).toThrow(/lookup failed/);
+    expect(() => parseLowerSaxony(lowerSaxony({ value: "480 EUR" }))).toThrow(/lookup failed/);
+    expect(() => parseHesse(hesse({ brw: "8000 EUR/m2" }))).toThrow(/lookup failed/);
+  });
+
   it.each([
     ["Berlin", parseBerlin],
     ["Brandenburg", parseBrandenburg],
@@ -135,6 +142,10 @@ describe("state land value services", () => {
     expect(url.searchParams.get("STYLES")).toBe("");
     expect(url.searchParams.get("CRS")).toBe("EPSG:4326");
     expect(url.searchParams.get("FORMAT")).toBe(state === "NI" ? "image/png" : null);
+  });
+
+  it.each(["BB", "NI"] as const)("names the source %s requires", (state) => {
+    expect(landSourceFor(state)?.attribution).toContain("dl-de/by-2-0");
   });
 
   it("counts an unrecorded source as Bavaria's current service", () => {

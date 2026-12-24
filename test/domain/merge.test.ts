@@ -32,6 +32,7 @@ function stored(overrides: Partial<MergeExisting> = {}): MergeExisting {
     brwZone: null,
     brwEurPerM2: null,
     brwStichtag: null,
+    brwSource: null,
     street: null,
     notes: "",
     status: "open",
@@ -273,7 +274,7 @@ describe("mergeIngest point handling", () => {
   });
 
   it("keeps a cached land value while the point stays and clears it when the point moves", () => {
-    const cache = { brwStatus: "published", brwZone: "Zone", brwEurPerM2: 2000, brwStichtag: "01.01.2026" };
+    const cache = { brwStatus: "published", brwZone: "Zone", brwEurPerM2: 2000, brwStichtag: "01.01.2026", brwSource: "BY-2026" };
     const existing = stored({ latitude: 48.815, longitude: 11.509, locationPrecision: "approximate", ...cache });
 
     const same = ingest({ latitude: 48.815, longitude: 11.509, locationPrecision: "approximate" });
@@ -284,7 +285,7 @@ describe("mergeIngest point handling", () => {
     const moved = ingest({ latitude: 48.82, longitude: 11.509, locationPrecision: "approximate" });
     expect(
       asUpdate(mergeIngest(existing, moved.listing, moved.provided, options({ latestPrice: 300000 }))).row,
-    ).toMatchObject({ brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null });
+    ).toMatchObject({ brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null, brwSource: null });
   });
 });
 

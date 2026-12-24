@@ -1,6 +1,7 @@
 /**
  * Readers for the land value answers outside Bavaria. Only building land counts, as one positive number.
  * An answer that is not recognisably the service's own throws, so it counts as a failed lookup and is not cached.
+ * So does a building-land value that is there but not written the way the service writes it.
  * Berlin, Brandenburg and Lower Saxony write a decimal point; only Hesse writes German numbers.
  */
 import { parseGermanLandValue, type Bodenrichtwert } from "./bodenrichtwert.js";
@@ -12,7 +13,8 @@ function unrecognised(): never {
 }
 
 function parsePointValue(raw: string | null): number | null {
-  if (raw == null || !/^\d+(\.\d+)?$/.test(raw)) return null;
+  if (raw == null) return null;
+  if (!/^\d+(\.\d+)?$/.test(raw)) unrecognised();
   const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? value : null;
 }
@@ -76,6 +78,7 @@ export function parseHesse(body: string): Bodenrichtwert {
         // One entry per use: `1500 EUR/m²`, or `Wohnbaufläche: 1.500 EUR/m²;…`.
         return (fields.get("BRW") ?? "").split(";").map((entry) => {
           const match = /^(?:(.*):\s*)?([\d.,]+) EUR\/m²$/.exec(entry.trim());
+          if (!match && entry.trim()) unrecognised();
           return {
             name,
             use: match?.[1] ?? fields.get("NUTA_KLART") ?? null,
