@@ -1130,7 +1130,7 @@
       immotype: "land",
       marketingtype: "sale",
       purchaseprice: price,
-      plotarea: fact("Fläche") ?? size?.[1],
+      plotarea: positive(fact("Fläche")) ?? size?.[1],
       postalcode: place?.[1],
       city: place?.[2],
       state,
@@ -1142,7 +1142,7 @@
     // No page text: it holds the contact box.
     const result = buildListing([record], { href, title, text: "", details });
     // A municipality charges no commission. Anyone else's is unknown.
-    if (result.ok && /^(Gemeinde|Stadt|Markt|Landkreis)(?![a-zäöüß])/i.test(fact("Anbieter") ?? "")) {
+    if (result.ok && /^(Gemeinde|Gemeindeverwaltung|Stadt|Stadtverwaltung|Markt|Marktgemeinde|Landkreis|Landratsamt)(?![a-zäöüß])/i.test(fact("Anbieter") ?? "")) {
       result.listing.provisionPercent = 0;
     }
     return result;

@@ -111,6 +111,10 @@ describe("extract a building plot from baupilot.com", () => {
     expect(listing(swap("Gemeinde Beispieldorf", "Stadtwerke Beispiel GmbH")).provisionPercent).toBeNull();
   });
 
+  it.each(["Marktgemeinde", "Stadtverwaltung", "Gemeindeverwaltung", "Landratsamt"])("charges no commission for a %s", (name) => {
+    expect(listing(swap("Gemeinde Beispieldorf", `${name} Beispieldorf`)).provisionPercent).toBe(0);
+  });
+
   it("marks an Erbbaurecht offer as leasehold", () => {
     expect(listing(swap("<td>Verkauf</td>", "<td>Erbbaurecht</td>")).leasehold).toBe(true);
     expect(listing(swap("<td>Verkauf</td>", "<td>Erbpacht</td>")).leasehold).toBe(true);
@@ -128,5 +132,9 @@ describe("extract a building plot from baupilot.com", () => {
   it("takes the area from the offer when the facts have none, and skips a placeholder street", () => {
     const html = swap("<tr><td>Fläche</td><td>499 qm</td></tr>", "").replace("<td>Testweg Haus-Nr. 07</td>", "<td>keine Angabe</td>");
     expect(listing(html)).toMatchObject({ plotAreaM2: 499, street: null });
+  });
+
+  it.each(["keine Angabe", "n/a", "auf Anfrage"])("takes the area from the offer when the facts say %s", (value) => {
+    expect(listing(swap("<td>499 qm</td>", `<td>${value}</td>`)).plotAreaM2).toBe(499);
   });
 });
