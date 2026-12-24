@@ -48,6 +48,12 @@ export type MergeExisting = {
   detailsJson: string | null;
   imagesJson: string | null;
   llmExtractionJson: string | null;
+  snippet: string;
+  leasehold: boolean;
+  monument: boolean;
+  tenantOccupied: boolean;
+  commissionPercent: number | null;
+  commissionText: string | null;
 };
 
 /** Columns for an insert. The merge returns these for a listing that is not stored yet. */
@@ -193,8 +199,9 @@ export function keptBrw(row: Pick<MergeExisting, "brwStatus" | "brwZone" | "brwE
 }
 
 /**
- * Columns for the fields added after the first extension release. A save that lacks a key keeps the stored value,
- * so an extension that predates the field never blanks it. A save that carries the key, even as null, replaces it.
+ * Columns a save may leave out: the fields added after the first extension release, and those a baupilot.com area page
+ * cannot state. A save that lacks a key keeps the stored value, so a client that does not know the field never blanks
+ * it. A save that carries the key, even as null, replaces it.
  */
 function extras(
   listing: ListingInput,
@@ -210,6 +217,12 @@ function extras(
   );
   const descriptionUnchanged = existing != null && nextDescriptionJson === existing.descriptionJson;
   return {
+    snippet: pick("snippet", listing.snippet, existing?.snippet ?? ""),
+    leasehold: pick("leasehold", listing.leasehold, existing?.leasehold ?? false),
+    monument: pick("monument", listing.monument, existing?.monument ?? false),
+    tenantOccupied: pick("tenantOccupied", listing.tenantOccupied, existing?.tenantOccupied ?? false),
+    commissionPercent: pick("commissionPercent", listing.commissionPercent, existing?.commissionPercent ?? null),
+    commissionText: pick("commissionText", listing.commissionText, existing?.commissionText ?? null),
     heatingSystem: pick("heatingSystem", listing.heatingSystem, existing?.heatingSystem ?? null),
     energySource: pick("energySource", listing.energySource, existing?.energySource ?? null),
     parkingSpaces: pick("parkingSpaces", listing.parkingSpaces, existing?.parkingSpaces ?? null),
@@ -349,16 +362,10 @@ export function mergeIngest(
     warmRentEur: listing.warmRentEur,
     depositEur: listing.depositEur,
     rentContract: listing.rentContract,
-    commissionPercent: listing.commissionPercent,
-    commissionText: listing.commissionText,
     condition: listing.condition,
     floor: listing.floor,
     featuresJson: JSON.stringify(listing.features),
-    snippet: listing.snippet,
-    leasehold: listing.leasehold,
     groundRentEur: listing.groundRentEur,
-    monument: listing.monument,
-    tenantOccupied: listing.tenantOccupied,
     ...extraCols,
     ...brw,
     notes: existing?.notes ?? "",

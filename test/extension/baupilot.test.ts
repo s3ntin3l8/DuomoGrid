@@ -6,7 +6,8 @@ type Result = { ok: true; listing: Record<string, unknown> } | { ok: false; reas
 type ExtractGlobals = typeof globalThis & { duomoExtract: (doc: unknown, href: string) => Result };
 
 const HREF = "https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-07";
-const REFUSAL = "Open a single building plot on baupilot.com, not the whole development area.";
+const REFUSAL =
+  "Open a single building plot on baupilot.com. The browser extension can save all available plots of a development area.";
 const fixture = fs.readFileSync(new URL("./fixtures/synthetic-baupilot.html", import.meta.url), "utf8");
 
 function extract(html: string, href = HREF): Result {

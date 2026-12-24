@@ -1024,7 +1024,8 @@
     return (main?.innerText || main?.textContent || "").slice(0, 5000);
   }
 
-  const BAUPILOT_REFUSAL = "Open a single building plot on baupilot.com, not the whole development area.";
+  const BAUPILOT_REFUSAL =
+    "Open a single building plot on baupilot.com. The browser extension can save all available plots of a development area.";
 
   /** Telephone numbers and e-mail addresses a seller typed into a text are cut out, not sent. */
   function withoutContacts(text) {
@@ -1075,6 +1076,26 @@
     return facts;
   }
 
+  /** A municipality charges no commission. Anyone else's is unknown. */
+  function municipalSeller(facts) {
+    const seller = facts.find((row) => row.label === "Anbieter")?.value ?? "";
+    return /^(Gemeinde|Gemeindeverwaltung|Stadt|Stadtverwaltung|Markt|Marktgemeinde|Landkreis|Landratsamt)(?![a-zäöüß])/i.test(seller);
+  }
+
+  /** Postal code, town and state from the breadcrumb and the region menu, which plot and area pages share. */
+  function baupilotPlace(doc) {
+    const crumbs = Array.from(doc.querySelectorAll(".breadcrumb a"));
+    const place = crumbs.map((a) => /^(\d{5})\s+(.+)$/.exec(cleanText(a.textContent))).find(Boolean);
+    // Postal codes starting 88 and 89 span two states, so the state comes from the region menu, not the server.
+    const region = crumbs.map((a) => a.getAttribute("href")).find((path) => path?.startsWith("/region/"));
+    const state = region
+      ? Array.from(doc.querySelectorAll("[data-state]"))
+          .find((entry) => Array.from(entry.querySelectorAll("a")).some((a) => a.getAttribute("href") === region))
+          ?.getAttribute("data-state")
+      : null;
+    return { crumbs, postalCode: place?.[1], city: place?.[2], state };
+  }
+
   /** One building plot on baupilot.com. The page has no JSON-LD and no coordinates, so it is read by its own markup. */
   function extractBaupilot(doc, href) {
     const refused = { ok: false, reason: BAUPILOT_REFUSAL };
@@ -1094,15 +1115,7 @@
 
     const size = /Grundstücksgröße\s*:\s*(?:(?:ca\.?|circa)\s*)?([\d.,]+)\s*(?:qm|m²)/i.exec(cleanText(offer?.textContent));
 
-    const crumbs = Array.from(doc.querySelectorAll(".breadcrumb a"));
-    const place = crumbs.map((a) => /^(\d{5})\s+(.+)$/.exec(cleanText(a.textContent))).find(Boolean);
-    // Postal codes starting 88 and 89 span two states, so the state comes from the region menu, not the server.
-    const region = crumbs.map((a) => a.getAttribute("href")).find((path) => path?.startsWith("/region/"));
-    const state = region
-      ? Array.from(doc.querySelectorAll("[data-state]"))
-          .find((entry) => Array.from(entry.querySelectorAll("a")).some((a) => a.getAttribute("href") === region))
-          ?.getAttribute("data-state")
-      : null;
+    const { crumbs, postalCode, city, state } = baupilotPlace(doc);
 
     const details = [...facts];
     const add = (label, value) => {
@@ -1132,8 +1145,8 @@
       purchaseprice: price,
       // parseDeNumber would keep the period of "ca." and read 499 as 0.499.
       plotarea: positive(fact("Fläche")?.replace(/^(?:ca\.?|circa)\s*/i, "")) ?? size?.[1],
-      postalcode: place?.[1],
-      city: place?.[2],
+      postalcode: postalCode,
+      city,
       state,
       street: fact("Straße / Hausnummer"),
       leasehold: /erbbaurecht|erbpacht/i.test(fact("Angebotsart") ?? ""),
@@ -1142,11 +1155,91 @@
     };
     // No page text: it holds the contact box.
     const result = buildListing([record], { href, title, text: "", details });
-    // A municipality charges no commission. Anyone else's is unknown.
-    if (result.ok && /^(Gemeinde|Gemeindeverwaltung|Stadt|Stadtverwaltung|Markt|Marktgemeinde|Landkreis|Landratsamt)(?![a-zäöüß])/i.test(fact("Anbieter") ?? "")) {
-      result.listing.provisionPercent = 0;
-    }
+    if (result.ok && municipalSeller(facts)) result.listing.provisionPercent = 0;
     return result;
+  }
+
+  /** `/<town>/<area>` or `/<town>/<area>/<plot>` on baupilot.com, as its path segments. Anything else is null. */
+  function baupilotPath(href, base) {
+    let url;
+    try {
+      url = new URL(href, base);
+    } catch {
+      return null;
+    }
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
+    if (url.hostname.replace(/^www\./, "") !== "baupilot.com") return null;
+    return { url: `${url.origin}${url.pathname}`, parts: url.pathname.split("/").filter(Boolean) };
+  }
+
+  /** Marker points by plot number. The map script is read as text and never run. */
+  function baupilotPoints(doc) {
+    const points = new Map();
+    for (const marker of scriptBlob(doc).split("L.marker(").slice(1)) {
+      const at = /^\s*\[\s*convertToCoordinate\('([^']*)'\)\s*,\s*convertToCoordinate\('([^']*)'\)/.exec(marker);
+      const id = /showTooltip\('(\d+)'\)/.exec(marker)?.[1];
+      if (at && id) points.set(id, { latitude: at[1], longitude: at[2] });
+    }
+    return points;
+  }
+
+  /**
+   * The available plots of the open development-area page. Each listing leaves out what only a plot page states
+   * (description, details, images, snippet, flags, an unknown commission), so the server keeps what it has stored.
+   */
+  function extractBaupilotArea(doc, href) {
+    const area = baupilotPath(href);
+    if (area?.parts.length !== 2) return { ok: false, reason: "Open a development area page on baupilot.com." };
+    const blocks = Array.from(doc.querySelectorAll('.plottooltip[id^="plottooltip-"]'));
+    if (blocks.length === 0) return { ok: false, reason: "No plots found on this page." };
+
+    const heading = doc.querySelector("h1");
+    const title = cleanText(Array.from(heading?.childNodes ?? []).filter((node) => node.nodeType === 3).map((node) => node.textContent).join(""));
+    const span = /^(\d{5})\s+(.+)$/.exec(cleanText(heading?.querySelector(".desc")?.textContent));
+    const place = baupilotPlace(doc);
+    const municipal = municipalSeller(baupilotFacts(doc));
+    const points = baupilotPoints(doc);
+    const listings = new Map();
+    let skipped = 0;
+    for (const block of blocks) {
+      const rows = new Map(
+        Array.from(block.querySelectorAll("tr"), (row) => {
+          const [head, cell] = row.querySelectorAll("td, th");
+          return [cleanText(head?.textContent).replace(/\s*:$/, ""), cleanText(cell?.textContent)];
+        }),
+      );
+      if (rows.get("Status") !== "verfügbar") {
+        skipped += 1;
+        continue;
+      }
+      const number = /^plottooltip-(\d+)$/.exec(block.id)?.[1];
+      const link = baupilotPath(block.querySelector("a[href]")?.getAttribute("href") || null, href);
+      const below = link?.parts.length === 3 && link.parts[0] === area.parts[0] && link.parts[1] === area.parts[1];
+      if (!number || !below) continue;
+      const name = rows.get("Grundstück");
+      const price = rows.get("Preis") ?? "";
+      const record = {
+        externalid: `GR${number}`,
+        listingtitle: [name, title].filter(Boolean).join(" - "),
+        immotype: "land",
+        marketingtype: "sale",
+        purchaseprice: /anfrage/i.test(price) ? price : positive(price),
+        // "452 m<sup>2</sup>" reads as "452 m2", whose 2 is not part of the size.
+        plotarea: positive(/([\d.,]+)\s*(?:m|qm)/i.exec(rows.get("Größe") ?? "")?.[1]),
+        postalcode: place.postalCode ?? span?.[1],
+        city: place.city ?? span?.[2],
+        state: place.state,
+        ...points.get(number),
+      };
+      const result = buildListing([record], { href: link.url, title: record.listingtitle, text: "" });
+      if (!result.ok) continue;
+      const { snippet: _snippet, leasehold: _leasehold, monument: _monument, rentedOut: _rentedOut,
+        provisionPercent: _percent, provisionText: _text, ...listing } = result.listing;
+      if (municipal) listing.provisionPercent = 0;
+      if (/erbbaurecht|erbpacht/i.test(name ?? "")) listing.leasehold = true;
+      listings.set(number, listing);
+    }
+    return { ok: true, title, listings: [...listings.values()], skipped };
   }
 
   function extractListing(doc, href) {
@@ -1185,6 +1278,7 @@
   }
 
   globalThis.duomoExtract = extractListing;
+  globalThis.duomoExtractArea = extractBaupilotArea;
   globalThis.duomoBuildListing = buildListing;
   globalThis.duomoParseCoordinate = parseCoordinate;
   globalThis.duomoJoinStreet = joinStreet;
