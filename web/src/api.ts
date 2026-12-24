@@ -137,6 +137,34 @@ export type Subscore = {
   applicable: boolean;
 };
 
+export type EventKind = "viewing" | "deadline" | "other";
+
+export type ListingEvent = {
+  id: string;
+  listingId: string;
+  kind: EventKind;
+  title: string | null;
+  /** A UTC ISO string for a timed event, `YYYY-MM-DD` for an all-day one (never shift it by a time zone). */
+  startsAt: string;
+  allDay: boolean;
+  durationMinutes: number | null;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** A row of `GET /events`: the event with the listing it belongs to. */
+export type UpcomingEvent = ListingEvent & { listingTitle: string; city: string; street: string | null };
+
+export type EventInput = {
+  kind: EventKind;
+  title?: string | null;
+  startsAt: string;
+  allDay?: boolean;
+  durationMinutes?: number | null;
+  note?: string;
+};
+
 export type DeskListing = {
   id: string;
   status: string;
@@ -206,6 +234,10 @@ export type DeskListing = {
     source?: "regex" | "llm";
     model?: string | null;
   } | null;
+  /** Viewings and deadlines in order. Null on the list. */
+  events: ListingEvent[] | null;
+  /** The earliest one not yet over, on every row. */
+  nextEvent: ListingEvent | null;
   analysis: {
     pricePerLivingM2: number | null;
     rentPerM2: number | null;
@@ -385,6 +417,23 @@ export function saveListing(token: string, id: string, body: ListingPatch) {
 
 export function removeListing(token: string, id: string) {
   return request<{ deleted: boolean }>(token, `/listings/${id}`, { method: "DELETE" });
+}
+
+/** Without `from`, everything from the start of today in Europe/Berlin. */
+export function loadEvents(token: string, from?: string) {
+  return request<UpcomingEvent[]>(token, from ? `/events?from=${encodeURIComponent(from)}` : "/events");
+}
+
+export function addEvent(token: string, listingId: string, body: EventInput) {
+  return request<ListingEvent>(token, `/listings/${listingId}/events`, { method: "POST", body: JSON.stringify(body) });
+}
+
+export function saveEvent(token: string, listingId: string, eventId: string, body: Partial<EventInput>) {
+  return request<ListingEvent>(token, `/listings/${listingId}/events/${eventId}`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function removeEvent(token: string, listingId: string, eventId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/events/${eventId}`, { method: "DELETE" });
 }
 
 export function loadAssumptions(token: string) {

@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: {
       "/listings": "http://127.0.0.1:3000",
       "/assumptions": "http://127.0.0.1:3000",
+      "/events": "http://127.0.0.1:3000",
       "/auth": "http://127.0.0.1:3000",
       "/ai": "http://127.0.0.1:3000",
       "/mcp": "http://127.0.0.1:3000",
