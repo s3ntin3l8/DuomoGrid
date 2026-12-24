@@ -29,6 +29,17 @@ const schema = {
       type: "string",
       default: "",
     },
+    // Where the daily backup goes. Empty means no backup.
+    BACKUP_DIR: {
+      type: "string",
+      default: "",
+    },
+    // How many database copies stay in BACKUP_DIR.
+    BACKUP_KEEP: {
+      type: "integer",
+      default: 14,
+      minimum: 1,
+    },
     DB_ENCRYPTION_KEY: {
       type: "string",
       default: "",
@@ -174,6 +185,8 @@ declare module "fastify" {
       LOG_LEVEL: "fatal" | "error" | "warn" | "info" | "debug" | "trace";
       DATABASE_URL: string;
       IMAGE_DIR: string;
+      BACKUP_DIR: string;
+      BACKUP_KEEP: number;
       DB_ENCRYPTION_KEY: string;
       CORS_ORIGIN: string;
       RATE_LIMIT_MAX: number;

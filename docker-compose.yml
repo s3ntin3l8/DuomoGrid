@@ -41,6 +41,10 @@ services:
     volumes:
       # SQLite lives here; a named volume keeps it writable for the non-root user.
       - duomo-data:/app/data
+      # Daily backup (off by default): mount a directory from outside the data
+      # volume, ideally on another disk, and set BACKUP_DIR=/backups in .env.
+      # It must be writable by uid 1000: chown 1000:1000 /path/on/another/disk
+      # - /path/on/another/disk:/backups
     restart: unless-stopped
 
 volumes:
