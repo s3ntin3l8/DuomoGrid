@@ -94,7 +94,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
   deadline input, order and when one is over), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
-  codes, city benchmarks), `describe` (regex + LLM description extraction and missing-field merge),
+  codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
+  services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),

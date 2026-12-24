@@ -1,4 +1,4 @@
-/** Bavarian Bodenrichtwert via the official 2026 WMS. Not a Kaufwert and not an asking price. */
+/** Bavarian Bodenrichtwert via the official 2026 WMS. Not a Kaufwert and not an asking price. Other states are in `land-services.ts`. */
 const ENDPOINT = "https://gdi.bayern.de/services/bodenrichtwerte/2026/vboris";
 const LAYER = "bodenrichtwerte_2026";
 const ABSENT = new Set(["", "-", "null", "keine angabe"]);
@@ -9,23 +9,32 @@ export type Bodenrichtwert =
   | { status: "unpublished"; zone: string; stichtag: string | null };
 
 /** EPSG:4326 on WMS 1.3 is latitude, longitude. A small box around the point is the query. */
-export function featureInfoUrl(latitude: number, longitude: number): string {
+export function wmsPointUrl(
+  query: { endpoint: string; layer: string; format: string; featureCount: number; extra?: Record<string, string> },
+  latitude: number,
+  longitude: number,
+): string {
   const span = 0.0004;
-  const url = new URL(ENDPOINT);
+  const url = new URL(query.endpoint);
   url.searchParams.set("SERVICE", "WMS");
   url.searchParams.set("VERSION", "1.3.0");
   url.searchParams.set("REQUEST", "GetFeatureInfo");
-  url.searchParams.set("LAYERS", LAYER);
-  url.searchParams.set("QUERY_LAYERS", LAYER);
-  url.searchParams.set("INFO_FORMAT", "text/plain");
+  url.searchParams.set("LAYERS", query.layer);
+  url.searchParams.set("QUERY_LAYERS", query.layer);
+  url.searchParams.set("INFO_FORMAT", query.format);
   url.searchParams.set("CRS", "EPSG:4326");
   url.searchParams.set("BBOX", [latitude - span, longitude - span, latitude + span, longitude + span].join(","));
   url.searchParams.set("WIDTH", "101");
   url.searchParams.set("HEIGHT", "101");
   url.searchParams.set("I", "50");
   url.searchParams.set("J", "50");
-  url.searchParams.set("FEATURE_COUNT", "1");
+  url.searchParams.set("FEATURE_COUNT", String(query.featureCount));
+  for (const [key, value] of Object.entries(query.extra ?? {})) url.searchParams.set(key, value);
   return url.toString();
+}
+
+export function featureInfoUrl(latitude: number, longitude: number): string {
+  return wmsPointUrl({ endpoint: ENDPOINT, layer: LAYER, format: "text/plain", featureCount: 1 }, latitude, longitude);
 }
 
 function field(block: string, key: string): string | null {
@@ -63,17 +72,4 @@ export function parseBodenrichtwert(body: string): Bodenrichtwert {
   const eurPerM2 = parseGermanLandValue(field(block, "bodenrichtwert") ?? "");
   if (eurPerM2 == null) return { status: "unpublished", zone, stichtag };
   return { status: "published", zone, eurPerM2, stichtag };
-}
-
-export async function fetchBodenrichtwert(
-  latitude: number,
-  longitude: number,
-  fetcher: typeof fetch = fetch,
-): Promise<Bodenrichtwert> {
-  const response = await fetcher(featureInfoUrl(latitude, longitude), {
-    signal: AbortSignal.timeout(8000),
-    headers: { accept: "text/plain" },
-  });
-  if (!response.ok) throw new Error(`Bodenrichtwert lookup failed (${response.status}).`);
-  return parseBodenrichtwert(await response.text());
 }

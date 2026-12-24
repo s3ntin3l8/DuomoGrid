@@ -321,6 +321,8 @@ export type DeskListing = {
     eurPerM2: number | null;
     stichtag: string | null;
   } | null;
+  /** The land value service of the listing's state; `null` without a point or without a service. */
+  bodenrichtwertService: { name: string; attribution: string | null } | null;
   districtSaleBand: {
     name: string;
     stateName: string;
