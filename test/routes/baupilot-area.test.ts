@@ -12,8 +12,8 @@ type ExtractGlobals = typeof globalThis & {
 const AREA = "https://www.baupilot.com/beispieldorf/am-musterhang";
 const PLOT = `${AREA}/bauplatz-testweg-haus-nr-07`;
 
-function page(name: string) {
-  return new JSDOM(fs.readFileSync(new URL(`../extension/fixtures/${name}`, import.meta.url), "utf8")).window.document;
+function page(name: string, edit: (html: string) => string = (html) => html) {
+  return new JSDOM(edit(fs.readFileSync(new URL(`../extension/fixtures/${name}`, import.meta.url), "utf8"))).window.document;
 }
 
 describe("saving a baupilot.com area and then a plot of it", () => {
@@ -36,8 +36,11 @@ describe("saving a baupilot.com area and then a plot of it", () => {
 
   it("keeps one row and what the plot page stored", async () => {
     const reader = globalThis as ExtractGlobals;
-    const [fromArea] = reader.duomoExtractArea(page("synthetic-baupilot-area.html"), AREA).listings;
-    const fromPlot = { ...reader.duomoExtract(page("synthetic-baupilot.html"), PLOT).listing, leasehold: true };
+    // A private seller, so the area save states no commission and must not replace the stored one.
+    const area = page("synthetic-baupilot-area.html", (html) => html.replace("Gemeinde Beispieldorf", "Privat"));
+    const [fromArea] = reader.duomoExtractArea(area, AREA).listings;
+    expect(fromArea).not.toHaveProperty("provisionPercent");
+    const fromPlot = { ...reader.duomoExtract(page("synthetic-baupilot.html"), PLOT).listing, leasehold: true, provisionPercent: 3.57 };
     const save = (payload: Listing) => app.inject({ method: "POST", url: "/listings", headers, payload });
     const stored = async () => {
       const rows = (await app.inject({ method: "GET", url: "/listings", headers })).json();
@@ -49,6 +52,7 @@ describe("saving a baupilot.com area and then a plot of it", () => {
     expect((await save(fromPlot)).statusCode).toBe(200);
     const rich = await stored();
     expect(rich.description.object).toContain("ebener Bauplatz");
+    expect(rich.commissionPercent).toBe(3.57);
 
     expect((await save(fromArea)).statusCode).toBe(200);
     const after = await stored();
