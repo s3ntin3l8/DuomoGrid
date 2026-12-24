@@ -631,16 +631,19 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     budgetNote = ratio <= 1 ? "Inside the budget you set" : `${Math.round((ratio - 1) * 100)} percent over the budget`;
   }
 
-  const dataChecks = [
-    price != null,
-    living != null || plot != null,
-    listing.rooms != null,
-    listing.city.trim().length > 0,
-    state.id != null,
-    listing.yearBuilt != null || listing.propertyType === "land",
-    listing.propertyType === "land" || listing.energyClass != null || listing.energyKwh != null,
-    listing.heating != null || listing.propertyType === "land",
-  ];
+  // A plot has no rooms, building year, energy certificate or heating, so those are not asked of it.
+  const dataChecks = listing.propertyType === "land"
+    ? [price != null, plot != null, listing.city.trim().length > 0, state.id != null]
+    : [
+      price != null,
+      living != null || plot != null,
+      listing.rooms != null,
+      listing.city.trim().length > 0,
+      state.id != null,
+      listing.yearBuilt != null,
+      listing.energyClass != null || listing.energyKwh != null,
+      listing.heating != null,
+    ];
   const dataScore = Math.round((dataChecks.filter(Boolean).length / dataChecks.length) * 100);
   const dataNote = `${dataChecks.filter(Boolean).length} of ${dataChecks.length} core fields are present`;
   const parts: Subscore[] = [
