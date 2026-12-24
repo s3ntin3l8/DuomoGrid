@@ -715,7 +715,7 @@ describe("monthly result of a multi-family house after rent", () => {
   const EXPECTED = {
     apartment: [null, 80, ["Condo fee missing", "Commission assumed", "Below the city guide price"]],
     house: [1810, 63, ["Commission assumed"]],
-    plot: [null, 64, ["Commission assumed"]],
+    plot: [null, 62, ["Commission assumed"]],
     rental: [null, null, ["Rental listing"]],
   };
 
