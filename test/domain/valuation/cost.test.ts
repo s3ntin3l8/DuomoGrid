@@ -33,6 +33,7 @@ function steps(input: CostInput): CostSteps {
 describe("landValue", () => {
   it("takes the co-ownership share, 1 by default", () => {
     expect(landValue({ landEurPerM2: 400, plotAreaM2: 500 })).toBe(200_000);
+    expect(landValue({ landEurPerM2: 400, plotAreaM2: 500, ownershipShare: null })).toBe(200_000);
     expect(landValue({ landEurPerM2: 400, plotAreaM2: 500, ownershipShare: 0.25 })).toBe(50_000);
   });
 });
@@ -121,8 +122,15 @@ describe("costValue", () => {
     ["ownershipShare", 1.5],
     ["level", 6],
     ["modernisationPoints", 2.5],
+    ["kind", "row"],
+    ["storeys", 3],
+    ["attic", "none"],
+    ["marketFactor", 0],
+    ["marketFactor", -1],
+    ["marketFactor", Number.NaN],
   ] as const)("treats an out of range %s as missing", (name, value) => {
-    expect(costValue({ ...HOUSE, [name]: value })).toEqual({ value: null, missing: [name] });
+    // As it could arrive from JSON, outside the declared types.
+    expect(costValue({ ...HOUSE, [name]: value } as CostInput)).toEqual({ value: null, missing: [name] });
   });
 
   it("uses the edge of the factor table outside it", () => {
@@ -153,8 +161,52 @@ describe("NHK 2010", () => {
     ),
   );
 
+  // BewG Anlage 24, levels 1 to 5.
+  const published: [string, number[]][] = [
+    ["cellar 1 converted detached", [655, 725, 835, 1005, 1260]],
+    ["cellar 1 converted end", [615, 685, 785, 945, 1180]],
+    ["cellar 1 converted middle", [575, 640, 735, 885, 1105]],
+    ["cellar 1 unconverted detached", [545, 605, 695, 840, 1050]],
+    ["cellar 1 unconverted end", [515, 570, 655, 790, 985]],
+    ["cellar 1 unconverted middle", [480, 535, 615, 740, 925]],
+    ["cellar 1 flat detached", [705, 785, 900, 1085, 1360]],
+    ["cellar 1 flat end", [665, 735, 845, 1020, 1275]],
+    ["cellar 1 flat middle", [620, 690, 795, 955, 1195]],
+    ["cellar 2 converted detached", [655, 725, 835, 1005, 1260]],
+    ["cellar 2 converted end", [615, 685, 785, 945, 1180]],
+    ["cellar 2 converted middle", [575, 640, 735, 885, 1105]],
+    ["cellar 2 unconverted detached", [570, 635, 730, 880, 1100]],
+    ["cellar 2 unconverted end", [535, 595, 685, 825, 1035]],
+    ["cellar 2 unconverted middle", [505, 560, 640, 775, 965]],
+    ["cellar 2 flat detached", [665, 740, 850, 1025, 1285]],
+    ["cellar 2 flat end", [625, 695, 800, 965, 1205]],
+    ["cellar 2 flat middle", [585, 650, 750, 905, 1130]],
+    ["noCellar 1 converted detached", [790, 875, 1005, 1215, 1515]],
+    ["noCellar 1 converted end", [740, 825, 945, 1140, 1425]],
+    ["noCellar 1 converted middle", [695, 770, 885, 1065, 1335]],
+    ["noCellar 1 unconverted detached", [585, 650, 745, 900, 1125]],
+    ["noCellar 1 unconverted end", [550, 610, 700, 845, 1055]],
+    ["noCellar 1 unconverted middle", [515, 570, 655, 790, 990]],
+    ["noCellar 1 flat detached", [920, 1025, 1180, 1420, 1775]],
+    ["noCellar 1 flat end", [865, 965, 1105, 1335, 1670]],
+    ["noCellar 1 flat middle", [810, 900, 1035, 1250, 1560]],
+    ["noCellar 2 converted detached", [720, 800, 920, 1105, 1385]],
+    ["noCellar 2 converted end", [675, 750, 865, 1040, 1300]],
+    ["noCellar 2 converted middle", [635, 705, 810, 975, 1215]],
+    ["noCellar 2 unconverted detached", [620, 690, 790, 955, 1190]],
+    ["noCellar 2 unconverted end", [580, 645, 745, 895, 1120]],
+    ["noCellar 2 unconverted middle", [545, 605, 695, 840, 1050]],
+    ["noCellar 2 flat detached", [785, 870, 1000, 1205, 1510]],
+    ["noCellar 2 flat end", [735, 820, 940, 1135, 1415]],
+    ["noCellar 2 flat middle", [690, 765, 880, 1060, 1325]],
+  ];
+
   it("has 36 rows", () => {
     expect(rows).toHaveLength(36);
+  });
+
+  it("matches the published figures", () => {
+    expect(Object.fromEntries(rows)).toEqual(Object.fromEntries(published));
   });
 
   it.each(rows)("%s has five rising values", (_name, levels) => {

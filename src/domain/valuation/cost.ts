@@ -69,13 +69,13 @@ function interpolate(xs: readonly number[], ys: readonly number[], x: number): n
 export function landValue({
   landEurPerM2,
   plotAreaM2,
-  ownershipShare = 1,
+  ownershipShare,
 }: {
   landEurPerM2: number;
   plotAreaM2: number;
-  ownershipShare?: number;
+  ownershipShare?: number | null;
 }): number {
-  return landEurPerM2 * plotAreaM2 * ownershipShare;
+  return landEurPerM2 * plotAreaM2 * (ownershipShare ?? 1);
 }
 
 /** Remaining life in years (ImmoWertV Anlage 2), or null for points that are not 0 to 20. */
@@ -106,6 +106,14 @@ function taxMarketFactor(preliminaryEur: number, landEurPerM2: number): number {
   return interpolate(FACTOR_PRELIMINARY_EUR, byRow, preliminaryEur);
 }
 
+const KINDS: readonly HouseKind[] = ["detached", "end", "middle"];
+const STOREYS: readonly Storeys[] = [1, 2];
+const ATTICS: readonly Attic[] = ["converted", "unconverted", "flat"];
+
+/** The value when it is one of the allowed ones; input from JSON may be outside the type. */
+const oneOf = <T>(allowed: readonly T[], x: T | null | undefined): T | null =>
+  x != null && allowed.includes(x) ? x : null;
+
 const positive = (x: number | null | undefined): number | null =>
   x != null && Number.isFinite(x) && x > 0 ? x : null;
 
@@ -114,7 +122,10 @@ const positive = (x: number | null | undefined): number | null =>
  * is named in `missing`; nothing is assumed for it.
  */
 export function costValue(input: CostInput): CostResult {
-  const { kind, storeys, cellar, attic, level, age, modernisationPoints } = input;
+  const { cellar, level, age, modernisationPoints } = input;
+  const kind = oneOf(KINDS, input.kind);
+  const storeys = oneOf(STOREYS, input.storeys);
+  const attic = oneOf(ATTICS, input.attic);
   const landEurPerM2 = positive(input.landEurPerM2);
   const plotAreaM2 = positive(input.plotAreaM2);
   const share = input.ownershipShare ?? 1;
@@ -126,6 +137,7 @@ export function costValue(input: CostInput): CostResult {
     modernisationPoints != null && MODERNISATION_TABLE[modernisationPoints] !== undefined
       ? modernisationPoints
       : null;
+  const ownFactor = positive(input.marketFactor);
 
   const required: [keyof CostInput, unknown][] = [
     ["landEurPerM2", landEurPerM2],
@@ -140,6 +152,8 @@ export function costValue(input: CostInput): CostResult {
     ["constructionCostIndex", index],
     ["age", validAge],
     ["modernisationPoints", validPoints],
+    // Optional, but a factor that was given and is unusable must not fall back to the tax table.
+    ["marketFactor", input.marketFactor == null ? "taxTable" : ownFactor],
   ];
   const missing = required.filter(([, value]) => value == null).map(([name]) => name);
   // The null checks repeat what `missing` already holds; they narrow the types.
@@ -177,7 +191,6 @@ export function costValue(input: CostInput): CostResult {
   const outdoorWorksGiven = outdoor != null && Number.isFinite(outdoor) && outdoor >= 0;
   const outdoorWorks = outdoorWorksGiven ? outdoor : 0;
   const preliminary = building + land + outdoorWorks;
-  const ownFactor = positive(input.marketFactor);
   const factor = ownFactor ?? taxMarketFactor(preliminary, landEurPerM2);
 
   return {
