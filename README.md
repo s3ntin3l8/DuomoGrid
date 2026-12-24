@@ -34,6 +34,51 @@ make dev
 
 SQLite defaults to `file:./data/app.db`.
 
+## Backup and restore
+
+The server can copy the database and the image copies to another directory every day, while it keeps running. It is off until `BACKUP_DIR` is set, because a backup inside the data volume protects against little.
+
+**A backup contains private data**: listings, prices, your notes, images and settings. It is not encrypted by the server, so keep the directory as private as the data itself.
+
+**Keep `DB_ENCRYPTION_KEY` somewhere else**, for example in a password manager. It is not part of the backup, and an AI API key saved in the desk cannot be read without it.
+
+### Setting it up
+
+With Docker Compose:
+
+1. Create a directory outside the data volume, ideally on another disk, and give it to the container's user: `sudo chown 1000:1000 /path/on/another/disk`.
+2. In `docker-compose.yml` (or your override file), uncomment the mount `- /path/on/another/disk:/backups` and put your path in it.
+3. Set `BACKUP_DIR=/backups` in `.env`, then run `docker compose up -d`.
+
+Without Docker, set `BACKUP_DIR` to the directory and restart the server.
+
+The first backup starts with the server, unless the newest one is less than a day old, and then one follows every 24 hours. `BACKUP_KEEP` (default 14) is how many database copies are kept. Each success is logged with its size and duration, each failure as an error.
+
+To make a backup by hand, run `docker compose exec api npm run backup`, or without Docker `npm run build` once and then `npm run backup`.
+
+The directory holds `duomogrid-<UTC time>.db` (the database), `duomogrid-<UTC time>.files.json` (the files that copy goes with), `files/` (each image once) and `duomogrid.lock`. Deleting old copies also deletes the files only they needed; anything else you put there is left alone.
+
+### Restoring
+
+This replaces the current data with the copy you choose. The names are UTC times.
+
+1. Stop the server: `docker compose stop api`.
+2. List the copies: `docker compose run --rm --no-deps api ls /backups`.
+3. Copy the database and the images back, with your copy's name:
+
+   ```bash
+   docker compose run --rm --no-deps api sh -c '
+     rm -f /app/data/app.db-journal /app/data/app.db-wal /app/data/app.db-shm &&
+     cp /backups/duomogrid-<UTC time>.db /app/data/app.db &&
+     mkdir -p /app/data/images &&
+     if [ -d /backups/files/images ]; then cp -R /backups/files/images/. /app/data/images/; fi'
+   ```
+
+4. Make sure `.env` has the same `DB_ENCRYPTION_KEY` as before.
+5. Start the server: `docker compose start api`. Migrations bring an older copy up to date.
+
+Without Docker the steps are the same: stop the server, delete any `-journal`, `-wal` and `-shm` file next to the database, copy the `.db` over the file in `DATABASE_URL`, copy `files/<name>/` into `IMAGE_DIR` (`<name>` is the last part of that path, `images` by default), and start the server.
+
 ## Extension
 
 Each GitHub release includes `duomogrid-extension-<version>.zip`, with `manifest.json` at the root of the archive. Unzip it and load that folder as an unpacked extension. The popup stores the server URL, so the same zip talks to a released image or to `:edge`. There is no separate extension build for edge. Open the desk, then choose **Pair with this tab** in the popup. That stores the server address and the ingest token. The two fields are still there if the desk is not the open tab. On Windows, Chrome will not update an unpacked extension. When a release is out, the popup says so. Replace the files in the same folder and click **Reload** on `chrome://extensions`. Do not load the new zip as a second extension: that is a new install, and the pairing does not follow it. Then open a single exposé on ImmoScout24 or Immowelt, or a single building plot on baupilot.com (not the development area page), and choose **Save to DuomoGrid**. A second save of the same listing updates the row and adds a price observation only when the price changed. A street is stored even when the page has no coordinate. When the page includes a coordinate, that point is stored too. A later save that omits the street or the coordinate leaves the stored value in place. Open the desk at the server URL and the listing is there. Paste the token unless the server is behind forward-auth, in which case the desk does not ask. **Map** shows those stored points with the same filters as the list. Each pin carries the score of the listing, coloured by the band the server gave it, and a rental shows as a rental because a rental is never scored. Saved listings in the filter that have no point are listed under the map, and each one opens its detail. A hollow pin is an approximate point. Click a pin for the photo, the price, the area and the score, then open the listing from there; the map stays where it is. Pins that sit on top of each other are spread apart so the scores can be read. A pile of more than nine keeps the highest scores on the ring; the rest share the building. Drag a pin to correct the building, or clear the point from the detail. The arrow keys move a focused pin, and the shift key makes the step larger. There is no geocoder. The basemap is loaded from `tiles.openfreemap.org`, so opening the map requests tiles for the area in view from that host. The listings themselves stay on this machine. Opening a saved point looks up the Bavarian Bodenrichtwert for that plot and shows it on the detail. It is a land value in EUR per m² of land, not the asking price per living m², and not the official paid Auskunft. A zone that is not published shows the zone and no figure. No point, or a point outside Bavaria, shows nothing. A saved buy listing can also show a district sale band from the AK OGA Immobilienmarktbericht Deutschland 2025 for a used apartment or a house. The band is the published range for that district, not the value of this building, and not the asking-price guide. A buy can flag the asking price against a published Bodenrichtwert and against that district sale band. A missing figure adds no flag and does not change the score. Rentals are not flagged this way.

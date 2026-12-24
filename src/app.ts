@@ -10,6 +10,7 @@ import { loggingPlugin } from "./plugins/logging.js";
 import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
 import { imagesPlugin } from "./plugins/images.js";
+import { backupPlugin } from "./plugins/backup.js";
 import { rootRoute } from "./routes/root.js";
 import { healthRoute } from "./routes/health.js";
 import { usersRoute } from "./routes/users.js";
@@ -48,6 +49,7 @@ export async function buildApp() {
   await app.register(securityPlugin);
   await app.register(dbPlugin);
   await app.register(imagesPlugin);
+  await app.register(backupPlugin);
 
   const assetsPath = path.resolve("web/dist/assets");
   if (fs.existsSync(assetsPath)) {

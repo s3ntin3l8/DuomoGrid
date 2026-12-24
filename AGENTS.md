@@ -39,7 +39,7 @@ This repo's correctness invariants live in `.claude/skills/duomogrid/SKILL.md`. 
 - **Hooks:** `make install-hooks` needs `pre-commit` on PATH. pre-commit runs detect-secrets, whitespace/YAML/JSON checks and ESLint. pre-push runs typecheck and the tests.
 - **Fresh worktree:** `make install` (`npm ci`), then `make build`. The build compiles the server to `dist/` and the desk to `web/dist/`.
 - **Local UI work:** run `make dev` (API on :3000) and `npm run dev:web` (desk on :5173, which proxies `/listings`, `/assumptions`, `/auth`, `/ai` and `/mcp`). Locally the desk pastes `INGEST_TOKEN` and sends `Authorization: Bearer`. A deployed desk omits that header when `TRUSTED_AUTH_HEADER` is set and `TRUST_PROXY` is an address list; the proxy's identity header is then enough. Without `INGEST_TOKEN` set, those routes return 503 either way.
-- **npm-only scripts:** `npm run db:generate` (after `src/db/schema.ts` edits), `npm run db:seed`, `npm run dev:web`, `npm run mcp` (local stdio MCP server).
+- **npm-only scripts:** `npm run db:generate` (after `src/db/schema.ts` edits), `npm run db:seed`, `npm run dev:web`, `npm run mcp` (local stdio MCP server), `npm run backup` (needs `npm run build`; it runs `dist/backup.js` so it works in the production image).
 - **Releases:** Release Please cuts versions and `CHANGELOG.md` from Conventional Commit titles on `main`. Don't hand-edit `CHANGELOG.md` or `.release-please-manifest.json`.
 - **CI:** `ci-cd.yml` runs `ci-node` (`npm ci`, lint, `test:coverage` with `strict-checks`, Codecov upload) and then `build-docker`, which publishes `s3ntin3l8/duomogrid`. `build-docker` is skipped on release-please pull requests. `ci-cd.yml`, `android.yml`, `ios.yml` and `compose.yml` cancel a pull request's outdated run; other runs are never cancelled. `hermes.yml` is the AI PR reviewer, running on a self-hosted runner. When `release-please.yml` creates a release, its `android-apk` job attaches a signed APK to it (secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
 - **detect-secrets** runs on changed files only. It matches a known secret by filename, hash and type, but the hook rewrites the baseline's line numbers and fails until the baseline is refreshed. A change that shifts lines in a baselined file therefore needs `.secrets.baseline` regenerated in the same change (`detect-secrets scan > .secrets.baseline`, after vetting new detections).
@@ -80,7 +80,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   config on `app.config`), `logging`, `security` (helmet, rate-limit, CORS), `db`
   (runs migrations, decorates `app.db` and `app.encryption`, closes the DB on
   shutdown), `images` (decorates `app.images`, stops downloads before the DB closes; `IMAGE_DIR`,
-  by default `images` next to the SQLite file).
+  by default `images` next to the SQLite file), `backup` (decorates `app.backup`, null unless `BACKUP_DIR` is set;
+  stops a running backup before the DB closes).
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
@@ -100,6 +101,10 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
+- **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
+  `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
+  must never change once written). `src/backup.ts` is `npm run backup`. Only files a backup manifest names are ever
+  deleted.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
