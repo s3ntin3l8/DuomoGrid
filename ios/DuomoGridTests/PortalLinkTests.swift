@@ -19,6 +19,12 @@ final class PortalLinkTests: XCTestCase {
         XCTAssertEqual(PortalLink.first(in: text)?.absoluteString, "https://www.immobilienscout24.de/expose/9")
     }
 
+    func testABaupilotPlotLink() {
+        let link = "https://www.baupilot.com/beispieldorf/am-hang/bauplatz-1"
+        XCTAssertEqual(PortalLink.first(in: "Schau mal: \(link).")?.absoluteString, link)
+        XCTAssertNil(PortalLink.first(in: "https://baupilot.com.example.org/a/b/c"))
+    }
+
     func testTextWithNoPortalLink() {
         XCTAssertNil(PortalLink.first(in: "Nur ein Text ohne Link"))
         XCTAssertNil(PortalLink.first(in: "https://example.org/expose/1"))

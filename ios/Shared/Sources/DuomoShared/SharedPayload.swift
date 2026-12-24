@@ -10,7 +10,7 @@ public enum SharedPayload: Equatable {
     /// Nothing that can be saved, with what to tell the user.
     case unusable(String)
 
-    public static let noPortalLink = "No ImmoScout24 or Immowelt link in the shared text. Nothing was saved."
+    public static let noPortalLink = "No ImmoScout24, Immowelt or baupilot.com link in the shared text. Nothing was saved."
 
     public static func read(_ providers: [NSItemProvider]) async -> SharedPayload {
         if let result = await preprocessingResult(providers) { return .page(Extraction.parse(result)) }

@@ -23,14 +23,17 @@ function render(listing) {
   const place = [listing.district, listing.city].filter(Boolean).join(", ");
   document.querySelector("#meta").textContent = place || listing.source;
   document.querySelector("#price").textContent = money(listing.priceEur);
-  document.querySelector("#area").textContent = listing.livingAreaM2 ? `${listing.livingAreaM2} m2` : "—";
+  // A plot has no living area and no energy figure, so neither is reported as missing.
+  const land = listing.propertyType === "land";
+  const area = land ? listing.plotAreaM2 : listing.livingAreaM2;
+  document.querySelector("#area").textContent = area ? `${area} m2` : "—";
   document.querySelector("#energy").textContent = listing.energyClass || "—";
   document.querySelector("#send").disabled = false;
   document.querySelector("#copy").disabled = false;
   const gaps = [];
   if (listing.priceEur == null) gaps.push("price");
-  if (listing.livingAreaM2 == null) gaps.push("area");
-  if (!listing.energyClass && listing.energyKwh == null) gaps.push("energy");
+  if (area == null) gaps.push("area");
+  if (!land && !listing.energyClass && listing.energyKwh == null) gaps.push("energy");
   showStatus(gaps.length ? `Not detected: ${gaps.join(", ")}.` : "");
 }
 
@@ -74,7 +77,8 @@ async function init() {
     showStatus("No active tab.");
     return;
   }
-  const expose = /immobilienscout24\.de\/expose\/|immowelt\.de\/expose\//.test(tab.url ?? "");
+  // Every baupilot.com page counts, so an area page shows why it cannot be saved.
+  const expose = /immobilienscout24\.de\/expose\/|immowelt\.de\/expose\/|^https:\/\/(www\.)?baupilot\.com\//.test(tab.url ?? "");
   try {
     const response = await readTab(tab.id);
     if (!response?.ok) {
@@ -83,7 +87,7 @@ async function init() {
     }
     render(response.listing);
   } catch {
-    showStatus(expose ? "This page cannot be read. Open one listing on ImmoScout24 or Immowelt." : "Open a listing to save it, or pair from the desk.");
+    showStatus(expose ? "This page cannot be read. Open one listing on ImmoScout24, Immowelt or baupilot.com." : "Open a listing to save it, or pair from the desk.");
   }
 }
 

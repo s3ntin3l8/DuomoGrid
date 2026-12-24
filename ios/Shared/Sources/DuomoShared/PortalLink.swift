@@ -2,9 +2,9 @@ import Foundation
 
 /// The ImmoScout24 app shares only plain text with the exposé link inside, often wrapped in prose.
 public enum PortalLink {
-    private static let portals = ["immobilienscout24.de", "immowelt.de"]
+    private static let portals = ["immobilienscout24.de", "immowelt.de", "baupilot.com"]
 
-    /// The first http(s) link in `text` that points at ImmoScout24 or Immowelt, or nil.
+    /// The first http(s) link in `text` that points at ImmoScout24, Immowelt or baupilot.com, or nil.
     public static func first(in text: String) -> URL? {
         guard let pattern = try? NSRegularExpression(pattern: #"https?://[^\s<>"']+"#, options: .caseInsensitive)
         else { return nil }

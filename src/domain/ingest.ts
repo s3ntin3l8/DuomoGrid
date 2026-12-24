@@ -238,6 +238,7 @@ function propertyTypeOf(value: unknown): PropertyType {
 
 function sourceOf(value: unknown): Source {
   const text = String(value ?? "").toLowerCase();
+  if (text.includes("baupilot")) return "baupilot";
   if (text.includes("immowelt")) return "immowelt";
   if (text.includes("scout") || text.includes("is24")) return "immobilienscout24";
   return "manual";

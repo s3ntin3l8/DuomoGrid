@@ -8,7 +8,7 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
   only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
   in the browser; redirects and pages on a sign-in site stay in the app.
-- **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome, tap **Share → DuomoGrid**. The app takes the
+- **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome (also on a baupilot.com plot page), tap **Share → DuomoGrid**. The app takes the
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
   listing with `POST /listings`. A page without any price, rent, area, plot or rooms (a bot check) is never saved;

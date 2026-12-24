@@ -20,7 +20,7 @@ export const STATES = [
 export type StateId = (typeof STATES)[number]["id"];
 export type Offer = "buy" | "rent";
 export type PropertyType = "apartment" | "house" | "land" | "multi" | "other";
-export type Source = "immobilienscout24" | "immowelt" | "manual";
+export type Source = "immobilienscout24" | "immowelt" | "baupilot" | "manual";
 export type EnergyCert = "consumption" | "demand";
 export type ListingStatus = "open" | "visit" | "offer" | "pass";
 
