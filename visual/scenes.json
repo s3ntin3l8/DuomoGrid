@@ -821,7 +821,7 @@
     },
     {
       "name": "shortlist-german-numbers",
-      "path": "/#/settings",
+      "path": "/",
       "viewports": [
         "phone",
         "medium",
@@ -829,14 +829,6 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": "button:has-text(\"14.12.2026\")"
-        },
-        {
-          "click": "a[href=\"#/\"]:visible"
-        }
       ],
       "settle": ".sl-row"
     },

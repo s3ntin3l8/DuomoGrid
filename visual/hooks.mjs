@@ -28,6 +28,9 @@ export async function beforeScene({ context, scene }) {
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
+  if (scene.name === "shortlist-german-numbers") {
+    await context.addInitScript(() => window.localStorage.setItem("duomo.numberStyle", "de"));
+  }
   if (scene.name.startsWith("shortlist-changes")) {
     // A last visit before the demo's later saves and price cuts.
     await context.addInitScript(() => window.localStorage.setItem("duomo.lastVisit", JSON.stringify({ at: "2026-09-01T00:00:00.000Z", market: {} })));
