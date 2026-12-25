@@ -35,14 +35,24 @@ public struct Listing: Equatable, Sendable {
     }
 }
 
-/// What one run of `duomoExtract(document, location.href)` gave back.
+/// The available plots of a baupilot.com development-area page. Saved only on a press.
+public struct Area: Equatable, Sendable {
+    public let title: String
+    /// Each in the form of a single captured listing.
+    public let listings: [Listing]
+    /// Plots that are reserved, sold or otherwise unavailable.
+    public let skipped: Int
+}
+
+/// What one run of `duomoExtract`, or of `duomoExtractArea` on an area page, gave back.
 public enum Extraction: Equatable, Sendable {
     case listing(Listing)
+    case area(Area)
     case refused(String)
 
     public static let unreadable = "This page cannot be read."
 
-    /// Parse the `JSON.stringify` of a `duomoExtract` result.
+    /// Parse the `JSON.stringify` of a `duomoExtract` or `duomoExtractArea` result.
     public static func parse(_ json: String?) -> Extraction {
         guard let data = json?.data(using: .utf8),
               let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
@@ -50,10 +60,21 @@ public enum Extraction: Equatable, Sendable {
         guard object["ok"] as? Bool == true else {
             return .refused(object["reason"] as? String ?? unreadable)
         }
-        guard let raw = object["listing"] as? [String: Any],
-              let body = try? JSONSerialization.data(withJSONObject: raw, options: [.sortedKeys, .withoutEscapingSlashes]),
-              let listing = Listing(body: body)
-        else { return .refused(unreadable) }
+        if let plots = object["listings"] as? [[String: Any]] {
+            return .area(Area(
+                title: object["title"] as? String ?? "",
+                listings: plots.compactMap(listing),
+                skipped: object["skipped"] as? Int ?? 0
+            ))
+        }
+        guard let raw = object["listing"] as? [String: Any], let listing = listing(raw) else {
+            return .refused(unreadable)
+        }
         return .listing(listing)
+    }
+
+    private static func listing(_ raw: [String: Any]) -> Listing? {
+        let options: JSONSerialization.WritingOptions = [.sortedKeys, .withoutEscapingSlashes]
+        return (try? JSONSerialization.data(withJSONObject: raw, options: options)).flatMap { Listing(body: $0) }
     }
 }

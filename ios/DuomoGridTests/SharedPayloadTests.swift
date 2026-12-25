@@ -22,6 +22,16 @@ final class SharedPayloadTests: XCTestCase {
         XCTAssertEqual(payload, .page(.refused("Open one home, not the list.")))
     }
 
+    func testAnAreaResultIsManyListings() async {
+        let payload = await SharedPayload.read([preprocessing(
+            #"{"ok":true,"title":"Am Hang","skipped":2,"listings":[{"externalId":"1"},{"externalId":"2"}]}"#
+        )])
+        guard case .page(.area(let area)) = payload else { return XCTFail("\(payload)") }
+        XCTAssertEqual(area.title, "Am Hang")
+        XCTAssertEqual(area.skipped, 2)
+        XCTAssertEqual(area.listings.map(\.body), [Data(#"{"externalId":"1"}"#.utf8), Data(#"{"externalId":"2"}"#.utf8)])
+    }
+
     func testAURLIsLoaded() async {
         let payload = await SharedPayload.read([provider(link as NSURL, .url)])
         XCTAssertEqual(payload, .link(link))

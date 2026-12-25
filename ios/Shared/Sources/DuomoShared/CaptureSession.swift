@@ -5,11 +5,14 @@ import Foundation
 /// A page finishes loading more than once (a bot check reloads it). Only the first finish of a navigation starts the
 /// loop, and only while no loop runs, so there is never more than one. The loop evaluates `extract.js` once a second
 /// until the page yields a listing or 20 s have passed. The Capture button evaluates once, never while another
-/// evaluation is in flight. Once a listing is handed out for saving, nothing else is, unless the save was rejected.
+/// evaluation is in flight. Once a listing or an area is handed out, nothing else is,
+/// unless a listing's save was rejected.
 public struct CaptureSession {
     public enum Next: Equatable {
         /// Save this listing.
         case save(Listing)
+        /// Ask whether to save this area's plots. Nothing is posted before the press.
+        case offer(Area)
         /// Evaluate again in a second.
         case retry
         /// The 20 s are up. Offer Capture.
@@ -64,6 +67,10 @@ public struct CaptureSession {
             saving = true
             isLooping = false
             return .save(listing)
+        case .area(let area):
+            saving = true
+            isLooping = false
+            return .offer(area)
         case .refused(let reason):
             if manual { return .refused(reason) }
             return afterMiss(reason)
