@@ -85,6 +85,13 @@
       "when": 1798158122246,
       "tag": "0011_yummy_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798159380577,
+      "tag": "0012_dear_rictor",
+      "breakpoints": true
     }
   ]
 }

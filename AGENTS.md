@@ -80,16 +80,18 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   config on `app.config`), `logging`, `security` (helmet, rate-limit, CORS), `db`
   (runs migrations, decorates `app.db` and `app.encryption`, closes the DB on
   shutdown), `images` (decorates `app.images`, stops downloads before the DB closes; `IMAGE_DIR`,
-  by default `images` next to the SQLite file), `backup` (decorates `app.backup`, null unless `BACKUP_DIR` is set;
+  by default `images` next to the SQLite file), `attachments` (decorates `app.attachments` and removes unfinished uploads;
+  `ATTACHMENT_DIR`, by default `attachments` next to the SQLite file), `backup` (decorates `app.backup`, null unless `BACKUP_DIR` is set;
   stops a running backup before the DB closes).
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
   Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status), `events` (viewings and deadlines:
-  `/listings/:id/events` and `GET /events`), `assumptions`
+  `/listings/:id/events` and `GET /events`), `attachments` (the household's own files under
+  `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), and `mcp` (Streamable HTTP Model Context Protocol endpoint).
-  All five are guarded by `src/auth/guard.ts`. `root` serves the built desk.
+  All six are guarded by `src/auth/guard.ts`. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
   deadline input, order and when one is over), `analyze` (costs, financing,
@@ -99,12 +101,14 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
-  `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`,
+  `attachments` (file types, name and
+  download headers), `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`,
   `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`; nothing calls them yet).
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
+- **Attachments** (`src/services/attachment-store.ts`): the household's own photos and PDFs. The rules are in the skill.
 - **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
   `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
   must never change once written). `src/backup.ts` is `npm run backup`. Only files a backup manifest names are ever

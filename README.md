@@ -36,9 +36,9 @@ SQLite defaults to `file:./data/app.db`.
 
 ## Backup and restore
 
-The server can copy the database and the image copies to another directory every day, while it keeps running. It is off until `BACKUP_DIR` is set, because a backup inside the data volume protects against little.
+The server can copy the database, the image copies and your own files to another directory every day, while it keeps running. It is off until `BACKUP_DIR` is set, because a backup inside the data volume protects against little.
 
-**A backup contains private data**: listings, prices, your notes, images and settings. It is not encrypted by the server, so keep the directory as private as the data itself.
+**A backup contains private data**: listings, prices, your notes, images, your own photos and documents, and settings. It is not encrypted by the server, so keep the directory as private as the data itself.
 
 **Keep `DB_ENCRYPTION_KEY` somewhere else**, for example in a password manager. It is not part of the backup, and an AI API key saved in the desk cannot be read without it.
 
@@ -56,7 +56,7 @@ The first backup starts with the server, unless the newest one is less than a da
 
 To make a backup by hand, run `docker compose exec api npm run backup`, or without Docker `npm run build` once and then `npm run backup`.
 
-The directory holds `duomogrid-<UTC time>.db` (the database), `duomogrid-<UTC time>.files.json` (the files that copy goes with), `files/` (each image once) and `duomogrid.lock`. Deleting old copies also deletes the files only they needed; anything else you put there is left alone.
+The directory holds `duomogrid-<UTC time>.db` (the database), `duomogrid-<UTC time>.files.json` (the files that copy goes with), `files/` (each image and attachment once) and `duomogrid.lock`. Deleting old copies also deletes the files only they needed; anything else you put there is left alone.
 
 ### Restoring
 
@@ -64,20 +64,21 @@ This replaces the current data with the copy you choose. The names are UTC times
 
 1. Stop the server: `docker compose stop api`.
 2. List the copies: `docker compose run --rm --no-deps api ls /backups`.
-3. Copy the database and the images back, with your copy's name:
+3. Copy the database, the images and the attachments back, with your copy's name:
 
    ```bash
    docker compose run --rm --no-deps api sh -c '
      rm -f /app/data/app.db-journal /app/data/app.db-wal /app/data/app.db-shm &&
      cp /backups/duomogrid-<UTC time>.db /app/data/app.db &&
-     mkdir -p /app/data/images &&
-     if [ -d /backups/files/images ]; then cp -R /backups/files/images/. /app/data/images/; fi'
+     mkdir -p /app/data/images /app/data/attachments &&
+     if [ -d /backups/files/images ]; then cp -R /backups/files/images/. /app/data/images/; fi &&
+     if [ -d /backups/files/attachments ]; then cp -R /backups/files/attachments/. /app/data/attachments/; fi'
    ```
 
 4. Make sure `.env` has the same `DB_ENCRYPTION_KEY` as before.
 5. Start the server: `docker compose start api`. Migrations bring an older copy up to date.
 
-Without Docker the steps are the same: stop the server, delete any `-journal`, `-wal` and `-shm` file next to the database, copy the `.db` over the file in `DATABASE_URL`, copy `files/<name>/` into `IMAGE_DIR` (`<name>` is the last part of that path, `images` by default), and start the server.
+Without Docker the steps are the same: stop the server, delete any `-journal`, `-wal` and `-shm` file next to the database, copy the `.db` over the file in `DATABASE_URL`, copy `files/<name>/` into `IMAGE_DIR` and into `ATTACHMENT_DIR` (`<name>` is the last part of each path, `images` and `attachments` by default), and start the server.
 
 ## Extension
 
@@ -96,6 +97,19 @@ Each GitHub release includes `duomogrid-extension-<version>.zip`, with `manifest
 ## Viewings and deadlines
 
 The API stores dated entries for a saved listing: a viewing, a deadline or something else, at a time or for a whole day. `POST /listings/:id/events` adds one with `kind` (`viewing`, `deadline` or `other`), `startsAt`, and optionally `title`, `allDay`, `durationMinutes` (5 to 1440) and `note`; `PATCH` and `DELETE /listings/:id/events/:eventId` change and remove it. A timed `startsAt` needs a time zone. An all-day one is a plain `YYYY-MM-DD`. `GET /events?from=<time>` lists everything not over by then, from the start of today in Europe/Berlin when `from` is left out. An entry does not change the status, a re-save keeps it, and deleting the listing removes it. The desk does not show these yet.
+
+## Your own photos and documents
+
+The API keeps files of your own with a saved listing: viewing photos, the exposé PDF, the declaration of division, meeting minutes, the energy certificate. PDF, JPEG, PNG and WebP are accepted, at most 25 MB per file and 250 MB per listing. One request carries one file as the raw body:
+
+```sh
+curl -X POST "http://localhost:3000/listings/<id>/attachments?name=minutes.pdf" \
+  -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/pdf" --data-binary @minutes.pdf
+```
+
+`GET /listings/:id/attachments/:attachmentId` downloads it, `PATCH` with `{"name": "..."}` renames it and `DELETE` removes it. `GET /listings/:id` lists them; `GET /listings` counts them. The desk does not show them yet.
+
+**Photos are stored unchanged, including any location and other data inside them.** The files go to `ATTACHMENT_DIR` (by default an `attachments` folder next to the database, inside the Docker volume), apart from the portal's image copies. A re-save of the listing does not touch them, deleting the listing deletes them, and the backup includes them.
 
 ## What a saved listing shows
 

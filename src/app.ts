@@ -11,12 +11,14 @@ import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
 import { imagesPlugin } from "./plugins/images.js";
 import { backupPlugin } from "./plugins/backup.js";
+import { attachmentsPlugin } from "./plugins/attachments.js";
 import { rootRoute } from "./routes/root.js";
 import { healthRoute } from "./routes/health.js";
 import { usersRoute } from "./routes/users.js";
 import { listingsRoute } from "./routes/listings.js";
 import { assumptionsRoute } from "./routes/assumptions.js";
 import { eventsRoute } from "./routes/events.js";
+import { attachmentsRoute } from "./routes/attachments.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
@@ -50,6 +52,7 @@ export async function buildApp() {
   await app.register(securityPlugin);
   await app.register(dbPlugin);
   await app.register(imagesPlugin);
+  await app.register(attachmentsPlugin);
   await app.register(backupPlugin);
 
   const assetsPath = path.resolve("web/dist/assets");
@@ -72,6 +75,7 @@ export async function buildApp() {
   await app.register(usersRoute);
   await app.register(listingsRoute);
   await app.register(eventsRoute);
+  await app.register(attachmentsRoute);
   await app.register(assumptionsRoute);
   await app.register(authRoute);
   await app.register(aiRoute);
