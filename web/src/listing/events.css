@@ -1,0 +1,14 @@
+/* Viewings and deadlines in the Visit tab. Tokens only. */
+
+.ev { display: grid; gap: var(--space-3); }
+.ev h3, .ev h4, .ev p { margin: 0; }
+.ev > .ui-button { justify-self: start; }
+.ev-list { list-style: none; margin: 0; padding: 0; }
+.ev-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+.ev-text { display: grid; min-width: 0; font-variant-numeric: tabular-nums; }
+.ev-note { color: var(--muted); font-size: var(--text-secondary); white-space: pre-line; overflow-wrap: anywhere; }
+.ev-past strong { font-weight: 500; color: var(--muted); }
+.ev-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ev-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); align-items: end; gap: var(--space-3); }
+.ev-form h4, .ev-wide { grid-column: 1 / -1; }
+.ev-form textarea { min-height: 88px; resize: vertical; }

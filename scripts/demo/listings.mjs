@@ -14,6 +14,11 @@ export const DEMO_LISTINGS = [
     saves: [{ at: "2026-09-02T08:00:00.000Z" }],
     status: "visit",
     notes: "Viewing on Friday. Ask about the roof and the reserve fund.",
+    events: [
+      { kind: "viewing", startsAt: "2026-10-02T12:30:00.000Z", durationMinutes: 45, note: "With the agent. Ring at the property management." },
+      { kind: "viewing", startsAt: "2026-09-19T08:00:00.000Z", durationMinutes: 30, note: "First look from outside." },
+      { kind: "deadline", startsAt: "2026-10-09", allDay: true, note: "Send the financing confirmation." },
+    ],
     body: {
       ...scout(900000001),
       title: "Bright three-room flat with balcony",
@@ -53,6 +58,7 @@ export const DEMO_LISTINGS = [
     ],
     status: "offer",
     notes: "Offered 285,000. Waiting for an answer.",
+    events: [{ kind: "deadline", startsAt: "2026-10-04", allDay: true, note: "The offer holds until then." }],
     body: {
       ...scout(900000002),
       title: "Two-room flat near the river",

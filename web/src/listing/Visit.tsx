@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
 import type { DeskListing } from "../api";
+import { Events, type EventActions } from "./Events";
 import { Files, type ChangeFiles } from "./Files";
 
-/** Viewings and deadlines and the viewing checklist join the household's own files here once the desk has them. */
-export function visitTab(row: DeskListing, onFiles: ChangeFiles): ReactNode {
-  return <Files row={row} onFiles={onFiles} />;
+/** Viewings and deadlines, then the household's own files. The viewing checklist joins them once the desk has it. */
+export function visitTab(row: DeskListing, onFiles: ChangeFiles, events: EventActions | undefined, onVisit: () => void): ReactNode {
+  return (
+    <>
+      {events ? <Events row={row} actions={events} onVisit={onVisit} /> : null}
+      <Files row={row} onFiles={onFiles} />
+    </>
+  );
 }

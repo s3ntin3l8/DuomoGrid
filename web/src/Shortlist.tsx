@@ -41,6 +41,7 @@ export function Shortlist({
   onClearPicks,
   onOpen,
   onMove,
+  upcoming,
 }: {
   mapRoute: boolean;
   loaded: boolean;
@@ -62,6 +63,8 @@ export function Shortlist({
   onClearPicks: () => void;
   onOpen: (id: string) => void;
   onMove: (id: string, latitude: number, longitude: number) => void;
+  /** How many viewings and deadlines are coming. Null while that is not known. */
+  upcoming: number | null;
 }) {
   const wide = useWide();
   const [chosen, setChosen] = useState<string | null>(null);
@@ -174,7 +177,14 @@ export function Shortlist({
           label={t("shortlist.statusTabs")}
           value={status}
           onValueChange={(next) => onStatus(next as StatusTab)}
-          aside={chips}
+          aside={
+            <div className="sl-aside">
+              {chips}
+              <a className="sl-upcoming" href={formatRoute({ screen: "upcoming" })}>
+                {upcoming === null ? t("upcoming.title") : t("upcoming.button", { count: upcoming })}
+              </a>
+            </div>
+          }
           tabs={TABS.map((id) => ({
             id,
             label: (

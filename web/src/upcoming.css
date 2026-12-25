@@ -1,0 +1,14 @@
+/* What is coming up: one column of days. Tokens only. */
+
+.up { display: grid; gap: var(--space-4); width: 100%; max-width: 640px; margin: 0 auto; min-width: 0; }
+.up h1, .up h2, .up p { margin: 0; }
+.up h2 { font-size: var(--text-body); margin-bottom: var(--space-2); }
+.up ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.up-item { display: grid; gap: var(--space-2); }
+.up-open { display: flex; gap: var(--space-3); min-height: var(--control-min); color: var(--ink); text-decoration: none; }
+.up-open:hover strong { text-decoration: underline; }
+.up-open:focus-visible, .up-map:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.up-time { flex: none; min-width: 4.5em; font-variant-numeric: tabular-nums; font-weight: 600; }
+.up-text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.up-text small { color: var(--muted); font-size: var(--text-secondary); white-space: pre-line; }
+.up-map { display: inline-flex; align-items: center; justify-self: start; min-height: var(--control-min); color: var(--cedar); }

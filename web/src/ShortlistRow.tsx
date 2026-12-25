@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { DeskListing } from "./api";
-import { area, eur, eventWhen, historyText, historyTone, perM2Text, propertyLabel } from "./format";
+import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel } from "./format";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
 import { ScoreBadge } from "./ScoreBadge";
@@ -71,7 +71,7 @@ function marks(row: DeskListing): string[] {
   const found: string[] = [];
   const event = row.nextEvent;
   if (event) {
-    const when = eventWhen(event);
+    const when = eventSoon(event);
     if (event.kind === "viewing") found.push(t("row.viewing", { when }));
     else if (event.kind === "deadline") found.push(t("row.deadline", { when }));
     else found.push(`${event.title || t("row.appointment")} ${when}`);
