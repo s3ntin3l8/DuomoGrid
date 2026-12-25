@@ -38,6 +38,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Photos you take for a listing are sent to your household's own DuomoGrid server.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>DuomoGrid saves listings to your own server, which may be on your home network.</string>
 	<key>UILaunchScreen</key>

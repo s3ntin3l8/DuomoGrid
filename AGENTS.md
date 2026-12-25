@@ -181,8 +181,11 @@ request showed or named in its marker.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
   is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
   document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
-  on the paired origin only (`DeskTheme` in `Shared/`). `ShareExtension/` takes Safari's preprocessing result, a
-  URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
+  on the paired origin only (`DeskTheme` in `Shared/`). A PDF's attachment path comes from
+  `web/src/nativeFiles.ts` to the `duomoPdf` message handler, which `PdfRequest`/`PdfDownload` (in `Shared/`) check and
+  fetch with the token (no redirects); Quick Look shows it, and the temporary file goes when the preview closes and at
+  start. `Info.plist` carries the camera text for the file field's "Take Photo".
+  `ShareExtension/` takes Safari's preprocessing result, a URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit
   figure is read from `GET /assumptions`, and "Open the listing" opens the app at `duomogrid://listing/<id>`
