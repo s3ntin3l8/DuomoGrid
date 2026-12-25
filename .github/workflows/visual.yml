@@ -37,11 +37,20 @@ jobs:
     uses: s3ntin3l8/.github/.github/workflows/visual-check.yml@main
     with:
       node-version: "26"
+      # Each push to main is checked against the last rendered commit: a change no merged pull request showed is drift
+      # and turns the `drift` job red.
+      drift-check: true
+      # When that commit's render is not cached yet (merges close together), render it too instead of skipping the
+      # verdict: a side is only 45 shots.
+      drift-on-miss: true
+      # drift-check needs the base cache; explicit so that turning it off cannot drop drift silently.
+      base-cache: true
       # Report pages: https://s3ntin3l8.github.io/DuomoGrid/. Deployed by visual-report-deploy.yml, so that a deploy
       # replaced by a newer one is not a cancelled check on the pull request.
       pages: true
       pages-deploy: false
       # A pull request renders the scenes its `visual-expect` marker names, plus these. Without a marker, or when it
-      # changes the render harness, it renders every scene.
+      # changes the render harness, it renders every scene. Pushes to main always render everything, so drift-check
+      # catches what a narrowed check left out.
       narrow-prs: true
       smoke-routes: "shortlist,listing-house"
