@@ -64,6 +64,15 @@ function button(name: string): HTMLButtonElement {
 
 const press = (name: string) => act(async () => button(name).click());
 
+/** Follow a navigation link. jsdom fires `hashchange` a task later. */
+const follow = (name: string) =>
+  act(async () => {
+    const found = [...host.querySelectorAll<HTMLAnchorElement>("nav a")].find((item) => item.textContent?.includes(name));
+    if (!found) throw new Error(`No link "${name}"`);
+    found.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
 const submit = (form: HTMLFormElement | null) =>
   act(async () => {
     form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -71,6 +80,8 @@ const submit = (form: HTMLFormElement | null) =>
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "#/");
   saveLanguage("de");
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
@@ -310,7 +321,7 @@ describe("the desk's messages in German", () => {
     await submit(host.querySelector("textarea")?.closest("form") ?? null);
     expect(writes).toHaveLength(2);
 
-    await press("KI");
+    await follow("Einstellungen");
     await press("Verbindung testen");
     expect(host.textContent).toContain("Verbunden");
     answer = { ok: false };
@@ -326,14 +337,14 @@ describe("the desk's messages in German", () => {
     await submit(host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null);
     expect(host.textContent).not.toContain("Anfrage fehlgeschlagen");
 
-    await press("Karte");
+    await follow("Karte");
     await press("pin");
     broken = true;
     await press("pin");
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
 
     broken = false;
-    await press("Einstellungen");
+    await follow("Merkliste");
     const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));
     await act(async () => open?.click());
     await press("Entfernen");
@@ -351,7 +362,7 @@ describe("the desk's messages in German", () => {
       return new Response(JSON.stringify(body), { status: 200 });
     });
     await render(<App />);
-    await press("KI");
+    await follow("Einstellungen");
     await press("Verbindung testen");
     expect(host.textContent).toContain("Der Verbindungstest ist fehlgeschlagen.");
 
@@ -380,7 +391,7 @@ describe("the desk's messages in German", () => {
       return new Response(JSON.stringify(body), { status: 200 });
     });
     await render(<App />);
-    await press("KI fragen");
+    await follow("Assistent fragen");
     const prompt = [...host.querySelectorAll<HTMLButtonElement>(".filters .chip")].at(-1);
     await act(async () => prompt?.click());
     expect(host.textContent).toContain("Die Chat-Anfrage ist fehlgeschlagen.");
@@ -402,12 +413,13 @@ describe("the desk's messages in German", () => {
     for (const box of host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
       await act(async () => box.click());
     }
-    const compare = [...host.querySelectorAll("button")].find((item) => item.textContent?.startsWith("Vergleich"));
-    await act(async () => compare?.click());
+    await follow("Vergleich");
     expect(host.querySelector("h2")?.textContent).toBe("Vergleich");
 
+    await follow("Merkliste");
     const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));
     await act(async () => open?.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
     const form = host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null;
     await submit(form);
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");

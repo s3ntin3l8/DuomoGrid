@@ -8,7 +8,7 @@ import { loadLanguage, plural, saveLanguage, t } from "../../web/src/i18n";
 
 /** Messages that read the same in German: names, and German words or plain figures already used in English. */
 const SAME_IN_BOTH = [
-  "app.name",
+  "app.name", "app.monogram",
   "detail.status",
   "detail.noPerM2",
   "facts.perM2",
@@ -32,14 +32,14 @@ describe("desk messages", () => {
     expect(loadLanguage()).toBe("en");
     localStorage.setItem("duomo.language", "fr");
     expect(loadLanguage()).toBe("en");
-    expect(t("app.settings")).toBe("Settings");
+    expect(t("nav.settings")).toBe("Settings");
   });
 
   it("stores the choice and marks the document", () => {
     saveLanguage("de");
     expect(localStorage.getItem("duomo.language")).toBe("de");
     expect(document.documentElement.lang).toBe("de");
-    expect(t("app.settings")).toBe("Einstellungen");
+    expect(t("nav.settings")).toBe("Einstellungen");
     saveLanguage("en");
     expect(document.documentElement.lang).toBe("en");
   });

@@ -47,6 +47,8 @@ describe("desk auth gate", () => {
   let host: HTMLDivElement;
 
   beforeEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState(null, "", "#/");
     api.loadSession.mockReset();
     api.loadListings.mockReset();
     api.loadAssumptions.mockReset();

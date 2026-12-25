@@ -32,6 +32,8 @@ import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { Detail } from "./Detail";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
+import { formatRoute, useRoute } from "./route";
+import { Shell } from "./Shell";
 import { DeskToken, StoredImage } from "./StoredImage";
 import { eur, historyText, historyTone, perM2Text, statusLabel, STATUSES } from "./format";
 
@@ -75,7 +77,18 @@ function PriceMove({ row }: { row: DeskListing }) {
 }
 
 type OfferFilter = "all" | "buy" | "rent";
-type Mode = "detail" | "compare" | "assumptions" | "map" | "ai" | "chat";
+/** Kept for the tab, so the picks and the open listing survive a reload. */
+const PICKS_KEY = "duomo.picks";
+const OPEN_KEY = "duomo.open";
+
+function storedPicks(): string[] {
+  try {
+    const value: unknown = JSON.parse(sessionStorage.getItem(PICKS_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
 
 type Session = "checking" | "token" | "proxy";
 
@@ -95,10 +108,13 @@ export function App() {
   const [failed, setError] = useState<Message | null>(null);
   const [offer, setOffer] = useState<OfferFilter>("all");
   const [status, setStatus] = useState("all");
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [mode, setMode] = useState<Mode>("detail");
-  const [reading, setReading] = useState(false);
+  // The listing last opened, for the screens whose address names none. "" after a removal.
+  const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
+  const [picked, setPicked] = useState<string[]>(storedPicks);
+  const [loaded, setLoaded] = useState(false);
+  const { route, navigate } = useRoute();
+  const { screen } = route;
+  const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
 
@@ -111,12 +127,15 @@ export function App() {
     // The list is light again, so rows must ask for their detail again.
     asked.current.clear();
     setRows(list);
+    setLoaded(true);
+    // A pick whose listing is gone would still take one of the three places.
+    setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
     setAssumptions(model.assumptions);
     setStates(model.states);
     setMarket(model.market);
     setSuggestions(model.suggestions);
     if (aiModel) setAiSettings(aiModel);
-    setActiveId((current) => current ?? list[0]?.id ?? null);
+    setLastId((current) => current ?? list[0]?.id ?? null);
   }
 
   useEffect(() => {
@@ -176,13 +195,31 @@ export function App() {
       .sort((left, right) => (right.analysis.score ?? -1) - (left.analysis.score ?? -1));
   }, [rows, offer, status]);
 
-  const active = activeId === "" ? null : rows.find((row) => row.id === activeId) ?? visible[0] ?? null;
+  useEffect(() => {
+    if (routeId) setLastId(routeId);
+  }, [routeId]);
+  useEffect(() => {
+    // After a removal nothing is kept, so a reload opens the first listing again.
+    if (lastId) sessionStorage.setItem(OPEN_KEY, lastId);
+    else if (lastId === "") sessionStorage.removeItem(OPEN_KEY);
+  }, [lastId]);
+  useEffect(() => {
+    sessionStorage.setItem(PICKS_KEY, JSON.stringify(picked));
+  }, [picked]);
+
+  // An address that names a listing shows that one or none, never another.
+  const active = routeId
+    ? (rows.find((row) => row.id === routeId) ?? null)
+    : lastId === ""
+      ? null
+      : (rows.find((row) => row.id === lastId) ?? visible[0] ?? null);
   const compared = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
-  const shownId = mode === "detail" ? (active?.id ?? null) : null;
+  const showsDetail = screen === "shortlist" || screen === "listing";
+  const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
   const shownNeedsLand = active?.bodenrichtwert?.status === "unknown";
   const shownStamp = active?.updatedAt ?? "";
@@ -211,9 +248,7 @@ export function App() {
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
 
   function open(id: string) {
-    setActiveId(id);
-    setMode("detail");
-    setReading(true);
+    navigate({ screen: "listing", id });
   }
 
   function togglePick(id: string) {
@@ -269,211 +304,209 @@ export function App() {
     );
   }
 
+  function lock() {
+    rememberToken("");
+    setToken("");
+    setAuthed(false);
+  }
+
+  // The list and its map share the screen; every other screen stands alone.
+  const listed = showsDetail || screen === "map";
+
   const desk = (
-    <div className={reading ? "shell reading" : "shell"}>
-      <aside className="rail">
-        <div className="brand">
-          <h1 className="mark">{t("app.name")}</h1>
-          {session === "token" ? (
-            <button
-              type="button"
-              onClick={() => {
-                rememberToken("");
-                setToken("");
-                setAuthed(false);
-              }}
-            >
-              {t("app.lock")}
-            </button>
-          ) : null}
-        </div>
-        <div className="filters" role="group" aria-label={t("app.offerFilter")}>
-          {(["all", "buy", "rent"] as const).map((item) => (
-            <button key={item} className="chip" type="button" aria-pressed={offer === item} onClick={() => setOffer(item)}>
-              {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
-            </button>
-          ))}
-        </div>
-        <div className="filters">
-          {["all", ...STATUSES].map((item) => (
-            <button key={item} className="chip" type="button" aria-pressed={status === item} onClick={() => setStatus(item)}>
-              {item === "all" ? t("app.anyStatus") : statusLabel(item)}
-            </button>
-          ))}
-        </div>
-        <div className="list">
-          {visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
-          {visible.map((row) => (
-            <div className="pick" key={row.id}>
-              <input
-                type="checkbox"
-                aria-label={t("app.compareListing", { title: row.listing.title })}
-                checked={picked.includes(row.id)}
-                onChange={() => togglePick(row.id)}
-              />
-              <button type="button" className={row.id === active?.id ? "item on" : "item"} onClick={() => open(row.id)}>
-                {row.coverUrl ? <StoredImage className="thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
-                <strong>{row.listing.title}</strong>
-                <span>{row.analysis.score ?? (row.listing.offer === "rent" ? t("offer.rent") : "—")}</span>
-                <small>
-                  {[row.listing.city, row.listing.offer === "buy" ? t("offer.buy") : t("offer.rent")].filter(Boolean).join(" · ")}
-                </small>
-                <small>{eur(row.listing.priceEur)}</small>
-                <PriceMove row={row} />
-              </button>
+    <Shell screen={screen} bars={failed ? <p className="error desk-error">{say(failed)}</p> : null}>
+      <div className={listed ? (screen === "shortlist" ? "shell" : "shell reading") : "shell single"}>
+        {listed ? (
+          <aside className="rail">
+            <div className="brand">
+              <h1 className="mark">{t("nav.shortlist")}</h1>
+              <a className="map-link" href={formatRoute({ screen: "map" })}>
+                {t("nav.map")}
+              </a>
             </div>
-          ))}
-        </div>
-      </aside>
-      <main className="main">
-        <div className="toolbar">
-          <p className="meta">{rows.length === 0 ? t("app.noSaved") : t("app.savedCount", { count: rows.length })}</p>
-          <div className="hero-actions">
-            <button className="quiet" type="button" aria-pressed={mode === "map"} onClick={() => { setMode("map"); setReading(true); }}>
-              {t("app.map")}
-            </button>
-            <button className="quiet" type="button" aria-pressed={mode === "assumptions"} onClick={() => { setMode("assumptions"); setReading(true); }}>
-              {t("app.settings")}
-            </button>
-            <button className="quiet" type="button" aria-pressed={mode === "chat"} onClick={() => { setMode("chat"); setReading(true); }}>
-              {t("app.askAi")}
-            </button>
-            <button className="quiet" type="button" aria-pressed={mode === "ai"} onClick={() => { setMode("ai"); setReading(true); }}>
-              {t("app.ai")}
-            </button>
-            <button
-              className="primary"
-              type="button"
-              disabled={compared.length < 2}
-              onClick={() => { setMode("compare"); setReading(true); }}
-            >
-              {t("app.compare")} {compared.length > 0 ? compared.length : ""}
-            </button>
-          </div>
-        </div>
-        {failed ? <p className="error">{say(failed)}</p> : null}
-        {mode === "assumptions" && assumptions && market && suggestions ? (
-          <AssumptionsForm
-            // Keyed on the values, not on the whole row: a market refresh that moves no value
-            // must not remount the form, or the owner loses the draft and the notice they just
-            // earned.
-            key={settingsKey(assumptions)}
-            initial={assumptions}
-            states={states}
-            market={market}
-            suggestions={suggestions}
-            onSave={async (next, options) => {
-              const saved = await saveAssumptions(token, next, options);
-              setAssumptions(saved.assumptions);
-              setMarket(saved.market);
-              setSuggestions(saved.suggestions);
-              await refresh(token);
-              setMode("detail");
-            }}
-            onRefresh={async () => {
-              const refreshed = await refreshMarketRates(token);
-              setAssumptions(refreshed.assumptions);
-              setMarket(refreshed.market);
-              setSuggestions(refreshed.suggestions);
-            }}
-          />
+            <p className="meta">{rows.length === 0 ? t("app.noSaved") : t("app.savedCount", { count: rows.length })}</p>
+            <div className="filters" role="group" aria-label={t("app.offerFilter")}>
+              {(["all", "buy", "rent"] as const).map((item) => (
+                <button key={item} className="chip" type="button" aria-pressed={offer === item} onClick={() => setOffer(item)}>
+                  {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
+                </button>
+              ))}
+            </div>
+            <div className="filters">
+              {["all", ...STATUSES].map((item) => (
+                <button key={item} className="chip" type="button" aria-pressed={status === item} onClick={() => setStatus(item)}>
+                  {item === "all" ? t("app.anyStatus") : statusLabel(item)}
+                </button>
+              ))}
+            </div>
+            <div className="list">
+              {visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
+              {visible.map((row) => (
+                <div className="pick" key={row.id}>
+                  <input
+                    type="checkbox"
+                    aria-label={t("app.compareListing", { title: row.listing.title })}
+                    checked={picked.includes(row.id)}
+                    onChange={() => togglePick(row.id)}
+                  />
+                  <button type="button" className={row.id === active?.id ? "item on" : "item"} onClick={() => open(row.id)}>
+                    {row.coverUrl ? <StoredImage className="thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
+                    <strong>{row.listing.title}</strong>
+                    <span>{row.analysis.score ?? (row.listing.offer === "rent" ? t("offer.rent") : "—")}</span>
+                    <small>
+                      {[row.listing.city, row.listing.offer === "buy" ? t("offer.buy") : t("offer.rent")].filter(Boolean).join(" · ")}
+                    </small>
+                    <small>{eur(row.listing.priceEur)}</small>
+                    <PriceMove row={row} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </aside>
         ) : null}
-        {mode === "ai" && aiSettings ? (
-          <AiSettingsForm
-            key={JSON.stringify(aiSettings)}
-            initial={aiSettings}
-            onLoadModels={discoverModels}
-            onSave={async (next) => {
-              const saved = await saveAiSettings(token, next);
-              setAiSettings(saved);
-              await refresh(token);
-              return saved;
-            }}
-            onTest={(override) => testAiConnection(token, override)}
-          />
-        ) : null}
-        {mode === "chat" ? (
-          <ChatPanel
-            token={token}
-            active={active}
-            aiConfigured={Boolean(aiSettings?.configured)}
-            onOpenAiSettings={() => { setMode("ai"); setReading(true); }}
-          />
-        ) : null}
-        {mode === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
-        {mode === "map" ? (
-          <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
-            <ListingMap
-              rows={visible}
-              onOpen={open}
-              onMove={async (id, latitude, longitude) => {
+        <main className="main">
+          {screen === "assumptions" && assumptions && market && suggestions ? (
+            <AssumptionsForm
+              // Keyed on the values, not on the whole row: a market refresh that moves no value
+              // must not remount the form, or the owner loses the draft and the notice they just
+              // earned.
+              key={settingsKey(assumptions)}
+              initial={assumptions}
+              states={states}
+              market={market}
+              suggestions={suggestions}
+              onSave={async (next, options) => {
+                const saved = await saveAssumptions(token, next, options);
+                setAssumptions(saved.assumptions);
+                setMarket(saved.market);
+                setSuggestions(saved.suggestions);
+                await refresh(token);
+                navigate(lastId ? { screen: "listing", id: lastId } : { screen: "shortlist" });
+              }}
+              onRefresh={async () => {
+                const refreshed = await refreshMarketRates(token);
+                setAssumptions(refreshed.assumptions);
+                setMarket(refreshed.market);
+                setSuggestions(refreshed.suggestions);
+              }}
+            />
+          ) : null}
+          {screen === "settings" ? (
+            <div className="settings-links">
+              {/* Below 1200 px the navigation has no entry for the assumptions. */}
+              <a href={formatRoute({ screen: "assumptions" })}>{t("nav.assumptions")}</a>
+              {session === "token" ? (
+                <button type="button" className="quiet" onClick={lock}>
+                  {t("app.lock")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {screen === "settings" && aiSettings ? (
+            <AiSettingsForm
+              key={JSON.stringify(aiSettings)}
+              initial={aiSettings}
+              onLoadModels={discoverModels}
+              onSave={async (next) => {
+                const saved = await saveAiSettings(token, next);
+                setAiSettings(saved);
+                await refresh(token);
+                return saved;
+              }}
+              onTest={(override) => testAiConnection(token, override)}
+            />
+          ) : null}
+          {screen === "ask" ? (
+            <ChatPanel
+              token={token}
+              active={active}
+              aiConfigured={Boolean(aiSettings?.configured)}
+              onOpenAiSettings={() => navigate({ screen: "settings" })}
+            />
+          ) : null}
+          {screen === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
+          {screen === "compare" && loaded && compared.length < 2 ? (
+            <section className="empty">
+              <h2 className="mark">{t("compare.title")}</h2>
+              <p className="lede">{t("compare.pickTwo")}</p>
+              <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>
+            </section>
+          ) : null}
+          {screen === "map" ? (
+            <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
+              <ListingMap
+                rows={visible}
+                onOpen={open}
+                onMove={async (id, latitude, longitude) => {
+                  try {
+                    await mutate(id, { latitude, longitude });
+                  } catch (reason: unknown) {
+                    setError(failure(reason, "app.movePinFailed"));
+                    throw reason;
+                  }
+                }}
+              />
+            </Suspense>
+          ) : null}
+          {showsDetail && active ? (
+            <Detail
+              key={active.id}
+              row={active}
+              states={states}
+              onBack={() => navigate({ screen: "shortlist" })}
+              onStatus={(next) => void mutate(active.id, { status: next })}
+              onNotes={(notes) => void mutate(active.id, { notes })}
+              onCorrect={async (correction) => {
                 try {
-                  await mutate(id, { latitude, longitude });
+                  await mutate(active.id, correction);
+                  setError(null);
                 } catch (reason: unknown) {
-                  setError(failure(reason, "app.movePinFailed"));
+                  setError(failure(reason, "app.correctionFailed"));
                   throw reason;
                 }
               }}
+              onRemove={async () => {
+                const id = active.id;
+                try {
+                  await removeListing(token, id);
+                  setRows((current) => current.filter((row) => row.id !== id));
+                  setPicked((current) => current.filter((item) => item !== id));
+                  setLastId("");
+                  // Back must not return to the address of a removed listing.
+                  navigate({ screen: "shortlist" }, { replace: true });
+                  setError(null);
+                } catch (reason: unknown) {
+                  setError(failure(reason, "app.removeFailed"));
+                  throw reason;
+                }
+              }}
+              onClearPoint={() => void mutate(active.id, { clearPoint: true })}
+              landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
+              landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
+              aiConfigured={Boolean(aiSettings?.configured)}
+              onExtractAi={async () => {
+                const updated = await extractListingWithAi(token, active.id);
+                setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
+              }}
+              onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
             />
-          </Suspense>
-        ) : null}
-        {mode === "detail" && active ? (
-          <Detail
-            key={active.id}
-            row={active}
-            states={states}
-            onBack={() => setReading(false)}
-            onStatus={(next) => void mutate(active.id, { status: next })}
-            onNotes={(notes) => void mutate(active.id, { notes })}
-            onCorrect={async (correction) => {
-              try {
-                await mutate(active.id, correction);
-                setError(null);
-              } catch (reason: unknown) {
-                setError(failure(reason, "app.correctionFailed"));
-                throw reason;
-              }
-            }}
-            onRemove={async () => {
-              const id = active.id;
-              try {
-                await removeListing(token, id);
-                setRows((current) => current.filter((row) => row.id !== id));
-                setPicked((current) => current.filter((item) => item !== id));
-                setActiveId("");
-                setReading(false);
-                setError(null);
-              } catch (reason: unknown) {
-                setError(failure(reason, "app.removeFailed"));
-                throw reason;
-              }
-            }}
-            onClearPoint={() => void mutate(active.id, { clearPoint: true })}
-            landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
-            landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
-            aiConfigured={Boolean(aiSettings?.configured)}
-            onExtractAi={async () => {
-              const updated = await extractListingWithAi(token, active.id);
-              setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
-            }}
-            onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
-          />
-        ) : null}
-        {mode === "detail" && !active ? (
-          rows.length === 0 ? (
-            <section className="empty">
-              <h2 className="mark">{t("app.emptyTitle")}</h2>
-              <p className="lede">{t("app.emptyText")}</p>
-            </section>
-          ) : (
-            <section className="empty">
-              <h2 className="mark">{t("app.removedTitle")}</h2>
-              <p className="lede">{t("app.removedText")}</p>
-            </section>
-          )
-        ) : null}
-      </main>
-    </div>
+          ) : null}
+          {showsDetail && !active && (loaded || !routeId) ? (
+            rows.length === 0 ? (
+              <section className="empty">
+                <h2 className="mark">{t("app.emptyTitle")}</h2>
+                <p className="lede">{t("app.emptyText")}</p>
+              </section>
+            ) : (
+              <section className="empty">
+                <h2 className="mark">{routeId ? t("app.unknownTitle") : t("app.removedTitle")}</h2>
+                <p className="lede">{routeId ? t("app.unknownText") : t("app.removedText")}</p>
+              </section>
+            )
+          ) : null}
+        </main>
+      </div>
+    </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.
   return <DeskToken.Provider value={session === "proxy" ? "" : token}>{desk}</DeskToken.Provider>;
