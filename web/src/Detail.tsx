@@ -1,3 +1,4 @@
+import { copyText } from "./copy";
 import { useState } from "react";
 import type { DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "./api";
 import { Gallery } from "./Gallery";
@@ -426,34 +427,9 @@ function MaklerInquiry({
 
   async function copyMessage(text: string) {
     setError("");
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        return;
-      }
-    } catch {
-      /* fall through to textarea fallback */
-    }
-    try {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(area);
-      if (ok) {
-        setCopied(true);
-        return;
-      }
-    } catch {
-      /* fall through */
-    }
-    setCopied(false);
-    setError(t("inquiry.copyFailed"));
+    const ok = await copyText(text);
+    setCopied(ok);
+    if (!ok) setError(t("inquiry.copyFailed"));
   }
 
   function fetchInquiry(useLlm: boolean) {

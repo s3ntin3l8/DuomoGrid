@@ -137,7 +137,7 @@ describe("the other screens inside the shell", () => {
     mode = "proxy";
     await mount("#/settings");
     expect(host.querySelector(".settings-links a")).not.toBeNull();
-    expect(button(t("app.lock"))).toBeUndefined();
+    expect(button(t("desk.forget"))).toBeUndefined();
   });
 
   it.each(['{"a":1}', "not json"])("starts without picks when the stored ones read %s", async (stored) => {

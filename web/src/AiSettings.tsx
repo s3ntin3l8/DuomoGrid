@@ -1,31 +1,9 @@
+import { Button } from "./ui/Button";
+import { Chip } from "./ui/Chip";
 import { useEffect, useState } from "react";
 import { useSaveToast } from "./ui/Toast";
-import { useAutoSave } from "./ui/useAutoSave";
 import type { AiModel, AiProvider, AiSettingsPublic, AiSettingsUpdate } from "./api";
-import { failure, plural, rich, saveLanguage, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
-
-/** Each language is named in itself, so it can be found from either one. */
-const LANGUAGES = [
-  { id: "en", name: "English" },
-  { id: "de", name: "Deutsch" },
-] as const;
-
-function LanguageSetting() {
-  // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
-  const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
-  return (
-    <section className="block">
-      <h3>{t("language.title")}</h3>
-      <div className="filters" role="group" aria-label={t("language.title")}>
-        {LANGUAGES.map((item) => (
-          <button key={item.id} type="button" className="chip" lang={item.id} aria-pressed={language.value === item.id} onClick={() => language.change(item.id)}>
-            {item.name}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
+import { failure, plural, rich, say, t, type Message, type MessageKey } from "./i18n";
 
 const PRESETS: { label: MessageKey; provider: AiProvider; baseUrl: string }[] = [
   {
@@ -138,18 +116,16 @@ export function AiSettingsForm({
   const error = say(failed);
 
   return (
-    <div className="panel">
-      <p className="kicker">{t("ai.kicker")}</p>
+    <>
       <h2>{t("ai.title")}</h2>
-      <p className="lede">{t("ai.lede")}</p>
+      <p className="meta">{t("ai.lede")}</p>
 
-      <div className="filters" style={{ marginBottom: 12 }}>
+      <div className="filters" role="group" aria-label={t("ai.presets")}>
         {PRESETS.map((preset) => (
-          <button
+          <Chip
             key={preset.label}
-            type="button"
-            className="chip"
-            onClick={() => {
+            pressed={provider === preset.provider && baseUrl === preset.baseUrl}
+            onPressedChange={() => {
               setProvider(preset.provider);
               setBaseUrl(preset.baseUrl);
               if (preset.provider !== provider) {
@@ -161,7 +137,7 @@ export function AiSettingsForm({
             }}
           >
             {t(preset.label)}
-          </button>
+          </Chip>
         ))}
       </div>
 
@@ -306,14 +282,13 @@ export function AiSettingsForm({
         {error ? <p className="error">{error}</p> : null}
         {statusMsg ? <p className="note">{statusMsg}</p> : null}
 
-        <div className="row-actions" style={{ marginTop: 14 }}>
-          <button className="primary" type="submit" disabled={busy}>
+        <div className="row-actions">
+          <Button type="submit" disabled={busy}>
             {busy ? t("common.saving") : t("ai.save")}
-          </button>
+          </Button>
           {provider !== "none" ? (
-            <button
-              className="quiet"
-              type="button"
+            <Button
+              variant="quiet"
               disabled={testing}
               onClick={() => {
                 setTesting(true);
@@ -334,34 +309,11 @@ export function AiSettingsForm({
               }}
             >
               {testing ? t("ai.testing") : t("ai.test")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </form>
 
-      <LanguageSetting />
-
-      <section className="block" style={{ marginTop: 22 }}>
-        <h3>{t("ai.mcpTitle")}</h3>
-        <p className="meta">{t("ai.mcpIntro")}</p>
-        <p className="note">
-          <strong>{t("ai.mcpStdio")}</strong> {t("ai.mcpStdioNote")}
-        </p>
-        <pre className="code-box">{`{
-  "mcpServers": {
-    "duomogrid": {
-      "command": "npm",
-      "args": ["run", "--silent", "mcp"]
-    }
-  }
-}`}</pre>
-        <p className="note">
-          <strong>{t("ai.mcpHttp")}</strong> {t("ai.mcpHttpNote")}
-        </p>
-        <pre className="code-box">{`POST /mcp
-Authorization: Bearer <INGEST_TOKEN>
-Content-Type: application/json`}</pre>
-      </section>
-    </div>
+    </>
   );
 }

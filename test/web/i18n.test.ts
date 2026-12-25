@@ -15,8 +15,8 @@ const SAME_IN_BOTH = [
   "land.zone",
   "band.source",
   "ai.presetAnthropic",
-  "ai.mcpTitle",
   "field.gas",
+  "summary.buyingIn",
 ];
 
 beforeEach(() => localStorage.clear());

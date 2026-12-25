@@ -248,7 +248,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "text=Value estimate"
+      "settle": "text=Changed less often"
     },
     {
       "name": "assistant",
@@ -311,7 +311,20 @@
           "click": "nav a[href=\"#/settings\"]"
         }
       ],
-      "settle": "form"
+      "settle": ".settings-card form"
+    },
+    {
+      "name": "settings-desk-card",
+      "path": "/#/settings/desk",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".settings-cards h2:text-is(\"This desk\")"
     },
     {
       "name": "listing-german",
@@ -342,7 +355,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "text=Wertschätzung"
+      "settle": "text=Seltener geändert"
     },
     {
       "name": "settings-german",
@@ -363,7 +376,7 @@
           "click": "nav a[href=\"#/settings\"]"
         }
       ],
-      "settle": "form"
+      "settle": ".settings-card form"
     },
     {
       "name": "toast-saved",

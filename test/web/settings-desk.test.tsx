@@ -152,6 +152,9 @@ const INITIAL: Assumptions = {
 
 /** Type a new figure and leave the field, which saves it. */
 async function typeAndLeave(input: HTMLInputElement | null | undefined, value: string) {
+  // A field of a closed section can only be typed into once the section is open.
+  const closed = input?.closest(".ui-disclosure-body[hidden]")?.closest(".ui-disclosure");
+  await act(async () => closed?.querySelector<HTMLButtonElement>(".ui-disclosure-head")?.click());
   await act(async () => {
     input?.focus();
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
@@ -206,7 +209,7 @@ describe("web settings screen", () => {
     expect(host.textContent).toContain("gas 11.6 ct/kWh");
     expect(host.textContent).toContain("Statistisches Bundesamt");
     // The origin of every value is shown.
-    expect(host.textContent).toContain("builtin");
+    expect(host.textContent).toContain("built in");
   });
 
   it("accepts a market figure and saves it as the market value", async () => {

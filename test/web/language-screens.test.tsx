@@ -232,6 +232,8 @@ describe("the assumptions in German", () => {
         <Toaster />
       </>,
     );
+    // Every section open, so each field can be typed into.
+    for (const head of host.querySelectorAll<HTMLButtonElement>('.ui-disclosure-head[aria-expanded="false"]')) await act(async () => head.click());
     const fields = () => host.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]');
     for (let index = 0; index < fields().length; index++) {
       await act(async () => fields()[index]!.focus());
