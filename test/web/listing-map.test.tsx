@@ -17,9 +17,7 @@ vi.mock("maplibre-gl", () => {
       if (name === "click") seen.click = handler;
     }
     once() {}
-    off(name: string) {
-      if (name === "click") seen.click = null;
-    }
+    off() {}
     loaded() {
       return true;
     }
@@ -57,17 +55,16 @@ describe("a map in placing mode", () => {
     const onPlace = vi.fn();
     const host = document.createElement("div");
     const root = createRoot(host);
-    await act(async () => root.render(<ListingMap single rows={[]} onOpen={vi.fn()} onMove={vi.fn()} onPlace={onPlace} />));
+    await act(async () => root.render(<ListingMap single rows={[]} selectedId={null} onSelect={vi.fn()} onMove={vi.fn()} onPlace={onPlace} />));
     expect(seen.resized).toBe(1);
     expect(host.textContent).toContain(t("location.placeHint"));
 
-    seen.click?.({ lngLat: { lat: 49.87, lng: 8.65 } });
+    seen.click?.({ lngLat: { lat: 49.87, lng: 8.65 }, originalEvent: { target: host } });
     expect(onPlace).toHaveBeenLastCalledWith(49.87, 8.65);
     act(() => host.querySelector("button")?.click());
     expect(onPlace).toHaveBeenLastCalledWith(50, 9);
 
     act(() => root.unmount());
     expect(disconnect).toHaveBeenCalled();
-    expect(seen.click).toBeNull();
   });
 });

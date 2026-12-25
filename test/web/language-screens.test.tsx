@@ -369,6 +369,7 @@ describe("the desk's messages in German", () => {
     localStorage.setItem("duomo.token", "test-token");
     let broken = false;
     serve("token", (_path, init) => (broken && init?.method === "PATCH" ? 502 : null), [row("a", { latitude: 49.8, longitude: 8.6 } as never), row("b")]);
+    window.history.replaceState(null, "", "#/listing/a");
     await render(<App />);
     await openTab("Objekt");
     await submit(host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null);

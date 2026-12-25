@@ -184,11 +184,11 @@ export function ListingMap({
     });
     mapRef.current = map;
     // MapLibre skips its observer's first report, so a box that gained its width after the map was made stays narrow.
-    const sized = new ResizeObserver(() => map.resize());
-    sized.observe(container);
+    const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => map.resize()) : null;
+    sized?.observe(container);
     return () => {
       gone = true;
-      sized.disconnect();
+      sized?.disconnect();
       markers.current.forEach((marker) => marker.remove());
       markers.current.clear();
       tooltips.current.forEach((tooltip) => tooltip.remove());

@@ -224,7 +224,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
       "settle": ".lp-count"
@@ -305,7 +308,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Costs\")"
@@ -326,7 +332,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Property\")"
@@ -347,7 +356,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Seller's text\")"
@@ -368,7 +380,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Questions\")"
@@ -389,7 +404,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Location\")"
@@ -410,7 +428,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "[role=tab]:text-is(\"Value\")"
@@ -431,7 +452,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Two-room flat near the river\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
         },
         {
           "click": "[role=tab]:text-is(\"History\")"
@@ -452,7 +476,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "button[aria-label=\"More actions\"]"
