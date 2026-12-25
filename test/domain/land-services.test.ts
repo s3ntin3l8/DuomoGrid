@@ -110,6 +110,15 @@ describe("state land value answers", () => {
     expect(() => parseBrandenburg(brandenburg({ value: "900,0" }))).toThrow(/lookup failed/);
     expect(() => parseLowerSaxony(lowerSaxony({ value: "480 EUR" }))).toThrow(/lookup failed/);
     expect(() => parseHesse(hesse({ brw: "8000 EUR/m2" }))).toThrow(/lookup failed/);
+    for (const brw of ["8000.5 EUR/m²", "8.000.50 EUR/m²"])
+      expect(() => parseHesse(hesse({ brw }))).toThrow(/lookup failed/);
+  });
+
+  it("ignores Hesse's trailing separator and keeps a zero or missing value as none", () => {
+    expect(parseHesse(hesse({ brw: "1500 EUR/m²;" }))).toMatchObject({ eurPerM2: 1500 });
+    expect(parseHesse(hesse({ brw: "0 EUR/m²" }))).toEqual(NONE);
+    expect(parseHesse(hesse({ brw: "0,00 EUR/m²" }))).toEqual(NONE);
+    expect(parseHesse(hesse({ brw: "-" }, { brw: "1500 EUR/m²" }))).toEqual(NONE);
   });
 
   it.each([

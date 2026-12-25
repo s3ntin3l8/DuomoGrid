@@ -19,6 +19,13 @@ function parsePointValue(raw: string | null): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+/** Hesse's number is German. A zero is no value; anything else the number cannot be read from is not an answer. */
+function parseHesseValue(raw: string): number | null {
+  const value = parseGermanLandValue(raw);
+  if (value == null && !/^0+(,0+)?$/.test(raw)) unrecognised();
+  return value;
+}
+
 /** Several different values at one point are not guessed between. */
 function single(zones: Zone[]): Bodenrichtwert {
   const values = new Set(zones.map((zone) => zone.eurPerM2));
@@ -76,13 +83,18 @@ export function parseHesse(body: string): Bodenrichtwert {
       .flatMap((fields) => {
         const name = [fields.get("GENA"), fields.get("WNUM")].filter(Boolean).join(" ");
         // One entry per use: `1500 EUR/m²`, or `Wohnbaufläche: 1.500 EUR/m²;…`.
-        return (fields.get("BRW") ?? "").split(";").map((entry) => {
-          const match = /^(?:(.*):\s*)?([\d.,]+) EUR\/m²$/.exec(entry.trim());
-          if (!match && entry.trim()) unrecognised();
+        // A trailing separator is not an entry. A zone with no value at all stays one, so no other is picked over it.
+        const entries = (fields.get("BRW") ?? "")
+          .split(";")
+          .map((entry) => entry.trim())
+          .filter(Boolean);
+        return (entries.length ? entries : [""]).map((entry) => {
+          const match = /^(?:(.*):\s*)?([\d.,]+) EUR\/m²$/.exec(entry);
+          if (!match && entry) unrecognised();
           return {
             name,
             use: match?.[1] ?? fields.get("NUTA_KLART") ?? null,
-            eurPerM2: match ? parseGermanLandValue(match[2] as string) : null,
+            eurPerM2: match ? parseHesseValue(match[2] as string) : null,
             stichtag: fields.get("STAG") ?? null,
           };
         });
