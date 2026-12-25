@@ -68,7 +68,7 @@ export async function seedDemo(app) {
       }
       for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
       await addChecklist(app, id, listing.checklist ?? []);
-      if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes });
+      if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes, ...listing.offer });
     }
   } finally {
     process.env.DEMO_NOW = DEMO_NOW;

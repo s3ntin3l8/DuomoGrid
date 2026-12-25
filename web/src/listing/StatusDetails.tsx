@@ -1,0 +1,334 @@
+import { useId, useRef, useState, type ReactNode } from "react";
+import type { Assumptions, DeskListing, ListingPatch } from "../api";
+import { eur, num } from "../format";
+import { t } from "../i18n";
+import { Chip } from "../ui/Chip";
+import { Field } from "../ui/Field";
+import { useSaveToast } from "../ui/Toast";
+import { useAutoSave } from "../ui/useAutoSave";
+import { monthlyAtPrice } from "../whatIf";
+
+type Patch = (body: ListingPatch) => Promise<unknown>;
+type Answer = NonNullable<NonNullable<DeskListing["offer"]>["answer"]>;
+
+const ANSWERS: Answer[] = ["waiting", "countered", "accepted", "declined"];
+const REASONS = ["price", "condition", "location", "gone", "other"] as const;
+
+/** Whole euros, with or without the separators of either language. "" clears; undefined is not an amount. */
+export function readAmount(text: string): number | null | undefined {
+  const bare = text.replace(/[\s€]/g, "");
+  if (!bare) return null;
+  if (!/^(\d+|\d{1,3}([.,]\d{3})+)$/.test(bare)) return undefined;
+  const value = Number(bare.replace(/[.,]/g, ""));
+  return Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+/**
+ * A field that saves on leaving it. What was typed stays until the server has it, so a failed save
+ * keeps the input. `stored` is the value the desk holds now.
+ */
+function useDraft<T>(stored: T, parse: (text: string) => T | undefined, save: (next: T) => Promise<unknown>) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<"failed" | "invalid" | null>(null);
+  const [saving, setSaving] = useState(false);
+  const sending = useRef<string | null>(null);
+  const toast = useSaveToast();
+
+  async function send(text: string, next: T, previous: T) {
+    sending.current = text;
+    setSaving(true);
+    try {
+      await save(next);
+      setDraft((current) => (current === text ? null : current));
+      setError(null);
+      toast.saved({ undo: () => void send("", previous, next) });
+    } catch {
+      setError("failed");
+      toast.failed({ retry: () => void send(text, next, previous) });
+    } finally {
+      if (sending.current === text) {
+        sending.current = null;
+        setSaving(false);
+      }
+    }
+  }
+
+  return {
+    draft,
+    error,
+    saving,
+    change(text: string) {
+      setDraft(text);
+      setError(null);
+    },
+    commit() {
+      if (draft == null || sending.current === draft) return;
+      const next = parse(draft);
+      if (next === undefined) return setError("invalid");
+      if (next === stored) {
+        setDraft(null);
+        return setError(null);
+      }
+      void send(draft, next, stored);
+    },
+    clear() {
+      setDraft(null);
+      setError(null);
+    },
+  };
+}
+
+function errorText(error: "failed" | "invalid" | null): string | null {
+  if (error === "failed") return t("toast.failed");
+  return error === "invalid" ? t("decide.amountInvalid") : null;
+}
+
+/** The choices of one value, as buttons that can be pressed again to take the choice back. */
+function Choices<T extends string>({
+  label,
+  options,
+  value,
+  text,
+  onChange,
+  className,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  text: (option: T) => ReactNode;
+  onChange: (next: T | null) => void;
+  className: string;
+}) {
+  const id = useId();
+  return (
+    <div className="lp-choice">
+      <span className="lp-choice-label" id={id}>
+        {label}
+      </span>
+      <div className={className} role="group" aria-labelledby={id}>
+        {options.map((option) => (
+          <Chip key={option} pressed={value === option} onPressedChange={(pressed) => onChange(pressed ? option : null)}>
+            {text(option)}
+          </Chip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** "€1,557 a month, €93 under your limit" for a price, or null when the loan cannot be worked out. */
+function monthly(row: DeskListing, priceEur: number, assumptions: Assumptions | null) {
+  const found = assumptions ? monthlyAtPrice(row, priceEur, assumptions) : null;
+  if (!found) return null;
+  const budget = assumptions!.monthlyBudgetEur;
+  let limit: string | null = null;
+  if (budget != null) {
+    const amount = { amount: eur(Math.abs(budget - found.eur)), limit: eur(budget) };
+    if (found.eur > budget) limit = t("decide.overLimit", amount);
+    // A part of the cost that is under the limit says nothing about the whole.
+    else if (found.complete) limit = t("decide.underLimit", amount);
+  }
+  return { amount: eur(found.eur), known: found.complete ? null : t("detail.knownSoFar"), limit };
+}
+
+function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: Assumptions | null; onPatch: Patch }) {
+  const offer = row.offer;
+  const asking = row.listing.priceEur;
+  const amount = useDraft(offer?.eur ?? null, readAmount, (offerEur) => onPatch({ offerEur }));
+  const madeOn = useDraft(offer?.madeOn ?? null, (text) => text || null, (offerMadeOn) => onPatch({ offerMadeOn }));
+  const counter = useDraft(offer?.counterEur ?? null, readAmount, (counterEur) =>
+    // The answer goes along while the server does not have it yet: it refuses a counter-offer without one.
+    onPatch(counterEur != null && offer?.answer !== "countered" ? { counterEur, offerAnswer: "countered" } : { counterEur }),
+  );
+  const answer = useAutoSave<{ answer: Answer | null; counterEur: number | null }>({
+    value: { answer: offer?.answer ?? null, counterEur: offer?.counterEur ?? null },
+    isEqual: (left, right) => left.answer === right.answer && left.counterEur === right.counterEur,
+    save: async (next) =>
+      void (await onPatch(
+        next.answer === "countered" && next.counterEur == null
+          ? { offerAnswer: next.answer }
+          : { offerAnswer: next.answer, counterEur: next.counterEur },
+      )),
+  });
+
+  const typed = amount.draft == null ? undefined : readAmount(amount.draft);
+  const offered = typed === undefined ? (offer?.eur ?? null) : typed;
+  const atOffer = offered == null ? null : monthly(row, offered, assumptions);
+  const against =
+    offered == null || asking == null || asking <= 0
+      ? null
+      : offered === asking
+        ? t("decide.atAsking")
+        : t(offered < asking ? "decide.underAsking" : "decide.overAsking", { percent: num((Math.abs(asking - offered) / asking) * 100, 1) });
+
+  const typedCounter = counter.draft == null ? undefined : readAmount(counter.draft);
+  const countered = typedCounter === undefined ? (offer?.counterEur ?? null) : typedCounter;
+  const atCounter = countered == null ? null : monthly(row, countered, assumptions);
+  const counterHint =
+    countered == null
+      ? null
+      : [
+          offered == null || countered === offered
+            ? null
+            : t(countered > offered ? "decide.aboveOffer" : "decide.belowOffer", { amount: eur(Math.abs(countered - offered)) }),
+          atCounter ? [t(atCounter.known ? "row.knownSoFar" : "row.month", { amount: atCounter.amount }), atCounter.limit].filter(Boolean).join(", ") : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+  return (
+    <>
+      <div className="lp-pair">
+        <Field
+          label={t("decide.yourOffer")}
+          inputMode="numeric"
+          value={amount.draft ?? (offer?.eur != null ? eur(offer.eur) : "")}
+          onChange={(event) => amount.change(event.target.value)}
+          onBlur={amount.commit}
+          onKeyDown={(event) => event.key === "Enter" && amount.commit()}
+          hint={against}
+          error={errorText(amount.error)}
+        />
+        <Field
+          label={t("decide.madeOn")}
+          type="date"
+          value={madeOn.draft ?? offer?.madeOn ?? ""}
+          onChange={(event) => madeOn.change(event.target.value)}
+          onBlur={madeOn.commit}
+          error={errorText(madeOn.error)}
+        />
+      </div>
+      {atOffer ? (
+        <p className="lp-at-offer">
+          <span>{t("decide.atOffer")}</span>
+          <strong>{atOffer.amount}</strong> <span>{[atOffer.known, atOffer.limit].filter(Boolean).join(" · ")}</span>
+        </p>
+      ) : null}
+      <Choices
+        label={t("decide.answer")}
+        className="lp-answers"
+        options={ANSWERS}
+        value={answer.value.answer}
+        text={(option) => t(`decide.answer.${option}`)}
+        onChange={(next) => {
+          if (next !== "countered") counter.clear();
+          answer.change({ answer: next, counterEur: next === "countered" ? answer.value.counterEur : null });
+        }}
+      />
+      {answer.value.answer === "countered" ? (
+        <Field
+          label={t("decide.counter")}
+          inputMode="numeric"
+          value={counter.draft ?? (offer?.counterEur != null ? eur(offer.counterEur) : "")}
+          onChange={(event) => counter.change(event.target.value)}
+          onBlur={counter.commit}
+          onKeyDown={(event) => event.key === "Enter" && counter.commit()}
+          hint={counterHint}
+          error={errorText(counter.error)}
+        />
+      ) : null}
+      {offer?.eur != null ? (
+        <p className="meta lp-shown">
+          {t("decide.shownAs", {
+            text: [t("row.offer", { amount: eur(offer.eur) }), offer.answer ? t(`row.answer.${offer.answer}`) : null]
+              .filter(Boolean)
+              .join(", "),
+          })}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+const NOTES_MAX = 4000;
+
+function Pass({ row, notes, onPatch }: { row: DeskListing; notes: string; onPatch: Patch }) {
+  const reason = useAutoSave({
+    value: row.passReason,
+    save: async (passReason) => void (await onPatch({ passReason })),
+  });
+  // The box only adds to the listing's notes, so it starts empty and empties once the line is there.
+  const note = useDraft(
+    notes,
+    (text) => {
+      if (!text.trim()) return notes;
+      const next = [notes.trimEnd(), text.trim()].filter(Boolean).join("\n");
+      return next.length > NOTES_MAX ? undefined : next;
+    },
+    (next) => onPatch({ notes: next }),
+  );
+  const id = useId();
+  return (
+    <>
+      <Choices
+        label={t("decide.why")}
+        className="lp-reasons"
+        options={REASONS}
+        value={reason.value}
+        text={(option) => t(`decide.reason.${option}`)}
+        onChange={reason.change}
+      />
+      <div className="ui-field">
+        <label className="ui-field-label" htmlFor={id}>
+          {t("decide.note")}
+        </label>
+        <textarea
+          id={id}
+          className="ui-field-input"
+          value={note.draft ?? ""}
+          readOnly={note.saving}
+          aria-invalid={note.error ? true : undefined}
+          aria-describedby={`${id}-hint`}
+          onChange={(event) => note.change(event.target.value)}
+          onBlur={note.commit}
+        />
+        <p className={note.error ? "ui-field-error" : "ui-field-hint"} id={`${id}-hint`}>
+          {note.error === "failed" ? t("toast.failed") : note.error === "invalid" ? t("decide.notesFull") : t("decide.noteHint")}
+        </p>
+      </div>
+    </>
+  );
+}
+
+/** What opens under the status buttons: the visit's pointer, the offer, or the reason for passing. */
+export function StatusDetails({
+  row,
+  notes,
+  assumptions,
+  onPatch,
+  onVisit,
+}: {
+  row: DeskListing;
+  /** The listing's notes as the page shows them, which a pass note is added to. */
+  notes: string;
+  assumptions: Assumptions | null;
+  onPatch: Patch;
+  /** Opens the viewings. Without it, there is no such section to point to. */
+  onVisit?: () => void;
+}) {
+  if (row.status === "visit" && onVisit) {
+    return (
+      <p className="meta lp-visit">
+        {t("decide.visitHint")}{" "}
+        <button type="button" className="quiet" onClick={onVisit}>
+          {t("decide.visitOpen")}
+        </button>
+      </p>
+    );
+  }
+  if (row.status === "offer" && row.listing.offer === "buy") {
+    return (
+      <div className="lp-details">
+        <Offer row={row} assumptions={assumptions} onPatch={onPatch} />
+      </div>
+    );
+  }
+  if (row.status === "pass") {
+    return (
+      <div className="lp-details">
+        <Pass row={row} notes={notes} onPatch={onPatch} />
+      </div>
+    );
+  }
+  return null;
+}

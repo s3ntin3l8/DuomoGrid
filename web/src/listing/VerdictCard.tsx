@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DeskListing, Flag } from "../api";
 import { area, eur, perM2Text, statusLabel, STATUSES, when, eventWhen } from "../format";
 import { t } from "../i18n";
@@ -42,12 +43,15 @@ export function VerdictCard({
   budgetEur,
   onStatus,
   onQuestions,
+  details,
 }: {
   row: DeskListing;
   /** The household's monthly limit, when one is set. */
   budgetEur: number | null;
   onStatus: (status: string) => void;
   onQuestions: () => void;
+  /** What the chosen status holds, under its buttons. */
+  details?: ReactNode;
 }) {
   const { listing, analysis, districtSaleBand: band } = row;
   const buy = listing.offer === "buy";
@@ -94,6 +98,7 @@ export function VerdictCard({
             </button>
           ))}
         </div>
+        {details}
         {next ? (
           <p className="meta lp-next">
             {next.title || t(`event.${next.kind}`)} · {eventWhen(next)}

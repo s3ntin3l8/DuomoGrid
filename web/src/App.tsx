@@ -438,6 +438,8 @@ export function App() {
               budgetEur={assumptions?.monthlyBudgetEur ?? null}
               onAsk={() => navigate({ screen: "ask" })}
               onBack={() => navigate({ screen: "shortlist" })}
+              assumptions={assumptions}
+              onDetails={(body) => mutate(active.id, body)}
               onStatus={(next) => mutate(active.id, { status: next })}
               onNotes={(notes) => mutate(active.id, { notes })}
               onCorrect={(correction) => mutate(active.id, correction)}

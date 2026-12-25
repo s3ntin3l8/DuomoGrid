@@ -1,4 +1,12 @@
-import type { EncryptionService } from "../services/encryption.js";
+/**
+ * What the key storage needs of `EncryptionService`. Named here so that the desk, which imports the analysis,
+ * does not type-check a module that needs Node.
+ */
+type EncryptionService = {
+  readonly isEnabled: boolean;
+  encryptString(plaintext: string): string;
+  decryptString(ciphertext: string): string;
+};
 
 export type AiProvider = "none" | "openai" | "anthropic";
 

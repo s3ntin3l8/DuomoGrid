@@ -622,6 +622,11 @@ export type ListingPatch = {
   yearBuilt?: number | null;
   energyClass?: string | null;
   priceEur?: number | null;
+  offerEur?: number | null;
+  offerMadeOn?: string | null;
+  offerAnswer?: NonNullable<DeskListing["offer"]>["answer"];
+  counterEur?: number | null;
+  passReason?: DeskListing["passReason"];
   valuation?: Partial<ValuationInputs> | null;
 };
 

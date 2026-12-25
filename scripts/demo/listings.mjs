@@ -63,7 +63,8 @@ export const DEMO_LISTINGS = [
       { at: "2026-09-14T08:00:00.000Z", priceEur: 298000 },
     ],
     status: "offer",
-    notes: "Offered 285,000. Waiting for an answer.",
+    notes: "Offered 285,000. They countered.",
+    offer: { offerEur: 285000, offerMadeOn: "2026-09-24", offerAnswer: "countered", counterEur: 292000 },
     events: [{ kind: "deadline", startsAt: "2026-10-04", allDay: true, note: "The offer holds until then." }],
     body: {
       ...scout(900000002),
@@ -96,6 +97,7 @@ export const DEMO_LISTINGS = [
     saves: [{ at: "2026-09-18T08:00:00.000Z" }],
     status: "pass",
     notes: "Too expensive for its condition.",
+    offer: { passReason: "condition" },
     body: {
       ...scout(900000003),
       title: "Top floor flat in need of work",
