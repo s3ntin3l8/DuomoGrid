@@ -194,7 +194,7 @@ export type ValuationInputs = {
 
 export type ResolvedInput<T> = {
   value: T | null;
-  origin: "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "assumptions" | "default" | null;
+  origin: "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "census2022" | "assumptions" | "default" | null;
   caveat?: string;
   count?: number;
 };

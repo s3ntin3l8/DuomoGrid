@@ -103,7 +103,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
   download headers), `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`,
-  `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`, the owner's figures in `inputs`, and `valuationOf` in `index`, which the detail response calls).
+  `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`, the owner's figures in `inputs`, the census rent lookup in `census-rent`, and `valuationOf` in `index`, which the detail response calls).
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
@@ -113,6 +113,9 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
   must never change once written). `src/backup.ts` is `npm run backup`. Only files a backup manifest names are ever
   deleted.
+- **Reference data** (`reference/`): published tables the server reads once, on first use, through a loader in `src/services/`
+  (`ak-oga` district sale bands; `zensus-2022` census rents, built by hand with `scripts/build-census-rents.mjs`). Each
+  directory has its own `COPY` in the `Dockerfile`.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.

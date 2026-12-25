@@ -1,0 +1,26 @@
+rents-1km.csv.gz
+
+Source: Statistisches Bundesamt, Zensus 2022, "Gitterdaten", reference date 15 May 2022.
+  https://www.destatis.de/static/DE/zensus/gitterdaten/Durchschnittliche_Nettokaltmiete_und_Anzahl_der_Wohnungen.zip
+    (file Zensus2022_Durchschn_Nettokaltmiete_Anzahl_der_Wohnungen_1km-Gitter.csv)
+  https://www.destatis.de/static/DE/zensus/gitterdaten/Durchschnittliche_Nettokaltmiete_nach_Gebaeudealter_und_Wohnungsgroe%C3%9Fe.zip
+    (file Zensus2022_Gebalter_Wohngr_Miete_100m-Gitterzellen.csv)
+Downloaded: 2026-12-25
+
+Attribution: (c) Statistische Ämter des Bundes und der Länder, 2025.
+Licence: Datenlizenz Deutschland - Namensnennung - Version 2.0 (http://www.govdata.de/dl-de/by-2-0).
+The data has been changed: it is filtered and aggregated as described below.
+
+The figures are the average net cold rent per m2 of existing contracts in residential buildings. They are
+not a Mietspiegel and not the current market rent.
+
+How it was built: unpack both ZIP files, then
+  node scripts/build-census-rents.mjs <1km CSV> <100m CSV>
+
+One row per 1 km cell of the EPSG:3035 grid, with the cell's centre (x_mp_1km, y_mp_1km):
+  rent, flats        the cell's average rent and number of rented flats
+  old_*, new_*       building from 1990 or earlier, or later
+  *_small, *_large   flat of up to 65 m2, or larger
+  each class         the median of the class's 100 m cells inside the 1 km cell, and how many there were
+Left out: rows marked KLAMMERN (limited reliability), 1 km cells with fewer than 10 flats, and class values
+from fewer than 5 cells of 100 m.

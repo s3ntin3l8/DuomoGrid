@@ -42,6 +42,8 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/drizzle ./drizzle
 # District sale bands. Not under /app/data: that path is the SQLite volume.
 COPY --from=build /app/reference/ak-oga ./reference/ak-oga
+# Census rents for the value estimate.
+COPY --from=build /app/reference/zensus-2022 ./reference/zensus-2022
 
 # Writable data dir for the default SQLite database, owned by the non-root user.
 RUN mkdir -p /app/data && chown -R node:node /app

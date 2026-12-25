@@ -5,6 +5,7 @@
 import { cohortSummary, type CohortRow } from "../compare.js";
 import type { DistrictSaleBand } from "../district-band.js";
 import type { Offer, PropertyType } from "../types.js";
+import type { CensusRent } from "./census-rent.js";
 import { comparisonValue, type ComparisonValue } from "./comparison.js";
 import { costValue, landValue, remainingLife, type CostInput, type CostResult } from "./cost.js";
 import { incomeValue, type IncomeMissing, type IncomeValue } from "./income.js";
@@ -13,7 +14,7 @@ import { VALUATION_KEYS, type ValuationInputs } from "./inputs.js";
 /** Fewer saved rentals than this give no median rent. */
 const MIN_RENTALS = 3;
 
-export type InputOrigin = "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "assumptions" | "default";
+export type InputOrigin = "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "census2022" | "assumptions" | "default";
 
 export type ResolvedInput<T> = {
   value: T | null;
@@ -62,13 +63,17 @@ export type ValuationSubject = {
   yearBuilt: number | null;
   condoFeeEur: number | null;
   leasehold: boolean;
+  /** The listing's point is approximate. */
+  approximate: boolean;
 };
 
 export type ValuationContext = {
   owner: ValuationInputs;
   /** The published Bodenrichtwert at the listing's point, when there is one. */
-  published: { eurPerM2: number; approximate: boolean } | null;
+  published: { eurPerM2: number } | null;
   constructionCostIndex: number | null;
+  /** The census rent of the listing's square kilometre. The last resort for the rent. */
+  censusRent: CensusRent | null;
   saleBand: DistrictSaleBand | null;
   /** All saved listings. */
   rows: (CohortRow & { id: string })[];
@@ -84,13 +89,22 @@ function known<T>(value: T | null, origin: InputOrigin): ResolvedInput<T> {
   return { value, origin: value == null ? null : origin };
 }
 
+function censusInput({ eurPerM2, basis }: CensusRent, approximate: boolean): ResolvedInput<number> {
+  const caveat = [
+    `Average net cold rent of existing contracts, census of 15 May 2022${basis === "class" ? ", homes of this age and size" : ""}.`,
+    "New contracts usually cost more, so the income value tends to come out low.",
+  ];
+  if (approximate) caveat.push("The listing's location is approximate, so this may be the figure of a neighbouring square kilometre.");
+  return { ...known(eurPerM2, "census2022"), caveat: caveat.join(" ") };
+}
+
 function resolveInputs(subject: ValuationSubject, context: ValuationContext): ResolvedInputs {
   const { owner, published } = context;
   const inputs = Object.fromEntries(VALUATION_KEYS.map((key) => [key, known<unknown>(owner[key], "owner")])) as unknown as ResolvedInputs;
 
   if (owner.landEurPerM2 == null && published) {
     inputs.landEurPerM2 = known(published.eurPerM2, "bodenrichtwert");
-    if (published.approximate) inputs.landEurPerM2.caveat = "The listing's location is approximate, so this may be the land value of a neighbouring zone.";
+    if (subject.approximate) inputs.landEurPerM2.caveat = "The listing's location is approximate, so this may be the land value of a neighbouring zone.";
   }
 
   if (owner.rentEurPerM2 == null) {
@@ -99,6 +113,7 @@ function resolveInputs(subject: ValuationSubject, context: ValuationContext): Re
       context.rows,
     );
     if (rentals.count >= MIN_RENTALS) inputs.rentEurPerM2 = { ...known(rentals.medianEurPerM2, "savedRentals"), count: rentals.count };
+    else if (context.censusRent) inputs.rentEurPerM2 = censusInput(context.censusRent, subject.approximate);
   }
 
   // An apartment's plot belongs to all owners, and so may a house's when it pays a Hausgeld.
