@@ -35,7 +35,9 @@ describe("/people", () => {
     for (const [method, url] of [["GET", "/people"], ["POST", "/people"], ["PATCH", `/people/${ada.id}`], ["DELETE", `/people/${ada.id}`]] as const) {
       const wrong = await app.inject({ method, url, headers: { authorization: "Bearer nope" } });
       const named = await app.inject({ method, url, headers: { "x-duomo-person": ada.id } });
-      expect([wrong.statusCode, named.statusCode]).toEqual([401, 401]);
+      // A trusted proxy peer that sends no identity header is the case where a device header could slip through.
+      const proxied = await app.inject({ method, url, headers: { "x-duomo-person": ada.id }, remoteAddress: PROXY });
+      expect([wrong.statusCode, named.statusCode, proxied.statusCode]).toEqual([401, 401, 401]);
     }
   });
 
