@@ -659,7 +659,7 @@
     },
     {
       "name": "toast-saved",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -669,15 +669,6 @@
         "light"
       ],
       "steps": [
-        {
-          "click": "[role=\"tab\"]:has-text(\"Everything\")"
-        },
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        },
         {
           "click": "button:text-is(\"Deutsch\")"
         }
