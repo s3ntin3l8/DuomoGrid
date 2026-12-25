@@ -36,6 +36,18 @@ describe("the popup's messages", () => {
     expect(JSON.parse(read("manifest.json")).default_locale).toBe("en");
   });
 
+  it("marks every text in the markup, except the product's name", () => {
+    const { window } = new JSDOM(read("popup.html"));
+    const walker = window.document.createTreeWalker(window.document.documentElement, window.NodeFilter.SHOW_TEXT);
+    const unmarked: string[] = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.textContent!.trim();
+      if (value && !node.parentElement!.closest("[data-i18n]")) unmarked.push(value);
+    }
+    expect(unmarked).toEqual(["DuomoGrid", "DuomoGrid"]);
+  });
+
   it("has every key that the popup's scripts ask for", () => {
     for (const file of ["popup.js", "pair.js", "states.js", "area.js", "server.js"]) {
       const source = read(file);
@@ -114,5 +126,37 @@ describe("the popup in German", () => {
     await vi.waitFor(() => expect(text("#status")).toBe("Der eigene Server ist nicht erreichbar. Es wurde nichts gespeichert."));
     expect(text("#send")).toBe("Erneut versuchen");
     expect(text("#check")).toBe("Adresse und Token prüfen");
+  });
+
+  it("saves the plots of a development area", async () => {
+    const area = {
+      ok: true,
+      title: "Am Musterhang",
+      skipped: 2,
+      listings: ["1", "2", "3", "4"].map((id) => ({ externalId: id, title: `Grundstück ${id} - Am Musterhang`, priceEur: 102315, plotAreaM2: 499.5 })),
+    };
+    const answers = [[201, true], [201, true], [200, false], [401, false], [201, true]] as const;
+    const progress: string[] = [];
+    let posts = 0;
+    const post = async () => {
+      progress.push(text("#status"));
+      const [status, created] = answers[posts++]!;
+      return new Response(JSON.stringify({ created }), { status });
+    };
+    await open(area, [], post, "https://www.baupilot.com/beispieldorf/am-musterhang");
+    expect(text("#send")).toBe("4 Grundstücke speichern");
+    expect(text("#plots-skipped")).toBe("2 reserviert, verkauft oder anderweitig nicht verfügbar.");
+    expect(text("#plots-list small")).toBe("1 · 499,5 m² · 102.315 €");
+
+    press();
+    await vi.waitFor(() => expect(text("#status")).toContain("Abgebrochen"));
+    expect(text("#status")).toMatch(/^.+\. Abgebrochen: 2 gespeichert, 1 aktualisiert, 1 fehlgeschlagen\.$/);
+    expect(progress).toEqual([1, 2, 3, 4].map((index) => `${index} von 4 wird gespeichert…`));
+    const notes = [...doc.querySelectorAll("#plots-list small:last-child")].map((note) => note.textContent);
+    expect([notes[0], notes[2]]).toEqual(["Gespeichert.", "Aktualisiert."]);
+    expect(text("#send")).toBe("1 Grundstück speichern");
+
+    press();
+    await vi.waitFor(() => expect(text("#status")).toBe("1 gespeichert, 0 aktualisiert."));
   });
 });
