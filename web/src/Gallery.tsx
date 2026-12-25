@@ -4,17 +4,19 @@ import { plural, t } from "./i18n";
 import { StoredImage } from "./StoredImage";
 
 type Image = DeskListing["listing"]["images"][number];
-type Open = { list: Image[]; index: number } | null;
+/** What the viewer needs of a picture. One of the household's own has no portal address. */
+export type Viewed = Pick<Image, "url" | "copyPath" | "caption">;
+type Open = { list: Viewed[]; index: number } | null;
 
-function Picture({ image }: { image: Image }) {
+function Picture({ image }: { image: Viewed }) {
   return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={t("gallery.gone")} />;
 }
 
-function fromPortal(images: Image[]): boolean {
+function fromPortal(images: Viewed[]): boolean {
   return images.some((image) => !image.copyPath);
 }
 
-function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose: () => void; onStep: (by: number) => void }) {
+export function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose: () => void; onStep: (by: number) => void }) {
   const image = open.list[open.index];
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -41,9 +43,11 @@ function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose:
           <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
             {t("gallery.next")}
           </button>
-          <a href={image.url} target="_blank" rel="noreferrer noopener">
-            {t("gallery.original")}
-          </a>
+          {image.url ? (
+            <a href={image.url} target="_blank" rel="noreferrer noopener">
+              {t("gallery.original")}
+            </a>
+          ) : null}
           <button className="primary" type="button" onClick={onClose}>
             {t("gallery.close")}
           </button>

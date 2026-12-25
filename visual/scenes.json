@@ -392,6 +392,30 @@
       "settle": "text=Draft questions >> nth=1"
     },
     {
+      "name": "listing-tab-visit",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Visit\")"
+        }
+      ],
+      "settle": "text=declaration-of-division.pdf"
+    },
+    {
       "name": "listing-tab-location",
       "path": "/",
       "viewports": [

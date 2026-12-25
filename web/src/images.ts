@@ -14,7 +14,7 @@ type Copy = { users: number; objectUrl: string | null; controller: AbortControll
 /** One request and one object URL per path, for as long as anything shows it. */
 const copies = new Map<string, Copy>();
 
-async function fetchCopy(path: string, token: string, signal: AbortSignal): Promise<Blob | null> {
+export async function fetchCopy(path: string, token: string, signal: AbortSignal): Promise<Blob | null> {
   try {
     // The token goes to the desk's own origin and nowhere else. Inside the try: a bad path throws.
     if (new URL(path, window.location.origin).origin !== window.location.origin) return null;
@@ -71,7 +71,8 @@ export function followImage(source: ImageSource, token: string, show: (shown: Sh
   const portal = () => {
     onPortal = true;
     dropCopy();
-    show({ src: source.url, portal: true });
+    // A file of the household's own has no portal address to fall back to.
+    show(source.url ? { src: source.url, portal: true } : "gone");
   };
   if (source.copyPath) {
     copy = acquireCopy(source.copyPath, token);

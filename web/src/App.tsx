@@ -20,6 +20,7 @@ import {
   type AiSettingsPublic,
   type AiSettingsUpdate,
   type Assumptions,
+  type Attachment,
   type DeskListing,
   type ListingPatch,
   type MarketSnapshot,
@@ -243,6 +244,17 @@ export function App() {
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
+  /** A row without its detail has no file list yet; the detail request brings it. */
+  function changeFiles(id: string, change: (files: Attachment[]) => Attachment[]) {
+    setRows((current) =>
+      current.map((row) => {
+        if (row.id !== id || !row.attachments) return row;
+        const attachments = change(row.attachments);
+        return { ...row, attachments, attachmentCount: attachments.length };
+      }),
+    );
+  }
+
   function movePin(id: string, latitude: number, longitude: number) {
     const listing = rows.find((row) => row.id === id)?.listing;
     if (!listing || listing.latitude == null || listing.longitude == null) return;
@@ -434,6 +446,7 @@ export function App() {
                 setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
               }}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
+              onFiles={(change) => changeFiles(active.id, change)}
             />
           ) : null}
           {showsDetail && !active && loaded ? (

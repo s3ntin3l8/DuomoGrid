@@ -17,6 +17,7 @@ import {
   matchesType,
   SIGNATURE_BYTES,
 } from "../domain/attachments.js";
+import { now } from "./clock.js";
 
 export type Attachment = typeof attachments.$inferSelect;
 export type Upload =
@@ -110,7 +111,7 @@ export function createAttachmentStore({ db, dir, log }: { db: ReturnType<typeof 
         // No `await` from here to the insert: two uploads cannot both fit into the same room.
         if (!listingExists(listingId)) return { kind: "no-listing" };
         if (usedBy(listingId) + size > LISTING_ATTACHMENTS_MAX_BYTES) return { kind: "listing-limit" };
-        const attachment: Attachment = { id, listingId, name, mime, bytes: size, createdAt: new Date().toISOString() };
+        const attachment: Attachment = { id, listingId, name, mime, bytes: size, createdAt: now().toISOString() };
         fs.renameSync(temporary, file);
         db.insert(attachments).values(attachment).run();
         stored = true;

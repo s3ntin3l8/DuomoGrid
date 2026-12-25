@@ -616,6 +616,48 @@ export function removeEvent(token: string, listingId: string, eventId: string) {
   return request<{ deleted: boolean }>(token, `/listings/${listingId}/events/${eventId}`, { method: "DELETE" });
 }
 
+export function attachmentPath(listingId: string, attachmentId: string): string {
+  return `/listings/${listingId}/attachments/${attachmentId}`;
+}
+
+export function renameAttachment(token: string, listingId: string, attachmentId: string, name: string) {
+  return request<Attachment>(token, attachmentPath(listingId, attachmentId), { method: "PATCH", body: JSON.stringify({ name }) });
+}
+
+export function removeAttachment(token: string, listingId: string, attachmentId: string) {
+  return request<{ deleted: boolean }>(token, attachmentPath(listingId, attachmentId), { method: "DELETE" });
+}
+
+/** The raw file as the body. `XMLHttpRequest`, because `fetch` reports no upload progress. The path is the desk's own. */
+export function uploadAttachment(
+  token: string,
+  listingId: string,
+  file: { body: Blob; name: string; type: string },
+  onProgress: (fraction: number) => void,
+): Promise<Attachment> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/listings/${listingId}/attachments?name=${encodeURIComponent(file.name)}`);
+    for (const [header, value] of Object.entries(authHeaders(token))) xhr.setRequestHeader(header, value);
+    xhr.setRequestHeader("content-type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+    };
+    xhr.onerror = () => reject(new CatalogError({ key: "files.uploadFailed" }));
+    xhr.onload = () => {
+      let body: (Partial<Attachment> & { error?: string }) | null = null;
+      try {
+        body = JSON.parse(xhr.responseText) as Partial<Attachment> & { error?: string };
+      } catch {
+        /* a proxy may answer with a page */
+      }
+      if (xhr.status === 201 && body?.id) resolve(body as Attachment);
+      else reject(new ApiError(xhr.status, body?.error));
+    };
+    xhr.send(file.body);
+  });
+}
+
 export function loadAssumptions(token: string) {
   return request<AssumptionsResponse>(token, "/assumptions");
 }
