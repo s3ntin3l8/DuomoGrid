@@ -1,4 +1,4 @@
-import { CatalogError } from "./i18n";
+import { CatalogError, type Language } from "./i18n";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
 export type Provenance = {
   source: "user" | "market" | "builtin";
@@ -741,7 +741,7 @@ export function loadListingInquiry(token: string, id: string, useLlm = false) {
 
 export function sendChatMessage(
   token: string,
-  body: { messages: ChatMessage[]; listingId?: string | null },
+  body: { messages: ChatMessage[]; listingId?: string | null; language: Language },
 ) {
   return request<ChatResponse>(token, "/ai/chat", {
     method: "POST",

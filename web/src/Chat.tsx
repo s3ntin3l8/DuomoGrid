@@ -4,7 +4,7 @@ import {
   type ChatMessage,
   type DeskListing,
 } from "./api";
-import { t } from "./i18n";
+import { loadLanguage, t } from "./i18n";
 
 const LISTING_PROMPTS = ["chat.prompt.negotiate", "chat.prompt.risks", "chat.prompt.rates", "chat.prompt.questions"] as const;
 
@@ -43,6 +43,7 @@ export function ChatPanel({
       const res = await sendChatMessage(token, {
         messages: nextMessages,
         listingId: targetListingId,
+        language: loadLanguage(),
       });
       const assistantIndex = nextMessages.length;
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
