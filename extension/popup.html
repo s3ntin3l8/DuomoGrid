@@ -8,16 +8,31 @@
   </head>
   <body>
     <header>
-      <span class="mark">m2</span>
-      <div>
-        <strong>DuomoGrid</strong>
-        <p>Only the page you have open is read.</p>
-      </div>
+      <strong>DuomoGrid</strong>
+      <span id="host" class="sub"></span>
     </header>
-    <p id="paired" class="hint" hidden></p>
-    <button id="pair" type="button">Pair with this tab</button>
+    <section id="card" class="card" hidden>
+      <img id="thumb" alt="" referrerpolicy="no-referrer" hidden />
+      <div>
+        <h1 id="title"></h1>
+        <p id="meta" class="sub"></p>
+      </div>
+    </section>
+    <p id="found" class="sub" hidden></p>
+    <section id="plots" hidden>
+      <h1 id="plots-title"></h1>
+      <p id="plots-skipped" class="sub"></p>
+      <ul id="plots-list"></ul>
+    </section>
+    <div id="status" role="status">Reading this page…</div>
+    <div class="actions">
+      <button id="send" type="button" disabled hidden>Save to your shortlist</button>
+      <button id="open" type="button" hidden>Open in the desk</button>
+      <button id="check" type="button" class="quiet" hidden>Check address and token</button>
+    </div>
     <details id="manual">
-      <summary>Enter the server by hand</summary>
+      <summary>Address, token and options</summary>
+      <button id="pair" type="button" class="quiet">Pair with this tab</button>
       <label>
         Server URL
         <input id="url" type="url" placeholder="http://127.0.0.1:3000" autocomplete="off" />
@@ -26,32 +41,15 @@
         Ingest token
         <input id="token" type="password" autocomplete="off" />
       </label>
-    </details>
-    <label class="check">
-      <input id="auto" type="checkbox" />
-      Update saved listings when I open them
-    </label>
-    <p class="hint">A price check only: for a listing you already saved, the price is recorded. Nothing else changes, so your corrections stay, and a new listing is never saved this way.</p>
-    <section id="card" hidden>
-      <h1 id="title"></h1>
-      <p id="meta"></p>
-      <dl>
-        <div><dt>Price</dt><dd id="price"></dd></div>
-        <div><dt>Area</dt><dd id="area"></dd></div>
-        <div><dt>Energy</dt><dd id="energy"></dd></div>
-      </dl>
-    </section>
-    <section id="plots" hidden>
-      <h1 id="plots-title"></h1>
-      <p id="plots-skipped" class="hint"></p>
-      <ul id="plots-list"></ul>
-    </section>
-    <p id="status" class="status">Reading this page…</p>
-    <a id="update" class="hint" hidden target="_blank" rel="noreferrer"></a>
-    <div class="actions">
-      <button id="send" type="button" disabled>Save to DuomoGrid</button>
+      <label class="check">
+        <input id="auto" type="checkbox" />
+        Update saved listings when I open them
+      </label>
+      <p class="sub">A price check only: for a listing you already saved, the price is recorded. Nothing else changes, so your corrections stay, and a new listing is never saved this way.</p>
+      <p class="sub">Only the page you have open is read.</p>
       <button id="copy" type="button" class="quiet" disabled>Copy JSON</button>
-    </div>
+    </details>
+    <a id="update" class="sub" hidden target="_blank" rel="noreferrer"></a>
     <script type="module" src="popup.js"></script>
   </body>
 </html>
