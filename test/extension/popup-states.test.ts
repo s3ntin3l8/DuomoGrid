@@ -37,13 +37,19 @@ const SAVED = { created: true, id: "abc-1", analysis: { score: 72, monthlyTotal:
 const reply = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status });
 
 type Server = { list?: unknown; budget?: number | null; post?: () => Promise<Response> };
+type Browser = {
+  sync?: Record<string, string>;
+  tabs?: { id?: number; url: string }[];
+  read?: () => Promise<unknown>;
+  script?: (injection: { func?: unknown; world?: string }) => Promise<{ result?: unknown }[]>;
+};
 
 describe("the popup's states", () => {
   let doc: Document;
   let fetched: ReturnType<typeof vi.fn>;
   let created: ReturnType<typeof vi.fn>;
 
-  async function open(extracted: unknown, server: Server = {}, url = PAGE) {
+  async function open(extracted: unknown, server: Server = {}, url = PAGE, browser: Browser = {}) {
     vi.resetModules();
     doc = new JSDOM(read("../../extension/popup.html")).window.document;
     created = vi.fn(async () => ({}));
@@ -56,12 +62,21 @@ describe("the popup's states", () => {
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("chrome", {
       storage: {
-        sync: { get: async () => ({ apiUrl: "https://desk.example.home", ingestToken: "secret" }), set: async () => {} },
+        sync: {
+          get: async () => browser.sync ?? { apiUrl: "https://desk.example.home", ingestToken: "secret" },
+          set: async () => {},
+        },
         local: { get: async () => ({ updateCheck: { checkedAt: Date.now(), tag: "v0.0.1" } }) },
       },
       runtime: { getManifest: () => ({ version: "0.0.1" }) },
-      tabs: { query: async () => [{ id: 1, url }], sendMessage: async () => extracted, create: created },
-      scripting: { executeScript: async ({ func }: { func?: unknown }) => [{ result: func ? extracted : undefined }] },
+      tabs: {
+        query: async () => browser.tabs ?? [{ id: 1, url }],
+        sendMessage: browser.read ?? (async () => extracted),
+        create: created,
+      },
+      scripting: {
+        executeScript: browser.script ?? (async ({ func }: { func?: unknown }) => [{ result: func ? extracted : undefined }]),
+      },
     });
     await import("../../extension/popup.js");
     await vi.waitFor(() => expect(text("#status")).not.toBe("Reading this page…"));
@@ -143,6 +158,85 @@ describe("the popup's states", () => {
     element("#send").click();
     await vi.waitFor(() => expect(text("#status")).toContain("✓ Saved."));
     expect(posted()).toHaveLength(2);
+  });
+
+  const change = (selector: string, value: string) => {
+    element<HTMLInputElement>(selector).value = value;
+    element(selector).dispatchEvent(new doc.defaultView!.Event("change"));
+  };
+
+  it("has nothing to save without a tab", async () => {
+    await open(null, {}, PAGE, { tabs: [] });
+    expect(text("#status")).toContain("Nothing to save on this page.");
+    expect(shown()).toEqual([]);
+  });
+
+  it.each([
+    ["refuses", async () => [{ result: { ok: false, reason: "No plots are available." } }], "No plots are available."],
+    ["cannot be injected into", () => Promise.reject(new Error("no access")), "Reload it, then open the popup again."],
+  ])("says so when a development area page %s", async (_name, script, message) => {
+    await open(null, {}, AREA, { script });
+    expect(text("#status")).toContain(message);
+    expect(shown()).toEqual([]);
+  });
+
+  it("says so when an exposé cannot be read", async () => {
+    const fail = () => Promise.reject(new Error("no access"));
+    await open(null, {}, PAGE, { read: fail, script: fail });
+    expect(text("#status")).toContain("This page cannot be read. Open one listing on");
+    expect(shown()).toEqual([]);
+  });
+
+  it("asks for the address and the token before it sends anything", async () => {
+    await open({ ok: true, listing: LISTING }, {}, PAGE, { sync: {} });
+    element<HTMLInputElement>("#url").value = "desk.example.home";
+    element("#send").click();
+    await vi.waitFor(() => expect(text("#status")).toBe("Enter the server URL, including http:// or https://."));
+    element<HTMLInputElement>("#url").value = "https://desk.example.home";
+    element("#send").click();
+    await vi.waitFor(() => expect(text("#status")).toBe("Enter the ingest token from the server."));
+    expect(element<HTMLDetailsElement>("#manual").open).toBe(true);
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it("looks the listing up again when the address or the token changes", async () => {
+    // Matched by its address alone: the stored listing carries no external id.
+    const stored = { ...STORED, listing: { sourceUrl: PAGE, priceEur: 299000 } };
+    await open({ ok: true, listing: LISTING }, { list: [stored] });
+    await vi.waitFor(() => expect(text("#send")).toBe("Update it"));
+    change("#url", "https://other.example.home/");
+    await vi.waitFor(() => expect(text("#host")).toBe("other.example.home"));
+    await vi.waitFor(() => expect(fetched).toHaveBeenLastCalledWith("https://other.example.home/listings", expect.anything()));
+    await vi.waitFor(() => expect(text("#send")).toBe("Update it"));
+    change("#token", "");
+    await vi.waitFor(() => expect(text("#send")).toBe("Save to your shortlist"));
+    expect(text("#host")).toBe("");
+  });
+
+  it("stays ready when the lookup cannot reach the server", async () => {
+    await open({ ok: true, listing: LISTING });
+    await vi.waitFor(() => expect(fetched).toHaveBeenCalledTimes(1));
+    fetched.mockRejectedValue(new TypeError("offline"));
+    change("#token", "other");
+    await vi.waitFor(() => expect(fetched).toHaveBeenCalledTimes(2));
+    expect(shown()).toEqual(["Save to your shortlist"]);
+    expect(text("#status")).toBe("");
+  });
+
+  it("pairs with the open desk and shows its host", async () => {
+    const script = async () => [{ result: { ok: true, ingestToken: "paired-token" } }];
+    await open({ ok: true, listing: LISTING }, {}, "https://paired.example.home/", { sync: {}, script });
+    element("#pair").click();
+    await vi.waitFor(() => expect(text("#status")).toBe("Paired."));
+    expect(text("#host")).toBe("paired.example.home");
+    expect(element<HTMLInputElement>("#token").value).toBe("paired-token");
+    expect(element<HTMLDetailsElement>("#manual").open).toBe(false);
+  });
+
+  it("hides a thumbnail that does not load", async () => {
+    await open({ ok: true, listing: LISTING });
+    element("#thumb").dispatchEvent(new doc.defaultView!.Event("error"));
+    expect(element("#thumb").hidden).toBe(true);
   });
 
   it("keeps every button reachable with Tab, with a visible focus ring", async () => {
