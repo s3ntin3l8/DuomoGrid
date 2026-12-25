@@ -7,8 +7,9 @@ public protocol ListingSink: Sendable {
 }
 
 public enum SaveResult: Equatable, Sendable {
-    /// 2xx. `created` is the server's flag: true for a new row, false for an update.
-    case saved(created: Bool)
+    /// 2xx. `created` is the server's flag: true for a new row, false for an update. `figures` is nil when the answer
+    /// carried no listing.
+    case saved(created: Bool, figures: ServerFigures? = nil)
     /// The server answered and will answer the same again (4xx). Shown to the user, never retried.
     case rejected(status: Int, message: String)
     /// Offline, a timeout, a 5xx or a redirect. The listing waits in the outbox.

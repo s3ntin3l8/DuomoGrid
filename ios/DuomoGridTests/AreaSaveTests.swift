@@ -117,14 +117,16 @@ final class AreaSaveTests: XCTestCase {
         model.start([provider])
         for _ in 0..<100 where model.areaOffer == nil { try await Task.sleep(for: .milliseconds(20)) }
 
-        XCTAssertEqual(model.status, "Am Hang\n2 plots are available.\n1 reserved, sold or otherwise unavailable.")
+        XCTAssertEqual(model.state.heading, "Am Hang")
+        XCTAssertEqual(model.state.message, "2 plots are available.\n1 reserved, sold or otherwise unavailable.")
         XCTAssertTrue(StubServer.requests.isEmpty)
         let pending = await outbox.pending()
         XCTAssertTrue(pending.isEmpty)
 
         await model.savePlots()
         XCTAssertNil(model.areaOffer)
-        XCTAssertEqual(model.status, "Am Hang\n2 saved, 0 updated, 0 waiting, 0 refused.")
+        XCTAssertEqual(model.state.heading, "Am Hang")
+        XCTAssertEqual(model.state.message, "2 saved, 0 updated, 0 waiting, 0 refused.")
         XCTAssertEqual(StubServer.requests.count, 2)
     }
 }

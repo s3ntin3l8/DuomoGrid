@@ -12,7 +12,12 @@ App Store build.
 - **Share extension:** in Safari (also on a baupilot.com plot page), the ImmoScout24 app or the Immowelt app, tap **Share → DuomoGrid**. In Safari the
   repo's unchanged `extension/extract.js` runs on the page that is already open. A link shared by a portal app is
   loaded in a visible web view first (decline cookies or solve a check there if the portal asks); the script runs once
-  a second for up to 20 s, and **Capture** runs it again.
+  a second for up to 20 s. **Read now**, and afterwards **Read again**, runs it by hand.
+- **The share sheet:** follows `docs/design/mockups/PhoneShare.html` and `PhoneShareQueued.html`, in the phone's light
+  or dark setting. A saved listing shows its photo, facts, score, monthly cost and distance to your limit, as far as
+  the server's answer and `GET /assumptions` give them, and **Open the listing** opens the app on it
+  (`duomogrid://listing/<id>`, desk address `#/listing/<id>`). A queued one shows how many are waiting and
+  **Try now**. The colours are in `Shared/Sources/DuomoShared/Colors.xcassets`.
 - **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the extension runs
   `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**
   and **Cancel**; nothing is saved before the press. All plots are put in the outbox first and then sent one after
@@ -59,8 +64,8 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
    in the outbox. The desk opens. While the token has not been fetched yet, sharing shows that DuomoGrid is not signed
    in yet and does not queue listings.
 5. Open an exposé in Safari or a portal app, tap **Share** and pick **DuomoGrid** (the first time it may be under
-   **More**). The sheet shows **Saved** or **Updated** with the title and price, why the page could not be read, or
-   that the listing was queued.
+   **More**). The sheet shows **Saved to your shortlist** or **Updated on your shortlist**, why the page could not be
+   read, or that the listing is **Kept on this phone**.
 
 To pair again (a new token or server), tap **Pairing** above the desk.
 

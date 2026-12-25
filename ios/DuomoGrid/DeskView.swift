@@ -5,6 +5,7 @@ import WebKit
 
 struct DeskScreen: View {
     let pairing: Pairing
+    @Binding var listingId: String?
     let onPaired: (Pairing) -> Void
     let editPairing: () -> Void
 
@@ -35,6 +36,7 @@ struct DeskScreen: View {
             ZStack {
                 DeskView(
                     pairing: pairing,
+                    listingId: $listingId,
                     failure: $failure,
                     pairNotice: $pairNotice,
                     onPaired: onPaired
@@ -62,6 +64,7 @@ struct DeskScreen: View {
 /// The desk from the paired server. It gets the token as `localStorage["duomo.token"]` on that origin only.
 private struct DeskView: UIViewRepresentable {
     let pairing: Pairing
+    @Binding var listingId: String?
     @Binding var failure: String?
     @Binding var pairNotice: String?
     let onPaired: (Pairing) -> Void
@@ -91,7 +94,14 @@ private struct DeskView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        guard let listingId else { return }
+        // The desk at the address of that listing.
+        if let url = DeskLink.deskURL(server: pairing.server, listingId: listingId) {
+            uiView.load(URLRequest(url: url))
+        }
+        DispatchQueue.main.async { self.listingId = nil }
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private let server: String
