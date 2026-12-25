@@ -34,7 +34,9 @@ export function GateChecking() {
   );
 }
 
-export function GateToken({ error, busy, onOpen }: { error: Message | null; busy: boolean; onOpen: (token: string) => void }) {
+type TokenProps = { error: Message | null; typed: string; busy: boolean; onOpen: (token: string) => void };
+
+export function GateToken({ error, typed, busy, onOpen }: TokenProps) {
   const [shown, setShown] = useState(false);
   const id = useId();
   return (
@@ -58,6 +60,7 @@ export function GateToken({ error, busy, onOpen }: { error: Message | null; busy
                 id={id}
                 className="ui-field-input"
                 name="token"
+                defaultValue={typed}
                 type={shown ? "text" : "password"}
                 autoComplete="current-password"
                 autoCapitalize="off"

@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
 import { track, isUnreachable, resetReachability } from "../../web/src/reachability";
+import { fetchCopy } from "../../web/src/images";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
@@ -82,6 +83,35 @@ afterEach(() => {
 });
 
 describe("the unreachable banner", () => {
+  it("keeps a token typed offline for the gate when Try again is refused", async () => {
+    localStorage.clear();
+    listAnswer = "offline";
+    await mount("#/");
+    const input = host.querySelector<HTMLInputElement>('input[name="token"]')!;
+    input.value = "wrong-token";
+    await run(() => input.form!.requestSubmit());
+    expect(host.querySelector('input[name="token"]')).toBeNull();
+    listAnswer = 401;
+    await run(() => button("Try again").click());
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("did not accept this token");
+    expect(host.querySelector<HTMLInputElement>('input[name="token"]')!.value).toBe("wrong-token");
+  });
+
+  it.each([["offline" as const], [500]])("is raised by a failed image copy (%s), not by an aborted one", async (answer) => {
+    vi.stubGlobal("fetch", async () => {
+      if (answer === "offline") throw new TypeError("Failed to fetch");
+      return new Response("", { status: answer });
+    });
+    const left = new AbortController();
+    left.abort();
+    if (answer === "offline") {
+      await fetchCopy("/listings/a/images/1", "t", left.signal);
+      expect(isUnreachable()).toBe(false);
+    }
+    await fetchCopy("/listings/a/images/1", "t", new AbortController().signal);
+    expect(isUnreachable()).toBe(true);
+  });
+
   it.each([["offline" as const], [500]])("shows when the list fails (%s), and Try again repeats the request", async (answer) => {
     listAnswer = answer;
     await mount("#/");

@@ -9,7 +9,7 @@ import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
-import { ShortlistSkeleton } from "./Skeleton";
+import { MapSkeleton, ShortlistSkeleton } from "./Skeleton";
 import { Chip } from "./ui/Chip";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
@@ -154,7 +154,7 @@ export function Shortlist({
             <p className="ui-card sl-map-empty">{t("empty.map")}</p>
           ) : (
             <>
-              <Suspense fallback={<span className="skeleton sk-map" aria-hidden="true" />}>
+              <Suspense fallback={<MapSkeleton />}>
                 <ListingMap rows={visible} selectedId={selectedId} onSelect={choosePin} onMove={onMove}>
                   {selected ? (
                     <PinCard

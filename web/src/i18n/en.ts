@@ -27,6 +27,7 @@ export const en = {
   "unreachable.retry": "Try again",
   "skeleton.shortlist": "The shortlist is on its way.",
   "skeleton.listing": "The listing is on its way.",
+  "skeleton.map": "The map is on its way.",
 
   "nav.main": "Main",
   "nav.shortlist": "Shortlist",

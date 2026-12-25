@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import type { DeskListing } from "../api";
 import { t } from "../i18n";
+import { MapSkeleton } from "../Skeleton";
 import { Nearby } from "./Nearby";
 import type { Point } from "../points";
 
@@ -63,7 +64,7 @@ export function Location({
           </>
         ) : null}
         {placed || placing ? (
-          <Suspense fallback={<span className="skeleton sk-map" aria-hidden="true" />}>
+          <Suspense fallback={<MapSkeleton />}>
             <ListingMap
               single
               rows={[shown]}

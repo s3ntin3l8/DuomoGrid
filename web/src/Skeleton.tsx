@@ -28,6 +28,15 @@ export function ShortlistSkeleton() {
   );
 }
 
+/** Stands in while the map's code loads. No delay: it holds the map's room. */
+export function MapSkeleton() {
+  return (
+    <div className="skeleton sk-map" role="status">
+      <span className="sr-only">{t("skeleton.map")}</span>
+    </div>
+  );
+}
+
 export function ListingSkeleton() {
   if (!useDelayed(150)) return null;
   return (

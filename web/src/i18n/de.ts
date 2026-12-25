@@ -29,6 +29,7 @@ export const de: Record<keyof typeof en, string> = {
   "unreachable.retry": "Erneut versuchen",
   "skeleton.shortlist": "Die Merkliste wird geladen.",
   "skeleton.listing": "Das Angebot wird geladen.",
+  "skeleton.map": "Die Karte wird geladen.",
 
   "nav.main": "Hauptnavigation",
   "nav.shortlist": "Merkliste",

@@ -142,6 +142,23 @@ describe("desk auth gate", () => {
     expect(input.type).toBe("text");
   });
 
+  it("keeps the typed token when the unset card's next check refuses it", async () => {
+    api.loadSession.mockResolvedValue({ mode: "token" });
+    api.loadListings
+      .mockRejectedValueOnce(new ApiError(503, "Ingest token is not configured."))
+      .mockRejectedValue(new ApiError(401, "Invalid ingest token."));
+    await render();
+    await submit("wrong-token");
+    expect(document.querySelector('input[name="token"]')).toBeNull();
+    await act(async () => {
+      document.querySelector("button")!.click();
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain("did not accept this token");
+    });
+    expect(document.querySelector<HTMLInputElement>('input[name="token"]')!.value).toBe("wrong-token");
+  });
+
   it("shows that the server has no token set, without a form, and checks again", async () => {
     api.loadSession.mockResolvedValue({ mode: "token" });
     api.storedToken.mockReturnValue("any");

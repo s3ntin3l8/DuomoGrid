@@ -97,6 +97,8 @@ export function App() {
   /** A typed token is being tried, so the gate stays until the server has answered. */
   const [submitting, setSubmitting] = useState(false);
   const [refused, setRefused] = useState(false);
+  /** What was typed at the gate, until the server takes it. The gate can unmount before it answers 401. */
+  const [typed, setTyped] = useState("");
   const [blocked, setBlocked] = useState<"expired" | "unset" | null>(null);
   const [retrying, setRetrying] = useState(false);
   const unreachable = useUnreachable();
@@ -123,6 +125,7 @@ export function App() {
     // The list is light again, so rows must ask for their detail again.
     asked.current.clear();
     setRows(list);
+    setTyped("");
     setLoaded(true);
     setLoadedAt(new Date());
     // A pick whose listing is gone would still take one of the three places.
@@ -338,8 +341,10 @@ export function App() {
     return (
       <GateToken
         error={refused ? { key: "gate.refused" } : null}
+        typed={typed}
         busy={submitting}
         onOpen={(next) => {
+          setTyped(next);
           rememberToken(next);
           setRefused(false);
           setError(null);
@@ -353,6 +358,7 @@ export function App() {
 
   function lock() {
     rememberToken("");
+    setTyped("");
     setToken("");
     setAuthed(false);
   }
