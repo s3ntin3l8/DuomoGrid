@@ -33,6 +33,7 @@ import {
 } from "./api";
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
+import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { ListingPage } from "./listing/ListingPage";
@@ -90,6 +91,8 @@ export function App() {
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
+  const model = assumptions && suggestions ? { assumptions, suggestions } : null;
+  const lastVisit = useLastVisit(model, loaded && model != null);
   const toast = useSaveToast();
   // One saver a pin, so two pins never roll each other back.
   const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
@@ -347,6 +350,8 @@ export function App() {
           removed={lastId === ""}
           total={rows.length}
           rows={rows}
+          model={model}
+          lastVisit={lastVisit}
           offered={offered}
           visible={visible}
           offer={offer}

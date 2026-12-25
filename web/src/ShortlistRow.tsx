@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import type { DeskListing } from "./api";
 import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel } from "./format";
 import { t } from "./i18n";
+import { PriceTrend } from "./PriceTrend";
 import { formatRoute } from "./route";
 import { ScoreBadge } from "./ScoreBadge";
 import { StoredImage } from "./StoredImage";
@@ -103,6 +104,7 @@ export function ShortlistRow({
   ref?: Ref<HTMLLIElement>;
 }) {
   const next = marks(row);
+  const note = row.notes.split("\n").map((line) => line.trim()).find(Boolean);
   return (
     <li
       ref={ref}
@@ -121,8 +123,12 @@ export function ShortlistRow({
           {row.listing.title}
         </a>
         <small>{facts(row)}</small>
-        <PriceLine row={row} />
+        <span className="sl-priceline">
+          <PriceLine row={row} />
+          <PriceTrend row={row} />
+        </span>
         <PriceMove row={row} />
+        {note ? <small className="sl-note">{t("row.note", { note })}</small> : null}
         {next.length > 0 ? (
           <span className="sl-marks">
             {next.map((mark) => (

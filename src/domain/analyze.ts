@@ -395,7 +395,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const runningParts = [monthlyCondoFee, runningGroundRent, ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []), ...(ownsBuilding ? [monthlyPropertyTax] : [])];
   const monthlyRunning = buy && runningParts.every((part) => part != null) ? (runningParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const knownMonthly = monthlyParts.filter((part): part is number => part != null);
-  const monthlyPartial = knownMonthly.length ? knownMonthly.reduce((sum, part) => sum + part, 0) : null;
+  // Without a lease the ground rent is a 0 that says nothing about the home, so zeros alone are not a known amount.
+  const monthlyPartial = knownMonthly.some((part) => part > 0) ? knownMonthly.reduce((sum, part) => sum + part, 0) : null;
   const monthlyComplete = buy && monthlyParts.every((part) => part != null);
   const monthlyTotal = monthlyComplete ? (monthlyParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const grossYield = buy && price != null && price > 0 && listing.coldRentEur != null && listing.coldRentEur > 0 ? ((listing.coldRentEur * 12) / price) * 100 : null;

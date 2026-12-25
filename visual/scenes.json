@@ -113,6 +113,24 @@
       "settle": ".sl-row"
     },
     {
+      "name": "shortlist-changes",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sl-changes"
+        }
+      ],
+      "settle": ".changes"
+    },
+    {
       "name": "shortlist-picks",
       "path": "/",
       "viewports": [

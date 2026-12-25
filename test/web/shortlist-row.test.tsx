@@ -20,7 +20,7 @@ function row(over: Partial<ListingInput> = {}, extra: Record<string, unknown> = 
     features: [], images: [], details: [], ...over,
   } as unknown as ListingInput;
   return {
-    id: "a", status: "open", coverUrl: null, coverCopyPath: null, listing, offer: null, nextEvent: null,
+    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, listing, offer: null, nextEvent: null,
     analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
     priceHistory: { points: [], totalChangeEur: 0, totalChangePct: 0, reductions: 0, increases: 0, daysOnMarket: 0 },
     ...extra,

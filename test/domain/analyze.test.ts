@@ -581,6 +581,12 @@ describe("upkeep of a house you own", () => {
     expect(result.monthlyPartial).toBe((result.monthlyDebt ?? 0) + 38);
   });
 
+  it("has no partial monthly amount when no cost is known, rather than 0", () => {
+    const result = analyze(listing({ title: "Flat", offer: "buy", priceEur: null }), assumptions, context);
+    expect(result.monthlyPartial).toBeNull();
+    expect(result.monthlyTotal).toBeNull();
+  });
+
   it("applies to a multi-family house but not to an apartment, a plot or a rental", () => {
     const multi = analyze({ ...house, propertyType: "multi" }, assumptions, context);
     expect(multi.monthlyMaintenance).toBe(163);
