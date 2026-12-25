@@ -81,6 +81,8 @@ synthetic (`scripts/demo/`), the demo has no outgoing requests and only ever ope
 `DEMO_NOW` pins the server's "today" (read only in `src/services/clock.ts`). `.github/workflows/visual.yml` runs the
 check on pull requests and pushes to `main`; it is advisory and never blocks a merge. `visual-report-deploy.yml` then puts the
 reports on <https://s3ntin3l8.github.io/DuomoGrid/> (`pr-<n>/`, and `main/` for the latest push).
+A push to `main` is compared with the last rendered commit: a red `drift` job means a screen changed that no merged pull
+request showed or named in its marker.
 
 ## Architecture / Layout
 
