@@ -235,7 +235,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
     await testAiConnection("tok", { provider: "openai" });
     await extractListingWithAi("tok", "id-1");
     await loadListingInquiry("tok", "id-1", true);
-    await sendChatMessage("tok", { messages: [{ role: "user", content: "hi" }], listingId: "id-1" });
+    await sendChatMessage("tok", { messages: [{ role: "user", content: "hi" }], listingId: "id-1", language: "en" });
 
     expect(fetchSpy).toHaveBeenCalledTimes(6);
   });

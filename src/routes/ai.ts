@@ -42,6 +42,11 @@ function sanitizeChatMessages(raw: unknown): ChatMessage[] | null {
   return out.length > 0 ? out : null;
 }
 
+const LANGUAGE_RULES = {
+  en: "Answer in concise English (unless drafting a German question/message for a real-estate agent / Makler). Keep listing titles, addresses and quoted listing text as published.",
+  de: "Answer in concise German. Keep listing titles, addresses and quoted listing text as published, and use the German terms a loan offer uses (Eigenkapital, Sollzins, Tilgung, Kaufnebenkosten).",
+} as const;
+
 export async function aiRoute(app: FastifyInstance) {
   installIngestGuard(app, "/ai");
   const presenter = createListingPresenter(app.db);
@@ -176,7 +181,7 @@ export async function aiRoute(app: FastifyInstance) {
     },
   );
 
-  app.post<{ Body: { messages?: unknown; listingId?: unknown } }>(
+  app.post<{ Body: { messages?: unknown; listingId?: unknown; language?: unknown } }>(
     "/ai/chat",
     async (request, reply) => {
       const aiSettings = currentAiSettings();
@@ -191,6 +196,10 @@ export async function aiRoute(app: FastifyInstance) {
         return reply
           .code(400)
           .send({ error: "Provide between 1 and 24 chat messages." });
+      }
+      const language = body.language === undefined ? "en" : body.language;
+      if (language !== "en" && language !== "de") {
+        return reply.code(400).send({ error: 'language must be "en" or "de".' });
       }
 
       const listingId =
@@ -234,7 +243,7 @@ export async function aiRoute(app: FastifyInstance) {
 
       const system = `You are DuomoGrid's real-estate analyst assistant.
 Rules:
-1. Answer in concise English (unless drafting a German question/message for a real-estate agent / Makler).
+1. ${LANGUAGE_RULES[language]}
 2. NEVER guess or calculate German transfer taxes, notary fees, loan annuities, or scores in your head. Use the "simulate_analysis", "get_listing", "list_listings", "compare_listings", or "generate_makler_inquiry" tools so every EUR figure comes from DuomoGrid's deterministic calculator.
 3. Unknown amounts in DuomoGrid are null, never 0. Rental listings are never scored against purchases.
 Current financing assumptions: ${JSON.stringify(ctx.model)}${activeContext}`;
