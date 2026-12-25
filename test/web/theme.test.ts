@@ -41,6 +41,7 @@ beforeEach(() => {
 afterEach(() => {
   stop?.();
   stop = undefined;
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -73,6 +74,34 @@ describe("the theme", () => {
     device(true);
     expect(loadThemeChoice()).toBe("system");
     expect(currentTheme()).toBe("dark");
+  });
+
+  it("keeps a choice for this visit when the browser refuses storage", () => {
+    device(false);
+    const refuse = () => {
+      throw new Error("blocked");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
+    expect(loadThemeChoice()).toBe("system");
+    saveThemeChoice("dark");
+    expect(loadThemeChoice()).toBe("dark");
+    expect(shown()).toEqual(["dark", "dark"]);
+
+    // Storage that works again takes over from the choice held in memory.
+    write.mockRestore();
+    saveThemeChoice("light");
+    vi.restoreAllMocks();
+    expect(loadThemeChoice()).toBe("light");
+    expect(localStorage.getItem("duomo.theme")).toBe("light");
+  });
+
+  it("gives the browser bar the colour of --sheet, also without matchMedia", () => {
+    vi.stubGlobal("matchMedia", undefined);
+    root.style.setProperty("--sheet", "#123456");
+    stop = startTheme();
+    expect(shown()).toEqual(["light", "light"]);
+    expect(document.querySelector('meta[name="theme-color"]')!.getAttribute("content")).toBe("#123456");
   });
 
   it("applies and stores a new choice at once", () => {
