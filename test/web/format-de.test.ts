@@ -1,5 +1,25 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { area, coordinates, eur, eventWhen, moveLabel, num, parseNumber, perM2Text, plain, saveNumberStyle, when, withPercent } from "../../web/src/format.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { UpcomingEvent } from "../../web/src/api.js";
+import {
+  area,
+  coordinates,
+  eur,
+  eventWhen,
+  loadNumberStyle,
+  longDay,
+  monthDay,
+  moveLabel,
+  num,
+  parseNumber,
+  perM2Text,
+  plain,
+  saveNumberStyle,
+  when,
+  withPercent,
+} from "../../web/src/format.js";
+import { Upcoming } from "../../web/src/Upcoming.js";
 
 /** `de-DE` puts a no-break space before a unit sign. */
 const nb = "\u00a0";
@@ -22,6 +42,47 @@ describe("German figures", () => {
     expect(when("2026-12-14T12:00:00Z")).toBe("14.12.2026");
     expect(eventWhen({ startsAt: "2026-10-01", allDay: true })).toMatch(/^Thu, 01\.10\.$/);
     expect(eventWhen({ startsAt: "2026-10-01T02:30:00Z", allDay: false })).toMatch(/^Thu, 01\.10\., 04:30$/);
+  });
+
+  it("writes the heading of a day and the day something was last seen", () => {
+    expect(longDay("2026-12-14")).toBe("Monday, 14.12.2026");
+    expect(monthDay("2026-12-14T12:00:00Z")).toBe("14.12.2026");
+    saveNumberStyle("en");
+    expect(longDay("2026-12-14")).toBe("Monday, 14 December 2026");
+    expect(monthDay("2026-12-14T12:00:00Z")).toBe("14 December");
+  });
+
+  it("names the weekday in the language of a German desk", () => {
+    vi.stubGlobal("localStorage", { getItem: () => "de", setItem: () => {} });
+    expect(longDay("2026-12-14")).toBe("Montag, 14.12.2026");
+    vi.unstubAllGlobals();
+  });
+
+  it("heads a later day on the upcoming page the German way", () => {
+    const event: UpcomingEvent = {
+      id: 1,
+      listingId: 1,
+      kind: "viewing",
+      title: null,
+      startsAt: "2099-12-14",
+      allDay: true,
+      note: null,
+      listingTitle: "Flat",
+      street: null,
+      city: null,
+    };
+    expect(renderToStaticMarkup(createElement(Upcoming, { events: [event], failed: false }))).toContain("14.12.2099");
+  });
+
+  it("keeps the choice for the visit when the browser refuses storage", () => {
+    const refuse = () => {
+      throw new Error("denied");
+    };
+    vi.stubGlobal("localStorage", { getItem: refuse, setItem: refuse });
+    expect(loadNumberStyle()).toBe("en");
+    saveNumberStyle("de");
+    expect(eur(289000)).toBe(`289.000${nb}€`);
+    vi.unstubAllGlobals();
   });
 
   it("keeps an unknown value unknown", () => {
