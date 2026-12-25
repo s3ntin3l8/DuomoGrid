@@ -53,7 +53,7 @@ export function berlinDayStart(date: string, addDays = 0): Date {
   return new Date(wall - offset(wall - offset(wall)));
 }
 
-function isCalendarDate(value: string): boolean {
+export function isCalendarDate(value: string): boolean {
   const match = DATE_ONLY.exec(value);
   if (!match || Number(match[1]) < 1900) return false;
   const time = Date.parse(`${value}T00:00:00Z`);

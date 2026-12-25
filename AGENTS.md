@@ -86,7 +86,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status), `events` (viewings and deadlines:
+  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason), `events` (viewings and deadlines:
   `/listings/:id/events` and `GET /events`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
@@ -94,7 +94,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   All six are guarded by `src/auth/guard.ts`. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
-  deadline input, order and when one is over), `analyze` (costs, financing,
+  deadline input, order and when one is over), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),

@@ -10,6 +10,7 @@ import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { rentAgainstBuy } from "../domain/compare.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
+import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
 import { priceHistoryOf } from "../domain/history.js";
 import {
   buildDueDiligenceInquiry,
@@ -214,7 +215,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status (open, visit, offer, pass), notes, or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
+      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
     inputSchema: {
       type: "object",
       properties: {
@@ -229,6 +230,26 @@ const WRITE_TOOLS: AgentToolDef[] = [
         notes: {
           type: "string",
           description: "User notes on the listing (up to 4000 chars).",
+        },
+        offerEur: {
+          type: ["integer", "null"],
+          description: "The amount offered in EUR, for purchases only. null clears it.",
+        },
+        offerMadeOn: {
+          type: ["string", "null"],
+          description: "The day the offer was made, YYYY-MM-DD. null clears it.",
+        },
+        offerAnswer: {
+          type: ["string", "null"],
+          enum: [...OFFER_ANSWERS, null],
+        },
+        counterEur: {
+          type: ["integer", "null"],
+          description: 'The counter-offer in EUR. Only with offerAnswer "countered"; send null when the answer changes.',
+        },
+        passReason: {
+          type: ["string", "null"],
+          enum: [...PASS_REASONS, null],
         },
         priceEur: { type: "number" },
         livingAreaM2: { type: "number" },
@@ -756,6 +777,13 @@ export async function executeAgentTool(
       };
     }
     const facts = parsed.facts;
+    const offered = readOffer(args, row);
+    if (!offered.ok) {
+      return {
+        result: { error: offered.error },
+        summary: `Invalid listing update: ${offered.error}`,
+      };
+    }
     const notes = typeof args.notes === "string" ? args.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof args.status === "string" && ["open", "visit", "offer", "pass"].includes(args.status)
@@ -772,6 +800,7 @@ export async function executeAgentTool(
         .set({
           notes,
           status: nextStatus,
+          ...offered.changes,
           livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
           plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
           rooms: facts.rooms !== undefined ? facts.rooms : row.rooms,
