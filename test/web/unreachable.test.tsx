@@ -98,16 +98,16 @@ describe("the unreachable banner", () => {
   });
 
   it.each([["offline" as const], [500]])("is raised by a failed image copy (%s), not by an aborted one", async (answer) => {
-    vi.stubGlobal("fetch", async () => {
+    vi.stubGlobal("fetch", async (_path: string, init: RequestInit) => {
+      // As the real fetch does: an aborted request rejects and never has an answer.
+      if (init.signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");
       if (answer === "offline") throw new TypeError("Failed to fetch");
       return new Response("", { status: answer });
     });
     const left = new AbortController();
     left.abort();
-    if (answer === "offline") {
-      await fetchCopy("/listings/a/images/1", "t", left.signal);
-      expect(isUnreachable()).toBe(false);
-    }
+    await fetchCopy("/listings/a/images/1", "t", left.signal);
+    expect(isUnreachable()).toBe(false);
     await fetchCopy("/listings/a/images/1", "t", new AbortController().signal);
     expect(isUnreachable()).toBe(true);
   });
