@@ -165,6 +165,15 @@ describe("routes/assumptions sets", () => {
     expect(assumptions.fixedYears).toBe(10);
   });
 
+  it("reads a stored body that is not JSON as the defaults", async () => {
+    await putLive(app, { interestPercent: 5 });
+    const { id } = (await create(app, "Broken")).json();
+    app.db.update(assumptionSets).set({ body: "{" }).where(eq(assumptionSets.id, id)).run();
+
+    expect((await list(app))[0].summary.interestPercent).toBe(DEFAULT_ASSUMPTIONS.interestPercent);
+    expect((await activate(app, id)).json().assumptions).toEqual(DEFAULT_ASSUMPTIONS);
+  });
+
   it("does not move a stored set when the live assumptions are refreshed", async () => {
     const { id } = (await create(app, "Plan")).json();
     const stored = () => app.db.select().from(assumptionSets).where(eq(assumptionSets.id, id)).all()[0]?.body;
