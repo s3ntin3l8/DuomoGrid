@@ -16,9 +16,9 @@ on:
       - "test/extension/fixtures/**"
       - ".github/workflows/ios.yml"
 
-# A pull request's older run is cancelled. Pushes to main share one group: the
-# running one finishes and only the newest waiting one is kept, so outdated
-# macOS builds do not pile up in the queue.
+# A pull request's older run is cancelled. The github.ref fallback is meant for
+# pushes to main, which share one group: the running one finishes and only the
+# newest waiting one is kept, so outdated macOS builds do not pile up in the queue.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
