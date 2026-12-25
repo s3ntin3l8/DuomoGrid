@@ -53,7 +53,7 @@ const click = (element: Element | null | undefined) =>
     await settle();
   });
 
-const item = (title: string) => [...host.querySelectorAll("button.item")].find((found) => found.textContent?.includes(title));
+const item = (title: string) => [...host.querySelectorAll("a.sl-title")].find((found) => found.textContent?.includes(title));
 const nav = (screen: string) => host.querySelector(`nav a[href="#/${screen}"]`);
 const heading = () => host.querySelector(".detail h2")?.textContent;
 const current = () => [...host.querySelectorAll('nav [aria-current="page"]')].map((link) => link.getAttribute("href"));
@@ -78,7 +78,6 @@ afterEach(() => {
 describe("the desk's addresses", () => {
   it("puts an opened listing in the address, and back returns to the shortlist", async () => {
     await mount();
-    expect(host.querySelector(".shell.reading")).toBeNull();
     await click(item("Home b"));
     expect(window.location.hash).toBe("#/listing/b");
     expect(heading()).toBe("Home b");
@@ -89,7 +88,7 @@ describe("the desk's addresses", () => {
       await settle();
     });
     expect(window.location.hash).toBe("#/");
-    expect(host.querySelector(".shell.reading")).toBeNull();
+    expect(host.querySelector(".sl")).not.toBeNull();
   });
 
   it("shows the listing an address names when it is loaded directly", async () => {
@@ -136,7 +135,7 @@ describe("the desk's addresses", () => {
 
   it("keeps the picks and the open listing over navigation and a reload", async () => {
     await mount();
-    for (const box of host.querySelectorAll('.pick input[type="checkbox"]')) await click(box);
+    for (const box of host.querySelectorAll('.sl-row input[type="checkbox"]')) await click(box);
     await click(item("Home b"));
     await click(nav("compare"));
     expect(host.querySelector(".compare")?.textContent).toContain("Home b");
@@ -146,7 +145,7 @@ describe("the desk's addresses", () => {
     await mount();
     expect(host.querySelector(".compare")?.textContent).toContain("Home a");
     await click(nav(""));
-    expect(heading()).toBe("Home b");
+    expect(host.querySelectorAll('.sl-row input:checked')).toHaveLength(2);
   });
 
   it("asks for picks on an empty comparison", async () => {

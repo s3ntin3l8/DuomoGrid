@@ -45,7 +45,7 @@
       "schemes": [
         "light"
       ],
-      "settle": ".item"
+      "settle": ".sl-row"
     },
     {
       "name": "shortlist-filtered-empty",
@@ -60,10 +60,10 @@
       ],
       "steps": [
         {
-          "click": ".chip:text-is(\"Rent\")"
+          "click": ".ui-chip:text-is(\"Rent\")"
         },
         {
-          "click": ".chip:text-is(\"Pass\")"
+          "click": "[role=\"tab\"]:has-text(\"Passed\")"
         }
       ],
       "settle": "text=Nothing in this filter."
@@ -79,7 +79,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "text=Nothing in this filter."
+      "settle": ".sl-empty"
     },
     {
       "name": "map",
@@ -95,6 +95,81 @@
       "settle": ".map-pin"
     },
     {
+      "name": "shortlist-everything",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        }
+      ],
+      "settle": ".sl-row"
+    },
+    {
+      "name": "shortlist-picks",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
+        },
+        {
+          "click": "input[aria-label=\"Compare Detached house with garden\"]"
+        }
+      ],
+      "settle": ".sl-picks"
+    },
+    {
+      "name": "shortlist-chosen",
+      "path": "/",
+      "viewports": [
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sl-row:has-text(\"Detached house with garden\") .sl-thumb"
+        }
+      ],
+      "settle": ".pin-card"
+    },
+    {
+      "name": "map-chosen",
+      "path": "/#/map",
+      "viewports": [
+        "phone"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".map-pin[aria-label^=\"Detached house with garden\"]"
+        }
+      ],
+      "settle": ".pin-card"
+    },
+    {
       "name": "listing-apartment",
       "path": "/",
       "viewports": [
@@ -107,7 +182,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Two-room flat near the river\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
         }
       ],
       "settle": ".detail h2"
@@ -125,7 +203,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
       "settle": ".detail h2"
@@ -143,7 +224,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Furnished two-room flat to rent\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Furnished two-room flat to rent\")"
         }
       ],
       "settle": ".detail h2"
@@ -161,7 +245,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Building plot in the new development\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Building plot in the new development\")"
         }
       ],
       "settle": ".detail h2"
@@ -179,7 +266,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Apartment building with four units\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Apartment building with four units\")"
         }
       ],
       "settle": ".detail h2"
@@ -210,13 +300,13 @@
       ],
       "steps": [
         {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
           "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
         },
         {
           "click": "input[aria-label=\"Compare Detached house with garden\"]"
-        },
-        {
-          "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/compare\"]"
@@ -263,7 +353,7 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/ask\"]"
@@ -284,7 +374,7 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/ask\"]"
@@ -305,7 +395,7 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/settings\"]"
@@ -339,7 +429,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
       "settle": "text=Fragen an den Makler"
@@ -370,7 +463,7 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/settings\"]"
@@ -391,7 +484,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/settings\"]"
@@ -415,7 +511,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": ".detail button:text-is(\"Remove\")"

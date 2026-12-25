@@ -1,0 +1,135 @@
+import type { Ref } from "react";
+import type { DeskListing } from "./api";
+import { area, eur, eventWhen, historyText, historyTone, perM2Text, propertyLabel } from "./format";
+import { t } from "./i18n";
+import { formatRoute } from "./route";
+import { ScoreBadge } from "./ScoreBadge";
+import { StoredImage } from "./StoredImage";
+
+/** Where it is, what it is and how big: whatever the exposé stated. */
+function facts(row: DeskListing): string {
+  const { district, city, propertyType, livingAreaM2, plotAreaM2, rooms } = row.listing;
+  const size =
+    propertyType === "land"
+      ? plotAreaM2 != null ? t("row.landArea", { area: area(plotAreaM2) }) : null
+      : livingAreaM2 != null ? area(livingAreaM2) : null;
+  return [
+    [district, city].filter(Boolean).join(", "),
+    propertyLabel(propertyType),
+    size,
+    rooms != null ? t("detail.rooms", { rooms }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function priceText(row: DeskListing): string {
+  const { priceEur } = row.listing;
+  return priceEur == null ? t("row.priceNotStated") : eur(priceEur);
+}
+
+/** The price, and what comes with it each month: the cost of a purchase, or cold and warm rent. */
+function PriceLine({ row }: { row: DeskListing }) {
+  const { offer, priceEur, warmRentEur, propertyType } = row.listing;
+  const { monthlyTotal, monthlyPartial } = row.analysis;
+  if (offer === "rent") {
+    const cold = priceEur == null ? t("row.priceNotStated") : t("row.cold", { amount: eur(priceEur) });
+    return (
+      <span className="sl-price">
+        {cold}
+        {warmRentEur != null ? <small> · {t("row.warm", { amount: eur(warmRentEur) })}</small> : null}
+      </span>
+    );
+  }
+  const monthly =
+    propertyType === "land"
+      ? null
+      : monthlyTotal != null
+        ? t("row.month", { amount: eur(monthlyTotal) })
+        : monthlyPartial != null
+          ? t("row.knownSoFar", { amount: eur(monthlyPartial) })
+          : null;
+  return (
+    <span className="sl-price">
+      {priceText(row)}
+      {monthly ? <small> · {monthly}</small> : null}
+    </span>
+  );
+}
+
+function PriceMove({ row }: { row: DeskListing }) {
+  const buy = row.listing.offer === "buy";
+  const figure = perM2Text(buy, buy ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2);
+  const text = [figure, historyText(row.priceHistory)].filter(Boolean).join(" · ");
+  if (!text) return null;
+  const tone = historyTone(row.priceHistory);
+  return <small className={tone ? `sl-move ${tone}` : "sl-move"}>{text}</small>;
+}
+
+/** What comes next and where an offer stands. Ratings and comments join once a row carries them. */
+function marks(row: DeskListing): string[] {
+  const found: string[] = [];
+  const event = row.nextEvent;
+  if (event) {
+    const when = eventWhen(event);
+    if (event.kind === "viewing") found.push(t("row.viewing", { when }));
+    else if (event.kind === "deadline") found.push(t("row.deadline", { when }));
+    else found.push(`${event.title || t("row.appointment")} ${when}`);
+  }
+  const offer = row.offer;
+  if (offer?.eur != null) {
+    const made = t("row.offer", { amount: eur(offer.eur) });
+    found.push(offer.answer ? `${made}, ${t(`row.answer.${offer.answer}`)}` : made);
+  }
+  return found;
+}
+
+export function ShortlistRow({
+  row,
+  selected,
+  picked,
+  onPick,
+  onChoose,
+  ref,
+}: {
+  row: DeskListing;
+  selected: boolean;
+  picked: boolean;
+  onPick: () => void;
+  /** A press on the row beside its title and checkbox, or the title taking focus. */
+  onChoose: (how: "press" | "focus") => void;
+  ref?: Ref<HTMLLIElement>;
+}) {
+  const next = marks(row);
+  return (
+    <li
+      ref={ref}
+      className={selected ? "sl-row on" : "sl-row"}
+      onClick={(event) => {
+        // The title and the checkbox do their own thing.
+        if (!(event.target as Element).closest("a, label")) onChoose("press");
+      }}
+    >
+      <label className="sl-pick">
+        <input type="checkbox" aria-label={t("app.compareListing", { title: row.listing.title })} checked={picked} onChange={onPick} />
+      </label>
+      {row.coverUrl ? <StoredImage className="sl-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : <span className="sl-thumb" />}
+      <span className="sl-text">
+        <a className="sl-title" href={formatRoute({ screen: "listing", id: row.id })} onFocus={() => onChoose("focus")}>
+          {row.listing.title}
+        </a>
+        <small>{facts(row)}</small>
+        <PriceLine row={row} />
+        <PriceMove row={row} />
+        {next.length > 0 ? (
+          <span className="sl-marks">
+            {next.map((mark) => (
+              <span key={mark} className="ui-tag ui-tag-neutral">{mark}</span>
+            ))}
+          </span>
+        ) : null}
+      </span>
+      <ScoreBadge row={row} />
+    </li>
+  );
+}

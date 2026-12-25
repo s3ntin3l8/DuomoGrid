@@ -99,3 +99,16 @@ export function scoreBand(verdict: string): ScoreBand | null {
       return null;
   }
 }
+
+/** When a viewing or deadline is: the day, and the time in Germany unless it takes all day. */
+export function eventWhen(event: { startsAt: string; allDay: boolean }): string {
+  // An all-day date is a calendar day, so no time zone may move it.
+  const date = new Date(event.allDay ? `${event.startsAt}T00:00:00Z` : event.startsAt);
+  if (Number.isNaN(date.getTime())) return event.startsAt;
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(event.allDay ? { timeZone: "UTC" } : { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }),
+  }).format(date);
+}

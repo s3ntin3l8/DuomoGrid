@@ -12,7 +12,7 @@ const SAME_IN_BOTH = [
   "detail.status",
   "detail.noPerM2",
   "facts.perM2",
-  "land.zone",
+  "land.zone", "row.warm", "shortlist.statusTabs",
   "band.source",
   "ai.presetAnthropic",
   "field.gas",

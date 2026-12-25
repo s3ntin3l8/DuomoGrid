@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   extractListingWithAi,
@@ -32,26 +32,15 @@ import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { Detail } from "./Detail";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
+import { shownScore } from "./mapModel";
 import { formatRoute, useRoute } from "./route";
 import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
+import { Shortlist, type OfferFilter, type StatusTab } from "./Shortlist";
+import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
-import { DeskToken, StoredImage } from "./StoredImage";
-import { eur, historyText, historyTone, perM2Text, statusLabel, STATUSES } from "./format";
 
-const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
-
-function PriceMove({ row }: { row: DeskListing }) {
-  const buy = row.listing.offer === "buy";
-  const figure = perM2Text(buy, buy ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2);
-  const text = [figure, historyText(row.priceHistory)].filter(Boolean).join(" · ");
-  if (!text) return null;
-  const tone = historyTone(row.priceHistory);
-  return <small className={tone ? `per ${tone}` : "per"}>{text}</small>;
-}
-
-type OfferFilter = "all" | "buy" | "rent";
 /** Kept for the tab, so the picks and the open listing survive a reload. */
 const PICKS_KEY = "duomo.picks";
 const OPEN_KEY = "duomo.open";
@@ -82,7 +71,7 @@ export function App() {
   const [states, setStates] = useState<StateOption[]>([]);
   const [failed, setError] = useState<Message | null>(null);
   const [offer, setOffer] = useState<OfferFilter>("all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState<StatusTab>("open");
   // The listing last opened, for the screens whose address names none. "" after a removal.
   const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
   const [picked, setPicked] = useState<string[]>(storedPicks);
@@ -114,7 +103,6 @@ export function App() {
     setMarket(model.market);
     setSuggestions(model.suggestions);
     if (aiModel) setAiSettings(aiModel);
-    setLastId((current) => current ?? list[0]?.id ?? null);
     return list;
   }
 
@@ -177,13 +165,13 @@ export function App() {
     };
   }, [session, authed, token]);
 
-  const visible = useMemo(() => {
+  /** The buy or rent filter, best score first. The status tabs count these. */
+  const offered = useMemo(() => {
     return rows
       .filter((row) => (offer === "all" ? true : row.listing.offer === offer))
-      .filter((row) => (status === "all" ? true : row.status === status))
-      .slice()
-      .sort((left, right) => (right.analysis.score ?? -1) - (left.analysis.score ?? -1));
-  }, [rows, offer, status]);
+      .sort((left, right) => (shownScore(right) ?? -1) - (shownScore(left) ?? -1));
+  }, [rows, offer]);
+  const visible = useMemo(() => offered.filter((row) => status === "all" || row.status === status), [offered, status]);
 
   useEffect(() => {
     // Only a listing that exists: an address can name one that does not.
@@ -209,7 +197,7 @@ export function App() {
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
-  const showsDetail = screen === "shortlist" || screen === "listing";
+  const showsDetail = screen === "listing";
   const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
   const shownNeedsLand = active?.bodenrichtwert?.status === "unknown";
@@ -316,60 +304,31 @@ export function App() {
     setAuthed(false);
   }
 
-  // The list and its map share the screen; every other screen stands alone.
-  const listed = showsDetail || screen === "map";
+  // The list and its map are one screen; on a phone the map has its own address.
+  const listed = screen === "shortlist" || screen === "map";
 
   const desk = (
     <Shell screen={screen} bars={failed ? <p className="error desk-error">{say(failed)}</p> : null}>
-      <div className={listed ? (screen === "shortlist" ? "shell" : "shell reading") : "shell single"}>
-        {listed ? (
-          <aside className="rail">
-            <div className="brand">
-              <h1 className="mark">{t("nav.shortlist")}</h1>
-              <a className="map-link" href={formatRoute({ screen: "map" })}>
-                {t("nav.map")}
-              </a>
-            </div>
-            <p className="meta">{rows.length === 0 ? t("app.noSaved") : t("app.savedCount", { count: rows.length })}</p>
-            <div className="filters" role="group" aria-label={t("app.offerFilter")}>
-              {(["all", "buy", "rent"] as const).map((item) => (
-                <button key={item} className="chip" type="button" aria-pressed={offer === item} onClick={() => setOffer(item)}>
-                  {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
-                </button>
-              ))}
-            </div>
-            <div className="filters">
-              {["all", ...STATUSES].map((item) => (
-                <button key={item} className="chip" type="button" aria-pressed={status === item} onClick={() => setStatus(item)}>
-                  {item === "all" ? t("app.anyStatus") : statusLabel(item)}
-                </button>
-              ))}
-            </div>
-            <div className="list">
-              {visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
-              {visible.map((row) => (
-                <div className="pick" key={row.id}>
-                  <input
-                    type="checkbox"
-                    aria-label={t("app.compareListing", { title: row.listing.title })}
-                    checked={picked.includes(row.id)}
-                    onChange={() => togglePick(row.id)}
-                  />
-                  <button type="button" className={row.id === active?.id ? "item on" : "item"} onClick={() => open(row.id)}>
-                    {row.coverUrl ? <StoredImage className="thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
-                    <strong>{row.listing.title}</strong>
-                    <span>{row.analysis.score ?? (row.listing.offer === "rent" ? t("offer.rent") : "—")}</span>
-                    <small>
-                      {[row.listing.city, row.listing.offer === "buy" ? t("offer.buy") : t("offer.rent")].filter(Boolean).join(" · ")}
-                    </small>
-                    <small>{eur(row.listing.priceEur)}</small>
-                    <PriceMove row={row} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </aside>
-        ) : null}
+      {listed ? (
+        <Shortlist
+          mapRoute={screen === "map"}
+          loaded={loaded}
+          removed={lastId === ""}
+          total={rows.length}
+          rows={rows}
+          offered={offered}
+          visible={visible}
+          offer={offer}
+          onOffer={setOffer}
+          status={status}
+          onStatus={setStatus}
+          picked={picked}
+          onPick={togglePick}
+          onClearPicks={() => setPicked([])}
+          onOpen={open}
+          onMove={movePin}
+        />
+      ) : (
         <main className="main">
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm
@@ -435,15 +394,6 @@ export function App() {
               <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>
             </section>
           ) : null}
-          {screen === "map" ? (
-            <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
-              <ListingMap
-                rows={visible}
-                onOpen={open}
-                onMove={movePin}
-              />
-            </Suspense>
-          ) : null}
           {showsDetail && active ? (
             <Detail
               key={active.id}
@@ -480,21 +430,14 @@ export function App() {
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
             />
           ) : null}
-          {showsDetail && !active && (loaded || !routeId) ? (
-            !routeId && rows.length === 0 ? (
-              <section className="empty">
-                <h2 className="mark">{t("app.emptyTitle")}</h2>
-                <p className="lede">{t("app.emptyText")}</p>
-              </section>
-            ) : (
-              <section className="empty">
-                <h2 className="mark">{routeId ? t("app.unknownTitle") : t("app.removedTitle")}</h2>
-                <p className="lede">{routeId ? t("app.unknownText") : t("app.removedText")}</p>
-              </section>
-            )
+          {showsDetail && !active && loaded ? (
+            <section className="empty">
+              <h2 className="mark">{t("app.unknownTitle")}</h2>
+              <p className="lede">{t("app.unknownText")}</p>
+            </section>
           ) : null}
         </main>
-      </div>
+      )}
     </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.

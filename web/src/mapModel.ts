@@ -15,11 +15,16 @@ export const BAND_CLASS: Record<ScoreBand, string> = {
 
 export const RENT_CLASS = "band-rent";
 
+/** The score the shortlist and its map show. A plot has none to show, whatever the analysis computed for it. */
+export function shownScore(row: DeskListing): number | null {
+  return row.listing.propertyType === "land" ? null : row.analysis.score;
+}
+
 /** What a pin shows: the band it is in and the number on it. */
 export type PinLook = { className: string; label: string };
 
 export function pinLook(row: DeskListing): PinLook {
-  const band = scoreBand(row.analysis.verdict);
+  const band = shownScore(row) == null ? null : scoreBand(row.analysis.verdict);
   if (band) return { className: BAND_CLASS[band], label: String(row.analysis.score) };
   if (row.listing.offer === "rent") return { className: RENT_CLASS, label: t("map.rentPin") };
   return { className: RENT_CLASS, label: "–" };

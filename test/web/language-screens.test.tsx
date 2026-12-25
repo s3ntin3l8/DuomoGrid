@@ -324,6 +324,7 @@ describe("the desk's messages in German", () => {
       const body = path.startsWith("/listings/") ? rows[0] : path === "/listings" ? rows : path === "/assumptions" ? ASSUMPTIONS : path === "/ai/settings" ? ai : path === "/ai/test" ? answer : path === "/ai/models" ? { models: [] } : { mode: "token" };
       return new Response(JSON.stringify(body), { status: 200 });
     });
+    window.history.replaceState(null, "", "#/listing/a");
     await render(<App />);
     const select = host.querySelector<HTMLSelectElement>('select[aria-label="Status"]');
     await act(async () => {
@@ -364,8 +365,11 @@ describe("the desk's messages in German", () => {
 
     broken = false;
     await follow("Merkliste");
-    const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));
-    await act(async () => open?.click());
+    const open = [...host.querySelectorAll<HTMLAnchorElement>("a.sl-title")].find((item) => item.textContent?.includes("Home a"));
+    await act(async () => {
+      open?.click();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
     await press("Entfernen");
     await confirm("Angebot entfernen");
     expect(host.textContent).toContain("Angebot entfernt.");
