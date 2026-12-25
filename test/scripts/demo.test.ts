@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { DEMO_LISTINGS } from "../../scripts/demo/listings.mjs";
+import { parseIngest } from "../../src/domain/ingest.js";
 import { blockOutgoingRequests, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
 
 describe("demo instance guard rails", () => {
@@ -36,6 +38,16 @@ describe("demo instance guard rails", () => {
     expect(run.status).toBe(1);
     expect(run.stderr).toContain("refuses DATABASE_URL");
     expect(run.stdout).not.toContain("DEMO_READY");
+  });
+
+  it("seeds every listing with its exposé text", () => {
+    for (const { body, saves } of DEMO_LISTINGS) {
+      const parsed = parseIngest({ ...body, ...(saves[0].priceEur ? { priceEur: saves[0].priceEur } : {}) });
+      expect(parsed, body.title).toMatchObject({
+        ok: true,
+        listing: { description: { object: expect.any(String), location: expect.any(String) } },
+      });
+    }
   });
 
   // `.env` never overrides a variable that is already set, so the demo sets every one a `.env` can carry.

@@ -7,7 +7,7 @@ const scout = (id) => ({
   sourceUrl: `https://www.immobilienscout24.de/expose/${id}`,
 });
 
-const text = (description, location) => ({ description: { description, location } });
+const text = (object, location) => ({ description: { object, location } });
 
 export const DEMO_LISTINGS = [
   {

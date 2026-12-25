@@ -594,6 +594,7 @@ export async function executeAgentTool(
             createdAt: row.createdAt,
             now: today(),
           }),
+          nowYear: today().getFullYear(),
         }
       : {};
 

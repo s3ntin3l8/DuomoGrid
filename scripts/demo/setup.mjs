@@ -8,8 +8,9 @@ export const DEMO_TOKEN = "demo-token";
 export const DEMO_NOW = "2026-10-01T09:00:00.000Z";
 
 /**
- * The demo only ever opens the SQLite file it made in its own temp folder. A `DATABASE_URL` handed in from outside
- * (a shell export, a copied `.env`) that points anywhere else is refused, not silently replaced.
+ * The demo only ever opens the SQLite file it made in its own temp folder. A shell-exported `DATABASE_URL` that points
+ * anywhere else is refused, not silently replaced; one in a copied `.env` never applies, because `demoEnv` has already
+ * set the variable.
  */
 export function demoDatabaseUrl(requested, dir) {
   const own = `file:${path.join(dir, "demo.db")}`;
