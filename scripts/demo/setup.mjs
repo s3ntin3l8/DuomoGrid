@@ -1,8 +1,33 @@
 // The demo's guard rails: its own throwaway database, a closed environment, no outgoing requests.
+/* global Response, URLSearchParams */
 import path from "node:path";
 
 /** Only the demo script knows this token. It is not a default anywhere in the server. */
 export const DEMO_TOKEN = "demo-token";
+
+/** Not a real host. `blockOutgoingRequests` answers it itself with invented places. */
+export const DEMO_OVERPASS_URL = "http://overpass.demo.invalid/api/interpreter";
+
+/** Category tags, and each place's offset from the listing's point in degrees. All names are invented. */
+const DEMO_PLACES = [
+  [{ shop: "supermarket", name: "Demo Market" }, 0.0031],
+  [{ shop: "supermarket", name: "Corner Grocer" }, 0.0094],
+  [{ shop: "bakery", name: "Demo Bakery" }, 0.0022],
+  [{ amenity: "school", name: "Demo School" }, 0.0058],
+  [{ amenity: "kindergarten", name: "Demo Kindergarten" }, 0.0041],
+  [{ amenity: "doctors", name: "Demo Practice" }, 0.0067],
+  [{ leisure: "playground" }, 0.0018],
+  [{ highway: "bus_stop", name: "Demo Square" }, 0.0012],
+  [{ highway: "bus_stop", name: "Demo Lane" }, 0.0047],
+  [{ railway: "station", name: "Demo Station" }, 0.031],
+];
+
+function demoPlaces(body) {
+  const point = /around:\d+,(-?[\d.]+),(-?[\d.]+)/.exec(new URLSearchParams(body).get("data") ?? "");
+  if (!point) throw new Error("The demo's Overpass stub got a query without a point.");
+  const elements = DEMO_PLACES.map(([tags, offset], id) => ({ type: "node", id, tags, lat: Number(point[1]) + offset, lon: Number(point[2]) }));
+  return new Response(JSON.stringify({ elements }), { headers: { "content-type": "application/json" } });
+}
 
 /** The demo's "today". `visual/scenes.json` fixes the browser clock to the same instant. */
 export const DEMO_NOW = "2026-10-01T09:00:00.000Z";
@@ -49,17 +74,19 @@ export function demoEnv(dir) {
     DESTATIS_API_TOKEN: "",
     DESTATIS_API_USER: "",
     DESTATIS_API_PASSWORD: "",
+    OVERPASS_URL: DEMO_OVERPASS_URL,
     DEMO_NOW,
   };
 }
 
 /**
  * Every outgoing lookup (market data, land values, AI, image downloads) goes through `fetch`. In the demo it always
- * fails, which the server treats as "not readable".
+ * fails, which the server treats as "not readable". The one exception never leaves the process: the invented places.
  */
 export function blockOutgoingRequests() {
-  globalThis.fetch = async (input) => {
+  globalThis.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : (input.url ?? String(input));
+    if (url === DEMO_OVERPASS_URL) return demoPlaces(init.body);
     throw new Error(`The demo makes no outgoing requests (${new URL(url).host}).`);
   };
 }

@@ -518,6 +518,28 @@ export type DeskListing = {
     kind: "apartment" | "house" | "multi";
     group: "apartment" | "detached" | "terraced" | "smallMulti" | "largeMulti";
   } | null;
+  /** Places from OpenStreetMap. `null` without a point, on the list, and until the detail route was asked. */
+  nearby: Nearby | null;
+};
+
+export type NearbyKey =
+  | "supermarket"
+  | "bakery"
+  | "school"
+  | "kindergarten"
+  | "pharmacy"
+  | "doctor"
+  | "playground"
+  | "stop"
+  | "station";
+
+export type NearbyPlace = { name: string | null; latitude: number; longitude: number; metres: number };
+
+export type Nearby = {
+  status: "off" | "pending" | "ready" | "failed";
+  fetchedAt: string | null;
+  /** `null` when this point has not been searched; an empty `places` means none within `radiusM`. */
+  categories: { key: NearbyKey; radiusM: number; places: NearbyPlace[] }[] | null;
 };
 
 export type AuthSession = { mode: "token" | "proxy" };
