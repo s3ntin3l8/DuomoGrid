@@ -73,6 +73,12 @@ export const listings = sqliteTable("listings", {
   detailsJson: text("details_json"),
   imagesJson: text("images_json"),
   llmExtractionJson: text("llm_extraction_json"),
+  // The household's own offer and reason for passing. Only PATCH writes these; a re-save leaves them.
+  offerEur: integer("offer_eur"),
+  offerMadeOn: text("offer_made_on"),
+  offerAnswer: text("offer_answer"),
+  counterEur: integer("counter_eur"),
+  passReason: text("pass_reason"),
   notes: text("notes").notNull().default(""),
   status: text("status").notNull().default("open"),
   createdAt: text("created_at").notNull(),

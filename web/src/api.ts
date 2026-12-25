@@ -172,6 +172,14 @@ export type DeskListing = {
   id: string;
   status: string;
   notes: string;
+  /** The household's own offer, apart from the status. Null when nothing about an offer is stored. */
+  offer: {
+    eur: number | null;
+    madeOn: string | null;
+    answer: "waiting" | "countered" | "accepted" | "declined" | null;
+    counterEur: number | null;
+  } | null;
+  passReason: "price" | "condition" | "location" | "gone" | "other" | null;
   updatedAt: string;
   listing: {
     title: string;

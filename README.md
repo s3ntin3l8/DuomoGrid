@@ -94,6 +94,10 @@ Each GitHub release includes `duomogrid-extension-<version>.zip`, with `manifest
 | Hesse | BORIS Hessen, `www.gds-srv.hessen.de` (2024) | free, no conditions |
 | Lower Saxony | BORIS Niedersachsen, `opendata.lgln.niedersachsen.de` (2026) | © GDI-NI, dl-de/by-2-0 |
 
+## Offers and passing
+
+A saved listing holds one offer and the reason for passing on it. `PATCH /listings/:id` takes `offerEur` and `counterEur` (whole euros), `offerMadeOn` (`YYYY-MM-DD`), `offerAnswer` (`waiting`, `countered`, `accepted` or `declined`) and `passReason` (`price`, `condition`, `location`, `gone` or `other`); `null` clears a field. `counterEur` needs the answer `countered`, and a rental takes no `offerEur`. None of them changes the status, and a re-save keeps them. The MCP tool `update_listing` takes the same fields. The desk does not show these yet.
+
 ## Viewings and deadlines
 
 The API stores dated entries for a saved listing: a viewing, a deadline or something else, at a time or for a whole day. `POST /listings/:id/events` adds one with `kind` (`viewing`, `deadline` or `other`), `startsAt`, and optionally `title`, `allDay`, `durationMinutes` (5 to 1440) and `note`; `PATCH` and `DELETE /listings/:id/events/:eventId` change and remove it. A timed `startsAt` needs a time zone. An all-day one is a plain `YYYY-MM-DD`. `GET /events?from=<time>` lists everything not over by then, from the start of today in Europe/Berlin when `from` is left out. An entry does not change the status, a re-save keeps it, and deleting the listing removes it. The desk does not show these yet.

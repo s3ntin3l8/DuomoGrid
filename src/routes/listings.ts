@@ -21,6 +21,7 @@ import {
 } from "../domain/describe.js";
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
+import { offerView, readOffer } from "../domain/offer.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -452,6 +453,8 @@ export function createListingPresenter(db: DbInstance) {
       id: row.id,
       status: row.status,
       notes: row.notes,
+      offer: offerView(row),
+      passReason: row.passReason,
       updatedAt: row.updatedAt,
       listing: full
         ? { ...input, images: input.images.map((image) => ({ ...image, copyPath: copyPath(image.url) })) }
@@ -589,6 +592,11 @@ export async function listingsRoute(app: FastifyInstance) {
       yearBuilt?: unknown;
       energyClass?: unknown;
       priceEur?: unknown;
+      offerEur?: unknown;
+      offerMadeOn?: unknown;
+      offerAnswer?: unknown;
+      counterEur?: unknown;
+      passReason?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
@@ -597,6 +605,8 @@ export async function listingsRoute(app: FastifyInstance) {
     const parsed = readFacts(body);
     if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
     const facts = parsed.facts;
+    const offered = readOffer(body, row);
+    if (!offered.ok) return reply.code(400).send({ error: offered.error });
     const notes = typeof body.notes === "string" ? body.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof body.status === "string" && ["open", "visit", "offer", "pass"].includes(body.status) ? body.status : row.status;
@@ -628,6 +638,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const next = {
       notes,
       status: nextStatus,
+      ...offered.changes,
       latitude,
       longitude,
       locationPrecision,
