@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { historyText, historyTone, moveLabel, perM2Text } from "../../web/src/format.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { historyText, historyTone, moveLabel, perM2Text, whenEvent } from "../../web/src/format.js";
 
 describe("move labels", () => {
   it("rounds the magnitude so a rise and a drop agree", () => {
@@ -38,5 +38,15 @@ describe("history labels", () => {
     expect(historyTone({ ...base, totalChangePct: 4 })).toBe("up");
     expect(historyTone({ ...base, totalChangePct: 0.3 })).toBeUndefined();
     expect(historyTone(base)).toBeUndefined();
+  });
+});
+
+describe("event dates", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("keeps an all-day date on its calendar day west of UTC, and gives a timed one its local time", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    expect(whenEvent("2026-10-01", true)).toMatch(/^Thu,? 1 Oct$/);
+    expect(whenEvent("2026-10-01T02:30:00Z", false)).toMatch(/^Wed,? 30 Sept?,? (at )?19:30$/);
   });
 });

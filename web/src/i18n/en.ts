@@ -76,7 +76,6 @@ export const en = {
   "detail.noPlace": "Place not detected",
   "detail.approximate": " (approximate)",
   "detail.clearPoint": "Clear point",
-  "detail.noPerM2": "— / m²",
   "detail.rooms": "{rooms} rooms",
   "detail.rentNotScored": "Rent is not scored against purchases.",
   "detail.wholeBuilding": "Whole building",

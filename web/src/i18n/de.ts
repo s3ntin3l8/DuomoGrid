@@ -80,7 +80,6 @@ export const de: Record<keyof typeof en, string> = {
   "detail.noPlace": "Ort nicht erkannt",
   "detail.approximate": " (ungefähr)",
   "detail.clearPoint": "Punkt löschen",
-  "detail.noPerM2": "— / m²",
   "detail.rooms": "{rooms} Zimmer",
   "detail.rentNotScored": "Mietangebote werden nicht gegen Kaufangebote bewertet.",
   "detail.wholeBuilding": "Ganzes Haus",

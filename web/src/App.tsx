@@ -402,7 +402,7 @@ export function App() {
               states={states}
               tab={route.tab}
               // Changing tabs replaces the address, so back still leaves the listing in one step.
-              onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: screen === "listing" })}
+              onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
               budgetEur={assumptions?.monthlyBudgetEur ?? null}
               onAsk={() => navigate({ screen: "ask" })}
               onBack={() => navigate({ screen: "shortlist" })}
