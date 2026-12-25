@@ -8,6 +8,8 @@ export type AutoSaveOptions<T> = {
   onSaved?: (saved: T) => void;
   /** False for a change that cannot be taken back, which then toasts without Undo. */
   canUndo?: (previous: T) => boolean;
+  /** True for typed input: a failed save then leaves it in the field instead of going back to the server's value. */
+  keepOnFailure?: (next: T) => boolean;
 };
 
 /**
@@ -20,6 +22,8 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
   let shown = initial;
   let newest = 0;
   let pending = 0;
+  /** What is shown did not reach the server, so the same value may be sent again. */
+  let unsaved = false;
   let chain: Promise<void> = Promise.resolve();
   const equal = (left: T, right: T) => (options().isEqual ?? Object.is)(left, right);
 
@@ -35,7 +39,8 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
     pending -= 1;
     const last = order === newest;
     if (last) {
-      shown = known;
+      unsaved = failed && (options().keepOnFailure?.(next) ?? false);
+      shown = unsaved ? next : known;
       if (failed) toast.failed({ retry: () => change(next) });
       else toast.saved({ undo: (options().canUndo?.(previous) ?? true) ? () => change(previous) : undefined });
     }
@@ -44,7 +49,8 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
   }
 
   function change(next: T) {
-    if (equal(next, shown)) return;
+    if (equal(next, shown) && !unsaved) return;
+    unsaved = false;
     shown = next;
     const order = ++newest;
     pending += 1;
@@ -60,7 +66,10 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
       if (equal(value, seen)) return;
       seen = value;
       known = value;
-      if (pending === 0) shown = value;
+      if (pending === 0) {
+        shown = value;
+        unsaved = false;
+      }
     },
     /** Start over from `value`, unless a save is under way. */
     reset(value: T) {
@@ -68,6 +77,7 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
       seen = value;
       known = value;
       shown = value;
+      unsaved = false;
     },
     get shown() {
       return shown;

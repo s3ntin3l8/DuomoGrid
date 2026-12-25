@@ -9,6 +9,7 @@ import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
+import { ShortlistSkeleton } from "./Skeleton";
 import { Chip } from "./ui/Chip";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
@@ -29,6 +30,7 @@ const TABS: StatusTab[] = [...STATUSES, "all"];
 export function Shortlist({
   mapRoute,
   loaded,
+  loading,
   removed,
   total,
   rows,
@@ -49,6 +51,8 @@ export function Shortlist({
 }: {
   mapRoute: boolean;
   loaded: boolean;
+  /** The first read is still on its way. */
+  loading: boolean;
   /** A listing was just removed, which the list alone would not say. */
   removed: boolean;
   total: number;
@@ -118,6 +122,7 @@ export function Shortlist({
             <ShortlistEmpty wide={wide} />
           ) : (
             <>
+              {loading ? <ShortlistSkeleton /> : null}
               {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
               <ul className="sl-rows">
                 {visible.map((row) => (
@@ -149,7 +154,7 @@ export function Shortlist({
             <p className="ui-card sl-map-empty">{t("empty.map")}</p>
           ) : (
             <>
-              <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
+              <Suspense fallback={<span className="skeleton sk-map" aria-hidden="true" />}>
                 <ListingMap rows={visible} selectedId={selectedId} onSelect={choosePin} onMove={onMove}>
                   {selected ? (
                     <PinCard

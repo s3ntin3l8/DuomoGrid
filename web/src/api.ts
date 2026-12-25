@@ -1,4 +1,5 @@
 import { CatalogError, type Language } from "./i18n";
+import { track } from "./reachability";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
 export type Provenance = {
   source: "user" | "market" | "builtin";
@@ -571,14 +572,22 @@ export class ApiError extends CatalogError {
 }
 
 async function request<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: {
-      ...authHeaders(token),
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-      ...init?.headers,
-    },
-  });
+  const sent = track(path);
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers: {
+        ...authHeaders(token),
+        ...(init?.body ? { "content-type": "application/json" } : {}),
+        ...init?.headers,
+      },
+    });
+  } catch (reason: unknown) {
+    sent.end();
+    throw reason;
+  }
+  sent.end(response.status);
   if (!response.ok) {
     let message: string | undefined;
     try {
@@ -704,8 +713,13 @@ export function uploadAttachment(
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
     };
-    xhr.onerror = () => reject(new CatalogError({ key: "files.uploadFailed" }));
+    const sent = track(`/listings/${listingId}/attachments`);
+    xhr.onerror = () => {
+      sent.end();
+      reject(new CatalogError({ key: "files.uploadFailed" }));
+    };
     xhr.onload = () => {
+      sent.end(xhr.status);
       let body: (Partial<Attachment> & { error?: string }) | null = null;
       try {
         body = JSON.parse(xhr.responseText) as Partial<Attachment> & { error?: string };

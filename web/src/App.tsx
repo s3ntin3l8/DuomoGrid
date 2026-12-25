@@ -36,15 +36,19 @@ import { AssumptionsForm } from "./Assumptions";
 import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
+import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { formatRoute, useRoute } from "./route";
+import { isUnreachable, resetReachability, useUnreachable } from "./reachability";
 import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { Shortlist, type OfferFilter, type StatusTab } from "./Shortlist";
+import { ListingSkeleton } from "./Skeleton";
+import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
@@ -66,6 +70,9 @@ function storedPicks(): string[] {
 
 type Session = "checking" | "token" | "proxy";
 
+/** The guard's answer on a server without `INGEST_TOKEN`. Any other 503 is a server that is not answering. */
+const UNSET_MESSAGE = "Ingest token is not configured.";
+
 export function App() {
   // Renders the whole desk again when the language changes.
   useLanguage();
@@ -86,6 +93,14 @@ export function App() {
   const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
   const [picked, setPicked] = useState<string[]>(storedPicks);
   const [loaded, setLoaded] = useState(false);
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
+  /** A typed token is being tried, so the gate stays until the server has answered. */
+  const [submitting, setSubmitting] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const [blocked, setBlocked] = useState<"expired" | "unset" | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const unreachable = useUnreachable();
+  useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
   const { screen } = route;
   const routeId = screen === "listing" ? (route.id ?? null) : null;
@@ -109,6 +124,7 @@ export function App() {
     asked.current.clear();
     setRows(list);
     setLoaded(true);
+    setLoadedAt(new Date());
     // A pick whose listing is gone would still take one of the three places.
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
     setAssumptions(model.assumptions);
@@ -127,7 +143,39 @@ export function App() {
     if (read !== listRead.current) return;
     asked.current.clear();
     setRows(list);
+    setLoadedAt(new Date());
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+  }
+
+  /** A read that failed. A server that is not answering is the banner's to say. */
+  function loadFailed(reason: unknown) {
+    if (!isUnreachable()) setError(failure(reason, "app.loadFailed"));
+  }
+
+  /** Reads the desk and decides which gate card a refusal belongs to. */
+  async function load(isCancelled: () => boolean = () => false) {
+    try {
+      await refresh(session === "proxy" ? "" : token);
+      if (isCancelled()) return;
+      setError(null);
+      setBlocked(null);
+    } catch (reason: unknown) {
+      if (isCancelled()) return;
+      const status = reason instanceof ApiError ? reason.status : null;
+      if (status === 503 && (reason as ApiError).message === UNSET_MESSAGE) setBlocked("unset");
+      else if (status === 401 && session === "proxy") setBlocked("expired");
+      else if (status === 401) {
+        rememberToken("");
+        setToken("");
+        setAuthed(false);
+        setRefused(true);
+        setBlocked(null);
+      } else {
+        setBlocked(null);
+        loadFailed(reason);
+      }
+    }
+    setSubmitting(false);
   }
 
   useEffect(() => {
@@ -159,21 +207,7 @@ export function App() {
     if (session === "checking") return;
     if (session === "token" && (!authed || !token)) return;
     let cancelled = false;
-    void refresh(session === "proxy" ? "" : token).catch((reason: unknown) => {
-      if (cancelled) return;
-      if (reason instanceof ApiError && (reason.status === 401 || reason.status === 503)) {
-        if (session === "proxy") {
-          setError(reason.status === 401 ? { key: "app.sessionExpired" } : failure(reason, "app.loadFailed"));
-          return;
-        }
-        rememberToken("");
-        setToken("");
-        setAuthed(false);
-        setError(failure(reason, "app.loadFailed"));
-        return;
-      }
-      setError(failure(reason, "app.loadFailed"));
-    });
+    void load(() => cancelled);
     return () => {
       cancelled = true;
     };
@@ -291,43 +325,29 @@ export function App() {
     saver.change({ latitude, longitude, approximate: false });
   }
 
-  if (session === "checking") {
-    return (
-      <main className="gate">
-        <p className="mark">{t("app.name")}</p>
-        <p className="lede">{t("gate.opening")}</p>
-      </main>
-    );
+  function retry() {
+    setRetrying(true);
+    void load().finally(() => setRetrying(false));
   }
 
-  if (!authed) {
+  if (session === "checking") return <GateChecking />;
+  if (blocked === "expired") return <GateExpired />;
+  if (blocked === "unset") return <GateUnset busy={retrying} onCheck={retry} />;
+
+  if (!authed || submitting) {
     return (
-      <main className="gate">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            const next = String(data.get("token") ?? "").trim();
-            if (!next) return;
-            rememberToken(next);
-            setToken(next);
-            setError(null);
-            setAuthed(true);
-          }}
-        >
-          <p className="mark">{t("app.name")}</p>
-          <h1>{t("gate.title")}</h1>
-          <p className="lede">{t("gate.lede")}</p>
-          <label>
-            {t("gate.token")}
-            <input name="token" type="password" autoComplete="current-password" />
-          </label>
-          {failed ? <p className="error">{say(failed)}</p> : null}
-          <div className="row-actions" style={{ marginTop: 14 }}>
-            <button className="primary" type="submit">{t("gate.open")}</button>
-          </div>
-        </form>
-      </main>
+      <GateToken
+        error={refused ? { key: "gate.refused" } : null}
+        busy={submitting}
+        onOpen={(next) => {
+          rememberToken(next);
+          setRefused(false);
+          setError(null);
+          setSubmitting(true);
+          setToken(next);
+          setAuthed(true);
+        }}
+      />
     );
   }
 
@@ -337,16 +357,27 @@ export function App() {
     setAuthed(false);
   }
 
+  const loading = !loaded && !failed && !unreachable;
+
   // The list and its map are one screen; on a phone the map has its own address.
   const listed = screen === "shortlist" || screen === "map";
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
   const desk = (
-    <Shell screen={screen} bars={failed ? <p className="error desk-error">{say(failed)}</p> : null}>
+    <Shell
+      screen={screen}
+      bars={
+        <>
+          {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
+          {failed ? <p className="error desk-error">{say(failed)}</p> : null}
+        </>
+      }
+    >
       {listed ? (
         <Shortlist
           mapRoute={screen === "map"}
           loaded={loaded}
+          loading={loading}
           removed={lastId === ""}
           total={rows.length}
           rows={rows}
@@ -379,7 +410,7 @@ export function App() {
                 setMarket(saved.market);
                 setSuggestions(saved.suggestions);
                 // The save worked, so a list that cannot be read is not a failed save.
-                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                void reloadList().catch(loadFailed);
                 return saved.assumptions;
               }}
               onRefresh={async () => {
@@ -387,7 +418,7 @@ export function App() {
                 setAssumptions(refreshed.assumptions);
                 setMarket(refreshed.market);
                 setSuggestions(refreshed.suggestions);
-                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                void reloadList().catch(loadFailed);
               }}
             />
           ) : null}
@@ -406,7 +437,7 @@ export function App() {
                       const saved = await saveAiSettings(token, next);
                       setAiSettings(saved);
                       // The save worked, so a desk that cannot be read is not a failed save.
-                      void refresh(token).catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                      void refresh(token).catch(loadFailed);
                       return saved;
                     }}
                     onTest={(override) => testAiConnection(token, override)}
@@ -485,6 +516,7 @@ export function App() {
               onFiles={(change) => changeFiles(active.id, change)}
             />
           ) : null}
+          {showsDetail && !active && loading ? <ListingSkeleton /> : null}
           {showsDetail && !active && loaded ? (
             <section className="empty">
               <h2 className="mark">{t("app.unknownTitle")}</h2>

@@ -63,7 +63,7 @@ export function Location({
           </>
         ) : null}
         {placed || placing ? (
-          <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
+          <Suspense fallback={<span className="skeleton sk-map" aria-hidden="true" />}>
             <ListingMap
               single
               rows={[shown]}

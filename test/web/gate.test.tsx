@@ -80,7 +80,7 @@ describe("desk auth gate", () => {
     await vi.waitFor(() => {
       expect(api.loadListings).toHaveBeenCalledWith("");
     });
-    expect(document.body.textContent).not.toContain("Ingest token");
+    expect(document.body.textContent).not.toContain("Paste the ingest token");
     expect(document.body.textContent).not.toContain("Forget the token");
   });
 
@@ -88,7 +88,7 @@ describe("desk auth gate", () => {
     api.loadSession.mockResolvedValue({ mode: "token" });
     await render();
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain("Ingest token");
+      expect(document.body.textContent).toContain("Paste the ingest token");
     });
     expect(api.loadListings).not.toHaveBeenCalled();
   });
@@ -97,7 +97,7 @@ describe("desk auth gate", () => {
     api.loadSession.mockRejectedValue(new Error("offline"));
     await render();
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain("Ingest token");
+      expect(document.body.textContent).toContain("Paste the ingest token");
     });
   });
 
@@ -106,8 +106,57 @@ describe("desk auth gate", () => {
     api.loadListings.mockRejectedValue(new ApiError(401, "Invalid ingest token."));
     await render();
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain("Reload the page");
+      expect(document.body.textContent).toContain("Your session has ended");
     });
-    expect(document.body.textContent).not.toContain("Ingest token");
+    expect(document.body.textContent).not.toContain("Paste the ingest token");
+  });
+
+  async function submit(value: string) {
+    const input = document.querySelector<HTMLInputElement>('input[name="token"]')!;
+    // React reads the change from the native setter, not from `.value =`.
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      input.form!.requestSubmit();
+    });
+  }
+
+  it("says a wrong token is refused and keeps the input", async () => {
+    api.loadSession.mockResolvedValue({ mode: "token" });
+    api.loadListings.mockRejectedValue(new ApiError(401, "Invalid ingest token."));
+    await render();
+    await submit("wrong-token");
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain("did not accept this token");
+    });
+    const input = document.querySelector<HTMLInputElement>('input[name="token"]')!;
+    expect(input.value).toBe("wrong-token");
+    expect(input.labels?.[0]?.textContent).toBe("Server token");
+    expect(input.type).toBe("password");
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('button[aria-label="Show the token"]')!.click();
+    });
+    expect(input.type).toBe("text");
+  });
+
+  it("shows that the server has no token set, without a form, and checks again", async () => {
+    api.loadSession.mockResolvedValue({ mode: "token" });
+    api.storedToken.mockReturnValue("any");
+    api.loadListings.mockRejectedValue(new ApiError(503, "Ingest token is not configured."));
+    await render();
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain("INGEST_TOKEN is set");
+    });
+    expect(document.querySelector("form, input")).toBeNull();
+    api.loadListings.mockResolvedValue([]);
+    await act(async () => {
+      document.querySelector("button")!.click();
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("nav")).not.toBeNull();
+    });
   });
 });
