@@ -142,7 +142,9 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
   document-start script that acts only on the paired origin. `ShareExtension/` takes Safari's preprocessing result, a
   URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
-  `ServerSink` with an `Outbox` in the App Group container. `Shared/` is the Swift package both use; the pairing is one
+  `ServerSink` with an `Outbox` in the App Group container. On a baupilot.com area page both paths run
+  `duomoExtractArea` and, only on **Save N plots**, send the plots one by one, all queued in the `Outbox` first
+  (`Outbox.submitAll`). `Shared/` is the Swift package both use; the pairing is one
   Keychain item in the App Group. `Resources/` holds a gitignored copy of `extension/extract.js` (and `Preprocess.js`,
   that file plus `ShareExtension/preprocess-wrapper.js`), written by `make ios-sync` and by every Xcode build.
   `.github/workflows/ios.yml` builds and runs the XCTest suite on a Simulator and fails when the `extract.js` or

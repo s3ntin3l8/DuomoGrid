@@ -95,15 +95,45 @@ final class ExtractFixtureTests: XCTestCase {
         XCTAssertEqual(list, .refused("Open a single listing on ImmoScout24 or Immowelt, not a results page."))
     }
 
+    private let areaPage = "https://www.baupilot.com/beispieldorf/am-musterhang"
+
+    private func assertArea(_ extraction: Extraction, file: StaticString = #filePath, line: UInt = #line) throws {
+        guard case .area(let area) = extraction else {
+            return XCTFail("\(extraction)", file: file, line: line)
+        }
+        XCTAssertEqual(area.title, "Baugebiet '„Am Musterhang“'", file: file, line: line)
+        XCTAssertEqual(area.skipped, 2, file: file, line: line)
+        XCTAssertEqual(
+            area.listings.map(\.key), ["baupilot:GR99001", "baupilot:GR99004", "baupilot:GR99005"],
+            file: file, line: line
+        )
+        XCTAssertEqual(area.listings.map(\.priceEur), [102315, 215660, 93620], file: file, line: line)
+    }
+
+    func testABaupilotArea() async throws {
+        try assertArea(await extract("synthetic-baupilot-area.html", areaPage))
+    }
+
+    func testTheSafariPreprocessingFileReadsAnArea() async throws {
+        try assertArea(await preprocessed("synthetic-baupilot-area.html", areaPage))
+    }
+
     /// The file Safari runs: it must hand the extension the same result.
     func testTheSafariPreprocessingFile() async throws {
-        let view = try await load("synthetic-expose.html", "https://www.immobilienscout24.de/expose/999001")
+        let extraction = try await preprocessed(
+            "synthetic-expose.html", "https://www.immobilienscout24.de/expose/999001"
+        )
+        try assert(extraction, has: ["externalId": "999001", "priceEur": 465000])
+    }
+
+    private func preprocessed(_ fixture: String, _ href: String) async throws -> Extraction {
+        let view = try await load(fixture, href)
         let script = try bundled("Preprocess") + """
 
         ;var handed; ExtensionPreprocessingJS.run({ completionFunction: function (value) { handed = value; } });
         return handed.result;
         """
         let result = try await view.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .defaultClient)
-        try assert(Extraction.parse(result as? String), has: ["externalId": "999001", "priceEur": 465000])
+        return Extraction.parse(result as? String)
     }
 }

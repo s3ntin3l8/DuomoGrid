@@ -13,6 +13,11 @@ App Store build.
   repo's unchanged `extension/extract.js` runs on the page that is already open. A link shared by a portal app is
   loaded in a visible web view first (decline cookies or solve a check there if the portal asks); the script runs once
   a second for up to 20 s, and **Capture** runs it again.
+- **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the extension runs
+  `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**
+  and **Cancel**; nothing is saved before the press. All plots are put in the outbox first and then sent one after
+  another, and the sheet ends with how many were saved, updated, waiting and refused. A 401 stops the run. Closing the
+  sheet stops it too; the plots not yet sent wait in the outbox.
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx (or redirects) waits in the App
   Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
@@ -57,6 +62,22 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
    that the listing was queued.
 
 To pair again (a new token or server), tap **Pairing** above the desk.
+
+## Check a development area (manual)
+
+The tests cover the reading and the saving, not the share sheet on a phone. On a phone that is paired, do each step
+once from Safari, and step 1 also with the area link shared as text (from Notes), which loads the page in the sheet:
+
+1. Open a development area page on baupilot.com and share it to **DuomoGrid**. The sheet shows the area's name, the
+   number of available plots, **Save N plots** and **Cancel**; the desk has no new listing yet.
+2. Tap **Cancel**: the sheet closes and nothing is saved.
+3. Share again and tap **Save N plots**. The sheet counts up and ends with "N saved, 0 updated, 0 waiting, 0 refused",
+   and the desk lists the plots. A second run reports them as updated.
+4. Turn on aeroplane mode once the sheet shows **Save N plots**, then tap it: all are waiting. Turn it off and open
+   DuomoGrid; they are sent.
+5. Share again, tap **Save N plots** and swipe the sheet away before it finishes. Open DuomoGrid: every available plot
+   is there.
+6. Share one plot page and one exposé from another portal: each is saved without a press, as before.
 
 The server must be https. Plain http is accepted only for `localhost` and `127.0.0.1`, for trying saves against a
 server on the Mac from the Simulator. The desk stays blank there: the server's content security policy makes WebKit

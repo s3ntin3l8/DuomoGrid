@@ -5,7 +5,10 @@ var ExtensionPreprocessingJS = {
   run: function (args) {
     var result;
     try {
-      result = JSON.stringify(globalThis.duomoExtract(document, location.href));
+      // As `isAreaPage` in extension/area.js: a development area (`/<town>/<area>`) lists several plots.
+      var area = /^https:\/\/(www\.)?baupilot\.com\/[^/?#]+\/[^/?#]+\/?([?#]|$)/.test(location.href);
+      var read = area ? globalThis.duomoExtractArea : globalThis.duomoExtract;
+      result = JSON.stringify(read(document, location.href));
     } catch (error) {
       result = JSON.stringify({ ok: false, reason: "This page cannot be read." });
     }

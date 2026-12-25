@@ -11,6 +11,8 @@ final class ShareModel: NSObject, ObservableObject {
     /// Set when a shared link has to be loaded. The view shows it: a portal may want a consent or a check.
     @Published private(set) var webView: WKWebView?
     @Published private(set) var canCapture = false
+    /// A development area waiting for the press on Save.
+    @Published private(set) var areaOffer: Area?
 
     private let keychain: KeychainStore
     private let outbox: Outbox
@@ -67,6 +69,8 @@ final class ShareModel: NSObject, ObservableObject {
             switch await SharedPayload.read(providers) {
             case .page(.listing(let listing)):
                 await save(listing)
+            case .page(.area(let area)):
+                offer(area)
             case .page(.refused(let reason)):
                 status = reason
             case .link(let url):
@@ -117,6 +121,9 @@ final class ShareModel: NSObject, ObservableObject {
         case .save(let listing):
             canCapture = false
             await save(listing)
+        case .offer(let area):
+            canCapture = false
+            offer(area)
         case .retry:
             status = "Waiting for the exposé… If the page asks, decline cookies or solve the check."
         case .gaveUp(let reason):
@@ -147,6 +154,61 @@ final class ShareModel: NSObject, ObservableObject {
         }
     }
 
+    /// Show the area and wait: nothing is saved before the press. An area without available plots offers nothing.
+    private func offer(_ area: Area) {
+        var lines = [name(of: area)]
+        switch area.listings.count {
+        case 0: lines.append("No plots are available on this page.")
+        case 1: lines.append("1 plot is available.")
+        default: lines.append("\(area.listings.count) plots are available.")
+        }
+        if area.skipped > 0 { lines.append("\(area.skipped) reserved, sold or otherwise unavailable.") }
+        status = lines.joined(separator: "\n")
+        areaOffer = area.listings.isEmpty ? nil : area
+    }
+
+    /// The press on Save N plots.
+    func savePlots() async {
+        guard let area = areaOffer, let pairing, !pairing.token.isEmpty else { return }
+        areaOffer = nil
+        let heading = name(of: area)
+        let total = area.listings.count
+        status = "\(heading)\nSaving…"
+        let report = await outbox.submitAll(
+            area.listings,
+            through: sinkFactory(pairing),
+            leaving: { [weak self] in await self?.closed ?? true },
+            progress: { [weak self] current in await self?.show("\(heading)\nSaving \(current) of \(total)…") }
+        )
+        status = "\(heading)\n\(summary(of: report))"
+    }
+
+    private func show(_ text: String) {
+        status = text
+    }
+
+    /// The area's name is published text and can be empty.
+    private func name(of area: Area) -> String {
+        area.title.isEmpty ? "Development area" : area.title
+    }
+
+    private func summary(of report: Outbox.RunReport) -> String {
+        var lines = [
+            "\(report.saved) saved, \(report.updated) updated, \(report.waiting) waiting, \(report.refused) refused."
+        ]
+        if report.waiting > 0 { lines.append("Waiting plots are sent the next time you open DuomoGrid or share.") }
+        if report.notStored > 0 {
+            let plots = report.notStored == 1 ? "1 plot" : "\(report.notStored) plots"
+            lines.append("Not saved: \(plots) could not be sent or stored on this iPhone. Share this page again.")
+        }
+        if report.notSent > 0 {
+            let plots = report.notSent == 1 ? "1 plot was" : "\(report.notSent) plots were"
+            lines.append("\(plots) not sent. Share this page again after pairing.")
+        }
+        if let message = report.message { lines.append(message) }
+        return lines.joined(separator: "\n")
+    }
+
     /// Nothing was saved, so a loaded page may be captured again.
     private func offerCapture() {
         session.saveRejected()
@@ -175,6 +237,8 @@ extension ShareModel: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         // A cancelled navigation is the policy above, or a redirect replacing the load.
         if (error as NSError).code == NSURLErrorCancelled { return }
+        // A later navigation must not replace what the sheet says about a capture already handed on.
+        if !canCapture { return }
         status = "The page did not load: \(error.localizedDescription)"
     }
 }

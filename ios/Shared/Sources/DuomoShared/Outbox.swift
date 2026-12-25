@@ -28,6 +28,20 @@ public actor Outbox {
         }
     }
 
+    /// What one `submitAll` did with its listings.
+    public struct RunReport: Equatable, Sendable {
+        public var saved = 0
+        public var updated = 0
+        public var waiting = 0
+        public var refused = 0
+        /// Not sent because the server refused the token. A rejected token is never queued.
+        public var notSent = 0
+        /// Neither sent nor written to the outbox, so nothing will resend them.
+        public var notStored = 0
+        /// The first refusal's message.
+        public var message: String?
+    }
+
     public struct Rejection: Equatable, Sendable {
         public let title: String
         public let message: String
@@ -67,6 +81,63 @@ public actor Outbox {
         }
     }
 
+    /// Save several listings, one after another. All are written to the outbox before the first request, and each
+    /// answer takes its own entry out again, so a process killed at any point loses none. A `.retry` stays queued. A
+    /// rejection is dropped as in `submit`; a 401 also ends the run and drops the rest. Once `leaving` answers true,
+    /// no further request is made and the unsent listings wait in the outbox.
+    public func submitAll(
+        _ listings: [Listing],
+        through sink: ListingSink,
+        leaving: @escaping @Sendable () async -> Bool = { false },
+        progress: @escaping @Sendable (Int) async -> Void = { _ in }
+    ) async -> RunReport {
+        // Written before waiting for a running flush, as in `submit`.
+        let batch = listings.map { listing -> Queued in
+            let entry = Entry(body: listing.body, queuedAt: Date())
+            let file = self.file(for: listing.key)
+            let older = file.flatMap { read($0) }
+            let stored = file.map { (try? write(entry, to: $0)) != nil } ?? false
+            return Queued(entry: entry, file: file, older: older, stored: stored)
+        }
+        return await inOrder {
+            var report = RunReport()
+            for (index, item) in batch.enumerated() {
+                if await leaving() {
+                    self.keep(batch[index...], in: &report)
+                    return report
+                }
+                await progress(index + 1)
+                switch await sink.save(item.entry.body) {
+                case .saved(let created):
+                    if created { report.saved += 1 } else { report.updated += 1 }
+                    if let file = item.file, let held = item.stored ? item.entry : item.older {
+                        self.remove(file, holding: held)
+                    }
+                case .retry, .notStored:
+                    self.keep([item], in: &report)
+                case .rejected(let status, let message):
+                    report.message = report.message ?? message
+                    if status != 401 {
+                        report.refused += 1
+                        self.withdraw(item)
+                        continue
+                    }
+                    // The sheet is gone: keep what was never sent, for after a new pairing.
+                    if await leaving() {
+                        report.notSent += 1
+                        self.withdraw(item)
+                        self.keep(batch[(index + 1)...], in: &report)
+                        return report
+                    }
+                    for unsent in batch[index...] { self.withdraw(unsent) }
+                    report.notSent += batch.count - index
+                    return report
+                }
+            }
+            return report
+        }
+    }
+
     /// Send everything waiting, oldest first. A 2xx drops the entry, a rejection drops it and reports it, a retryable
     /// failure keeps it and ends the run: the rest would only wait for their own timeouts.
     public func flush(through sink: ListingSink) async -> Report {
@@ -97,6 +168,31 @@ public actor Outbox {
     /// The bodies waiting, oldest first.
     public func pending() -> [Data] {
         entries().map(\.entry.body)
+    }
+
+    /// One listing of a `submitAll` run.
+    private struct Queued {
+        let entry: Entry
+        let file: URL?
+        /// What the file held before this run.
+        let older: Entry?
+        let stored: Bool
+    }
+
+    private func keep(_ items: some Sequence<Queued>, in report: inout RunReport) {
+        for item in items {
+            if item.stored { report.waiting += 1 } else { report.notStored += 1 }
+        }
+    }
+
+    /// Take a rejected or unsendable capture out again. An older queued capture comes back, as with `submit`.
+    private func withdraw(_ item: Queued) {
+        guard item.stored, let file = item.file, read(file) == item.entry else { return }
+        if let older = item.older {
+            try? write(older, to: file)
+        } else {
+            remove(file, holding: item.entry)
+        }
     }
 
     private func inOrder<T: Sendable>(_ work: @escaping () async -> T) async -> T {
