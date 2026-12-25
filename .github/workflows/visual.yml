@@ -27,7 +27,8 @@ permissions:
 jobs:
   visual-check:
     # A called workflow cannot be granted less than its jobs declare, or the run fails at startup. Its publish
-    # job needs these to keep the report pages; the job that runs the pull request's code stays read-only.
+    # job uses `contents` and `pages`; `id-token` is for its deploy job and is needed even while `pages-deploy: false`
+    # skips that. The job that runs the pull request's code stays read-only.
     permissions:
       contents: write
       pages: write
