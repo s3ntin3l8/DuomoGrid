@@ -14,6 +14,7 @@ const listing = {
   source: "manual", sourceUrl: "", externalId: null, title: "Home a", offer: "buy", priceEur: 350000,
   livingAreaM2: 100, city: "Darmstadt", state: "HE", propertyType: "apartment", features: [], images: [], details: [],
   latitude: 49.87, longitude: 8.65, locationPrecision: "exact",
+  description: { object: "Bright flat." },
 } as unknown as ListingInput;
 
 const ROW = {
@@ -67,10 +68,11 @@ beforeEach(() => {
       if (path === "/listings/a") stored = { ...stored, ...body };
       if (path === "/assumptions") assumptions = body as typeof assumptions;
     }
+    if (path === "/ai/extract/a") return new Response("{}", { status: 500 });
     const answer = path === "/listings" ? [stored]
       : path === "/listings/a" ? stored
       : path === "/assumptions" ? { assumptions, states: [], market: { rates: null, energy: null, oil: null, note: null }, suggestions: { interest: null, notary: null, register: null, commission: null } }
-      : path === "/ai/settings" ? { configured: false }
+      : path === "/ai/settings" ? { configured: true }
       : { mode: "token" };
     return new Response(JSON.stringify(answer), { status: 200 });
   });
@@ -101,6 +103,41 @@ describe("the listing page", () => {
     await run(() => [...host.querySelectorAll("button")].find((found) => found.textContent === "Undo")!.click());
     expect(writes[1]).toEqual({ call: "PATCH /listings/a", body: { status: "open" } });
     expect(status().value).toBe("open");
+  });
+});
+
+describe("the AI extraction", () => {
+  const press = (label: string) =>
+    run(() => [...host.querySelectorAll("button")].find((found) => found.textContent === label)!.click());
+
+  it("toasts a failure, and Retry asks again", async () => {
+    await mount("#/listing/a");
+    await press("Extract with AI");
+    expect(toasted()).toBe("Could not save");
+
+    await press("Retry");
+    expect(writes.map((write) => write.call)).toEqual(["POST /ai/extract/a", "POST /ai/extract/a"]);
+  });
+});
+
+describe("the shared note", () => {
+  const note = () => host.querySelector<HTMLTextAreaElement>('textarea[name="notes"]')!;
+  const press = (init: KeyboardEventInit) =>
+    run(() => void note().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init })));
+
+  it("saves on Enter, and not on Shift with Enter", async () => {
+    await mount("#/listing/a");
+    await run(() => {
+      note().focus();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(note(), "Quiet street");
+      note().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await press({ shiftKey: true });
+    expect(writes).toEqual([]);
+
+    await press({});
+    expect(writes).toEqual([{ call: "PATCH /listings/a", body: { notes: "Quiet street" } }]);
+    expect(toasted()).toBe("Saved");
   });
 });
 

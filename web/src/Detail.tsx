@@ -359,6 +359,17 @@ function Findings({
     description && (description.object || description.furnishing || description.location || description.other),
   );
   if (items.length === 0 && !(aiConfigured && hasDescription && onExtractAi)) return null;
+  function extract(run: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    void run()
+      .then(() => toast.done({ key: "toast.extracted" }))
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : t("findings.failed"));
+        toast.failed({ retry: () => extract(run) });
+      })
+      .finally(() => setBusy(false));
+  }
   return (
     <section className="block">
       <div className="toolbar" style={{ marginBottom: 6 }}>
@@ -371,16 +382,7 @@ function Findings({
             className="chip"
             type="button"
             disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              setError("");
-              void onExtractAi()
-                .then(() => toast.done({ key: "toast.extracted" }))
-                .catch((reason: unknown) => {
-                  setError(reason instanceof Error ? reason.message : t("findings.failed"));
-                })
-                .finally(() => setBusy(false));
-            }}
+            onClick={() => extract(onExtractAi)}
           >
             {busy ? t("findings.extracting") : findings?.source === "llm" ? t("findings.reextract") : t("findings.extract")}
           </button>
@@ -685,7 +687,7 @@ function Cohort({ row }: { row: DeskListing }) {
   );
 }
 
-/** The shared note saves on leaving the field, or on Ctrl or ⌘ with Enter; Enter alone is a new line. */
+/** The shared note saves on leaving the field or on Enter; Shift with Enter is a new line. */
 function Notes({ value, onSave }: { value: string; onSave: (notes: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   function commit() {
@@ -702,7 +704,9 @@ function Notes({ value, onSave }: { value: string; onSave: (notes: string) => vo
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) commit();
+        if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        commit();
       }}
     />
   );
