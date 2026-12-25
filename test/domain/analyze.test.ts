@@ -235,6 +235,7 @@ describe("asking-price flags", () => {
     const insideFlag = inside.flags.find((flag) => flag.title === "Inside the district sale band");
     expect(insideFlag?.detail).toContain('district sale band for used apartments in Landshut (2024) is "3250 und mehr"');
     expect(insideFlag?.detail.toLowerCase()).not.toContain("market value");
+    expect(insideFlag?.detail).not.toContain("Terraced");
     expect(inside.score).toBe(plain.score);
     expect(inside.subscores).toEqual(plain.subscores);
 
@@ -252,7 +253,9 @@ describe("asking-price flags", () => {
 
     const house = listing({ ...buy, title: "House", propertyType: "house", livingAreaM2: 140, priceEur: 350000, plotAreaM2: null });
     const houseFlag = analyze(house, targeted, { districtSaleBand: { ...band, kind: "house", band: "3500 und mehr" } });
-    expect(houseFlag.flags.find((flag) => flag.title === "Below the district sale band")?.detail).toContain("detached and semi-detached houses");
+    const houseDetail = houseFlag.flags.find((flag) => flag.title === "Below the district sale band")?.detail;
+    expect(houseDetail).toContain("detached one- and two-family houses");
+    expect(houseDetail).toContain("Terraced and semi-detached houses are not in this figure.");
     expect(houseFlag.score).toBe(analyze(house, targeted).score);
   });
 

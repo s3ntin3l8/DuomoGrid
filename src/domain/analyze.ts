@@ -248,8 +248,9 @@ function districtBandFlag(
   if (band.kind !== listing.propertyType) return null;
   const range = bandRange(band.band);
   if (!range) return null;
-  const kind = band.kind === "apartment" ? "used apartments" : "detached and semi-detached houses";
-  const detail = `Asking price is ${figure(pricePerLivingM2)} EUR/m2 of living area. The district sale band for ${kind} in ${band.name} (${band.year}) is "${band.band}". This is not the value of this building.`;
+  const kind = band.kind === "apartment" ? "used apartments" : "detached one- and two-family houses";
+  const excluded = band.kind === "house" ? " Terraced and semi-detached houses are not in this figure." : "";
+  const detail = `Asking price is ${figure(pricePerLivingM2)} EUR/m2 of living area. The district sale band for ${kind} in ${band.name} (${band.year}) is "${band.band}". This is not the value of this building.${excluded}`;
   if (range.floor != null && pricePerLivingM2 < range.floor) return { severity: "good", title: "Below the district sale band", detail };
   if (range.ceiling != null && pricePerLivingM2 >= range.ceiling) return { severity: "warn", title: "Above the district sale band", detail };
   return { severity: "info", title: "Inside the district sale band", detail };

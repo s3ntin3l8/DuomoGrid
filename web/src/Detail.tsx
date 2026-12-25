@@ -536,7 +536,7 @@ function DescriptionText({ row }: { row: DeskListing }) {
 function DistrictBand({ row }: { row: DeskListing }) {
   const band = row.districtSaleBand;
   if (!band) return null;
-  const kind = band.kind === "house" ? "detached and semi-detached houses" : "used apartments";
+  const kind = band.kind === "house" ? "detached one- and two-family houses" : "used apartments";
   return (
     <section className="block">
       <h3>District sale band</h3>
@@ -545,6 +545,7 @@ function DistrictBand({ row }: { row: DeskListing }) {
       </p>
       <p className="meta">
         Published sale band for {kind} in this district. Not the value of this building, and not the asking-price guide.
+        {band.kind === "house" && " Terraced and semi-detached houses are not in this figure."}
       </p>
       <p className="meta">AK OGA, Immobilienmarktbericht Deutschland 2025.</p>
     </section>
