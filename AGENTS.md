@@ -126,7 +126,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
-  is empty). A sheet over that screen (`SheetState`, `ShareSheet`, `res/layout/activity_share.xml`) shows the result,
+  is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots
+  one by one, all queued in the `Outbox` first (`Outbox.submitAll`). A sheet over that screen (`SheetState`, `ShareSheet`, `res/layout/activity_share.xml`) shows the result,
   with the token values of `docs/design/DESIGN.md` in `values/` and `values-night/`; its limit figure is read from
   `GET /assumptions`, and "Open the listing" hands the id to `MainActivity` (`DeskLink`). `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
   `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest

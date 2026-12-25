@@ -17,11 +17,15 @@ import android.webkit.WebViewClient
 import android.widget.TextView
 import android.widget.Toast
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The share target. Takes the first URL out of a shared text, loads it in a visible, interactive WebView (so the
  * user can decline cookies or solve a slider), runs the repo's unchanged `extension/extract.js` on it, and saves
  * `result.listing` through [ServerSink], with the [Outbox] behind it. A sheet over the page says what happened.
+ *
+ * On a baupilot.com development-area page it runs `duomoExtractArea` instead and saves the available plots one after
+ * another, only after **Save N plots** is pressed. Leaving the screen ends the run; the unsent plots stay queued.
  */
 class ShareActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
@@ -39,6 +43,10 @@ class ShareActivity : Activity() {
     /** The captured listing and its JSON body, from the moment it is read. */
     private var captured: Pair<ListingCard, String>? = null
     private var photo: Bitmap? = null
+    /** The area on offer, until its plots are sent. */
+    private var area: Extracted.Area? = null
+    /** Set to true to end the running plot save; a new one for every press. */
+    private var leftRun = AtomicBoolean()
 
     private val extractSource by lazy { assets.open("extract.js").bufferedReader().use { it.readText() } }
 
@@ -52,6 +60,11 @@ class ShareActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handle(intent)
+    }
+
+    override fun onStop() {
+        leftRun.set(true)
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -71,6 +84,7 @@ class ShareActivity : Activity() {
         sheet.back.setOnClickListener { finish() }
         sheet.readAgain.setOnClickListener { manualCapture() }
         sheet.tryNow.setOnClickListener { tryNow() }
+        sheet.savePlots.setOnClickListener { savePlots() }
         sheet.open.setOnClickListener { openListing() }
 
         web = findViewById<WebView>(R.id.web).apply {
@@ -103,6 +117,8 @@ class ShareActivity : Activity() {
     private fun handle(intent: Intent) {
         main.removeCallbacks(tick)
         session.reset()
+        leftRun.set(true)
+        area = null
         captured = null
         photo = null
         sheet.setThumbnail(null)
@@ -160,6 +176,10 @@ class ShareActivity : Activity() {
                 main.removeCallbacks(tick)
                 save(next.ready)
             }
+            is CaptureSession.Next.Offer -> {
+                main.removeCallbacks(tick)
+                area = next.area
+            }
             is CaptureSession.Next.RetryIn -> {
                 // At most one pending tick, ever.
                 main.removeCallbacks(tick)
@@ -188,6 +208,43 @@ class ShareActivity : Activity() {
             main.post {
                 if (isDestroyed || load != session.load) return@post
                 finishSave(result, card, waiting, current, load)
+            }
+        }
+    }
+
+    private fun savePlots() {
+        val current = pairing ?: return
+        val found = area ?: return
+        area = null
+        val load = session.load
+        val bodies = found.listings.map { it.toString() }
+        val left = AtomicBoolean()
+        leftRun = left
+        show(SheetState.SavingPlots(found.title, 1, bodies.size))
+        val outbox = Outbox.at(PairingStore.outboxFile(this))
+        val app = applicationContext
+        io.execute {
+            val report = outbox.submitAll(bodies, ServerSink(current.server, { current.token }), left::get) { number ->
+                main.post {
+                    if (isDestroyed || load != session.load) return@post
+                    show(SheetState.SavingPlots(found.title, number, bodies.size))
+                }
+            }
+            main.post {
+                val gone = isDestroyed || load != session.load
+                // The screen may be gone by now, so what was not sent is said in a toast.
+                if (gone || report.left) {
+                    val text = listOfNotNull(
+                        report.waiting.takeIf { it > 0 }
+                            ?.let { app.resources.getQuantityString(R.plurals.share_waiting, it, it) },
+                        report.notSent.takeIf { it > 0 }
+                            ?.let { app.resources.getQuantityString(R.plurals.share_plots_not_sent, it, it) },
+                    ).joinToString("\n")
+                    if (text.isNotEmpty()) Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+                }
+                if (gone) return@post
+                show(SheetState.PlotsDone(found.title, report))
+                if (report.saved + report.updated > 0) vibrate()
             }
         }
     }

@@ -7,7 +7,8 @@ package dev.duomogrid.app
  * call for a navigation starts the loop, and only while no loop is running, so there is never more than one loop.
  * The loop evaluates `extract.js`, and only its result schedules the next evaluation, one second later, until the
  * page yields listing data or 20 s have passed. The manual Capture button evaluates once, and never while another
- * evaluation is in flight. Once a result is handed out for saving, nothing else is, unless that save was rejected.
+ * evaluation is in flight. Once a result is handed out for saving or offered, nothing else is, unless that save was
+ * rejected.
  */
 class CaptureSession(
     private val clock: () -> Long,
@@ -16,6 +17,9 @@ class CaptureSession(
     sealed interface Next {
         /** Post this listing. */
         data class Save(val ready: Extracted.Ready) : Next
+
+        /** Ask whether to save this area's plots. Nothing is posted before the press. */
+        data class Offer(val area: Extracted.Area) : Next
 
         /** Evaluate again in [delayMillis]. */
         data class RetryIn(val delayMillis: Long, val reason: String) : Next
@@ -79,10 +83,10 @@ class CaptureSession(
         if (forLoad != load) return Next.Ignore
         evaluating = false
         if (saving) return Next.Ignore
-        if (result is Extracted.Ready) {
+        if (result is Extracted.Ready || result is Extracted.Area) {
             saving = true
             looping = false
-            return Next.Save(result)
+            return if (result is Extracted.Area) Next.Offer(result) else Next.Save(result as Extracted.Ready)
         }
         val reason = (result as Extracted.NotReady).reason
         if (manual) return Next.Refused(reason)

@@ -24,6 +24,7 @@ class ShareSheet(private val activity: Activity) {
 
     val open: Button = view(R.id.open)
     val tryNow: Button = view(R.id.try_now)
+    val savePlots: Button = view(R.id.save_plots)
     val readAgain: Button = view(R.id.read_again)
     val back: Button = view(R.id.back)
 
@@ -35,7 +36,8 @@ class ShareSheet(private val activity: Activity) {
     fun setThumbnail(bitmap: Bitmap?) = thumbnail.setImageBitmap(bitmap)
 
     fun render(state: SheetState) {
-        listOf(progress, card, figures, message, waiting, open, tryNow, readAgain, back).forEach { it.visibility = View.GONE }
+        listOf(progress, card, figures, message, waiting, open, tryNow, savePlots, readAgain, back)
+            .forEach { it.visibility = View.GONE }
         message.background = null
         message.setPadding(0, 0, 0, 0)
         tryNow.isEnabled = true
@@ -64,6 +66,41 @@ class ShareSheet(private val activity: Activity) {
                 show(back)
                 waiting.text = activity.resources.getQuantityString(R.plurals.share_waiting, state.waiting, state.waiting)
                 show(waiting)
+            }
+            is SheetState.Area -> {
+                setHeading(state.title)
+                if (state.available == 0) {
+                    say(lines(activity.getString(R.string.share_plots_none), skipped(state.skipped)))
+                    show(back)
+                } else {
+                    val found = plural(R.plurals.share_plots_available, state.available)
+                    say(lines(found, skipped(state.skipped)))
+                    savePlots.text = plural(R.plurals.share_plots_save, state.available)
+                    show(savePlots)
+                }
+            }
+            is SheetState.SavingPlots -> {
+                setHeading(state.title)
+                show(progress)
+                say(activity.getString(R.string.share_plots_saving, state.current, state.total))
+            }
+            is SheetState.PlotsDone -> {
+                setHeading(state.title)
+                val report = state.report
+                say(
+                    lines(
+                        activity.getString(
+                            R.string.share_plots_summary,
+                            report.saved,
+                            report.updated,
+                            report.waiting,
+                            report.refused,
+                        ),
+                        activity.getString(R.string.share_plots_waiting_text).takeIf { report.waiting > 0 },
+                        plural(R.plurals.share_plots_not_sent, report.notSent).takeIf { report.notSent > 0 },
+                    ),
+                )
+                show(back)
             }
             is SheetState.Unreadable -> {
                 setHeading(R.string.share_unreadable)
@@ -98,9 +135,12 @@ class ShareSheet(private val activity: Activity) {
         view.visibility = View.VISIBLE
     }
 
-    /** Setting the same text again would make a screen reader announce it on every second of the loop. */
-    private fun setHeading(id: Int) {
-        val text = activity.getString(id)
+    private fun setHeading(id: Int) = setHeading(activity.getString(id))
+
+    /** A development area's name is published text and can be empty. */
+    private fun setHeading(name: String) {
+        val text = name.ifBlank { activity.getString(R.string.share_plots_area) }
+        // Setting the same text again would make a screen reader announce it on every second of the loop.
         if (heading.text.toString() != text) heading.text = text
     }
 
@@ -108,6 +148,13 @@ class ShareSheet(private val activity: Activity) {
         message.text = text
         show(message)
     }
+
+    private fun plural(id: Int, count: Int): String = activity.resources.getQuantityString(id, count, count)
+
+    private fun skipped(count: Int): String? =
+        if (count > 0) activity.getString(R.string.share_plots_skipped, count) else null
+
+    private fun lines(vararg text: String?): String = listOfNotNull(*text).joinToString("\n")
 
     private fun showCard(listing: ListingCard) {
         title.text = listing.title

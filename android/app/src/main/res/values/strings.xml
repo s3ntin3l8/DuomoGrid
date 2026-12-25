@@ -40,6 +40,25 @@
     <string name="share_try_now">Try now</string>
     <string name="share_try_now_description">Try to send the waiting listings now</string>
 
+    <string name="share_plots_area">Development area</string>
+    <plurals name="share_plots_available">
+        <item quantity="one">%1$d plot is available.</item>
+        <item quantity="other">%1$d plots are available.</item>
+    </plurals>
+    <plurals name="share_plots_save">
+        <item quantity="one">Save %1$d plot</item>
+        <item quantity="other">Save %1$d plots</item>
+    </plurals>
+    <string name="share_plots_none">No plots are available on this page.</string>
+    <string name="share_plots_skipped">%1$d reserved, sold or otherwise unavailable.</string>
+    <string name="share_plots_saving">Saving %1$d of %2$d…</string>
+    <string name="share_plots_summary">%1$d saved, %2$d updated, %3$d waiting, %4$d refused.</string>
+    <string name="share_plots_waiting_text">Waiting plots are sent on the next launch or share.</string>
+    <plurals name="share_plots_not_sent">
+        <item quantity="one">The server refused the token (401), so %1$d plot was not sent. Open DuomoGrid, tap Pairing, then share this page again.</item>
+        <item quantity="other">The server refused the token (401), so %1$d plots were not sent. Open DuomoGrid, tap Pairing, then share this page again.</item>
+    </plurals>
+
     <string name="share_unreadable">Could not read this page</string>
     <string name="share_unreadable_text">This is not a single listing that can be read.</string>
     <string name="share_read_again">Read again</string>

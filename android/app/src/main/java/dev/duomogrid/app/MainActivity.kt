@@ -27,7 +27,7 @@ import java.util.concurrent.Executors
 
 /**
  * The host: the desk from the user's own server in a WebView, or the pairing screen when the app is not paired.
- * Opening it also sends whatever waits in the outbox.
+ * Opening it, or coming back to the desk, also sends whatever waits in the outbox.
  */
 class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
@@ -56,6 +56,13 @@ class MainActivity : Activity() {
         listingId = id
         // A new WebView, so the desk loads the listing that was just saved.
         store.load()?.let { showDesk(it) }
+    }
+
+    /** A launcher tap on a running app reloads nothing, so the outbox is flushed on every return to the desk. */
+    override fun onRestart() {
+        super.onRestart()
+        // Not from the pairing screen: a token that is about to be replaced would get the queued listings rejected.
+        if (web != null) store.load()?.let(::flushOutbox)
     }
 
     override fun onPause() {
