@@ -127,6 +127,19 @@ export type AssumptionsResponse = {
   suggestions: Suggestions;
 };
 
+/** A named snapshot of the assumptions, as the list shows it. */
+export type AssumptionSet = {
+  id: string;
+  name: string;
+  updatedAt: string;
+  summary: {
+    /** `null` when the set states its equity as a percentage. */
+    equityEur: number | null;
+    interestPercent: number;
+    monthlyBudgetEur: number | null;
+  };
+};
+
 export type StateOption = { id: string; name: string; tax: number };
 
 export type Flag = { severity: "bad" | "warn" | "info" | "good"; title: string; detail: string };
@@ -538,6 +551,8 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
     }
     throw new ApiError(response.status, message);
   }
+  // A 204 has no body to read.
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -616,6 +631,27 @@ export function saveAssumptions(token: string, assumptions: Assumptions, options
 
 export function refreshMarketRates(token: string) {
   return request<AssumptionsResponse>(token, "/assumptions/refresh", { method: "POST" });
+}
+
+export function loadAssumptionSets(token: string) {
+  return request<AssumptionSet[]>(token, "/assumptions/sets");
+}
+
+export function addAssumptionSet(token: string, name: string) {
+  return request<AssumptionSet>(token, "/assumptions/sets", { method: "POST", body: JSON.stringify({ name }) });
+}
+
+export function saveAssumptionSet(token: string, id: string, body: { name?: string; fromCurrent?: true }) {
+  return request<AssumptionSet>(token, `/assumptions/sets/${id}`, { method: "PUT", body: JSON.stringify(body) });
+}
+
+export function removeAssumptionSet(token: string, id: string) {
+  return request<void>(token, `/assumptions/sets/${id}`, { method: "DELETE" });
+}
+
+/** Copy a set's values into the live assumptions. */
+export function activateAssumptionSet(token: string, id: string) {
+  return request<AssumptionsResponse>(token, `/assumptions/sets/${id}/activate`, { method: "POST" });
 }
 
 export type AiProvider = "none" | "openai" | "anthropic";
