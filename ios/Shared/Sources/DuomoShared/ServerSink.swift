@@ -34,17 +34,17 @@ public struct ServerSink: ListingSink {
 
     public func save(_ body: Data) async -> SaveResult {
         guard !pairing.token.isEmpty else {
-            return .retry(reason: "DuomoGrid is not signed in yet.")
+            return .retry(reason: String(localized: "DuomoGrid is not signed in yet."))
         }
-        guard let request = request(for: body) else { return .retry(reason: "The server address is not valid.") }
+        guard let request = request(for: body) else { return .retry(reason: String(localized: "The server address is not valid.")) }
         do {
             let (data, response) = try await session.data(for: request, delegate: NoRedirects())
             guard let http = response as? HTTPURLResponse else {
-                return .retry(reason: "The server cannot be reached.")
+                return .retry(reason: String(localized: "The server cannot be reached."))
             }
             return Self.classify(status: http.statusCode, body: data)
         } catch {
-            return .retry(reason: "The server cannot be reached.")
+            return .retry(reason: String(localized: "The server cannot be reached."))
         }
     }
 
@@ -56,19 +56,19 @@ public struct ServerSink: ListingSink {
         case 400..<500:
             return .rejected(status: status, message: rejection(status: status, json: json))
         default:
-            return .retry(reason: "The server answered \(status).")
+            return .retry(reason: String(localized: "The server answered \(status)."))
         }
     }
 
     private static func rejection(status: Int, json: [String: Any]?) -> String {
         let lead: String
         switch status {
-        case 401: lead = "The server refused the token (401). Pair the app again."
-        case 400: lead = "The server rejected the listing (400)."
-        case 403: lead = "The server or its proxy refused the request (403)."
-        case 404: lead = "This server has no /listings (404). Check the server URL."
-        case 422: lead = "The server kept the stored listing: the page had no price, rent, area or rooms (422)."
-        default: lead = "The server rejected the listing (\(status))."
+        case 401: lead = String(localized: "The server refused the token (401). Pair the app again.")
+        case 400: lead = String(localized: "The server rejected the listing (400).")
+        case 403: lead = String(localized: "The server or its proxy refused the request (403).")
+        case 404: lead = String(localized: "This server has no /listings (404). Check the server URL.")
+        case 422: lead = String(localized: "The server kept the stored listing: the page had no price, rent, area or rooms (422).")
+        default: lead = String(localized: "The server rejected the listing (\(status)).")
         }
         let detail = (json?["message"] as? String ?? json?["error"] as? String ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)

@@ -41,7 +41,7 @@ enum ShareState: Equatable {
         case .rejected(_, let message):
             return .notSaved(card, message: message)
         case .notStored(let reason):
-            let lost = "It could not be stored on this iPhone either. Share it again later."
+            let lost = String(localized: "It could not be stored on this iPhone either. Share it again later.")
             return .notSaved(card, message: "\(reason) \(lost)")
         }
     }
@@ -55,18 +55,19 @@ enum ShareState: Equatable {
     var heading: String {
         switch self {
         case .working(let saving):
-            return saving ? "Saving to your shortlist…" : "Reading the exposé"
+            return saving ? String(localized: "Saving to your shortlist…") : String(localized: "Reading the exposé")
         case .saved(_, let created, _, _):
-            return created ? "Saved to your shortlist" : "Updated on your shortlist"
+            return created
+                ? String(localized: "Saved to your shortlist") : String(localized: "Updated on your shortlist")
         case .queued:
-            return "Kept on this phone"
+            return String(localized: "Kept on this phone")
         case .area(let title, _, _), .savingPlots(let title, _, _), .plotsDone(let title, _):
             // The area's name is published text and can be empty.
-            return title.isEmpty ? "Development area" : title
+            return title.isEmpty ? String(localized: "Development area") : title
         case .unreadable:
-            return "Could not read this page"
+            return String(localized: "Could not read this page")
         case .notSaved, .blocked:
-            return "Not saved"
+            return String(localized: "Not saved")
         }
     }
 
@@ -75,33 +76,32 @@ enum ShareState: Equatable {
         switch self {
         case .working(let saving):
             // The page may need a hand (a cookie banner, a slider) before it can be read.
-            return saving ? nil : "If the page asks, decline cookies or solve the check."
+            return saving ? nil : String(localized: "If the page asks, decline cookies or solve the check.")
         case .saved:
             return nil
         case .queued(_, let reason, _):
-            let sent = "It is sent when the server answers, the next time you open DuomoGrid or share"
-            return "\(reason) \(sent); costs and score appear then."
+            let sent = String(localized: "It is sent when the server answers, the next time you open DuomoGrid or share; costs and score appear then.")
+            return "\(reason) \(sent)"
         case .area(_, let available, let skipped):
             var lines: [String] = []
-            switch available {
-            case 0: lines.append("No plots are available on this page.")
-            case 1: lines.append("1 plot is available.")
-            default: lines.append("\(available) plots are available.")
-            }
-            if skipped > 0 { lines.append("\(skipped) reserved, sold or otherwise unavailable.") }
+            lines.append(available == 0
+                ? String(localized: "No plots are available on this page.")
+                : String(localized: "\(available) plots are available."))
+            if skipped > 0 { lines.append(String(localized: "\(skipped) reserved, sold or otherwise unavailable.")) }
             return lines.joined(separator: "\n")
         case .savingPlots(_, let current, let total):
-            return "Saving \(current) of \(total)…"
+            return String(localized: "Saving \(current) of \(total)…")
         case .plotsDone(_, let report):
             return summary(of: report)
         case .unreadable(let reason):
-            return "This page could not be read as a single listing.\n\(reason)"
+            let lead = String(localized: "This page could not be read as a single listing.")
+            return "\(lead)\n\(Refusal.localized(reason))"
         case .notSaved(_, let message):
             return message
         case .blocked(.notPaired):
-            return "DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again."
+            return String(localized: "DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again.")
         case .blocked(.notSignedIn):
-            return "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again."
+            return String(localized: "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again.")
         case .blocked(.noLink(let message)):
             return message
         }
@@ -110,8 +110,7 @@ enum ShareState: Equatable {
     /// The line under the buttons of a listing kept for later.
     var waitingText: String? {
         guard case .queued(_, _, let waiting) = self, waiting > 0 else { return nil }
-        return waiting == 1
-            ? "1 listing is waiting on this phone." : "\(waiting) listings are waiting on this phone."
+        return String(localized: "\(waiting) listings are waiting on this phone.")
     }
 
     /// The listing the sheet is about, when it has one.
@@ -124,16 +123,14 @@ enum ShareState: Equatable {
 
     private func summary(of report: Outbox.RunReport) -> String {
         var lines = [
-            "\(report.saved) saved, \(report.updated) updated, \(report.waiting) waiting, \(report.refused) refused."
+            String(localized: "\(report.saved) saved, \(report.updated) updated, \(report.waiting) waiting, \(report.refused) refused.")
         ]
-        if report.waiting > 0 { lines.append("Waiting plots are sent the next time you open DuomoGrid or share.") }
+        if report.waiting > 0 { lines.append(String(localized: "Waiting plots are sent the next time you open DuomoGrid or share.")) }
         if report.notStored > 0 {
-            let plots = report.notStored == 1 ? "1 plot" : "\(report.notStored) plots"
-            lines.append("Not saved: \(plots) could not be sent or stored on this iPhone. Share this page again.")
+            lines.append(String(localized: "Not saved: \(report.notStored) plots could not be sent or stored on this iPhone. Share this page again."))
         }
         if report.notSent > 0 {
-            let plots = report.notSent == 1 ? "1 plot was" : "\(report.notSent) plots were"
-            lines.append("\(plots) not sent. Share this page again after pairing.")
+            lines.append(String(localized: "\(report.notSent) plots were not sent. Share this page again after pairing."))
         }
         if let message = report.message { lines.append(message) }
         return lines.joined(separator: "\n")
@@ -153,11 +150,22 @@ struct ShareFigures: Equatable {
         guard let figures else { return nil }
         // docs/design/DESIGN.md shows rentals and plots as not scored. The server does score a plot; that is hidden.
         let unscored = card.kind != .buy
-        score = unscored ? "Not scored" : figures.score.map(String.init)
-        verdict = unscored || figures.score == nil ? nil : figures.verdict
+        score = unscored ? String(localized: "Not scored") : figures.score.map(String.init)
+        verdict = unscored || figures.score == nil ? nil : figures.verdict.map(Self.localized(verdict:))
         month = figures.monthlyTotalEur.map(Listing.euros)
-        limit = limitDeltaEur.map { "\(Listing.euros(abs($0))) \($0 < 0 ? "over" : "under")" }
+        limit = limitDeltaEur.map { delta in
+            let amount = Listing.euros(abs(delta))
+            return delta < 0 ? String(localized: "\(amount) over") : String(localized: "\(amount) under")
+        }
         overLimit = (limitDeltaEur ?? 0) < 0
         if score == nil && month == nil { return nil }
+    }
+
+    /// The verdict words of `analyze.ts`, which are also their keys in the String Catalog.
+    static let verdicts: Set = ["workable", "worth a look", "mixed", "careful"]
+
+    /// A verdict the app does not know is shown as it came.
+    private static func localized(verdict: String) -> String {
+        verdicts.contains(verdict) ? String(localized: String.LocalizationValue(verdict)) : verdict
     }
 }

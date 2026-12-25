@@ -68,11 +68,11 @@ struct PairingView: View {
     @MainActor
     private func pair() async {
         guard let origin = Origins.pairable(server) else {
-            message = "Enter the server's https address without a path, for example https://duomogrid.example.org."
+            message = String(localized: "Enter the server's https address without a path, for example https://duomogrid.example.org.")
             return
         }
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        message = "Connecting to the server. If iOS asks for access to your local network, allow it."
+        message = String(localized: "Connecting to the server. If iOS asks for access to your local network, allow it.")
         await ServerProbe.reach(origin)
         guard !Task.isCancelled else { return }
         storing = true
@@ -81,7 +81,7 @@ struct PairingView: View {
         do {
             try AppGroup.keychain.save(pairing)
         } catch {
-            message = "The pairing could not be stored in the Keychain."
+            message = String(localized: "The pairing could not be stored in the Keychain.")
             return
         }
         // Emptied before this view goes away, or iOS offers to save what was typed to Passwords.

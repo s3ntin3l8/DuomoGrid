@@ -146,7 +146,10 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit
   figure is read from `GET /assumptions`, and "Open the listing" opens the app at `duomogrid://listing/<id>`
-  (`DeskLink`). On a baupilot.com area page both paths run
+  (`DeskLink`). The app and the sheet follow the phone's language (English or German): one String Catalog,
+  `Shared/Localizable.xcstrings`, is bundled by both targets, so a new text needs its German there, and a new refusal
+  sentence of `extract.js` also an entry in `Refusal`. `DuomoGridUITests` launches the app in German. On a baupilot.com
+  area page both paths run
   `duomoExtractArea` and, only on **Save N plots**, send the plots one by one, all queued in the `Outbox` first
   (`Outbox.submitAll`). `Shared/` is the Swift package both use; the pairing is one
   Keychain item in the App Group. `Resources/` holds a gitignored copy of `extension/extract.js` (and `Preprocess.js`,
