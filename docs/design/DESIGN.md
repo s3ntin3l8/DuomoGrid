@@ -379,7 +379,6 @@ the desk leaves the element out.
 - "Since your last visit" and "No longer on the portal" (`Changes`).
 - Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
-- "If you save now" on the Assumptions page (a score preview before saving).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that
   goes in the note. The calendar is the feed under Settings, not a button on the card.
