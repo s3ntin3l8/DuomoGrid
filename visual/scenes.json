@@ -700,7 +700,7 @@
           "click": ".ui-popover button:text-is(\"Remove\")"
         }
       ],
-      "settle": "[role=\"dialog\"]"
+      "settle": ".ui-dialog[role=\"dialog\"]"
     },
     {
       "name": "gate",
