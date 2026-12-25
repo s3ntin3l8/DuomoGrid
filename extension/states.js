@@ -1,13 +1,13 @@
 /** What the popup draws for a single listing: the card, what was found, and the notices under it. */
+import { getMessage, uiLanguage } from "./i18n.js";
 
 export function money(value) {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(uiLanguage(), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
 }
 
-const number = (value) => new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 }).format(value);
-const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-const sentence = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]);
+export const number = (value) => new Intl.NumberFormat(uiLanguage(), { maximumFractionDigits: 2 }).format(value);
+const sentence = (parts) => (parts.length > 1 ? getMessage("listEnd", parts.slice(0, -1).join(", "), parts.at(-1)) : parts[0]);
 
 /** A plot and a rental are never given a score, and a plot has no living area or energy figure. */
 const isLand = (listing) => listing.propertyType === "land";
@@ -15,16 +15,20 @@ const isRent = (listing) => (listing.listingKind ?? listing.offer) === "rent";
 
 function facts(listing) {
   const area = isLand(listing) ? listing.plotAreaM2 : listing.livingAreaM2;
-  const price = listing.priceEur != null ? money(listing.priceEur) : listing.priceOnRequest ? "price on request" : "price not stated";
+  const price = listing.priceEur != null ? money(listing.priceEur) : listing.priceOnRequest ? getMessage("priceOnRequest") : getMessage("priceNotStated");
   return [
-    isRent(listing) ? "Rent" : isLand(listing) ? "Plot" : "Buy",
-    isRent(listing) && listing.priceEur != null ? `${price} cold` : price,
-    area ? `${number(area)} m²` : null,
-    listing.rooms ? `${number(listing.rooms)} ${listing.rooms === 1 ? "room" : "rooms"}` : null,
+    isRent(listing) ? getMessage("kindRent") : isLand(listing) ? getMessage("kindPlot") : getMessage("kindBuy"),
+    isRent(listing) && listing.priceEur != null ? getMessage("coldRent", price) : price,
+    area ? getMessage("areaValue", number(area)) : null,
+    listing.rooms ? rooms(listing.rooms) : null,
   ]
     .filter(Boolean)
     .join(" · ");
 }
+
+const rooms = (count) => (count === 1 ? getMessage("roomOne", number(count)) : getMessage("roomMany", number(count)));
+const photoCount = (count) => (count === 1 ? getMessage("photoOne", count) : getMessage("photoMany", count));
+const planCount = (count) => (count === 1 ? getMessage("floorPlanOne", count) : getMessage("floorPlanMany", count));
 
 function found(listing) {
   const images = listing.images ?? [];
@@ -32,25 +36,25 @@ function found(listing) {
   const photos = images.length - plans;
   const certificate = listing.energyClass || listing.energyKwh != null || listing.energyCert;
   const parts = [
-    photos ? plural(photos, "photo") : null,
-    plans ? plural(plans, "floor plan") : null,
-    certificate && !isLand(listing) ? "the energy certificate" : null,
+    photos ? photoCount(photos) : null,
+    plans ? planCount(plans) : null,
+    certificate && !isLand(listing) ? getMessage("energyCertificate") : null,
   ].filter(Boolean);
   const gaps = [];
-  if (listing.priceEur == null) gaps.push("price");
-  if ((isLand(listing) ? listing.plotAreaM2 : listing.livingAreaM2) == null) gaps.push("area");
+  if (listing.priceEur == null) gaps.push(getMessage("gapPrice"));
+  if ((isLand(listing) ? listing.plotAreaM2 : listing.livingAreaM2) == null) gaps.push(getMessage("gapArea"));
   // A certificate can name its type and still carry no figure.
   if (!isLand(listing) && !listing.energyClass && listing.energyKwh == null) {
-    gaps.push(listing.energyCert ? "energy class or consumption" : "energy");
+    gaps.push(listing.energyCert ? getMessage("gapEnergyFigure") : getMessage("gapEnergy"));
   }
-  return [parts.length ? `Found ${sentence(parts)}.` : "", gaps.length ? `Not detected: ${gaps.join(", ")}.` : ""]
+  return [parts.length ? getMessage("foundParts", sentence(parts)) : "", gaps.length ? getMessage("notDetected", gaps.join(", ")) : ""]
     .filter(Boolean)
     .join(" ");
 }
 
 export function showCard(listing) {
   document.querySelector("#card").hidden = false;
-  document.querySelector("#title").textContent = listing.title || "Listing";
+  document.querySelector("#title").textContent = listing.title || getMessage("untitledListing");
   document.querySelector("#meta").textContent = facts(listing);
   const thumb = document.querySelector("#thumb");
   const photo = (listing.images ?? []).find((image) => image.kind !== "floorplan" && /^https:\/\//.test(image.url ?? ""));
@@ -87,8 +91,8 @@ export function hideFound() {
 
 export function showNothing(reason) {
   showStatus([
-    element("p", "Nothing to save on this page.", "headline"),
-    element("p", reason || "Open a single listing on ImmoScout24, Immowelt or baupilot.com. Search results and maps cannot be saved.", "sub"),
+    element("p", getMessage("nothingToSave"), "headline"),
+    element("p", reason || getMessage("openSingleListing"), "sub"),
   ]);
 }
 
@@ -96,22 +100,23 @@ export function showNothing(reason) {
 export function showSaved(created, listing, analysis, limitDeltaEur) {
   const figures = [];
   if (analysis) {
-    if (isRent(listing) || isLand(listing)) figures.push("Not scored");
-    else if (analysis.score != null) figures.push(`Score ${analysis.score}`);
-    if (analysis.monthlyTotal != null) figures.push(`${money(analysis.monthlyTotal)} a month`);
+    if (isRent(listing) || isLand(listing)) figures.push(getMessage("notScored"));
+    else if (analysis.score != null) figures.push(getMessage("score", analysis.score));
+    if (analysis.monthlyTotal != null) figures.push(getMessage("perMonth", money(analysis.monthlyTotal)));
   }
   if (limitDeltaEur != null) {
-    figures.push(`${money(Math.abs(limitDeltaEur))} ${limitDeltaEur < 0 ? "over" : "under"} your limit`);
+    const amount = money(Math.abs(limitDeltaEur));
+    figures.push(limitDeltaEur < 0 ? getMessage("overLimit", amount) : getMessage("underLimit", amount));
   }
   hideFound();
-  showStatus([element("strong", created ? "✓ Saved." : "✓ Updated."), ` ${figures.join(" · ")}`], "good");
+  showStatus([element("strong", created ? getMessage("saved") : getMessage("updated")), ` ${figures.join(" · ")}`], "good");
 }
 
 function day(iso) {
   const date = new Date(iso ?? "");
   if (Number.isNaN(date.getTime())) return "";
   const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", ...year }).format(date);
+  return new Intl.DateTimeFormat(uiLanguage(), { day: "numeric", month: "long", ...year }).format(date);
 }
 
 export function showPriceChanged(stored, price) {
@@ -119,10 +124,9 @@ export function showPriceChanged(stored, price) {
   const since = day(stored.priceHistory?.points?.find((point) => point.source === "saved")?.at);
   showStatus(
     [
-      since ? `In your shortlist since ${since}. ` : "Already in your shortlist. ",
-      "The price is now ",
+      `${since ? getMessage("inShortlistSince", since) : getMessage("inShortlist")} ${getMessage("priceIsNow")} `,
       element("strong", money(price)),
-      `, it was ${money(stored.listing.priceEur)}.`,
+      `, ${getMessage("priceWas", money(stored.listing.priceEur))}`,
     ],
     "quiet",
   );

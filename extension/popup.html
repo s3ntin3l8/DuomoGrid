@@ -24,30 +24,30 @@
       <p id="plots-skipped" class="sub"></p>
       <ul id="plots-list"></ul>
     </section>
-    <div id="status" role="status">Reading this page…</div>
+    <div id="status" role="status" data-i18n="readingPage"></div>
     <div class="actions">
-      <button id="send" type="button" disabled hidden>Save to your shortlist</button>
-      <button id="open" type="button" hidden>Open in the desk</button>
-      <button id="check" type="button" class="quiet" hidden>Check address and token</button>
+      <button id="send" type="button" disabled hidden data-i18n="saveToShortlist"></button>
+      <button id="open" type="button" hidden data-i18n="openInDesk"></button>
+      <button id="check" type="button" class="quiet" hidden data-i18n="checkConnection"></button>
     </div>
     <details id="manual">
-      <summary>Address, token and options</summary>
-      <button id="pair" type="button" class="quiet">Pair with this tab</button>
+      <summary data-i18n="options"></summary>
+      <button id="pair" type="button" class="quiet" data-i18n="pairWithTab"></button>
       <label>
-        Server URL
+        <span data-i18n="serverUrl"></span>
         <input id="url" type="url" placeholder="http://127.0.0.1:3000" autocomplete="off" />
       </label>
       <label>
-        Ingest token
+        <span data-i18n="ingestToken"></span>
         <input id="token" type="password" autocomplete="off" />
       </label>
       <label class="check">
         <input id="auto" type="checkbox" />
-        Update saved listings when I open them
+        <span data-i18n="autoUpdate"></span>
       </label>
-      <p class="sub">A price check only: for a listing you already saved, the price is recorded. Nothing else changes, so your corrections stay, and a new listing is never saved this way.</p>
-      <p class="sub">Only the page you have open is read.</p>
-      <button id="copy" type="button" class="quiet" disabled>Copy JSON</button>
+      <p class="sub" data-i18n="autoUpdateHint"></p>
+      <p class="sub" data-i18n="privacyHint"></p>
+      <button id="copy" type="button" class="quiet" disabled data-i18n="copyJson"></button>
     </details>
     <a id="update" class="sub" hidden target="_blank" rel="noreferrer"></a>
     <script type="module" src="popup.js"></script>

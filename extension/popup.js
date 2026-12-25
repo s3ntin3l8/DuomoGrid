@@ -1,4 +1,5 @@
 import { isAreaPage, readArea, showArea } from "./area.js";
+import { getMessage } from "./i18n.js";
 import { pairFromPage } from "./pair.js";
 import { findSaved, limitDelta, postListing } from "./server.js";
 import { element, hideFound, money, showCard, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
@@ -15,6 +16,11 @@ const UPDATE_TTL_MS = 60 * 60 * 1000;
 
 const $ = (selector) => document.querySelector(selector);
 
+document.documentElement.lang = getMessage("htmlLang");
+for (const node of document.querySelectorAll("[data-i18n]")) {
+  node.textContent = chrome.i18n.getMessage(node.dataset.i18n);
+}
+
 /** The primary button and the two quiet ones below it. An empty `send` hides the button. */
 function showButtons({ send = "", open = false, check = false, openQuiet = false }) {
   const button = $("#send");
@@ -30,7 +36,7 @@ function showReady() {
   savedId = "";
   showCard(current);
   showStatus("");
-  showButtons({ send: "Save to your shortlist" });
+  showButtons({ send: getMessage("saveToShortlist") });
 }
 
 /** A listing saved before at another price gets its own state. Anything else stays ready. */
@@ -42,7 +48,7 @@ async function lookUp(connection) {
   if (asked !== generation || before == null || current.priceEur == null || before === current.priceEur) return;
   savedId = deskId(stored.id);
   showPriceChanged(stored, current.priceEur);
-  showButtons({ send: "Update it", open: true, openQuiet: true });
+  showButtons({ send: getMessage("updateIt"), open: true, openQuiet: true });
 }
 
 function deskId(id) {
@@ -93,14 +99,14 @@ async function init() {
     try {
       const found = await readArea(tab.id);
       if (!found?.ok) {
-        showNothing(found?.reason || "This page cannot be read.");
+        showNothing(found?.reason || getMessage("pageUnreadable"));
         return;
       }
       showStatus("");
-      showButtons({ send: "Save plots" });
+      showButtons({ send: getMessage("savePlots") });
       area = showArea(found, money);
     } catch {
-      showNothing("This page cannot be read. Reload it, then open the popup again.");
+      showNothing(getMessage("areaUnreadable"));
     }
     return;
   }
@@ -109,12 +115,12 @@ async function init() {
   try {
     const response = await readTab(tab.id);
     if (!response?.ok) {
-      showNothing(expose ? response?.reason || "This is not a single listing." : "");
+      showNothing(expose ? response?.reason || getMessage("notSingleListing") : "");
       return;
     }
     current = response.listing;
   } catch {
-    showNothing(expose ? "This page cannot be read. Open one listing on ImmoScout24, Immowelt or baupilot.com." : "");
+    showNothing(expose ? getMessage("exposeUnreadable") : "");
     return;
   }
   showReady();
@@ -141,7 +147,7 @@ async function changeConnection(connection) {
 document.querySelector("#pair").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !/^https?:\/\//.test(tab.url ?? "")) {
-    showStatus("Open the desk, then pair.");
+    showStatus(getMessage("openDeskFirst"));
     return;
   }
   try {
@@ -152,7 +158,7 @@ document.querySelector("#pair").addEventListener("click", async () => {
     });
     const paired = injected?.result;
     if (!paired?.ok) {
-      showStatus("Open the desk and sign in, then pair. The server did not hand over a token.");
+      showStatus(getMessage("signInFirst"));
       return;
     }
     const apiUrl = new URL(tab.url).origin;
@@ -162,9 +168,9 @@ document.querySelector("#pair").addEventListener("click", async () => {
     showHost(apiUrl);
     $("#manual").open = false;
     void changeConnection({ apiUrl, ingestToken: paired.ingestToken });
-    showStatus("Paired.");
+    showStatus(getMessage("paired"));
   } catch {
-    showStatus("Open the desk, then pair.");
+    showStatus(getMessage("openDeskFirst"));
   }
 });
 
@@ -179,11 +185,11 @@ document.querySelector("#token").addEventListener("change", () => {
 });
 
 function showFailure(result) {
-  const headline = result.unreachable ? "Could not reach your server." : result.message;
+  const headline = result.unreachable ? getMessage("unreachableYours") : result.message;
   hideFound();
-  showStatus([element("strong", headline), " Nothing was saved."], "bad");
+  showStatus([element("strong", headline), ` ${getMessage("nothingWasSaved")}`], "bad");
   // A 422 is about the listing itself, so the address and token are not the thing to check.
-  showButtons({ send: "Try again", check: result.status !== 422, open: true, openQuiet: true });
+  showButtons({ send: getMessage("tryAgain"), check: result.status !== 422, open: true, openQuiet: true });
 }
 
 async function saveListing(connection) {
@@ -192,7 +198,7 @@ async function saveListing(connection) {
   saving = true;
   $("#send").disabled = true;
   $("#check").hidden = true;
-  showStatus("Saving…");
+  showStatus(getMessage("saving"));
   const result = await postListing(connection, current);
   saving = false;
   if (!result.ok) {
@@ -215,9 +221,9 @@ $("#send").addEventListener("click", async () => {
   if (saving || (!current && !area)) return;
   const connection = await remember();
   const problem = !/^https?:\/\//.test(connection.apiUrl)
-    ? "Enter the server URL, including http:// or https://."
+    ? getMessage("needUrl")
     : !connection.ingestToken
-      ? "Enter the ingest token from the server."
+      ? getMessage("needToken")
       : "";
   if (problem) {
     showStatus(problem, "bad");
@@ -244,7 +250,7 @@ $("#check").addEventListener("click", () => {
 document.querySelector("#copy").addEventListener("click", async () => {
   if (!current) return;
   await navigator.clipboard.writeText(JSON.stringify(current, null, 2));
-  showStatus("JSON copied.");
+  showStatus(getMessage("jsonCopied"));
 });
 
 async function noticeUpdate() {
@@ -271,7 +277,7 @@ async function noticeUpdate() {
   if (!isNewer(latest, currentVersion)) return;
   const link = document.querySelector("#update");
   link.href = updateLink(release, latest);
-  link.textContent = `Version ${latest} is out. Replace the files in this folder, then click Reload.`;
+  link.textContent = getMessage("updateAvailable", latest);
   link.hidden = false;
 }
 

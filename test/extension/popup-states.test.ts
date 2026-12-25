@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
+import { i18n } from "./i18n-stub.js";
 
 type ExtractGlobals = typeof globalThis & {
   duomoExtract: (doc: unknown, href: string) => { ok: boolean; listing: Record<string, unknown>; reason?: string };
@@ -61,6 +62,7 @@ describe("the popup's states", () => {
     vi.stubGlobal("document", doc);
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("chrome", {
+      i18n: i18n(),
       storage: {
         sync: {
           get: async () => browser.sync ?? { apiUrl: "https://desk.example.home", ingestToken: "secret" },
