@@ -216,6 +216,12 @@ describe("the list and the map", () => {
     };
     try {
       await mount();
+      // Not for a row chosen in the list: moving it mid-press would lose the click on its title.
+      await act(async () => {
+        item("Home a").querySelector<HTMLAnchorElement>(".sl-title")?.focus();
+        await settle();
+      });
+      expect(scrolled).toEqual([]);
       await click(host.querySelector('.pin[data-id="r"]'));
       expect(scrolled).toEqual([item("Home r")]);
     } finally {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import type { DeskListing } from "./api";
 import { STATUSES } from "./format";
 import { plural, t } from "./i18n";
@@ -77,10 +77,12 @@ export function Shortlist({
   const { unplaced } = splitByPoint(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
-  // A pin chosen on the map brings its row into view.
-  useEffect(() => {
-    if (selectedId) items.current.get(selectedId)?.scrollIntoView?.({ block: "nearest" });
-  }, [selectedId]);
+  // A pin chosen on the map brings its row into view. A row chosen in the list stays where it is: scrolling it between
+  // the press and the release moves the title from under the pointer, and the click that opens the listing is lost.
+  function choosePin(id: string | null) {
+    setChosen(id);
+    if (id) items.current.get(id)?.scrollIntoView?.({ block: "nearest" });
+  }
 
   const chips = (
     <div className="sl-offers" role="group" aria-label={t("app.offerFilter")}>
@@ -141,7 +143,7 @@ export function Shortlist({
           ) : (
             <>
               <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
-                <ListingMap rows={visible} selectedId={selectedId} onSelect={setChosen} onMove={onMove}>
+                <ListingMap rows={visible} selectedId={selectedId} onSelect={choosePin} onMove={onMove}>
                   {selected ? (
                     <PinCard
                       row={selected}
