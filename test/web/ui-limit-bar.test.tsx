@@ -1,7 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { saveLanguage } from "../../web/src/i18n";
 import { LimitBar } from "../../web/src/ui/LimitBar";
 import { mount } from "./ui-mount";
 
@@ -20,6 +21,14 @@ async function render(loan: number | null, running: number | null, limit: number
 }
 
 describe("LimitBar", () => {
+  afterEach(() => saveLanguage("en"));
+
+  it("says its figures in German", async () => {
+    saveLanguage("de");
+    const { text } = await render(900, null, 1500);
+    expect(text).toBe("Loan €900, running costs keine Angabe, bisher bekannt €900, Limit €1500");
+  });
+
   it("exposes its figures as text and hides the drawing from readers", async () => {
     const { host, text } = await render(900, 300, 1500);
     expect(text).toBe("Loan €900, running costs €300, total €1200, limit €1500, €300 under the limit");

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { scoreBand } from "../format";
+import { t } from "../i18n";
 import { cx } from "./Button";
 
 /**
@@ -9,7 +10,7 @@ import { cx } from "./Button";
 export function ScoreRing({
   score,
   verdict,
-  notScoredLabel = "Not scored",
+  notScoredLabel = t("ui.notScored"),
   className,
 }: {
   score?: number | null;

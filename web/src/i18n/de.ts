@@ -482,4 +482,12 @@ export const de: Record<keyof typeof en, string> = {
   "market.willUse": "Wird beim Speichern übernommen.",
   "market.willPin": "Wird beim Speichern als eigener Wert markiert.",
   "market.following": "Folgt dem Markt.",
+  "ui.close": "Schließen",
+  "ui.notScored": "Ohne Bewertung",
+  "ui.limit.notStated": "keine Angabe",
+  "ui.limit.total": "gesamt {amount}",
+  "ui.limit.knownSoFar": "bisher bekannt {amount}",
+  "ui.limit.limit": "Limit {amount}",
+  "ui.limit.over": "{amount} über dem Limit",
+  "ui.limit.under": "{amount} unter dem Limit",
 };

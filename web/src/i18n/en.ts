@@ -474,4 +474,12 @@ export const en = {
   "market.willUse": "Will be used on save.",
   "market.willPin": "Will be marked as yours on save.",
   "market.following": "Following the market.",
+  "ui.close": "Close",
+  "ui.notScored": "Not scored",
+  "ui.limit.notStated": "not stated",
+  "ui.limit.total": "total {amount}",
+  "ui.limit.knownSoFar": "known so far {amount}",
+  "ui.limit.limit": "limit {amount}",
+  "ui.limit.over": "{amount} over the limit",
+  "ui.limit.under": "{amount} under the limit",
 };
