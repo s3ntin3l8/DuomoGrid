@@ -16,10 +16,10 @@ sealed interface SaveResult {
     data class Saved(val created: Boolean, val figures: ServerFigures? = null) : SaveResult
 
     /** The server answered and will answer the same again (401, 400, other 4xx). Shown, never retried. */
-    data class Rejected(val status: Int, val message: String) : SaveResult
+    data class Rejected(val status: Int, val message: UiText) : SaveResult
 
     /** Offline, a timeout, a 5xx or an unreadable status. The listing waits in the outbox. */
-    data class Retry(val reason: String) : SaveResult
+    data class Retry(val reason: UiText) : SaveResult
 }
 
 /**
@@ -36,12 +36,12 @@ class ServerSink(
     override fun save(body: String): SaveResult {
         val bearer = token()
         if (bearer.isBlank()) {
-            return SaveResult.Rejected(401, PairingStore.NOT_SIGNED_IN)
+            return SaveResult.Rejected(401, UiText(R.string.share_not_signed_in))
         }
         val conn = try {
             connect(URL(server.trimEnd('/') + "/listings"))
         } catch (e: IOException) {
-            return SaveResult.Retry("The server cannot be reached.")
+            return SaveResult.Retry(UiText(R.string.save_unreachable))
         }
         return try {
             conn.requestMethod = "POST"
@@ -62,7 +62,7 @@ class ServerSink(
             }
             classify(status, text)
         } catch (e: IOException) {
-            SaveResult.Retry("The server cannot be reached.")
+            SaveResult.Retry(UiText(R.string.save_unreachable))
         } finally {
             conn.disconnect()
         }
@@ -71,9 +71,9 @@ class ServerSink(
     companion object {
         fun classify(status: Int, text: String): SaveResult = when {
             // HttpURLConnection reports -1 when it could read no HTTP status, so nothing has answered yet.
-            status < 0 -> SaveResult.Retry("The server's answer could not be read.")
+            status < 0 -> SaveResult.Retry(UiText(R.string.save_no_status))
             status in 200..299 -> SaveResult.Saved(createdFlag(text), ServerFigures.parse(text))
-            status == 408 || status == 429 || status >= 500 -> SaveResult.Retry("The server answered $status.")
+            status == 408 || status == 429 || status >= 500 -> SaveResult.Retry(UiText(R.string.save_server_answered, listOf(status)))
             else -> SaveResult.Rejected(status, rejection(status, text))
         }
 
@@ -84,22 +84,21 @@ class ServerSink(
                 false
             }
 
-        private fun rejection(status: Int, text: String): String {
+        private fun rejection(status: Int, text: String): UiText {
             val detail = try {
                 val json = JSONObject(text)
                 json.optString("message").ifBlank { json.optString("error") }
             } catch (e: Exception) {
                 ""
             }.trim().take(200)
-            val lead = when (status) {
-                401 -> "The server refused the token (401). Pair the app again."
-                400 -> "The server rejected the listing (400)."
-                403 -> "The server or its proxy refused the request (403)."
-                404 -> "This server has no /listings (404). Check the server URL."
-                422 -> "The server kept the stored listing: the page had no price, rent, area or rooms (422)."
-                else -> "The server rejected the listing ($status)."
+            return when (status) {
+                401 -> UiText(R.string.save_refused_token, detail = detail)
+                400 -> UiText(R.string.save_rejected_400, detail = detail)
+                403 -> UiText(R.string.save_refused_403, detail = detail)
+                404 -> UiText(R.string.save_no_listings, detail = detail)
+                422 -> UiText(R.string.save_kept_stored, detail = detail)
+                else -> UiText(R.string.save_rejected, listOf(status), detail)
             }
-            return if (detail.isEmpty()) lead else "$lead $detail"
         }
     }
 }

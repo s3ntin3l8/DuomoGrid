@@ -70,8 +70,8 @@ class SheetStateTest {
 
     @Test
     fun `queued carries the reason and how many wait`() {
-        val state = SheetState.forResult(SaveResult.Retry("The server answered 502."), card, 2)
-        assertEquals(SheetState.Queued(card, "The server answered 502.", 2), state)
+        val state = SheetState.forResult(SaveResult.Retry(said("The server answered 502.")), card, 2)
+        assertEquals(SheetState.Queued(card, said("The server answered 502."), 2), state)
     }
 
     @Test
@@ -79,13 +79,13 @@ class SheetStateTest {
         val session = CaptureSession(clock = { 0L })
         val result = Extracted.fromResult(JSONObject().put("ok", false).put("reason", "Open a single listing."))
         val next = session.onResult(session.load, result, true)
-        assertEquals(SheetState.Unreadable("Open a single listing."), SheetState.forNext(next))
+        assertEquals(SheetState.Unreadable(UiText(R.string.page_other_reason, listOf("Open a single listing."))), SheetState.forNext(next))
     }
 
     @Test
     fun `giving up is unreadable and a retry keeps working`() {
-        assertEquals(SheetState.Unreadable("No price."), SheetState.forNext(CaptureSession.Next.GaveUp("No price.")))
-        assertEquals(SheetState.Working(), SheetState.forNext(CaptureSession.Next.RetryIn(1000, "Loading.")))
+        assertEquals(SheetState.Unreadable(said("No price.")), SheetState.forNext(CaptureSession.Next.GaveUp(said("No price."))))
+        assertEquals(SheetState.Working(), SheetState.forNext(CaptureSession.Next.RetryIn(1000, said("Loading."))))
         assertNull(SheetState.forNext(CaptureSession.Next.Ignore))
     }
 
@@ -144,7 +144,7 @@ class SheetStateTest {
         val own = """{"source":"s","externalId":"b","title":"Flat"}"""
         outbox.enqueue(other)
         outbox.enqueue(own)
-        val refused = SaveResult.Rejected(400, "no")
+        val refused = SaveResult.Rejected(400, said("no"))
         val outcome = outbox.retryNow(own, signedIn, sink { refused })
         assertEquals(refused, outcome.result)
         assertEquals(listOf("Flat" to refused), outcome.others.rejected)
@@ -153,8 +153,8 @@ class SheetStateTest {
     @Test
     fun `try now stays queued when an earlier listing cannot be sent`() {
         val outbox = queued("a", "b")
-        val outcome = outbox.retryNow(body("b"), signedIn, sink { SaveResult.Retry("down") })
-        assertEquals(SaveResult.Retry("down"), outcome.result)
+        val outcome = outbox.retryNow(body("b"), signedIn, sink { SaveResult.Retry(said("down")) })
+        assertEquals(SaveResult.Retry(said("down")), outcome.result)
         assertEquals(2, outbox.pending().size)
     }
 

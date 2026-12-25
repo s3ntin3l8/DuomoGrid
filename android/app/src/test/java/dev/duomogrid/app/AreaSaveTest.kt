@@ -64,7 +64,7 @@ class AreaSaveTest {
     @Test
     fun `a refused area page is not ready`() {
         val result = JSONObject().put("ok", false).put("reason", "No plots found on this page.")
-        assertEquals(Extracted.NotReady("No plots found on this page."), Extracted.fromResult(result))
+        assertEquals(Extracted.NotReady(UiText(R.string.page_no_plots)), Extracted.fromResult(result))
     }
 
     @Test

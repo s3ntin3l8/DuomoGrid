@@ -16,17 +16,22 @@ internal fun Context.button(label: String, action: () -> Unit): Button =
         setOnClickListener { action() }
     }
 
-/** English number format, as the desk's default: `€289,000`. */
-internal fun euros(value: Double): String {
-    val format = NumberFormat.getNumberInstance(Locale.UK).apply { maximumFractionDigits = 0 }
-    return "€" + format.format(value)
-}
+/** The number format of the language the texts are in, which is English for any phone that is not German. */
+internal fun Context.numberFormat(): NumberFormat =
+    NumberFormat.getNumberInstance(Locale.forLanguageTag(getString(R.string.number_locale)))
+
+/** `€289,000` in English, `289.000 €` in German. */
+internal fun Context.euros(value: Double): String =
+    getString(R.string.money, numberFormat().apply { maximumFractionDigits = 0 }.format(value))
 
 /** A one-line summary of an outbox run, or null when there is nothing to say. */
-internal fun Outbox.FlushReport.summary(): String? {
+internal fun Outbox.FlushReport.summary(context: Context): String? {
     val parts = mutableListOf<String>()
-    if (sent > 0) parts += "Sent $sent saved listing${if (sent == 1) "" else "s"} from the outbox."
-    if (waiting > 0) parts += "$waiting listing${if (waiting == 1) "" else "s"} still waiting to be sent."
-    for ((title, rejected) in rejected) parts += "Not saved: $title. ${rejected.message}"
+    if (sent > 0) parts += context.resources.getQuantityString(R.plurals.outbox_sent, sent, sent)
+    if (waiting > 0) parts += context.resources.getQuantityString(R.plurals.outbox_waiting, waiting, waiting)
+    for ((title, rejected) in rejected) {
+        val name = title.ifBlank { context.getString(R.string.listing_untitled) }
+        parts += context.getString(R.string.outbox_not_saved, name, rejected.message.resolve(context))
+    }
     return parts.joinToString("\n").ifEmpty { null }
 }

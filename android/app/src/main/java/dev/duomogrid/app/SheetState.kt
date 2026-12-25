@@ -55,7 +55,7 @@ sealed interface SheetState {
         val limitDeltaEur: Double? = null,
     ) : SheetState
 
-    data class Queued(val card: ListingCard, val reason: String, val waiting: Int) : SheetState
+    data class Queued(val card: ListingCard, val reason: UiText, val waiting: Int) : SheetState
 
     /** A development-area page: its available plots, waiting for the press. */
     data class Area(val title: String, val available: Int, val skipped: Int) : SheetState
@@ -66,10 +66,10 @@ sealed interface SheetState {
     data class PlotsDone(val title: String, val report: Outbox.RunReport) : SheetState
 
     /** The page could not be read as a single listing. [reason] comes from `extract.js`. */
-    data class Unreadable(val reason: String) : SheetState
+    data class Unreadable(val reason: UiText) : SheetState
 
     /** The server refused the listing. */
-    data class NotSaved(val message: String) : SheetState
+    data class NotSaved(val message: UiText) : SheetState
 
     /** Nothing can be read or saved on this screen as it stands. */
     data class Blocked(val why: Why) : SheetState

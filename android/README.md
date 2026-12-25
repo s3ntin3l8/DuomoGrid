@@ -22,6 +22,9 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   the distance to your limit, **Open the listing** and **Back to the portal**), kept on this phone (**Try now**) or
   not readable. The limit comes from `GET /assumptions`; the photo from the portal's image host. It follows the
   phone's light or dark setting, and a successful save vibrates shortly (Android 11 and newer).
+- **Language:** the app's own screens are German on a German phone and English otherwise; there is no setting, and
+  the desk keeps its own. A new text goes into `values/strings.xml` and `values-de/strings.xml`; lint fails without
+  the German one.
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx waits in app storage and is
   sent on the next launch or share. Saving is an upsert on the portal id, so a resend is safe. A 401 (wrong token),
   400 or other 4xx is shown and not retried.

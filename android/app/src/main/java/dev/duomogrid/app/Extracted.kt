@@ -7,7 +7,8 @@ import org.json.JSONObject
 sealed interface Extracted {
     /** A listing with data in it. Only this is ever posted; [listing] is `result.listing`, unchanged. */
     data class Ready(val listing: JSONObject) : Extracted {
-        val title: String get() = listing.optString("title").ifBlank { "Listing" }
+        /** Blank when the exposé has none; the screen names it then. */
+        val title: String get() = listing.optString("title")
         val isRent: Boolean get() = listing.optString("listingKind") == "rent"
 
         /** The asking price, or the cold rent for a rental. Null when the exposé has none. */
@@ -25,13 +26,37 @@ sealed interface Extracted {
     data class Area(val title: String, val listings: List<JSONObject>, val skipped: Int) : Extracted
 
     /** Not saveable (yet): a refusal from `duomoExtract`, or a page without any listing data. */
-    data class NotReady(val reason: String) : Extracted
+    data class NotReady(val reason: UiText) : Extracted
 
     companion object {
         /** The fields a real exposé always has at least one of. A portal bot-check page has none. */
         val DATA_FIELDS = listOf("priceEur", "coldRentEur", "livingAreaM2", "plotAreaM2", "rooms")
 
-        const val NOT_LOADED = "The exposé has not loaded yet. Wait for the page, then try again."
+        val NOT_LOADED = UiText(R.string.page_not_loaded)
+        val UNREADABLE = UiText(R.string.page_unreadable)
+
+        private const val SCRIPT_FAILED = "This page cannot be read."
+
+        /**
+         * The refusals `duomoExtract` can give for one page, which is English only, by the resource that says the same.
+         * A reason that is not listed here is shown as it came.
+         */
+        val REASONS: Map<String, Int> = mapOf(
+            SCRIPT_FAILED to R.string.page_unreadable,
+            "The exposé has not loaded yet. Wait for the page, then try again." to R.string.page_not_loaded,
+            "Open a single listing on ImmoScout24 or Immowelt, not a results page." to R.string.page_results_portal,
+            "Open a single listing on ImmoScout24, Immowelt or baupilot.com, not a results page." to
+                R.string.page_results_any,
+            "Open a single building plot on baupilot.com. The browser extension can save all available plots of a " +
+                "development area." to R.string.page_single_plot,
+            "Open a development area page on baupilot.com." to R.string.page_area_only,
+            "No plots found on this page." to R.string.page_no_plots,
+        )
+
+        private fun refusal(reason: String): UiText = when {
+            reason.isBlank() -> UNREADABLE
+            else -> REASONS[reason]?.let { UiText(it) } ?: UiText(R.string.page_other_reason, listOf(reason))
+        }
 
         /** True when at least one of [DATA_FIELDS] is present and not null. */
         fun hasListingData(listing: JSONObject?): Boolean =
@@ -40,7 +65,7 @@ sealed interface Extracted {
         /** Parse the JSON object `duomoExtract` returned. */
         fun fromResult(result: JSONObject): Extracted {
             if (!result.optBoolean("ok", false)) {
-                return NotReady(result.optString("reason").ifBlank { "This page cannot be read." })
+                return NotReady(refusal(result.optString("reason")))
             }
             val plots = result.optJSONArray("listings")
             if (plots != null) {
@@ -70,7 +95,7 @@ sealed interface Extracted {
             "(function(){try{\n$extractSource\n;" +
                 "var read=new RegExp(${JSONObject.quote(AREA_PAGE)}).test(location.href)?duomoExtractArea:duomoExtract;" +
                 "return JSON.stringify(read(document, location.href));}" +
-                "catch(e){return JSON.stringify({ok:false,reason:'This page cannot be read.'});}})()"
+                "catch(e){return JSON.stringify({ok:false,reason:'$SCRIPT_FAILED'});}})()"
 
         /**
          * Parse what `WebView.evaluateJavascript` hands back for a script ending in `JSON.stringify(...)`: a JSON
@@ -81,7 +106,7 @@ sealed interface Extracted {
                 val text = JSONArray("[${raw ?: "null"}]").getString(0)
                 fromResult(JSONObject(text))
             } catch (e: Exception) {
-                NotReady("This page cannot be read.")
+                NotReady(UNREADABLE)
             }
         }
     }

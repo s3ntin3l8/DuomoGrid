@@ -50,7 +50,10 @@
         <item quantity="other">Save %1$d plots</item>
     </plurals>
     <string name="share_plots_none">No plots are available on this page.</string>
-    <string name="share_plots_skipped">%1$d reserved, sold or otherwise unavailable.</string>
+    <plurals name="share_plots_skipped">
+        <item quantity="one">%1$d reserved, sold or otherwise unavailable.</item>
+        <item quantity="other">%1$d reserved, sold or otherwise unavailable.</item>
+    </plurals>
     <string name="share_plots_saving">Saving %1$d of %2$d…</string>
     <string name="share_plots_summary">%1$d saved, %2$d updated, %3$d waiting, %4$d refused.</string>
     <string name="share_plots_waiting_text">Waiting plots are sent on the next launch or share.</string>
@@ -69,4 +72,55 @@
     <string name="share_not_paired">DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again.</string>
     <string name="share_not_signed_in">DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again.</string>
     <string name="share_no_link">The shared text has no link to an exposé.</string>
+
+    <string name="app_name">DuomoGrid</string>
+    <string name="number_locale">en-GB</string>
+    <string name="money">€%1$s</string>
+    <string name="listing_untitled">Listing</string>
+
+    <string name="pair_title">Pair DuomoGrid</string>
+    <string name="pair_explanation">Enter your DuomoGrid server and its ingest token (INGEST_TOKEN). Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). The app then fetches the token after you sign in. The token is kept encrypted on this phone and is sent only to this server.</string>
+    <string name="pair_server_hint">https://duomogrid.example.org</string>
+    <string name="pair_token_hint">Ingest token (optional)</string>
+    <string name="pair_button">Pair</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_open">Pairing</string>
+    <string name="pair_bad_address">Enter the server\'s https address without a path, for example https://duomogrid.example.org.</string>
+    <string name="pair_no_listener">This Android WebView cannot fetch the token. Enter it under Pairing.</string>
+    <string name="pair_no_token">Signed in, but the server did not hand out its token. Enter the token under Pairing.</string>
+    <string name="pair_no_token_status">Signed in, but the server did not hand out its token (%1$d). Enter the token under Pairing.</string>
+
+    <string name="page_unreadable">This page cannot be read.</string>
+    <string name="page_not_loaded">The exposé has not loaded yet. Wait for the page, then try again.</string>
+    <string name="page_results_portal">Open a single listing on ImmoScout24 or Immowelt, not a results page.</string>
+    <string name="page_results_any">Open a single listing on ImmoScout24, Immowelt or baupilot.com, not a results page.</string>
+    <string name="page_single_plot">Open a single building plot on baupilot.com. The browser extension can save all available plots of a development area.</string>
+    <string name="page_area_only">Open a development area page on baupilot.com.</string>
+    <string name="page_no_plots">No plots found on this page.</string>
+    <string name="page_other_reason">%1$s</string>
+
+    <string name="save_unreachable">The server cannot be reached.</string>
+    <string name="save_no_status">The server\'s answer could not be read.</string>
+    <string name="save_server_answered">The server answered %1$d.</string>
+    <string name="save_refused_token">The server refused the token (401). Pair the app again.</string>
+    <string name="save_rejected_400">The server rejected the listing (400).</string>
+    <string name="save_refused_403">The server or its proxy refused the request (403).</string>
+    <string name="save_no_listings">This server has no /listings (404). Check the server URL.</string>
+    <string name="save_kept_stored">The server kept the stored listing: the page had no price, rent, area or rooms (422).</string>
+    <string name="save_rejected">The server rejected the listing (%1$d).</string>
+
+    <string name="outbox_not_saved">Not saved: %1$s. %2$s</string>
+
+    <string name="share_verdict_workable">workable</string>
+    <string name="share_verdict_worth_a_look">worth a look</string>
+    <string name="share_verdict_mixed">mixed</string>
+    <string name="share_verdict_careful">careful</string>
+    <plurals name="outbox_sent">
+        <item quantity="one">Sent %1$d saved listing from the outbox.</item>
+        <item quantity="other">Sent %1$d saved listings from the outbox.</item>
+    </plurals>
+    <plurals name="outbox_waiting">
+        <item quantity="one">%1$d listing still waiting to be sent.</item>
+        <item quantity="other">%1$d listings still waiting to be sent.</item>
+    </plurals>
 </resources>

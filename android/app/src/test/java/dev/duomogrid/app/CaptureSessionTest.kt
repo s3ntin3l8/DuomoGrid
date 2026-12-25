@@ -85,7 +85,7 @@ class CaptureSessionTest {
     @Test
     fun `a manual capture without data is refused and does not schedule anything`() {
         assertTrue(session.beginEvaluation())
-        assertEquals(CaptureSession.Next.Refused("nope"), session.onResult(session.load, Extracted.NotReady("nope"), manual = true))
+        assertEquals(CaptureSession.Next.Refused(said("nope")), session.onResult(session.load, Extracted.NotReady(said("nope")), manual = true))
     }
 
     @Test

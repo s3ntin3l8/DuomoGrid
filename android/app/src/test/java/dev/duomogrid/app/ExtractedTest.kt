@@ -40,7 +40,7 @@ class ExtractedTest {
     fun `a refusal keeps its reason`() {
         val refusal = JSONObject().put("ok", false).put("reason", "Open a single listing on ImmoScout24 or Immowelt.")
         assertEquals(
-            Extracted.NotReady("Open a single listing on ImmoScout24 or Immowelt."),
+            Extracted.NotReady(UiText(R.string.page_other_reason, listOf("Open a single listing on ImmoScout24 or Immowelt."))),
             Extracted.fromResult(refusal),
         )
     }

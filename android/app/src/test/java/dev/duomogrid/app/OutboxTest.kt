@@ -35,7 +35,7 @@ class OutboxTest {
 
     @Test
     fun `a network failure queues the listing`() {
-        val result = outbox.submit(body("1"), Scripted(SaveResult.Retry("The server cannot be reached.")))
+        val result = outbox.submit(body("1"), Scripted(SaveResult.Retry(said("The server cannot be reached."))))
         assertTrue(result is SaveResult.Retry)
         assertEquals(listOf(body("1")), outbox.pending().map { it.body })
     }
@@ -84,7 +84,7 @@ class OutboxTest {
         outbox.enqueue(body("1"), now = 1)
         outbox.enqueue(body("2"), now = 2)
         outbox.enqueue(body("3"), now = 3)
-        val sink = Scripted(SaveResult.Saved(created = true), SaveResult.Retry("offline"))
+        val sink = Scripted(SaveResult.Saved(created = true), SaveResult.Retry(said("offline")))
         val report = outbox.flush(sink)
         assertEquals(2, sink.sent.size)
         assertEquals(1, report.sent)

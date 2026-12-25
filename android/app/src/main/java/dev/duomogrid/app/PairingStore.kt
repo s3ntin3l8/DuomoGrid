@@ -34,9 +34,6 @@ class PairingStore internal constructor(private val prefs: SharedPreferences) {
         private const val SERVER = "server"
         private const val TOKEN = "token"
 
-        const val NOT_SIGNED_IN =
-            "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again."
-
         fun outboxFile(context: Context): File = File(context.filesDir, "outbox.json")
 
         private fun createPrefs(context: Context): SharedPreferences {

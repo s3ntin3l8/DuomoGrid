@@ -58,7 +58,7 @@ class ShareSheet(private val activity: Activity) {
             is SheetState.Queued -> {
                 setHeading(R.string.share_queued)
                 showCard(state.card)
-                say(activity.getString(R.string.share_queued_text, state.reason))
+                say(activity.getString(R.string.share_queued_text, state.reason.resolve(activity)))
                 message.setBackgroundResource(R.drawable.share_warn)
                 val pad = activity.resources.getDimensionPixelSize(R.dimen.space_3)
                 message.setPadding(pad, pad, pad, pad)
@@ -104,13 +104,13 @@ class ShareSheet(private val activity: Activity) {
             }
             is SheetState.Unreadable -> {
                 setHeading(R.string.share_unreadable)
-                say(activity.getString(R.string.share_unreadable_text) + "\n" + state.reason)
+                say(activity.getString(R.string.share_unreadable_text) + "\n" + state.reason.resolve(activity))
                 show(back)
                 show(readAgain)
             }
             is SheetState.NotSaved -> {
                 setHeading(R.string.share_not_saved)
-                say(state.message)
+                say(state.message.resolve(activity))
                 show(back)
                 show(readAgain)
             }
@@ -152,12 +152,12 @@ class ShareSheet(private val activity: Activity) {
     private fun plural(id: Int, count: Int): String = activity.resources.getQuantityString(id, count, count)
 
     private fun skipped(count: Int): String? =
-        if (count > 0) activity.getString(R.string.share_plots_skipped, count) else null
+        if (count > 0) plural(R.plurals.share_plots_skipped, count) else null
 
     private fun lines(vararg text: String?): String = listOfNotNull(*text).joinToString("\n")
 
     private fun showCard(listing: ListingCard) {
-        title.text = listing.title
+        title.text = listing.title.ifBlank { activity.getString(R.string.listing_untitled) }
         facts.text = facts(listing)
         show(card)
     }
@@ -169,7 +169,7 @@ class ShareSheet(private val activity: Activity) {
             ListingCard.Kind.PLOT -> R.string.share_kind_plot
         }
         val price = listing.priceEur?.let {
-            if (listing.kind == ListingCard.Kind.RENT) activity.getString(R.string.share_cold_rent, euros(it)) else euros(it)
+            if (listing.kind == ListingCard.Kind.RENT) activity.getString(R.string.share_cold_rent, activity.euros(it)) else activity.euros(it)
         } ?: activity.getString(R.string.share_price_on_request)
         return listOfNotNull(
             activity.getString(kind),
@@ -188,15 +188,15 @@ class ShareSheet(private val activity: Activity) {
         val score = server.score.takeUnless { unscored }
         column(R.id.score_column, R.id.score, score?.toString() ?: activity.getString(R.string.share_not_scored).takeIf { unscored })
         view<TextView>(R.id.verdict).apply {
-            text = server.verdict
+            text = server.verdict?.let(::verdict)
             visibility = if (score != null && server.verdict != null) View.VISIBLE else View.GONE
         }
-        column(R.id.month_column, R.id.month, server.monthlyTotalEur?.let(::euros))
+        column(R.id.month_column, R.id.month, server.monthlyTotalEur?.let(activity::euros))
         val delta = state.limitDeltaEur
         column(
             R.id.limit_column,
             R.id.limit,
-            delta?.let { activity.getString(if (it < 0) R.string.share_over else R.string.share_under, euros(Math.abs(it))) },
+            delta?.let { activity.getString(if (it < 0) R.string.share_over else R.string.share_under, activity.euros(Math.abs(it))) },
         )
         if (delta != null) {
             view<TextView>(R.id.limit).setTextColor(activity.getColor(if (delta < 0) R.color.bad else R.color.good))
@@ -210,5 +210,18 @@ class ShareSheet(private val activity: Activity) {
         view<View>(column).visibility = if (text == null) View.INVISIBLE else View.VISIBLE
     }
 
-    private fun plain(value: Double): String = BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
+    /** The server's verdict words are fixed (`analyze.ts`); one this app does not know is shown as it came. */
+    private fun verdict(words: String): String = when (words) {
+        "workable" -> activity.getString(R.string.share_verdict_workable)
+        "worth a look" -> activity.getString(R.string.share_verdict_worth_a_look)
+        "mixed" -> activity.getString(R.string.share_verdict_mixed)
+        "careful" -> activity.getString(R.string.share_verdict_careful)
+        else -> words
+    }
+
+    /** Every digit as published, without grouping, with the language's decimal mark. */
+    private fun plain(value: Double): String = activity.numberFormat().apply {
+        isGroupingUsed = false
+        maximumFractionDigits = 340
+    }.format(BigDecimal.valueOf(value))
 }

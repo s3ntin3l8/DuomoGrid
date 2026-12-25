@@ -259,7 +259,7 @@ class ShareActivity : Activity() {
             val outcome = outbox.retryNow(body, current, ServerSink(current.server, { current.token }))
             val waiting = outbox.pending().size
             // Only what happened to the other listings; the sheet itself says what happened to this one.
-            val others = outcome.others.copy(waiting = 0).summary()
+            val others = outcome.others.copy(waiting = 0).summary(this)
             main.post {
                 if (isDestroyed || load != session.load) return@post
                 if (others != null) Toast.makeText(this, others, Toast.LENGTH_LONG).show()
@@ -324,7 +324,8 @@ class ShareActivity : Activity() {
         if (!pairing.isSignedIn) return
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
-            val message = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token })).summary() ?: return@execute
+            val message = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token }))
+                .summary(this) ?: return@execute
             main.post { if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
         }
     }
