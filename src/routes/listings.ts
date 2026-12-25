@@ -22,6 +22,7 @@ import {
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
+import { censusRentFor } from "../services/census-rent-file.js";
 import { valuationOf } from "../domain/valuation/index.js";
 import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
@@ -475,14 +476,16 @@ export function createListingPresenter(db: DbInstance) {
       // An estimate for display only, and only for one listing at a time.
       valuation: full
         ? valuationOf(
-            { ...analysed, id: row.id },
+            { ...analysed, id: row.id, approximate: precisionOf(row.locationPrecision) === "approximate" },
             {
               owner: parseValuation(row.valuationJson),
               published:
-                bodenrichtwert?.status === "published"
-                  ? { eurPerM2: bodenrichtwert.eurPerM2, approximate: precisionOf(row.locationPrecision) === "approximate" }
-                  : null,
+                bodenrichtwert?.status === "published" ? { eurPerM2: bodenrichtwert.eurPerM2 } : null,
               constructionCostIndex: model.constructionCostIndex,
+              censusRent:
+                row.latitude != null && row.longitude != null
+                  ? censusRentFor({ ...analysed, latitude: row.latitude, longitude: row.longitude })
+                  : null,
               saleBand: districtSaleBand,
               rows: everyone,
               parkingEur: analysis.parkingEur,

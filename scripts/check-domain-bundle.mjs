@@ -10,6 +10,7 @@ const excludedFiles = [
   "src/domain/bodenrichtwert.ts",
   "src/services/description-extraction.ts",
   "src/services/district-band-file.ts",
+  "src/services/census-rent-file.ts",
 ];
 
 // Some domain modules depend on the excluded network adapters. Check their

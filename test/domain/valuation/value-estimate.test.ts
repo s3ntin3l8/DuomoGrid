@@ -13,12 +13,14 @@ const flat: ValuationSubject = {
   yearBuilt: 2000,
   condoFeeEur: 200,
   leasehold: false,
+  approximate: false,
 };
 
 function context(band: string, extra: Partial<ValuationContext> = {}): ValuationContext {
   return {
     owner: parseValuation(null),
     published: null,
+    censusRent: null,
     constructionCostIndex: null,
     saleBand: { name: "Testhausen", stateName: "Hessen", year: 2025, band, kind: "apartment" },
     rows: [],
