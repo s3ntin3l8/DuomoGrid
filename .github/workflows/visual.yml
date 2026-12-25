@@ -41,7 +41,7 @@ jobs:
       # and turns the `drift` job red.
       drift-check: true
       # When that commit's render is not cached yet (merges close together), render it too instead of skipping the
-      # verdict: a side is only 45 shots.
+      # verdict: a side takes only a few minutes.
       drift-on-miss: true
       # drift-check needs the base cache; explicit so that turning it off cannot drop drift silently.
       base-cache: true
