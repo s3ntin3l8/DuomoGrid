@@ -154,6 +154,20 @@ export type Subscore = {
   applicable: boolean;
 };
 
+export type ChecklistState = "open" | "ok" | "problem";
+export type ChecklistGroup = "all" | "apartment" | "house" | "land" | "rental" | "missing" | "own";
+
+/** A line of the viewing checklist. `id` is null for an untouched question, `key` for an entry of one's own. */
+export type ChecklistItem = {
+  id: string | null;
+  key: string | null;
+  group: ChecklistGroup;
+  text: string;
+  state: ChecklistState;
+  note: string;
+  updatedAt: string | null;
+};
+
 export type EventKind = "viewing" | "deadline" | "other";
 
 export type ListingEvent = {
@@ -614,6 +628,26 @@ export function saveEvent(token: string, listingId: string, eventId: string, bod
 
 export function removeEvent(token: string, listingId: string, eventId: string) {
   return request<{ deleted: boolean }>(token, `/listings/${listingId}/events/${eventId}`, { method: "DELETE" });
+}
+
+export function loadChecklist(token: string, listingId: string) {
+  return request<{ items: ChecklistItem[] }>(token, `/listings/${listingId}/checklist`);
+}
+
+export function putChecklistItem(token: string, listingId: string, key: string, body: { state: ChecklistState; note: string }) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist/${key}`, { method: "PUT", body: JSON.stringify(body) });
+}
+
+export function addChecklistItem(token: string, listingId: string, text: string) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist`, { method: "POST", body: JSON.stringify({ text }) });
+}
+
+export function patchChecklistItem(token: string, listingId: string, itemId: string, body: { state: ChecklistState; note: string }) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist/${itemId}`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function removeChecklistItem(token: string, listingId: string, itemId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/checklist/${itemId}`, { method: "DELETE" });
 }
 
 export function attachmentPath(listingId: string, attachmentId: string): string {

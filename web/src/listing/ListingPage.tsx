@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
+import type { ChecklistApi } from "../checklist";
 import { area, num, propertyLabel, statusLabel } from "../format";
 import { Gallery } from "../Gallery";
 import { t } from "../i18n";
@@ -38,6 +39,8 @@ export type ListingPageProps = {
   onAsk: () => void;
   /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
   events?: EventActions;
+  /** Reads and writes the viewing checklist. */
+  checklist?: ChecklistApi;
   landPending: boolean;
   landMiss: boolean;
   aiConfigured?: boolean;
@@ -75,7 +78,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     listing.yearBuilt ? t("detail.built", { year: listing.yearBuilt }) : null,
   ].filter(Boolean);
 
-  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"));
+  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
     ["costs", <Costs row={row} />],

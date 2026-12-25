@@ -1,0 +1,21 @@
+/* The viewing checklist in the Visit tab. Tokens only. */
+
+.cl .ui-disclosure-head { flex-wrap: wrap; }
+.cl h4, .cl p { margin: 0; }
+.cl .ui-disclosure-title { font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.cl .ui-disclosure-body > * + * { margin-top: var(--space-4); }
+.cl-list { list-style: none; margin: 0; padding: 0; }
+.cl-item { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+.cl-text { overflow-wrap: anywhere; }
+.cl-states { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); max-width: 420px; }
+.cl-state { min-height: var(--control-min); font: inherit; font-size: var(--text-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--line-field); border-radius: var(--radius-control); cursor: pointer; }
+.cl-state:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cl-state[aria-pressed="true"] { font-weight: 600; border-color: var(--ink); background: var(--sunk); }
+.cl-state[data-value="ok"][aria-pressed="true"] { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+.cl-state[data-value="problem"][aria-pressed="true"] { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.cl-note { width: 100%; min-height: var(--control-min); resize: vertical; }
+.cl-item > .ui-button { justify-self: start; }
+.cl-failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cl-add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.cl-add .ui-field { flex: 1 1 240px; }
+.cl-add .error { flex-basis: 100%; }

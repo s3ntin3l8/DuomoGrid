@@ -43,7 +43,7 @@ import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } f
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { attachments, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
+import { attachments, checklistItems, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
@@ -743,6 +743,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
       tx.delete(attachments).where(eq(attachments.listingId, row.id)).run();
+      tx.delete(checklistItems).where(eq(checklistItems.listingId, row.id)).run();
       tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();
       tx.delete(listingImages).where(eq(listingImages.listingId, row.id)).run();
       tx.delete(observations).where(eq(observations.listingId, row.id)).run();
