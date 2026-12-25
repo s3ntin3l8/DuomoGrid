@@ -60,7 +60,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const { listing } = row;
   // The savers live on the page, so a save and what it shows outlive a change of tab.
   const status = useAutoSave({ value: row.status, save: async (next) => void (await props.onStatus(next)) });
-  const notes = useAutoSave({ value: row.notes, save: async (next) => void (await props.onNotes(next)) });
+  const notes = useAutoSave({ value: row.notes, save: async (next) => void (await props.onNotes(next)), keepOnFailure: () => true });
   const point = useAutoSave<Point | null>({
     value:
       listing.latitude != null && listing.longitude != null

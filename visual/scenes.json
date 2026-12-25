@@ -887,6 +887,104 @@
         "light"
       ],
       "settle": "text=Paste the ingest token"
+    },
+    {
+      "name": "gate-refused",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "fill": "input[name=token]",
+          "value": "not-the-token"
+        },
+        {
+          "click": "button[type=submit]"
+        }
+      ],
+      "settle": ".ui-field-error"
+    },
+    {
+      "name": "gate-expired",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Your session has ended"
+    },
+    {
+      "name": "gate-unset",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=The server is not set up yet"
+    },
+    {
+      "name": "shortlist-loading",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sk-row >> nth=0"
+    },
+    {
+      "name": "listing-loading",
+      "path": "/#/listing/any",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sk-verdict"
+    },
+    {
+      "name": "unreachable",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-status button:text-is(\"Visit\")"
+        }
+      ],
+      "settle": ".unreachable"
     }
   ]
 }

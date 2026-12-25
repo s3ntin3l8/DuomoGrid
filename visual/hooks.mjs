@@ -16,7 +16,7 @@ const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, scene }) {
-  if (scene.name !== "gate") {
+  if (scene.name !== "gate" && scene.name !== "gate-refused") {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
   if (scene.name.endsWith("-german")) {
@@ -28,6 +28,20 @@ export async function beforeScene({ context, scene }) {
   }
   await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(BASEMAP)));
 
+  if (scene.name === "gate-expired") {
+    await context.route("**/auth/session", (route) => route.fulfill(json({ mode: "proxy" })));
+    await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Invalid ingest token." }), status: 401 }));
+  }
+  if (scene.name === "gate-unset") {
+    await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Ingest token is not configured." }), status: 503 }));
+  }
+  // The read never answers, so the placeholders stay.
+  if (scene.name === "shortlist-loading" || scene.name === "listing-loading") {
+    await context.route("**/listings", () => {});
+  }
+  if (scene.name === "unreachable") {
+    await context.route(/\/listings\/[^/?]+$/, (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
+  }
   if (scene.name === "shortlist-empty") {
     await context.route("**/listings", (route) => route.fulfill(json([])));
   }

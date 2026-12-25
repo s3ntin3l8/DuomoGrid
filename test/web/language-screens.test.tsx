@@ -318,7 +318,7 @@ describe("the desk's messages in German", () => {
   it("says the session expired behind a proxy", async () => {
     serve("proxy", (path) => (path === "/listings" ? 401 : null));
     await render(<App />);
-    expect(host.textContent).toContain("Die Sitzung ist abgelaufen.");
+    expect(host.textContent).toContain("Die Sitzung ist beendet");
   });
 
   it("returns to the token form when the token is refused, and takes a new one", async () => {
