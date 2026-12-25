@@ -174,7 +174,7 @@ describe("the gallery", () => {
   const notes = () => (host.textContent ?? "").split(NOTE).length - 1;
   const both = (value: DeskListing) => (
     <>
-      <Gallery row={value} part="photos" />
+      <Gallery row={value} part="cover" />
       <Gallery row={value} part="floorplans" />
     </>
   );
@@ -189,7 +189,7 @@ describe("the gallery", () => {
   });
 
   it("shares the strip's copy with the lightbox and keeps the link to the original", async () => {
-    await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }])} part="photos" />);
+    await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }])} part="cover" />);
     await act(async () => host.querySelector<HTMLButtonElement>(".shot")?.click());
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(host.querySelector(".lightbox img")?.getAttribute("src")).toBe("blob:copy-1");

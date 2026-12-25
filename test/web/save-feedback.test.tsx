@@ -48,7 +48,7 @@ async function mount(hash: string) {
 }
 
 const toasted = () => host.querySelector(".ui-toast-text")?.textContent ?? null;
-const status = () => host.querySelector<HTMLSelectElement>(".detail select")!;
+const status = () => host.querySelector('.lp-status button[aria-pressed="true"]')?.textContent;
 
 beforeEach(() => {
   localStorage.clear();
@@ -88,12 +88,9 @@ describe("the listing page", () => {
   it("shows a new status before the response, and Undo sends the old one", async () => {
     await mount("#/listing/a");
     hold = true;
-    await run(() => {
-      status().value = "visit";
-      status().dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    await run(() => [...host.querySelectorAll<HTMLButtonElement>(".lp-status button")].find((found) => found.textContent === "Visit")!.click());
     expect(writes).toEqual([{ call: "PATCH /listings/a", body: { status: "visit" } }]);
-    expect(status().value).toBe("visit");
+    expect(status()).toBe("Visit");
     expect(toasted()).toBeNull();
 
     hold = false;
@@ -102,7 +99,7 @@ describe("the listing page", () => {
 
     await run(() => [...host.querySelectorAll("button")].find((found) => found.textContent === "Undo")!.click());
     expect(writes[1]).toEqual({ call: "PATCH /listings/a", body: { status: "open" } });
-    expect(status().value).toBe("open");
+    expect(status()).toBe("Open");
   });
 });
 
@@ -111,7 +108,7 @@ describe("the AI extraction", () => {
     run(() => [...host.querySelectorAll("button")].find((found) => found.textContent === label)!.click());
 
   it("toasts a failure, and Retry asks again", async () => {
-    await mount("#/listing/a");
+    await mount("#/listing/a/text");
     await press("Extract with AI");
     expect(toasted()).toBe("Could not save");
 

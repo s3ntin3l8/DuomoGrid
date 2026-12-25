@@ -63,6 +63,18 @@ export function when(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
+/** A viewing or deadline. An all-day one is a calendar day and is never moved to another time zone. */
+export function whenEvent(startsAt: string, allDay: boolean): string {
+  const date = new Date(startsAt);
+  if (Number.isNaN(date.getTime())) return startsAt;
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(allDay ? { timeZone: "UTC" } : { hour: "2-digit", minute: "2-digit" }),
+  }).format(date);
+}
+
 export const STATUSES = ["open", "visit", "offer", "pass"] as const;
 
 export function statusLabel(id: string): string {

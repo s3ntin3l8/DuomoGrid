@@ -73,6 +73,8 @@ export function ListingMap({
   onSelect,
   onMove,
   children,
+  single = false,
+  onPlace,
 }: {
   rows: DeskListing[];
   /** The listing chosen in the list or on the map. Its pin is highlighted. */
@@ -81,6 +83,10 @@ export function ListingMap({
   onMove: (id: string, latitude: number, longitude: number) => void;
   /** Floats over the map: the chosen listing's card. */
   children?: ReactNode;
+  /** One listing's own small map: a fixed height, and no score in the legend. */
+  single?: boolean;
+  /** Placing mode: a click on the map, or the button for its centre, names the point. */
+  onPlace?: (latitude: number, longitude: number) => void;
 }) {
   const language = useLanguage();
   const host = useRef<HTMLDivElement>(null);
@@ -93,11 +99,13 @@ export function ListingMap({
   const fitted = useRef("");
   const onSelectRef = useRef(onSelect);
   const onMoveRef = useRef(onMove);
+  const onPlaceRef = useRef(onPlace);
   const rowsRef = useRef(rows);
   const selectedRef = useRef(selectedId);
   const [unavailable, setUnavailable] = useState("");
   onSelectRef.current = onSelect;
   onMoveRef.current = onMove;
+  onPlaceRef.current = onPlace;
   rowsRef.current = rows;
   selectedRef.current = selectedId;
 
@@ -171,11 +179,16 @@ export function ListingMap({
       const target = event.originalEvent.target as Node;
       const hit = [...markers.current].find(([, marker]) => marker.getElement().contains(target));
       if (hit) toggle(hit[0]);
+      else if (onPlaceRef.current) onPlaceRef.current(event.lngLat.lat, event.lngLat.lng);
       else onSelectRef.current(null);
     });
     mapRef.current = map;
+    // MapLibre skips its observer's first report, so a box that gained its width after the map was made stays narrow.
+    const sized = new ResizeObserver(() => map.resize());
+    sized.observe(container);
     return () => {
       gone = true;
+      sized.disconnect();
       markers.current.forEach((marker) => marker.remove());
       markers.current.clear();
       tooltips.current.forEach((tooltip) => tooltip.remove());
@@ -360,14 +373,28 @@ export function ListingMap({
   }, [selectedId]);
 
   return (
-    <section className="map-panel">
+    <section className={single ? "map-panel single" : "map-panel"}>
+      {onPlace ? <p className="meta">{t("location.placeHint")}</p> : null}
       {unavailable ? <p className="error">{t("map.unavailable", { message: unavailable })}</p> : null}
       <div className="map-stage">
         <div ref={host} className="map-canvas" />
         {children}
       </div>
+      {onPlace ? (
+        <button
+          className="quiet"
+          type="button"
+          onClick={() => {
+            const centre = mapRef.current?.getCenter();
+            if (centre) onPlace(centre.lat, centre.lng);
+          }}
+        >
+          {t("location.placeCentre")}
+        </button>
+      ) : null}
       <p className="map-legend">
-        <span>{t("map.legendScore")}</span>
+        {/* One listing's own map has nothing to compare its pin with. */}
+        {single ? null : <span>{t("map.legendScore")}</span>}
         <span>{t("map.legendHollow")}</span>
         <span>{t("map.legendDrag")}</span>
         <span>{t("map.tiles")}</span>
