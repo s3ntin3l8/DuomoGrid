@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_cancel">Cancel</string>
+    <string name="share_cancel_description">Cancel and close</string>
+
+    <string name="share_reading">Reading the exposé</string>
+    <string name="share_reading_hint">If the page asks, decline cookies or solve the check.</string>
+    <string name="share_saving">Saving to your shortlist…</string>
+
+    <string name="share_saved">Saved to your shortlist</string>
+    <string name="share_updated">Updated on your shortlist</string>
+    <string name="share_photo">Photo of the listing</string>
+    <string name="share_kind_buy">Buy</string>
+    <string name="share_kind_rent">Rent</string>
+    <string name="share_kind_plot">Plot</string>
+    <string name="share_price_on_request">price on request</string>
+    <string name="share_cold_rent">%1$s cold rent</string>
+    <string name="share_area">%1$s m²</string>
+    <plurals name="share_rooms">
+        <item quantity="one">%1$s room</item>
+        <item quantity="other">%1$s rooms</item>
+    </plurals>
+    <string name="share_score">Score</string>
+    <string name="share_not_scored">Not scored</string>
+    <string name="share_each_month">Each month</string>
+    <string name="share_your_limit">Your limit</string>
+    <string name="share_under">%1$s under</string>
+    <string name="share_over">%1$s over</string>
+    <string name="share_open">Open the listing</string>
+    <string name="share_open_description">Open the listing in DuomoGrid</string>
+    <string name="share_back">Back to the portal</string>
+    <string name="share_back_description">Close and go back to the portal</string>
+
+    <string name="share_queued">Kept on this phone</string>
+    <string name="share_queued_text">%1$s It is sent when the server answers, on the next launch or share; costs and score appear then.</string>
+    <plurals name="share_waiting">
+        <item quantity="one">%1$d listing is waiting on this phone.</item>
+        <item quantity="other">%1$d listings are waiting on this phone.</item>
+    </plurals>
+    <string name="share_try_now">Try now</string>
+    <string name="share_try_now_description">Try to send the waiting listings now</string>
+
+    <string name="share_unreadable">Could not read this page</string>
+    <string name="share_unreadable_text">This is not a single listing that can be read.</string>
+    <string name="share_read_again">Read again</string>
+    <string name="share_read_again_description">Read the page again</string>
+    <string name="share_not_saved">Not saved</string>
+
+    <string name="share_not_a_share">Share an exposé from ImmoScout24, Immowelt, baupilot.com or the browser to save it.</string>
+    <string name="share_not_paired">DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again.</string>
+    <string name="share_not_signed_in">DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again.</string>
+    <string name="share_no_link">The shared text has no link to an exposé.</string>
+</resources>

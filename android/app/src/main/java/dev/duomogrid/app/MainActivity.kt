@@ -36,11 +36,26 @@ class MainActivity : Activity() {
     private var web: WebView? = null
     private var pairFailureNotice: String? = null
 
+    /** The listing to show, from the share sheet's "Open the listing". Kept across the reload after sign-in. */
+    private var listingId: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = PairingStore(this)
+        listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID)
         val pairing = store.load()
         if (pairing == null) showPairing(null) else showDesk(pairing)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // A launcher tap on a running app carries no id and must leave the desk as it is.
+        val id = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID) ?: return
+        // A recreation (dark mode, font size) reads the intent again, so it must carry this id.
+        setIntent(intent)
+        listingId = id
+        // A new WebView, so the desk loads the listing that was just saved.
+        store.load()?.let { showDesk(it) }
     }
 
     override fun onPause() {
@@ -240,7 +255,7 @@ class MainActivity : Activity() {
         web = view
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
-        view.loadUrl(pairing.server + "/")
+        view.loadUrl(DeskLink.url(pairing.server, listingId))
         flushOutbox(pairing)
     }
 

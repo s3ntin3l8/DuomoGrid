@@ -12,7 +12,11 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
   listing with `POST /listings`. A page without any price, rent, area, plot or rooms (a bot check) is never saved;
-  tap **Capture** once the exposé shows.
+  tap **Read again** once the exposé shows.
+- **Share sheet:** a sheet over the page says what happened: reading, saved (with the score, the monthly cost and
+  the distance to your limit, **Open the listing** and **Back to the portal**), kept on this phone (**Try now**) or
+  not readable. The limit comes from `GET /assumptions`; the photo from the portal's image host. It follows the
+  phone's light or dark setting, and a successful save vibrates shortly (Android 11 and newer).
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx waits in app storage and is
   sent on the next launch or share. Saving is an upsert on the portal id, so a resend is safe. A 401 (wrong token),
   400 or other 4xx is shown and not retried.
@@ -42,9 +46,9 @@ fails without them; it never falls back to the debug key.
 2. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
    ingest token (or leave the token empty if you sign in through a proxy like Authentik), and tap **Pair**. The desk
    opens.
-3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The screen shows
-   **Saved** or **Updated** with the title and price, the reason the page could not be read, or that the listing was
-   queued.
+3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The sheet shows
+   **Saved to your shortlist** (or **Updated on your shortlist**) with the listing, the reason the page could not be
+   read, or that the listing is kept on this phone.
 
 To pair again (a new token or server), tap **Pairing** above the desk. A debug APK signed on another machine cannot
 update an installed one; uninstall it first (this deletes the pairing and the outbox).

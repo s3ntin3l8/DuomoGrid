@@ -123,7 +123,9 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
-  is empty). `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
+  is empty). A sheet over that screen (`SheetState`, `ShareSheet`, `res/layout/activity_share.xml`) shows the result,
+  with the token values of `docs/design/DESIGN.md` in `values/` and `values-night/`; its limit figure is read from
+  `GET /assumptions`, and "Open the listing" hands the id to `MainActivity` (`DeskLink`). `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
   `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
   assembleDebug assembleDebugAndroidTest`, fails when the APK's packaged `assets/extract.js` differs from
   `extension/extract.js`, and uploads the debug APK. Releases carry a signed APK (`duomogrid-android-<version>.apk` and
