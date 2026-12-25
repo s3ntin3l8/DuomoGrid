@@ -139,6 +139,7 @@ export const en = {
   "detail.goes.photos.uncounted": "its photos",
   "detail.goes.notes": "your notes",
   "detail.goes.files": "your own files",
+  "detail.goes.events": "your viewings and deadlines",
   "detail.goes.history": "its price history",
   "detail.goes.and": "{first} and {last}",
   "viewer.photos": "Photos · {count}",

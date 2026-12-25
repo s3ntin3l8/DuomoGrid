@@ -144,6 +144,7 @@ export const de: Record<keyof typeof en, string> = {
   "detail.goes.photos.uncounted": "Fotos",
   "detail.goes.notes": "Notizen",
   "detail.goes.files": "eigenen Dateien",
+  "detail.goes.events": "Termine",
   "detail.goes.history": "Preisverlauf",
   "detail.goes.and": "{first} und {last}",
   "viewer.photos": "Fotos · {count}",

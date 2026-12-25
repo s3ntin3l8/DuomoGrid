@@ -153,7 +153,7 @@ describe("the remove dialog", () => {
   let writes: { method: string; path: string; body: unknown }[];
 
   /** Opens the dialog; without `detailLoads` the desk only ever has the list's row, which carries no images. */
-  async function openDialog(detailLoads = true) {
+  async function openDialog(detailLoads = true, extra: Partial<DeskListing> = {}) {
     writes = [];
     localStorage.clear();
     sessionStorage.clear();
@@ -162,8 +162,8 @@ describe("the remove dialog", () => {
       if (init?.method) writes.push({ method: init.method, path, body: init.body ? JSON.parse(String(init.body)) : null });
       if (path === "/listings/a" && !detailLoads && !init?.method) return new Response("{}", { status: 500 });
       const summary = { ...saved, coverUrl: listing.images[0].url, listing: { ...listing, images: [] } };
-      const body = path === "/listings/a" ? { ...saved, status: writes.length ? "pass" : "open" }
-        : path === "/listings" ? [detailLoads ? saved : summary]
+      const body = path === "/listings/a" ? { ...saved, ...extra, status: writes.length ? "pass" : "open" }
+        : path === "/listings" ? [{ ...(detailLoads ? saved : summary), ...extra }]
         : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null }
         : path === "/ai/settings" ? null
         : { mode: "token" };
@@ -180,6 +180,12 @@ describe("the remove dialog", () => {
   it("still names the photos when the detail did not load", async () => {
     await openDialog(false);
     expect(dialog()?.textContent).toContain("Bright flat, with its photos, your notes and its price history.");
+  });
+
+  it("names the viewings and deadlines, from the list's next one when the detail did not load", async () => {
+    const nextEvent = { id: "e", listingId: "a", kind: "viewing", title: null, startsAt: "2027-01-09T13:30:00.000Z", allDay: false, durationMinutes: null, note: null };
+    await openDialog(false, { nextEvent } as unknown as Partial<DeskListing>);
+    expect(dialog()?.textContent).toContain("Bright flat, with its photos, your notes, your viewings and deadlines and its price history.");
   });
 
   describe("with the detail loaded", () => {

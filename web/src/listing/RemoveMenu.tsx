@@ -15,6 +15,8 @@ function goesWith(row: DeskListing): string {
     photos ? plural(photos, "detail.goes.photos.one", "detail.goes.photos.other") : uncounted ? t("detail.goes.photos.uncounted") : null,
     t("detail.goes.notes"),
     row.attachmentCount ? t("detail.goes.files") : null,
+    // The list's row has no events, only the next one.
+    row.events?.length || row.nextEvent ? t("detail.goes.events") : null,
   ].filter(Boolean);
   return t("detail.goes.and", { first: parts.join(", "), last: t("detail.goes.history") });
 }
