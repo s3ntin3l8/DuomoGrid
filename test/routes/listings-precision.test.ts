@@ -180,6 +180,7 @@ describe("listings", () => {
       year: 2024,
       band: "3250 und mehr",
       kind: "apartment",
+      group: "apartment",
     });
 
     const house = await app.inject({

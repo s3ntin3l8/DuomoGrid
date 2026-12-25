@@ -441,7 +441,8 @@ export type DeskListing = {
     stateName: string;
     year: number;
     band: string;
-    kind: "apartment" | "house";
+    kind: "apartment" | "house" | "multi";
+    group: "apartment" | "detached" | "terraced" | "smallMulti" | "largeMulti";
   } | null;
 };
 

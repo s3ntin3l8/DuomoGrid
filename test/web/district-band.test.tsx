@@ -13,7 +13,9 @@ import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.j
 
 const EXCLUDED = "Terraced and semi-detached houses are not in this figure.";
 
-function renderBand(kind: "house" | "apartment"): string {
+type Band = NonNullable<DeskListing["districtSaleBand"]>;
+
+function renderBand(kind: "house" | "apartment", group: Band["group"] = kind === "house" ? "detached" : "apartment"): string {
   const listing = {
     source: "manual", sourceUrl: "", externalId: null, title: "Home", offer: "buy", priceEur: 350000,
     livingAreaM2: 100, plotAreaM2: null, rooms: null, city: "Kiel", district: null, postalCode: "24103", state: "SH",
@@ -24,7 +26,7 @@ function renderBand(kind: "house" | "apartment"): string {
     analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, observations: [], descriptionFindings: null,
-    districtSaleBand: { name: "Kiel", band: "3000 bis unter 3500", year: 2024, kind },
+    districtSaleBand: { name: "Kiel", band: "3000 bis unter 3500", year: 2024, kind, group },
     bodenrichtwert: null, bodenrichtwertService: null,
     priceHistory: { points: [], totalChangeEur: 0, totalChangePct: 0, reductions: 0, daysOnMarket: 0 },
   } as unknown as DeskListing;
@@ -45,6 +47,12 @@ describe("district sale band wording", () => {
     const text = renderBand("house");
     expect(text).toContain("Published sale band for detached one- and two-family houses");
     expect(text).toContain(EXCLUDED);
+  });
+
+  it("names the terraced group and does not say it is left out", () => {
+    const text = renderBand("house", "terraced");
+    expect(text).toContain("Published sale band for terraced and semi-detached houses");
+    expect(text).not.toContain(EXCLUDED);
   });
 
   it("leaves that sentence off an apartment band", () => {

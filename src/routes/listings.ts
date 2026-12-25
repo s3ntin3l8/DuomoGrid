@@ -414,13 +414,16 @@ export function createListingPresenter(db: DbInstance) {
       ...rawFindings,
       filledFields,
     };
-    const districtSaleBand = districtSaleBandFor({
+    const bandQuery = {
       offer: row.offer,
       propertyType: row.propertyType,
       city: row.city,
       district: row.district,
       state: row.state,
-    });
+    };
+    const owner = parseValuation(row.valuationJson);
+    // Shown and used by the comparison value: the band for this kind of house or size of building.
+    const districtSaleBand = districtSaleBandFor({ ...bandQuery, houseKind: owner.kind, homes: owner.homes });
     const allObservations = past.get(row.id) ?? [];
     const priceHistory = priceHistoryOf({
       observations: allObservations,
@@ -433,7 +436,8 @@ export function createListingPresenter(db: DbInstance) {
     const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
     const market = {
       bodenrichtwert: asBodenrichtwert(bodenrichtwert),
-      districtSaleBand,
+      // Flags and score keep the band chosen without the owner's inputs: they must not move them.
+      districtSaleBand: districtSaleBandFor(bandQuery),
       findings: findings.items,
       heatingReplacedYear: findings.heatingReplacedYear,
       energySourceFromDescription: filledFields.includes("energySource"),
@@ -478,7 +482,7 @@ export function createListingPresenter(db: DbInstance) {
         ? valuationOf(
             { ...analysed, id: row.id, approximate: precisionOf(row.locationPrecision) === "approximate" },
             {
-              owner: parseValuation(row.valuationJson),
+              owner,
               published:
                 bodenrichtwert?.status === "published" ? { eurPerM2: bodenrichtwert.eurPerM2 } : null,
               constructionCostIndex: model.constructionCostIndex,

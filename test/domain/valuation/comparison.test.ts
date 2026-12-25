@@ -5,7 +5,7 @@ import type { DistrictSaleBand } from "../../../src/domain/district-band.js";
 const SUBJECT = { id: 1, city: "Musterstadt", propertyType: "house" as const, livingAreaM2: 140 };
 
 function band(text: string, kind: DistrictSaleBand["kind"] = "house"): DistrictSaleBand {
-  return { name: "Musterkreis", stateName: "Bayern", year: 2024, band: text, kind };
+  return { name: "Musterkreis", stateName: "Bayern", year: 2024, band: text, kind, group: kind === "house" ? "detached" : "apartment" };
 }
 
 function row(id: number, eurPerM2: number): ComparisonInput["rows"][number] {
