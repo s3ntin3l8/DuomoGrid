@@ -183,8 +183,8 @@ export function Shortlist({
                 {loaded ? <span className="sl-count"> {id === "all" ? offered.length : offered.filter((row) => row.status === id).length}</span> : null}
               </>
             ),
-            content: body,
           }))}
+          panel={body}
         />
       )}
       {picks.length >= 2 ? (

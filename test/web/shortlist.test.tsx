@@ -136,7 +136,10 @@ describe("the status tabs", () => {
       expect(pins()).toEqual(titles());
     }
     expect(rows()).toHaveLength(ROWS.length);
+    const map = host.querySelector(".fake-map");
     await choose("Visit planned");
+    // The same map, filtered: a new one would fetch its tiles and lose its view.
+    expect(host.querySelector(".fake-map")).toBe(map);
     expect(titles()).toEqual(["Home p"]);
   });
 
@@ -193,6 +196,21 @@ describe("the list and the map", () => {
 
     await click([...host.querySelectorAll(".pin-card button")].find((button) => button.textContent === t("map.openListing")));
     expect(window.location.hash).toBe("#/listing/r");
+  });
+
+  it("scrolls the row of a chosen pin into view", async () => {
+    const scrolled: Element[] = [];
+    // jsdom has no scrollIntoView of its own.
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    };
+    try {
+      await mount();
+      await click(host.querySelector('.pin[data-id="r"]'));
+      expect(scrolled).toEqual([item("Home r")]);
+    } finally {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+    }
   });
 
   it("lists what has no point under the list, and saves a dragged pin", async () => {
