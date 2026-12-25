@@ -10,7 +10,8 @@ import { currentTheme, loadThemeChoice, saveThemeChoice, startTheme } from "../.
 
 const read = (file: string) => fs.readFileSync(path.resolve(file), "utf8");
 const html = read("web/index.html");
-const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!;
+// Parsed as a browser does, so the text is exactly what the policy's hash has to cover.
+const script = new DOMParser().parseFromString(html, "text/html").querySelector("script:not([src])")!.textContent!;
 
 /** A device whose scheme the test can change. */
 function device(dark: boolean) {
