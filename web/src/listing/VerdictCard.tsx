@@ -1,5 +1,5 @@
 import type { DeskListing, Flag } from "../api";
-import { area, eur, perM2Text, statusLabel, STATUSES, when, whenEvent } from "../format";
+import { area, eur, perM2Text, statusLabel, STATUSES, when, eventWhen } from "../format";
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
 import { money } from "./parts";
@@ -96,7 +96,7 @@ export function VerdictCard({
         </div>
         {next ? (
           <p className="meta lp-next">
-            {next.title || t(`event.${next.kind}`)} · {whenEvent(next.startsAt, next.allDay)}
+            {next.title || t(`event.${next.kind}`)} · {eventWhen(next)}
           </p>
         ) : null}
         <button className="lp-accent" type="button" onClick={onQuestions}>

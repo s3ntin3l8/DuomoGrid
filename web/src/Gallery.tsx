@@ -76,7 +76,8 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
         <button
           type="button"
           className="shot"
-          aria-label={cover.caption ?? t("gallery.imageNumber", { number: 1 })}
+          // The label replaces the button's content as its name, so it has to carry the visible count.
+          aria-label={[cover.caption ?? t("gallery.imageNumber", { number: 1 }), count].filter(Boolean).join(", ")}
           disabled={!photos.length}
           onClick={() => setOpen({ list: photos, index: 0 })}
         >

@@ -188,6 +188,14 @@ describe("the gallery", () => {
     expect(notes()).toBe(1);
   });
 
+  it("names the cover button with the count it shows", async () => {
+    await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }, { kind: "floorplan", copyPath: COPY }])} part="cover" />);
+    const cover = host.querySelector(".shot");
+    const count = cover?.querySelector(".lp-count")?.textContent;
+    expect(count).toBeTruthy();
+    expect(cover?.getAttribute("aria-label")).toContain(count);
+  });
+
   it("shares the strip's copy with the lightbox and keeps the link to the original", async () => {
     await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }])} part="cover" />);
     await act(async () => host.querySelector<HTMLButtonElement>(".shot")?.click());

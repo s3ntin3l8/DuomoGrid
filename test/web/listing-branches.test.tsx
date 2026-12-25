@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { pageProps } from "./listing-mount";
 import { ListingPage, type ListingPageProps } from "../../web/src/listing/ListingPage";
 import { t } from "../../web/src/i18n";
-import { whenEvent } from "../../web/src/format";
+import { eventWhen } from "../../web/src/format";
 import type { DeskListing } from "../../web/src/api";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
@@ -60,7 +60,7 @@ describe("the listing page's rarer states", () => {
   it("shows the next viewing on the verdict card", async () => {
     const startsAt = "2026-02-03T10:00:00.000Z";
     await show(row({ nextEvent: { kind: "viewing", title: "", startsAt, allDay: false } as DeskListing["nextEvent"] }));
-    expect(host.querySelector(".lp-next")?.textContent).toBe(`${t("event.viewing")} · ${whenEvent(startsAt, false)}`);
+    expect(host.querySelector(".lp-next")?.textContent).toBe(`${t("event.viewing")} · ${eventWhen({ startsAt, allDay: false })}`);
   });
 
   it("keeps the listing when the removal is called off", async () => {
