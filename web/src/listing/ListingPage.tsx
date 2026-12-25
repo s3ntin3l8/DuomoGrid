@@ -38,6 +38,8 @@ export type ListingPageProps = {
   /** Sets the point: a placed or dragged pin, and a cleared point put back. */
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
   onAsk: () => void;
+  /** Opens the map to place a listing that has no point. */
+  onPlace?: () => void;
   /** What a trial figure is worked out with. */
   assumptions?: Assumptions | null;
   /** Writes what a status holds. Without it the verdict card has only the buttons. */
@@ -96,7 +98,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
       ) : null,
     ],
     ["visit", visit],
-    ["location", <Location row={row} point={point.value} onPoint={point.change} />],
+    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} />],
     ["value", <Value row={row} landPending={props.landPending} landMiss={props.landMiss} />],
     ["history", hasHistory(row) ? <History row={row} /> : null],
   ];

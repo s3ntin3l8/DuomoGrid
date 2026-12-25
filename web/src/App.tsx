@@ -54,6 +54,7 @@ import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
 import { useNearby } from "./useNearby";
+import { useWide } from "./useWide";
 
 /** Kept for the tab, so the picks and the open listing survive a reload. */
 const PICKS_KEY = "duomo.picks";
@@ -105,6 +106,9 @@ export function App() {
   useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
   const { screen } = route;
+  // The listing whose point is being placed on the map.
+  const [placingId, setPlacingId] = useState<string | null>(null);
+  const wide = useWide();
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
@@ -248,6 +252,14 @@ export function App() {
     : lastId === ""
       ? null
       : (rows.find((row) => row.id === lastId) ?? visible[0] ?? null);
+  // Placing ends when the map goes out of view. It depends on the screen and width alone, so starting does not end it.
+  useEffect(() => {
+    if (screen !== "map" && !(wide && screen === "shortlist")) setPlacingId(null);
+  }, [screen, wide]);
+
+  const cancelPlacing = useCallback(() => setPlacingId(null), []);
+  const placing = rows.find((row) => row.id === placingId) ?? null;
+
   const compared = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
@@ -333,6 +345,34 @@ export function App() {
     void load().finally(() => setRetrying(false));
   }
 
+  /** Widens the filters that would keep a listing off the map. */
+  function reveal(id: string) {
+    const row = rows.find((item) => item.id === id);
+    if (!row) return;
+    if (offer !== "all" && row.listing.offer !== offer) setOffer("all");
+    if (status !== "all" && row.status !== status) setStatus("all");
+  }
+
+  function place(id: string) {
+    reveal(id);
+    setPlacingId(id);
+    navigate({ screen: "map" });
+  }
+
+  async function setPoint(id: string, latitude: number, longitude: number) {
+    try {
+      await mutate(id, { latitude, longitude });
+    } catch (reason: unknown) {
+      toast.failed();
+      throw reason;
+    }
+    // Only this one: another listing may have been started while the save ran.
+    setPlacingId((current) => (current === id ? null : current));
+    reveal(id);
+    const undo = () => void mutate(id, { clearPoint: true }).then(() => toast.saved(), () => toast.failed({ retry: undo }));
+    toast.saved({ undo });
+  }
+
   if (session === "checking") return <GateChecking />;
   if (blocked === "expired") return <GateExpired />;
   if (blocked === "unset") return <GateUnset busy={retrying} onCheck={retry} />;
@@ -401,6 +441,10 @@ export function App() {
           onOpen={open}
           onMove={movePin}
           upcoming={upcoming?.length ?? null}
+          placing={placing}
+          onPlace={place}
+          onCancelPlacing={cancelPlacing}
+          onSetPoint={setPoint}
         />
       ) : (
         <main className="main">
@@ -511,6 +555,7 @@ export function App() {
               }}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
+              onPlace={() => place(active.id)}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
               landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
               aiConfigured={Boolean(aiSettings?.configured)}
