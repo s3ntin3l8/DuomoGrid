@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_cancel">Abbrechen</string>
+    <string name="share_cancel_description">Abbrechen und schließen</string>
+
+    <string name="share_reading">Exposé wird gelesen</string>
+    <string name="share_reading_hint">Falls die Seite fragt: Cookies ablehnen oder die Prüfung lösen.</string>
+    <string name="share_saving">Wird auf der Merkliste gespeichert…</string>
+
+    <string name="share_saved">Auf der Merkliste gespeichert</string>
+    <string name="share_updated">Auf der Merkliste aktualisiert</string>
+    <string name="share_photo">Foto des Inserats</string>
+    <string name="share_kind_buy">Kauf</string>
+    <string name="share_kind_rent">Miete</string>
+    <string name="share_kind_plot">Grundstück</string>
+    <string name="share_price_on_request">Preis auf Anfrage</string>
+    <string name="share_cold_rent">%1$s Kaltmiete</string>
+    <string name="share_area">%1$s m²</string>
+    <plurals name="share_rooms">
+        <item quantity="one">%1$s Zimmer</item>
+        <item quantity="other">%1$s Zimmer</item>
+    </plurals>
+    <string name="share_score">Bewertung</string>
+    <string name="share_not_scored">Ohne Bewertung</string>
+    <string name="share_each_month">Monatlich</string>
+    <string name="share_your_limit">Dein Limit</string>
+    <string name="share_under">%1$s darunter</string>
+    <string name="share_over">%1$s darüber</string>
+    <string name="share_open">Inserat öffnen</string>
+    <string name="share_open_description">Das Inserat in DuomoGrid öffnen</string>
+    <string name="share_back">Zurück zum Portal</string>
+    <string name="share_back_description">Schließen und zum Portal zurückkehren</string>
+
+    <string name="share_queued">Auf diesem Telefon behalten</string>
+    <string name="share_queued_text">%1$s Der Versand folgt, sobald der Server antwortet, beim nächsten Start oder Teilen; Kosten und Bewertung erscheinen dann.</string>
+    <plurals name="share_waiting">
+        <item quantity="one">%1$d Inserat wartet auf diesem Telefon.</item>
+        <item quantity="other">%1$d Inserate warten auf diesem Telefon.</item>
+    </plurals>
+    <string name="share_try_now">Jetzt versuchen</string>
+    <string name="share_try_now_description">Die wartenden Inserate jetzt senden</string>
+
+    <string name="share_plots_area">Baugebiet</string>
+    <plurals name="share_plots_available">
+        <item quantity="one">%1$d Grundstück ist verfügbar.</item>
+        <item quantity="other">%1$d Grundstücke sind verfügbar.</item>
+    </plurals>
+    <plurals name="share_plots_save">
+        <item quantity="one">%1$d Grundstück speichern</item>
+        <item quantity="other">%1$d Grundstücke speichern</item>
+    </plurals>
+    <string name="share_plots_none">Auf dieser Seite sind keine Grundstücke verfügbar.</string>
+    <plurals name="share_plots_skipped">
+        <item quantity="one">%1$d reserviert, verkauft oder anderweitig nicht verfügbar.</item>
+        <item quantity="other">%1$d reserviert, verkauft oder anderweitig nicht verfügbar.</item>
+    </plurals>
+    <string name="share_plots_saving">%1$d von %2$d wird gespeichert…</string>
+    <string name="share_plots_summary">%1$d gespeichert, %2$d aktualisiert, %3$d wartend, %4$d abgelehnt.</string>
+    <string name="share_plots_waiting_text">Wartende Grundstücke werden beim nächsten Start oder Teilen gesendet.</string>
+    <plurals name="share_plots_not_sent">
+        <item quantity="one">Der Server hat das Token abgelehnt (401), daher wurde %1$d Grundstück nicht gesendet. DuomoGrid öffnen, „Kopplung“ antippen und diese Seite erneut teilen.</item>
+        <item quantity="other">Der Server hat das Token abgelehnt (401), daher wurden %1$d Grundstücke nicht gesendet. DuomoGrid öffnen, „Kopplung“ antippen und diese Seite erneut teilen.</item>
+    </plurals>
+
+    <string name="share_unreadable">Seite konnte nicht gelesen werden</string>
+    <string name="share_unreadable_text">Dies ist kein einzelnes Inserat, das gelesen werden kann.</string>
+    <string name="share_read_again">Erneut lesen</string>
+    <string name="share_read_again_description">Die Seite erneut lesen</string>
+    <string name="share_not_saved">Nicht gespeichert</string>
+
+    <string name="share_not_a_share">Zum Speichern ein Exposé aus ImmoScout24, Immowelt, baupilot.com oder dem Browser teilen.</string>
+    <string name="share_not_paired">DuomoGrid ist noch nicht gekoppelt. Die DuomoGrid-App öffnen, Server und Token eingeben und dann erneut teilen.</string>
+    <string name="share_not_signed_in">DuomoGrid ist noch nicht angemeldet. Die DuomoGrid-App öffnen, anmelden und dann erneut teilen.</string>
+    <string name="share_no_link">Der geteilte Text enthält keinen Link zu einem Exposé.</string>
+
+    <string name="app_name">DuomoGrid</string>
+    <string name="number_locale">de-DE</string>
+    <string name="money">%1$s €</string>
+    <string name="listing_untitled">Inserat</string>
+
+    <string name="pair_title">DuomoGrid koppeln</string>
+    <string name="pair_explanation">DuomoGrid-Server und dessen Ingest-Token (INGEST_TOKEN) eingeben. Bei Anmeldung am DuomoGrid-Server (zum Beispiel über Authentik) kann das Token leer bleiben. Die App holt es dann nach der Anmeldung. Das Token wird verschlüsselt auf diesem Telefon gespeichert und nur an diesen Server gesendet.</string>
+    <string name="pair_server_hint">https://duomogrid.example.org</string>
+    <string name="pair_token_hint">Ingest-Token (optional)</string>
+    <string name="pair_button">Koppeln</string>
+    <string name="pair_cancel">Abbrechen</string>
+    <string name="pair_open">Kopplung</string>
+    <string name="pair_bad_address">Die https-Adresse des Servers ohne Pfad eingeben, zum Beispiel https://duomogrid.example.org.</string>
+    <string name="pair_no_listener">Diese Android-WebView kann das Token nicht abrufen. Token unter „Kopplung“ eingeben.</string>
+    <string name="pair_no_token">Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token unter „Kopplung“ eingeben.</string>
+    <string name="pair_no_token_status">Angemeldet, aber der Server hat sein Token nicht herausgegeben (%1$d). Token unter „Kopplung“ eingeben.</string>
+
+    <string name="page_unreadable">Diese Seite kann nicht gelesen werden.</string>
+    <string name="page_not_loaded">Das Exposé ist noch nicht geladen. Auf die Seite warten und dann erneut versuchen.</string>
+    <string name="page_results_portal">Ein einzelnes Inserat auf ImmoScout24 oder Immowelt öffnen, keine Ergebnisliste.</string>
+    <string name="page_results_any">Ein einzelnes Inserat auf ImmoScout24, Immowelt oder baupilot.com öffnen, keine Ergebnisliste.</string>
+    <string name="page_single_plot">Ein einzelnes Baugrundstück auf baupilot.com öffnen. Die Browser-Erweiterung kann alle verfügbaren Grundstücke eines Baugebiets speichern.</string>
+    <string name="page_area_only">Eine Baugebietsseite auf baupilot.com öffnen.</string>
+    <string name="page_no_plots">Auf dieser Seite wurden keine Grundstücke gefunden.</string>
+    <string name="page_other_reason">%1$s</string>
+
+    <string name="save_unreachable">Der Server ist nicht erreichbar.</string>
+    <string name="save_no_status">Die Antwort des Servers konnte nicht gelesen werden.</string>
+    <string name="save_server_answered">Der Server hat mit %1$d geantwortet.</string>
+    <string name="save_refused_token">Der Server hat das Token abgelehnt (401). Die App neu koppeln.</string>
+    <string name="save_rejected_400">Der Server hat das Inserat abgelehnt (400).</string>
+    <string name="save_refused_403">Der Server oder sein Proxy hat die Anfrage abgelehnt (403).</string>
+    <string name="save_no_listings">Dieser Server hat kein /listings (404). Die Server-Adresse prüfen.</string>
+    <string name="save_kept_stored">Der Server hat das gespeicherte Inserat behalten: Die Seite hatte weder Preis noch Miete, Fläche oder Zimmer (422).</string>
+    <string name="save_rejected">Der Server hat das Inserat abgelehnt (%1$d).</string>
+
+    <string name="outbox_not_saved">Nicht gespeichert: %1$s. %2$s</string>
+
+    <string name="share_verdict_workable">machbar</string>
+    <string name="share_verdict_worth_a_look">einen Blick wert</string>
+    <string name="share_verdict_mixed">gemischt</string>
+    <string name="share_verdict_careful">Vorsicht</string>
+    <plurals name="outbox_sent">
+        <item quantity="one">%1$d gespeichertes Inserat aus dem Ausgang gesendet.</item>
+        <item quantity="other">%1$d gespeicherte Inserate aus dem Ausgang gesendet.</item>
+    </plurals>
+    <plurals name="outbox_waiting">
+        <item quantity="one">%1$d Inserat wartet noch auf den Versand.</item>
+        <item quantity="other">%1$d Inserate warten noch auf den Versand.</item>
+    </plurals>
+</resources>

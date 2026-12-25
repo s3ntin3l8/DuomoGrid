@@ -100,36 +100,32 @@ class MainActivity : Activity() {
         }
         frame.addView(root, LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(TextView(this).apply {
-            text = "Pair DuomoGrid"
+            text = getString(R.string.pair_title)
             textSize = 22f
         })
         root.addView(TextView(this).apply {
-            text = "Enter your DuomoGrid server and its ingest token (INGEST_TOKEN). " +
-                "Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). " +
-                "The app then fetches the token after you sign in. " +
-                "The token is kept encrypted on this phone and is sent only to this server."
+            text = getString(R.string.pair_explanation)
             setPadding(0, dp(8), 0, dp(16))
         })
         val serverField = EditText(this).apply {
-            hint = "https://duomogrid.example.org"
+            hint = getString(R.string.pair_server_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             isSingleLine = true
             setText(current?.server.orEmpty())
         }
         val tokenField = EditText(this).apply {
-            hint = "Ingest token (optional)"
+            hint = getString(R.string.pair_token_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             isSingleLine = true
         }
         val status = TextView(this).apply { setPadding(0, dp(12), 0, 0) }
         root.addView(serverField, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         root.addView(tokenField, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        root.addView(button("Pair") {
+        root.addView(button(getString(R.string.pair_button)) {
             val server = Origins.pairable(serverField.text.toString())
             val token = tokenField.text.toString().trim()
             if (server == null) {
-                status.text =
-                    "Enter the server's https address without a path, for example https://duomogrid.example.org."
+                status.setText(R.string.pair_bad_address)
             } else {
                 // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
                 WebStorage.getInstance().deleteAllData()
@@ -140,7 +136,7 @@ class MainActivity : Activity() {
                 showDesk(pairing)
             }
         })
-        if (current != null) root.addView(button("Cancel") { showDesk(current) })
+        if (current != null) root.addView(button(getString(R.string.pair_cancel)) { showDesk(current) })
         root.addView(status)
         setContentView(frame)
     }
@@ -159,7 +155,7 @@ class MainActivity : Activity() {
             text = Uri.parse(pairing.server).host ?: pairing.server
             isSingleLine = true
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
-        bar.addView(button("Pairing") { showPairing(pairing) })
+        bar.addView(button(getString(R.string.pair_open)) { showPairing(pairing) })
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         val notice = TextView(this).apply {
@@ -225,7 +221,7 @@ class MainActivity : Activity() {
         }
         if (!pairing.isSignedIn) {
             if (!webMessageListener) {
-                val msg = "This Android WebView cannot fetch the token. Enter it under Pairing."
+                val msg = getString(R.string.pair_no_listener)
                 pairFailureNotice = msg
                 notice.text = msg
                 notice.visibility = View.VISIBLE
@@ -247,9 +243,8 @@ class MainActivity : Activity() {
                             showDesk(updated)
                         }
                         is PairResult.Failed -> {
-                            val code = result.status?.let { " ($it)" }.orEmpty()
-                            val msg =
-                                "Signed in, but the server did not hand out its token$code. Enter the token under Pairing."
+                            val msg = result.status?.let { getString(R.string.pair_no_token_status, it) }
+                                ?: getString(R.string.pair_no_token)
                             pairFailureNotice = msg
                             notice.text = msg
                             notice.visibility = View.VISIBLE
@@ -271,7 +266,7 @@ class MainActivity : Activity() {
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
             val report = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token }))
-            val message = report.summary() ?: return@execute
+            val message = report.summary(this) ?: return@execute
             main.post { if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
         }
     }

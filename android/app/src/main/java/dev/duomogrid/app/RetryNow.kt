@@ -24,8 +24,8 @@ fun Outbox.retryNow(body: String, pairing: Pairing, sink: ListingSink): RetryOut
     )
     val others = report.copy(sent = report.sent - (if (own is SaveResult.Saved) 1 else 0), rejected = rejected)
     val result = own ?: when {
-        !pairing.isSignedIn -> SaveResult.Rejected(401, PairingStore.NOT_SIGNED_IN)
-        pending().any { it.key == key } -> stopped ?: SaveResult.Retry("The server cannot be reached.")
+        !pairing.isSignedIn -> SaveResult.Rejected(401, UiText(R.string.share_not_signed_in))
+        pending().any { it.key == key } -> stopped ?: SaveResult.Retry(UiText(R.string.save_unreachable))
         else -> submit(body, sink)
     }
     return RetryOutcome(result, others)

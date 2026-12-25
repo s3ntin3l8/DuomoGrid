@@ -4,7 +4,7 @@
 
     <!-- No backup: the pairing (server and token) and the outbox stay on this phone. -->
     <application
-        android:label="DuomoGrid"
+        android:label="@string/app_name"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

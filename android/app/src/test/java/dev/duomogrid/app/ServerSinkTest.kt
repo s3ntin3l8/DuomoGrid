@@ -114,7 +114,7 @@ class ServerSinkTest {
         answer = """{"message":"body/title must be string"}"""
         val bad = ServerSink(base, { "t" }).save(listing) as SaveResult.Rejected
         assertEquals(400, bad.status)
-        assertTrue(bad.message.contains("body/title must be string"))
+        assertTrue(bad.message.detail.contains("body/title must be string"))
 
         status = 502
         answer = ""

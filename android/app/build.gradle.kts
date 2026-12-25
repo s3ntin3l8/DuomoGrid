@@ -57,6 +57,8 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
+        // The app is in English and German: a text without its German one, or written into a layout, fails the build.
+        error += setOf("MissingTranslation", "HardcodedText")
         // A sideloaded household app: a newer target SDK or library is a choice, not a build failure.
         disable += setOf("OldTargetApi", "GradleDependency", "NewerVersionAvailable")
     }

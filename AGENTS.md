@@ -130,8 +130,10 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots
   one by one, all queued in the `Outbox` first (`Outbox.submitAll`). A sheet over that screen (`SheetState`, `ShareSheet`, `res/layout/activity_share.xml`) shows the result,
   with the token values of `docs/design/DESIGN.md` in `values/` and `values-night/`; its limit figure is read from
-  `GET /assumptions`, and "Open the listing" hands the id to `MainActivity` (`DeskLink`). `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before
-  `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
+  `GET /assumptions`, and "Open the listing" hands the id to `MainActivity` (`DeskLink`). The app's texts are in
+  `values/` and `values-de/` (lint fails on a missing translation); classes without a `Context` return a `UiText`, and
+  `Extracted.REASONS` maps the English refusals of `extract.js` to resources (`RefusalTest` fails when one changes).
+  `app/src/main/assets/extract.js` is a gitignored copy made by the Gradle `copyExtract` task (before `preBuild`) and by `make android-sync`. `.github/workflows/android.yml` runs `./gradlew lint testDebugUnitTest
   assembleDebug assembleDebugAndroidTest`, fails when the APK's packaged `assets/extract.js` differs from
   `extension/extract.js`, and uploads the debug APK. Releases carry a signed APK (`duomogrid-android-<version>.apk` and
   its `.sha256`, installable with Obtainium) built by the `android-apk` job in `release-please.yml`, which takes the

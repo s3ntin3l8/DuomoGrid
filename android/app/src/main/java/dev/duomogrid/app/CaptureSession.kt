@@ -22,13 +22,13 @@ class CaptureSession(
         data class Offer(val area: Extracted.Area) : Next
 
         /** Evaluate again in [delayMillis]. */
-        data class RetryIn(val delayMillis: Long, val reason: String) : Next
+        data class RetryIn(val delayMillis: Long, val reason: UiText) : Next
 
         /** The 20 s are up without listing data. Offer Capture. */
-        data class GaveUp(val reason: String) : Next
+        data class GaveUp(val reason: UiText) : Next
 
         /** A manual Capture found nothing to save. */
-        data class Refused(val reason: String) : Next
+        data class Refused(val reason: UiText) : Next
 
         /** A stale or redundant result. Do nothing. */
         data object Ignore : Next
