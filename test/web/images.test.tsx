@@ -7,7 +7,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Gallery } from "../../web/src/Gallery";
-import { imageNode } from "../../web/src/images";
 import { DeskToken, StoredImage } from "../../web/src/StoredImage";
 import type { DeskListing } from "../../web/src/api";
 
@@ -166,28 +165,6 @@ describe("a stored image", () => {
     await act(async () => answer(new Response("bytes")));
     expect(create).not.toHaveBeenCalled();
     expect(portalSources()).toBe(0);
-  });
-});
-
-describe("the map card's image", () => {
-  it("loads only when shown and revokes the URL when the card closes, again on reopening", async () => {
-    const photo = imageNode({ copyPath: COPY, url: PORTAL }, "map-card-photo");
-    expect(fetchMock).not.toHaveBeenCalled();
-    for (const turn of [1, 2]) {
-      await act(async () => photo.show("secret"));
-      await vi.waitFor(() => expect(photo.node.querySelector("img")?.getAttribute("src")).toBe(`blob:copy-${turn}`));
-      photo.release();
-      expect(revoke).toHaveBeenLastCalledWith(`blob:copy-${turn}`);
-      expect(photo.node.querySelector("img")).toBeNull();
-    }
-  });
-
-  it("keeps the empty box when neither address works", async () => {
-    const photo = imageNode({ copyPath: null, url: PORTAL }, "map-card-photo");
-    photo.show("");
-    photo.node.querySelector("img")?.dispatchEvent(new Event("error"));
-    expect(photo.node.childElementCount).toBe(0);
-    expect(photo.node.className).toBe("image-box map-card-photo");
   });
 });
 

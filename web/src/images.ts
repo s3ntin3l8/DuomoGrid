@@ -113,37 +113,3 @@ export function whenNear(element: Element, near: () => void): () => void {
   observer.observe(element);
   return () => observer.disconnect();
 }
-
-/**
- * The same chain for a hand-built DOM node, such as the map card. The box keeps its size in every
- * state. Nothing is requested until `show`, and `release` empties the box so it can be shown again.
- */
-export function imageNode(source: ImageSource, className: string): { node: HTMLElement; show: (token: string) => void; release: () => void } {
-  const node = document.createElement("span");
-  node.className = `image-box ${className}`;
-  let follow: ReturnType<typeof followImage> | null = null;
-  const release = () => {
-    follow?.release();
-    follow = null;
-    node.replaceChildren();
-  };
-  return {
-    node,
-    show(token) {
-      release();
-      follow = followImage(source, token, (shown) => {
-        if (typeof shown === "string") {
-          node.replaceChildren();
-          return;
-        }
-        const image = document.createElement("img");
-        image.alt = "";
-        if (shown.portal) image.referrerPolicy = "no-referrer";
-        image.addEventListener("error", () => follow?.broken());
-        image.src = shown.src;
-        node.replaceChildren(image);
-      });
-    },
-    release,
-  };
-}

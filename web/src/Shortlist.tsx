@@ -1,0 +1,203 @@
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import type { DeskListing } from "./api";
+import { STATUSES } from "./format";
+import { plural, t } from "./i18n";
+import { splitByPoint } from "./mapModel";
+import { PinCard } from "./PinCard";
+import { formatRoute } from "./route";
+import { ShortlistEmpty } from "./ShortlistEmpty";
+import { ShortlistRow } from "./ShortlistRow";
+import { Chip } from "./ui/Chip";
+import { Tabs } from "./ui/Tabs";
+import { UnplacedList } from "./UnplacedList";
+import { useWide } from "./useWide";
+import "./shortlist.css";
+
+const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
+
+export type OfferFilter = "all" | "buy" | "rent";
+export type StatusTab = "all" | (typeof STATUSES)[number];
+
+const TABS: StatusTab[] = [...STATUSES, "all"];
+
+/**
+ * The shortlist. From 760 px the list stands beside the map and the two are linked; below that the list is alone and
+ * the map has the address `#/map`.
+ */
+export function Shortlist({
+  mapRoute,
+  loaded,
+  removed,
+  total,
+  rows,
+  offered,
+  visible,
+  offer,
+  onOffer,
+  status,
+  onStatus,
+  picked,
+  onPick,
+  onClearPicks,
+  onOpen,
+  onMove,
+}: {
+  mapRoute: boolean;
+  loaded: boolean;
+  /** A listing was just removed, which the list alone would not say. */
+  removed: boolean;
+  total: number;
+  /** Every saved listing, for the names of the picks. */
+  rows: DeskListing[];
+  /** After the buy or rent filter: what the status tabs count. */
+  offered: DeskListing[];
+  /** After the status tab as well: the rows and the pins. */
+  visible: DeskListing[];
+  offer: OfferFilter;
+  onOffer: (next: OfferFilter) => void;
+  status: StatusTab;
+  onStatus: (next: StatusTab) => void;
+  picked: string[];
+  onPick: (id: string) => void;
+  onClearPicks: () => void;
+  onOpen: (id: string) => void;
+  onMove: (id: string, latitude: number, longitude: number) => void;
+}) {
+  const wide = useWide();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const items = useRef(new Map<string, HTMLLIElement>());
+  const selected = visible.find((row) => row.id === chosen) ?? null;
+  const selectedId = selected?.id ?? null;
+  const showList = wide || !mapRoute;
+  const showMap = wide || mapRoute;
+  const empty = loaded && total === 0;
+  const { unplaced } = splitByPoint(visible);
+  const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
+
+  // A pin chosen on the map brings its row into view.
+  useEffect(() => {
+    if (selectedId) items.current.get(selectedId)?.scrollIntoView?.({ block: "nearest" });
+  }, [selectedId]);
+
+  const chips = (
+    <div className="sl-offers" role="group" aria-label={t("app.offerFilter")}>
+      {(["all", "buy", "rent"] as const).map((item) => (
+        <Chip key={item} pressed={offer === item} onPressedChange={() => onOffer(item)}>
+          {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
+        </Chip>
+      ))}
+    </div>
+  );
+
+  const unplacedBlock =
+    unplaced.length > 0 ? (
+      <div className="sl-unplaced">
+        <p className="meta">{plural(unplaced.length, "map.missing.one", "map.missing.other")}</p>
+        <UnplacedList rows={unplaced} onOpen={onOpen} />
+      </div>
+    ) : null;
+
+  const body = (
+    <div className={showList && showMap ? "sl-body sl-split" : "sl-body"}>
+      {showList ? (
+        <div className="sl-list">
+          {removed ? <p className="meta" role="status">{t("app.removedTitle")}</p> : null}
+          {empty ? (
+            <ShortlistEmpty wide={wide} />
+          ) : (
+            <>
+              {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
+              <ul className="sl-rows">
+                {visible.map((row) => (
+                  <ShortlistRow
+                    key={row.id}
+                    ref={(node) => {
+                      if (node) items.current.set(row.id, node);
+                      else items.current.delete(row.id);
+                    }}
+                    row={row}
+                    selected={wide && row.id === selectedId}
+                    picked={picked.includes(row.id)}
+                    onPick={() => onPick(row.id)}
+                    onChoose={(how) => {
+                      if (wide) setChosen(row.id);
+                      else if (how === "press") onOpen(row.id);
+                    }}
+                  />
+                ))}
+              </ul>
+              {unplacedBlock}
+            </>
+          )}
+        </div>
+      ) : null}
+      {showMap ? (
+        <div className="sl-map">
+          {empty ? (
+            <p className="ui-card sl-map-empty">{t("empty.map")}</p>
+          ) : (
+            <>
+              <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
+                <ListingMap rows={visible} selectedId={selectedId} onSelect={setChosen} onMove={onMove}>
+                  {selected ? (
+                    <PinCard
+                      row={selected}
+                      picked={picked.includes(selected.id)}
+                      full={picked.length >= 3}
+                      onPick={() => onPick(selected.id)}
+                      onOpen={() => onOpen(selected.id)}
+                      onClose={() => setChosen(null)}
+                    />
+                  ) : null}
+                </ListingMap>
+              </Suspense>
+              {showList ? null : unplacedBlock}
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <main className={showMap ? "sl sl-mapped" : "sl"}>
+      <header className="sl-head">
+        <h1 className="mark">{t("nav.shortlist")}</h1>
+        {loaded ? <p className="meta">{total === 0 ? t("app.noSaved") : t("app.savedCount", { count: total })}</p> : null}
+      </header>
+      {/* On a phone there is nothing to filter before the first save. */}
+      {empty && !wide ? (
+        body
+      ) : (
+        <Tabs
+          className="sl-tabs"
+          label={t("shortlist.statusTabs")}
+          value={status}
+          onValueChange={(next) => onStatus(next as StatusTab)}
+          aside={chips}
+          tabs={TABS.map((id) => ({
+            id,
+            label: (
+              <>
+                {t(`tab.${id}`)}
+                {loaded ? <span className="sl-count"> {id === "all" ? offered.length : offered.filter((row) => row.status === id).length}</span> : null}
+              </>
+            ),
+            content: body,
+          }))}
+        />
+      )}
+      {picks.length >= 2 ? (
+        <div className="sl-picks">
+          <span>
+            <strong>{t("picks.count", { count: picks.length })}</strong> · {picks.map((row) => row.listing.title).join(", ")}
+          </span>
+          <span className="sl-picks-actions">
+            <button type="button" className="sl-picks-clear" onClick={onClearPicks}>{t("picks.clear")}</button>
+            <a className="sl-picks-go" href={formatRoute({ screen: "compare" })}>{t("picks.compare", { count: picks.length })}</a>
+          </span>
+        </div>
+      ) : null}
+    </main>
+  );
+}

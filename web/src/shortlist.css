@@ -1,0 +1,155 @@
+/* The shortlist and its map. Tokens only. */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sl { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sl-head { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-4) 0; }
+.sl-head h1 { margin: 0; font-size: 28px; }
+.sl-head p { margin: 0; }
+.sl-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sl-tabs > .ui-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.sl-tabs .ui-tabs-list { max-width: 100%; border-bottom: 0; }
+.sl-tabs .ui-tabs-tab[data-state="active"] { color: var(--ink); font-weight: 600; }
+.sl-count { color: var(--muted); font-size: var(--text-secondary); font-weight: 400; }
+.sl-offers { display: flex; gap: var(--space-2); padding: var(--space-2) 0; }
+.sl-tabs > .ui-tabs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+.sl-tabs > .ui-tabs-panel[hidden] { display: none; }
+
+.sl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sl-list { min-width: 0; padding: var(--space-3) var(--space-4) var(--space-5); }
+.sl-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.sl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+.sl-row.on { background: var(--warn-soft); border-color: var(--cedar); }
+.sl-pick { flex: none; display: grid; place-items: center; align-self: stretch; width: var(--control-min); min-height: var(--control-min); cursor: pointer; }
+.sl-pick input { width: 18px; height: 18px; margin: 0; }
+.sl-thumb { flex: none; display: block; width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-control); background: var(--track); }
+.sl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.sl-text small, .sl-price small { color: var(--muted); font-size: var(--text-secondary); }
+.sl-title { position: relative; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+/* A 44 px target without the space it would take between the lines. */
+.sl-title::after { content: ""; position: absolute; inset: -12px 0; }
+.sl-title:hover { text-decoration: underline; }
+.sl-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sl-price { font-variant-numeric: tabular-nums; }
+.sl-text small.down { color: var(--good); }
+.sl-text small.up { color: var(--warn); }
+.sl-marks { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+
+.sl-score {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--on-solid);
+  font-size: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sl-score.band-workable { background: var(--good); }
+.sl-score.band-look { background: var(--cedar); }
+.sl-score.band-mixed { background: var(--warn); }
+.sl-score.band-careful { background: var(--bad); }
+.sl-score.band-rent { background: var(--info); font-size: var(--text-label); }
+.sl-score-none { border: 1px solid var(--line-field); color: var(--ink); }
+
+.sl-unplaced { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.sl-unplaced p { margin: 0; }
+
+.sl-map { position: relative; flex: 1; min-width: 0; min-height: 320px; display: flex; flex-direction: column; }
+.sl-map .sl-unplaced { max-height: 30%; overflow-y: auto; margin: 0; padding: 0 var(--space-4) var(--space-3); }
+.pin-card {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-4);
+  right: var(--space-4);
+  /* Clear of the map's attribution. */
+  bottom: var(--space-7);
+  max-width: 400px;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+}
+.pin-card-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.pin-card-text { flex: 1; min-width: 0; display: grid; }
+.pin-card-text small { color: var(--muted); font-size: var(--text-secondary); }
+.pin-card-price { font-family: var(--font-title); font-size: 21px; font-variant-numeric: tabular-nums; }
+.pin-card-actions { display: flex; gap: var(--space-2); }
+.pin-card-actions .ui-button-primary { flex: 1; }
+.pin-card-actions [aria-pressed="true"] { background: var(--sunk); border-color: var(--ink); }
+
+.sl-picks {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--band);
+  color: var(--on-band);
+}
+.sl-picks-actions { display: flex; gap: var(--space-2); }
+.sl-picks-clear, .sl-picks-go { display: inline-flex; align-items: center; min-height: var(--control-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-control); }
+.sl-picks-clear { background: transparent; color: var(--on-band); cursor: pointer; }
+.sl-picks-go { background: var(--on-band); color: var(--band); font-weight: 600; text-decoration: none; }
+.sl-picks-clear:focus-visible, .sl-picks-go:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
+
+.sl-empty { display: grid; gap: var(--space-3); padding: var(--space-3) 0; }
+.sl-empty h2 { margin: 0; font-size: var(--text-title); }
+.sl-empty .lede { margin: 0; }
+.sl-empty ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.sl-empty li { display: flex; gap: var(--space-3); align-items: flex-start; }
+.sl-empty li small { display: block; color: var(--muted); font-size: var(--text-secondary); }
+.sl-step { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ink); border-radius: 50%; font-family: var(--font-title); font-weight: 600; }
+.sl-empty-action { justify-self: start; display: inline-flex; align-items: center; text-decoration: none; }
+.sl-map-empty { margin: auto; max-width: 280px; text-align: center; }
+
+@media (min-width: 760px) {
+  /* The list scrolls in its column and the map stays where it is. */
+  .frame:has(.sl) { height: 100vh; height: 100dvh; }
+  .frame:has(.sl) .frame-body { min-height: 0; }
+  .sl-split { display: grid; grid-template-columns: 370px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .sl-split .sl-list { overflow-y: auto; }
+  .sl-split .sl-map { border-left: 1px solid var(--line); }
+}
+
+@media (min-width: 1200px) {
+  .sl-split { grid-template-columns: 500px minmax(0, 1fr); }
+  /* The mockup has no title here: the top bar already says where this is. */
+  .sl-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+@media (max-width: 759px) {
+  /* The phone's map fills the screen between the bar above it and the navigation below. */
+  .frame:has(.sl-mapped) { height: 100vh; height: 100dvh; }
+  .frame:has(.sl-mapped) .frame-body { min-height: 0; }
+  /* Above the bottom bar. */
+  .sl-picks { bottom: 72px; }
+  .sl-mapped .sl-picks { bottom: 0; }
+  .sl-tabs .ui-tabs-bar { padding: 0 var(--space-2); }
+}

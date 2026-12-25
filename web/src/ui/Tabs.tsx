@@ -12,6 +12,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   className,
+  aside,
 }: {
   tabs: Tab[];
   /** The accessible name of the tab list. */
@@ -20,6 +21,8 @@ export function Tabs({
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   className?: string;
+  /** Shares the row of the tab list. */
+  aside?: ReactNode;
 }) {
   return (
     <Radix.Root
@@ -28,13 +31,16 @@ export function Tabs({
       defaultValue={defaultValue ?? tabs[0]?.id}
       onValueChange={onValueChange}
     >
-      <Radix.List className="ui-tabs-list" aria-label={label}>
-        {tabs.map((tab) => (
-          <Radix.Trigger key={tab.id} value={tab.id} className="ui-tabs-tab">
-            {tab.label}
-          </Radix.Trigger>
-        ))}
-      </Radix.List>
+      <div className="ui-tabs-bar">
+        <Radix.List className="ui-tabs-list" aria-label={label}>
+          {tabs.map((tab) => (
+            <Radix.Trigger key={tab.id} value={tab.id} className="ui-tabs-tab">
+              {tab.label}
+            </Radix.Trigger>
+          ))}
+        </Radix.List>
+        {aside}
+      </div>
       {tabs.map((tab) => (
         <Radix.Content key={tab.id} value={tab.id} className="ui-tabs-panel">
           {tab.content}

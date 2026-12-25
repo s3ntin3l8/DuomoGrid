@@ -1,6 +1,7 @@
 import type { DeskListing } from "./api";
 import { eur } from "./format";
 import { t } from "./i18n";
+import { shownScore } from "./mapModel";
 
 /** The listings the map cannot draw. Kept apart from the map so it needs no WebGL. */
 export function UnplacedList({ rows, onOpen }: { rows: DeskListing[]; onOpen: (id: string) => void }) {
@@ -13,7 +14,7 @@ export function UnplacedList({ rows, onOpen }: { rows: DeskListing[]; onOpen: (i
           <li key={row.id}>
             <button type="button" className="item" onClick={() => onOpen(row.id)}>
               <strong>{row.listing.title}</strong>
-              <span>{rent ? t("offer.rent") : (row.analysis.score ?? "—")}</span>
+              <span>{rent ? t("offer.rent") : (shownScore(row) ?? "—")}</span>
               <small>{[row.listing.city, rent ? t("offer.rent") : t("offer.buy")].filter(Boolean).join(" · ")}</small>
               <small>{eur(row.listing.priceEur)}</small>
             </button>

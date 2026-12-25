@@ -120,9 +120,9 @@ describe("the listing page inside the shell", () => {
 
   it("lists a rental with its cover and no score", async () => {
     await mount("#/");
-    const item = [...host.querySelectorAll("button.item")].find((found) => found.textContent?.includes("Home r"));
-    expect(item?.querySelector(".thumb")).not.toBeNull();
-    expect(item?.querySelector("span")?.textContent).toBe(t("offer.rent"));
+    const item = [...host.querySelectorAll(".sl-row")].find((found) => found.textContent?.includes("Home r"));
+    expect(item?.querySelector(".sl-thumb")).not.toBeNull();
+    expect(item?.querySelector(".sl-score")?.textContent).toBe(t("offer.rent"));
   });
 });
 
