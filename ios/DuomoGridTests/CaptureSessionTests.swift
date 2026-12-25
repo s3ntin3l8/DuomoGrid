@@ -30,4 +30,15 @@ final class CaptureSessionTests: XCTestCase {
         capture.saveRejected()
         XCTAssertTrue(capture.beginEvaluation())
     }
+
+    func testAnAreaIsOfferedAndEndsTheLoop() {
+        var capture = session()
+        capture.pageStarted()
+        XCTAssertTrue(capture.pageFinished())
+        XCTAssertTrue(capture.beginEvaluation())
+        let area = Area(title: "Am Hang", listings: [listing()], skipped: 0)
+        XCTAssertEqual(capture.result(.area(area), manual: false), .offer(area))
+        XCTAssertFalse(capture.isLooping)
+        XCTAssertFalse(capture.beginEvaluation(), "nothing else is evaluated while the offer stands")
+    }
 }

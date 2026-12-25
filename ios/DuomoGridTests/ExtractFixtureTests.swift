@@ -118,6 +118,14 @@ final class ExtractFixtureTests: XCTestCase {
         try assertArea(await preprocessed("synthetic-baupilot-area.html", areaPage))
     }
 
+    /// A plot URL has one segment more than an area's: both paths must still read it as one listing.
+    func testASingleBaupilotPlot() async throws {
+        let plotPage = areaPage + "/bauplatz-testweg-haus-nr-07"
+        let expected: [String: Any] = ["source": "baupilot", "propertyType": "land"]
+        try assert(await extract("synthetic-baupilot.html", plotPage), has: expected)
+        try assert(await preprocessed("synthetic-baupilot.html", plotPage), has: expected)
+    }
+
     /// The file Safari runs: it must hand the extension the same result.
     func testTheSafariPreprocessingFile() async throws {
         let extraction = try await preprocessed(

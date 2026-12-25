@@ -16,8 +16,9 @@ App Store build.
 - **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the extension runs
   `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**
   and **Cancel**; nothing is saved before the press. All plots are put in the outbox first and then sent one after
-  another, and the sheet ends with how many were saved, updated, waiting and refused. A 401 stops the run. Closing the
-  sheet stops it too; the plots not yet sent wait in the outbox.
+  another, and the sheet ends with how many were saved, updated, waiting and refused. Closing the sheet stops the run;
+  the plots not yet sent wait in the outbox. A 401 stops it too, and while the sheet is still open the unsent plots are
+  dropped and counted as not sent: pair again, then share the page again.
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx (or redirects) waits in the App
   Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot

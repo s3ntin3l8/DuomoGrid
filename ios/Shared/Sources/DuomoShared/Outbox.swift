@@ -82,7 +82,8 @@ public actor Outbox {
     }
 
     /// Save several listings, one after another. All are written to the outbox before the first request, and each
-    /// answer takes its own entry out again, so a process killed at any point loses none. A `.retry` stays queued. A
+    /// answer takes its own entry out again, so a process killed at any point loses none. A `.retry` stays queued and,
+    /// unlike in `flush`, the run goes on, as in the Android app. A
     /// rejection is dropped as in `submit`; a 401 also ends the run and drops the rest. Once `leaving` answers true,
     /// no further request is made and the unsent listings wait in the outbox.
     public func submitAll(

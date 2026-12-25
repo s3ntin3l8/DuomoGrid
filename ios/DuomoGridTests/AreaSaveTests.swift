@@ -72,6 +72,16 @@ final class AreaSaveTests: XCTestCase {
         XCTAssertTrue(pending.isEmpty)
     }
 
+    func testARefusedTokenAfterTheSheetWasLeftKeepsThePlotsNeverSent() async {
+        answer([(401, "{}")])
+        let report = await outbox.submitAll(plots, through: sink, leaving: { !StubServer.requests.isEmpty })
+        XCTAssertEqual(report.notSent, 1)
+        XCTAssertEqual(report.waiting, 2)
+        XCTAssertEqual(StubServer.requests.count, 1)
+        let pending = await outbox.pending()
+        XCTAssertEqual(pending, [plots[1].body, plots[2].body])
+    }
+
     func testARejectionKeepsTheOlderQueuedCapture() async {
         answer([nil, (422, "{}")])
         _ = await outbox.submit(listing(id: "1", price: 90), through: sink)
