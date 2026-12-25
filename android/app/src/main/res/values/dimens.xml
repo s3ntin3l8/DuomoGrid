@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_control">8dp</dimen>
+    <dimen name="radius_sheet">16dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">24dp</dimen>
+    <dimen name="stroke">1dp</dimen>
+    <dimen name="control_height">48dp</dimen>
+    <dimen name="sheet_button_height">52dp</dimen>
+    <dimen name="sheet_elevation">12dp</dimen>
+    <dimen name="sheet_overlap">-16dp</dimen>
+    <dimen name="handle_width">40dp</dimen>
+    <dimen name="handle_height">4dp</dimen>
+    <dimen name="thumbnail">72dp</dimen>
+    <dimen name="text_title">22sp</dimen>
+    <dimen name="text_figure">20sp</dimen>
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_secondary">13sp</dimen>
+</resources>

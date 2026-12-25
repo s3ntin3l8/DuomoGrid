@@ -16,10 +16,10 @@ internal fun Context.button(label: String, action: () -> Unit): Button =
         setOnClickListener { action() }
     }
 
-internal fun euros(value: Double?): String {
-    if (value == null) return "price on request"
-    val format = NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 0 }
-    return format.format(value) + " €"
+/** English number format, as the desk's default: `€289,000`. */
+internal fun euros(value: Double): String {
+    val format = NumberFormat.getNumberInstance(Locale.UK).apply { maximumFractionDigits = 0 }
+    return "€" + format.format(value)
 }
 
 /** A one-line summary of an outbox run, or null when there is nothing to say. */

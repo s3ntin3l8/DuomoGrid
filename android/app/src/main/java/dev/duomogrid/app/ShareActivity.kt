@@ -4,35 +4,41 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.HapticFeedbackConstants
+import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
  * The share target. Takes the first URL out of a shared text, loads it in a visible, interactive WebView (so the
  * user can decline cookies or solve a slider), runs the repo's unchanged `extension/extract.js` on it, and saves
- * `result.listing` through [ServerSink], with the [Outbox] behind it.
+ * `result.listing` through [ServerSink], with the [Outbox] behind it. A sheet over the page says what happened.
  */
 class ShareActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
+    /** The photo and the budget of the saved sheet, apart from [io] so neither delays a save. */
+    private val extras = Executors.newSingleThreadExecutor()
     private val session = CaptureSession(clock = SystemClock::elapsedRealtime)
     private val tick = Runnable { loopTick() }
 
-    private lateinit var status: TextView
-    private lateinit var capture: Button
+    private lateinit var sheet: ShareSheet
+    private lateinit var address: TextView
     private lateinit var web: WebView
     private var pairing: Pairing? = null
+    private var state: SheetState = SheetState.Working()
+    /** The captured listing and its JSON body, from the moment it is read. */
+    private var captured: Pair<ListingCard, String>? = null
+    private var photo: Bitmap? = null
 
     private val extractSource by lazy { assets.open("extract.js").bufferedReader().use { it.readText() } }
 
@@ -52,29 +58,24 @@ class ShareActivity : Activity() {
         main.removeCallbacks(tick)
         web.destroy()
         io.shutdown()
+        extras.shutdown()
         super.onDestroy()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun buildUi() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            fitsSystemWindows = true
-        }
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(4), dp(4), dp(4))
-        }
-        status = TextView(this).apply { textSize = 14f }
-        top.addView(status, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        })
-        capture = button("Capture") { manualCapture() }
-        top.addView(capture)
-        top.addView(button("Done") { finish() })
-        root.addView(top, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        setContentView(R.layout.activity_share)
+        sheet = ShareSheet(this)
+        address = findViewById(R.id.address)
+        findViewById<View>(R.id.cancel).setOnClickListener { finish() }
+        sheet.back.setOnClickListener { finish() }
+        sheet.readAgain.setOnClickListener { manualCapture() }
+        sheet.tryNow.setOnClickListener { tryNow() }
+        sheet.open.setOnClickListener { openListing() }
 
-        web = WebView(this).apply {
+        web = findViewById<WebView>(R.id.web).apply {
+            // A long press must not vibrate: only a successful save does.
+            isHapticFeedbackEnabled = false
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
@@ -97,40 +98,36 @@ class ShareActivity : Activity() {
                 }
             }
         }
-        root.addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        setContentView(root)
     }
 
     private fun handle(intent: Intent) {
         main.removeCallbacks(tick)
         session.reset()
+        captured = null
+        photo = null
+        sheet.setThumbnail(null)
+        address.text = ""
         if (intent.action != Intent.ACTION_SEND) {
-            show("Share an exposé from ImmoScout24, Immowelt, baupilot.com or the browser to save it.")
+            show(SheetState.Blocked(SheetState.Why.NOT_A_SHARE))
             return
         }
         // Read per share: the activity is reused (singleTop), and the user may have paired again since.
         pairing = PairingStore(this).load()
+        val blocked = SheetState.forPairing(pairing)
         val current = pairing
-        if (current == null) {
-            show("DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again.")
-            capture.isEnabled = false
-            return
-        }
-        if (!current.isSignedIn) {
-            show(PairingStore.NOT_SIGNED_IN)
-            capture.isEnabled = false
+        if (blocked != null || current == null) {
+            show(blocked ?: SheetState.Blocked(SheetState.Why.NOT_PAIRED))
             return
         }
         flushOutbox(current)
         // Only EXTRA_TEXT. EXTRA_SUBJECT / EXTRA_TITLE can be a bot-check page's title, ClipData a preview image.
         val url = ShareText.firstUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
         if (url == null) {
-            show("The shared text has no link to an exposé.")
-            capture.isEnabled = false
+            show(SheetState.Blocked(SheetState.Why.NO_LINK))
             return
         }
-        capture.isEnabled = true
-        show("Loading the exposé…")
+        address.text = url.substringAfter("://").removePrefix("www.")
+        show(SheetState.Working())
         web.loadUrl(url)
     }
 
@@ -144,10 +141,8 @@ class ShareActivity : Activity() {
     }
 
     private fun manualCapture() {
-        if (!session.beginEvaluation()) {
-            show("Reading the page…")
-            return
-        }
+        if (!session.beginEvaluation()) return
+        show(SheetState.Working())
         evaluate(manual = true)
     }
 
@@ -162,49 +157,112 @@ class ShareActivity : Activity() {
         when (next) {
             is CaptureSession.Next.Save -> {
                 main.removeCallbacks(tick)
-                capture.isEnabled = false
                 save(next.ready)
             }
             is CaptureSession.Next.RetryIn -> {
-                show("Waiting for the exposé… If the page asks, decline cookies or solve the check.")
+                show(SheetState.Working())
                 // At most one pending tick, ever.
                 main.removeCallbacks(tick)
                 main.postDelayed(tick, next.delayMillis)
             }
-            is CaptureSession.Next.GaveUp ->
-                show("Not saved: ${next.reason}\nDeal with anything in the page, then tap Capture.")
-            is CaptureSession.Next.Refused -> show("Not saved: ${next.reason}")
+            is CaptureSession.Next.GaveUp -> show(SheetState.Unreadable(next.reason))
+            is CaptureSession.Next.Refused -> show(SheetState.Unreadable(next.reason))
             CaptureSession.Next.Ignore -> Unit
         }
     }
 
     private fun save(ready: Extracted.Ready) {
         val current = pairing ?: return
-        if (!current.isSignedIn) {
-            show(PairingStore.NOT_SIGNED_IN)
+        SheetState.forPairing(current)?.let {
+            show(it)
             return
         }
         val load = session.load
-        val summary = "${ready.title}\n${euros(ready.priceEur)}${if (ready.isRent) " cold rent" else ""}"
-        show("Saving…\n$summary")
+        val card = ListingCard.from(ready)
         val body = ready.listing.toString()
+        captured = card to body
+        show(SheetState.Working(saving = true))
+        loadPhoto(card, load)
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
             val result = outbox.submit(body, ServerSink(current.server, { current.token }))
+            val waiting = outbox.pending().size
             main.post {
                 if (isDestroyed || load != session.load) return@post
-                when (result) {
-                    is SaveResult.Saved -> show("${if (result.created) "Saved" else "Updated"}\n$summary")
-                    is SaveResult.Retry ->
-                        show("Queued: ${result.reason} It is sent on the next launch or share.\n$summary")
-                    is SaveResult.Rejected -> {
-                        session.onSaveRejected()
-                        capture.isEnabled = true
-                        show("Not saved: ${result.message}")
-                    }
-                }
+                finishSave(result, card, waiting, current, load)
             }
         }
+    }
+
+    private fun tryNow() {
+        val current = pairing ?: return
+        val (card, body) = captured ?: return
+        val load = session.load
+        sheet.tryNow.isEnabled = false
+        val outbox = Outbox.at(PairingStore.outboxFile(this))
+        io.execute {
+            val outcome = outbox.retryNow(body, current, ServerSink(current.server, { current.token }))
+            val waiting = outbox.pending().size
+            // Only what happened to the other listings; the sheet itself says what happened to this one.
+            val others = outcome.others.copy(waiting = 0).summary()
+            main.post {
+                if (isDestroyed || load != session.load) return@post
+                if (others != null) Toast.makeText(this, others, Toast.LENGTH_LONG).show()
+                finishSave(outcome.result, card, waiting, current, load)
+            }
+        }
+    }
+
+    private fun finishSave(result: SaveResult, card: ListingCard, waiting: Int, current: Pairing, load: Int) {
+        if (result is SaveResult.Rejected) session.onSaveRejected()
+        val next = SheetState.forResult(result, card, waiting)
+        show(next)
+        if (next is SheetState.Saved) {
+            vibrate()
+            loadLimit(next, current, load)
+        }
+    }
+
+    /** `CONFIRM` needs Android 11; Android 10 stays silent. */
+    private fun vibrate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            sheet.back.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        }
+    }
+
+    private fun loadPhoto(card: ListingCard, load: Int) {
+        val url = card.photoUrl ?: return
+        val size = resources.getDimensionPixelSize(R.dimen.thumbnail)
+        extras.execute {
+            val bitmap = fetchThumbnail(url, size) ?: return@execute
+            main.post {
+                if (isDestroyed || load != session.load) return@post
+                photo = bitmap
+                sheet.setThumbnail(bitmap)
+            }
+        }
+    }
+
+    /** The answer to a save does not carry the budget, so it is read afterwards and fills the third column. */
+    private fun loadLimit(saved: SheetState.Saved, current: Pairing, load: Int) {
+        val monthly = saved.figures?.monthlyTotalEur ?: return
+        extras.execute {
+            val delta = SheetState.limitDelta(fetchBudget(current), monthly) ?: return@execute
+            main.post {
+                if (isDestroyed || load != session.load || state != saved) return@post
+                show(saved.copy(limitDeltaEur = delta))
+            }
+        }
+    }
+
+    private fun openListing() {
+        val id = (state as? SheetState.Saved)?.figures?.id ?: return
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(DeskLink.EXTRA_LISTING_ID, id),
+        )
+        finish()
     }
 
     private fun flushOutbox(pairing: Pairing) {
@@ -212,11 +270,13 @@ class ShareActivity : Activity() {
         val outbox = Outbox.at(PairingStore.outboxFile(this))
         io.execute {
             val message = outbox.flush(pairing, ServerSink(pairing.server, { pairing.token })).summary() ?: return@execute
-            main.post { if (!isDestroyed) android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show() }
+            main.post { if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
         }
     }
 
-    private fun show(text: String) {
-        status.text = text
+    private fun show(next: SheetState) {
+        state = next
+        sheet.render(next)
+        photo?.let(sheet::setThumbnail)
     }
 }

@@ -23,6 +23,7 @@
         <!-- Its own task (no affinity), so a share never resurfaces the host's task instead of the share screen. -->
         <activity
             android:name=".ShareActivity"
+            android:theme="@style/Theme.DuomoGrid.Share"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

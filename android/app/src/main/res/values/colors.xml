@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light values of the tokens in docs/design/DESIGN.md that the share screen uses. -->
+<resources>
+    <color name="sheet">#faf7f1</color>
+    <color name="ink">#1c1712</color>
+    <color name="muted">#5f574f</color>
+    <color name="good">#21543a</color>
+    <color name="warn">#7a4f0e</color>
+    <color name="bad">#8c2f2f</color>
+    <color name="line">#d9d2c5</color>
+    <color name="line_strong">#cfc7b9</color>
+    <color name="line_soft">#e3dccf</color>
+    <color name="on_solid">#faf7f1</color>
+    <color name="track">#e4ddd0</color>
+    <color name="warn_soft">#f6ead9</color>
+</resources>

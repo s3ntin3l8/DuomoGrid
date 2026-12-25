@@ -13,7 +13,7 @@ interface ListingSink {
 
 sealed interface SaveResult {
     /** 2xx. [created] is the server's `created` flag: true for a new row, false for an update. */
-    data class Saved(val created: Boolean) : SaveResult
+    data class Saved(val created: Boolean, val figures: ServerFigures? = null) : SaveResult
 
     /** The server answered and will answer the same again (401, 400, other 4xx). Shown, never retried. */
     data class Rejected(val status: Int, val message: String) : SaveResult
@@ -72,7 +72,7 @@ class ServerSink(
         fun classify(status: Int, text: String): SaveResult = when {
             // HttpURLConnection reports -1 when it could read no HTTP status, so nothing has answered yet.
             status < 0 -> SaveResult.Retry("The server's answer could not be read.")
-            status in 200..299 -> SaveResult.Saved(created = createdFlag(text))
+            status in 200..299 -> SaveResult.Saved(createdFlag(text), ServerFigures.parse(text))
             status == 408 || status == 429 || status >= 500 -> SaveResult.Retry("The server answered $status.")
             else -> SaveResult.Rejected(status, rejection(status, text))
         }
