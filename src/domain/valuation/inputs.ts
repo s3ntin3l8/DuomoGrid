@@ -102,9 +102,13 @@ export function readValuationPatch(
   if (!isObject(patch)) return { ok: false, error: "valuation must be an object, or null." };
 
   const next: Record<string, unknown> = parseValuation(row.valuationJson);
-  for (const [key, value] of Object.entries(patch)) {
-    if (!VALUATION_KEYS.includes(key as ValuationKey)) return { ok: false, error: `valuation has no field "${key}".` };
-    const rule: Rule<unknown> = RULES[key as ValuationKey];
+  const unknown = Object.keys(patch).find((name) => !VALUATION_KEYS.includes(name as ValuationKey));
+  if (unknown !== undefined) return { ok: false, error: `valuation has no field "${unknown}".` };
+  // Walk the known keys, so a name from the request never picks the property that is written.
+  for (const key of VALUATION_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(patch, key)) continue;
+    const value = patch[key];
+    const rule: Rule<unknown> = RULES[key];
     if (value === null || (key === "sourceNote" && typeof value === "string" && value.trim() === "")) next[key] = null;
     else if (rule.accepts(value)) next[key] = value;
     else return { ok: false, error: `valuation.${key} must be ${rule.expects}, or null.` };
