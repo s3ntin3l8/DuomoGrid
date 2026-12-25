@@ -1,5 +1,6 @@
 import type { DeskListing } from "./api";
 import { eur, moveLabel, when } from "./format";
+import { plural, t } from "./i18n";
 
 type History = DeskListing["priceHistory"];
 type Point = History["points"][number];
@@ -48,28 +49,34 @@ export function PriceHistoryBlock({ row }: { row: DeskListing }) {
   const history = row.priceHistory;
   const rent = row.listing.offer === "rent";
   if (history.points.length === 0) return null;
-  const noun = rent ? "Cold rent" : "Asking price";
+  const noun = rent ? t("history.coldRent") : t("history.askingPrice");
   const cut = history.reductions;
   const summary: string[] = [];
   summary.push(
     history.startedBasis === "portal"
-      ? `On the portal for ${history.daysOnMarket} ${history.daysOnMarket === 1 ? "day" : "days"}, since ${when(history.startedAt)}.`
-      : `In your list for ${history.daysOnMarket} ${history.daysOnMarket === 1 ? "day" : "days"}. The portal gave no listing date.`,
+      ? plural(history.daysOnMarket, "history.onPortal.one", "history.onPortal.other", { date: when(history.startedAt) })
+      : plural(history.daysOnMarket, "history.inList.one", "history.inList.other"),
   );
-  if (history.points.length < 2) summary.push(`${noun} unchanged since it was first seen.`);
+  if (history.points.length < 2) summary.push(t("history.unchanged", { noun }));
   else if (history.totalChangeEur != null && history.firstKnownPriceEur != null) {
     const change = moveLabel(history.totalChangePct);
-    const direction = history.totalChangeEur < 0 ? "down" : history.totalChangeEur > 0 ? "up" : "the same";
+    const key = history.totalChangeEur < 0 ? "history.down" : history.totalChangeEur > 0 ? "history.up" : "history.same";
     summary.push(
-      `${noun} is ${direction === "the same" ? "the same as" : `${direction} ${eur(Math.abs(history.totalChangeEur))}${change ? ` (${change})` : ""} from`} the first known ${eur(history.firstKnownPriceEur)}.`,
+      t(key, {
+        noun,
+        amount: eur(Math.abs(history.totalChangeEur)),
+        change: change ? ` (${change})` : "",
+        first: eur(history.firstKnownPriceEur),
+      }),
     );
   }
-  if (cut > 0) summary.push(`Cut ${cut} ${cut === 1 ? "time" : "times"}.`);
-  if (history.increases > 0) summary.push(`Raised ${history.increases} ${history.increases === 1 ? "time" : "times"}.`);
-  const chartLabel = `${noun} over time: ${history.points.map((point) => eur(point.priceEur)).join(", then ")}.`;
+  if (cut > 0) summary.push(plural(cut, "history.cut.one", "history.cut.other"));
+  if (history.increases > 0) summary.push(plural(history.increases, "history.raised.one", "history.raised.other"));
+  const prices = history.points.map((point) => eur(point.priceEur)).join(t("history.chartThen"));
+  const chartLabel = t("history.chartLabel", { noun, prices });
   return (
     <section className="block">
-      <h3>Price history</h3>
+      <h3>{t("history.title")}</h3>
       <p>{summary.join(" ")}</p>
       {history.points.length >= 2 ? <StepChart history={history} label={chartLabel} /> : null}
       <dl>
@@ -79,7 +86,7 @@ export function PriceHistoryBlock({ row }: { row: DeskListing }) {
           const delta = previous != null && step !== 0 ? ` (${step < 0 ? "−" : "+"}${eur(Math.abs(step))})` : "";
           return (
             <div className="line" key={`${point.at ?? "portal"}-${index}`}>
-              <dt>{point.at ? when(point.at) : "Earlier, per the portal"}</dt>
+              <dt>{point.at ? when(point.at) : t("history.earlierPortal")}</dt>
               <dd>
                 {eur(point.priceEur)}
                 {delta}
@@ -89,9 +96,9 @@ export function PriceHistoryBlock({ row }: { row: DeskListing }) {
         })}
       </dl>
       {history.points.some((point) => point.at == null) ? (
-        <p className="meta">The portal shows an earlier price without a date, so it comes first. Everything after it is what this desk saw, and when.</p>
+        <p className="meta">{t("history.portalNote")}</p>
       ) : null}
-      {history.points.length > 1 ? <p className="meta">Only prices you saved are dated. A cut made between two saves shows on the day of the later one.</p> : null}
+      {history.points.length > 1 ? <p className="meta">{t("history.datedNote")}</p> : null}
     </section>
   );
 }

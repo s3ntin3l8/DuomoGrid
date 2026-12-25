@@ -1,4 +1,5 @@
 import { eur } from "../format";
+import { t } from "../i18n";
 import { cx } from "./Button";
 
 /** `value` is null when the amount is unknown. It is never drawn or counted as 0. */
@@ -29,12 +30,12 @@ export function LimitBar({
   const scale = Math.max(sum, limit ?? 0);
   const width = (value: number) => `${scale > 0 ? (value / scale) * 100 : 0}%`;
 
-  const words = parts.map((part) => `${part.label} ${part.value == null ? "not stated" : format(part.value)}`);
-  if (known.length > 0) words.push(`${complete ? "total" : "known so far"} ${format(sum)}`);
+  const words = parts.map((part) => `${part.label} ${part.value == null ? t("ui.limit.notStated") : format(part.value)}`);
+  if (known.length > 0) words.push(t(complete ? "ui.limit.total" : "ui.limit.knownSoFar", { amount: format(sum) }));
   if (limit != null) {
-    words.push(`limit ${format(limit)}`);
-    if (over) words.push(`${format(sum - limit)} over the limit`);
-    else if (complete) words.push(`${format(limit - sum)} under the limit`);
+    words.push(t("ui.limit.limit", { amount: format(limit) }));
+    if (over) words.push(t("ui.limit.over", { amount: format(sum - limit) }));
+    else if (complete) words.push(t("ui.limit.under", { amount: format(limit - sum) }));
   }
   const text = words.join(", ");
 

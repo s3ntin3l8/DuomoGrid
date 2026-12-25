@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import type { DeskListing } from "./api";
+import { t } from "./i18n";
 import { StoredImage } from "./StoredImage";
 
 type Image = DeskListing["listing"]["images"][number];
 type Open = { list: Image[]; index: number } | null;
 
-const GONE = "Image no longer available";
-const PORTAL_NOTE = "Images load from the portal and disappear when the listing is taken down.";
-
 function Picture({ image }: { image: Image }) {
-  return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={GONE} />;
+  return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={t("gallery.gone")} />;
 }
 
 function fromPortal(images: Image[]): boolean {
@@ -29,25 +27,25 @@ function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose:
   }, [onClose, onStep]);
   if (!image) return null;
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={image.caption ?? "Image"} onClick={onClose}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={image.caption ?? t("gallery.image")} onClick={onClose}>
       <figure onClick={(event) => event.stopPropagation()}>
         <Picture image={image} />
         <figcaption>
           {image.caption ? `${image.caption} · ` : ""}
-          {open.index + 1} of {open.list.length}
+          {t("gallery.position", { number: open.index + 1, total: open.list.length })}
         </figcaption>
         <div className="row-actions">
           <button className="quiet" type="button" onClick={() => onStep(-1)} disabled={open.list.length < 2}>
-            Previous
+            {t("gallery.previous")}
           </button>
           <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
-            Next
+            {t("gallery.next")}
           </button>
           <a href={image.url} target="_blank" rel="noreferrer noopener">
-            Open the original
+            {t("gallery.original")}
           </a>
           <button className="primary" type="button" onClick={onClose}>
-            Close
+            {t("gallery.close")}
           </button>
         </div>
       </figure>
@@ -65,7 +63,7 @@ export function Gallery({ row, part }: { row: DeskListing; part: "photos" | "flo
   const strip = (
     <div className={part === "photos" ? "strip" : "plans"}>
       {list.map((image, index) => (
-        <button key={image.url} type="button" className="shot" onClick={() => setOpen({ list, index })} aria-label={image.caption ?? `Image ${index + 1}`}>
+        <button key={image.url} type="button" className="shot" onClick={() => setOpen({ list, index })} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
           <Picture image={image} />
           {part === "floorplans" && image.caption ? <span>{image.caption}</span> : null}
         </button>
@@ -77,17 +75,17 @@ export function Gallery({ row, part }: { row: DeskListing; part: "photos" | "flo
     return (
       <>
         {strip}
-        {fromPortal(list) ? <p className="meta">{PORTAL_NOTE}</p> : null}
+        {fromPortal(list) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
         {lightbox}
       </>
     );
   }
   return (
     <section className="block">
-      <h3>Floor plans</h3>
+      <h3>{t("gallery.floorPlans")}</h3>
       {strip}
       {/* The photo strip carries this note. When it does not, the plans must say it themselves. */}
-      {fromPortal(list) && !fromPortal(all.filter((image) => image.kind === "photo")) ? <p className="meta">{PORTAL_NOTE}</p> : null}
+      {fromPortal(list) && !fromPortal(all.filter((image) => image.kind === "photo")) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
       {lightbox}
     </section>
   );

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "./api";
 import { Gallery } from "./Gallery";
 import { PriceHistoryBlock } from "./PriceHistory";
+import { t } from "./i18n";
 import { area, eur, num, perM2Text, propertyLabel, statusLabel, STATUSES, when } from "./format";
 
 export function Detail({
@@ -38,49 +39,49 @@ export function Detail({
   const wholeBuilding = buy && listing.propertyType === "multi";
   const totalLabel = wholeBuilding
     ? analysis.monthlyTotal != null
-      ? "Whole building"
-      : "Whole building, known so far"
+      ? t("detail.wholeBuilding")
+      : t("detail.wholeBuildingKnown")
     : analysis.monthlyTotal != null
-      ? "Total"
-      : "Known so far";
+      ? t("detail.total")
+      : t("detail.knownSoFar");
   const place = [listing.district, listing.city, listing.postalCode].filter(Boolean).join(", ");
   return (
     <article className="detail">
       <div className="toolbar">
         <button className="quiet back" type="button" onClick={onBack}>
-          Back
+          {t("detail.back")}
         </button>
         <div className="hero-actions">
-          <select aria-label="Status" value={row.status} onChange={(event) => onStatus(event.target.value)}>
+          <select aria-label={t("detail.status")} value={row.status} onChange={(event) => onStatus(event.target.value)}>
             {STATUSES.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
+              <option key={item} value={item}>
+                {statusLabel(item)}
               </option>
             ))}
           </select>
           {listing.sourceUrl ? (
             <a href={listing.sourceUrl} target="_blank" rel="noreferrer">
-              Open listing
+              {t("detail.openListing")}
             </a>
           ) : null}
         </div>
       </div>
       <p className="kicker">
-        {buy ? "Buy" : "Rent"} · {propertyLabel(listing.propertyType)} · {statusLabel(row.status)}
+        {buy ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)} · {statusLabel(row.status)}
       </p>
       <h2>{listing.title}</h2>
-      <p className="meta">{place || "Place not detected"}</p>
+      <p className="meta">{place || t("detail.noPlace")}</p>
       {listing.street || (listing.latitude != null && listing.longitude != null) ? (
         <p className="meta">
           {[
             listing.street,
             listing.latitude != null && listing.longitude != null
-              ? `${listing.latitude.toFixed(5)}, ${listing.longitude.toFixed(5)}${listing.locationPrecision === "approximate" ? " (approximate)" : ""}`
+              ? `${listing.latitude.toFixed(5)}, ${listing.longitude.toFixed(5)}${listing.locationPrecision === "approximate" ? t("detail.approximate") : ""}`
               : null,
           ].filter(Boolean).join(" · ")}
           {listing.latitude != null && listing.longitude != null ? (
             <button className="text-button" type="button" onClick={onClearPoint}>
-              Clear point
+              {t("detail.clearPoint")}
             </button>
           ) : null}
         </p>
@@ -90,9 +91,9 @@ export function Detail({
         <div>
           <p className="price">{eur(listing.priceEur)}</p>
           <p className="meta">
-            {perM2Text(buy, buy ? analysis.pricePerLivingM2 : analysis.rentPerM2) ?? "— / m²"}
+            {perM2Text(buy, buy ? analysis.pricePerLivingM2 : analysis.rentPerM2) ?? t("detail.noPerM2")}
             {listing.livingAreaM2 ? ` · ${area(listing.livingAreaM2)}` : ""}
-            {listing.rooms ? ` · ${num(listing.rooms, 1)} rooms` : ""}
+            {listing.rooms ? ` · ${t("detail.rooms", { rooms: num(listing.rooms, 1) })}` : ""}
           </p>
         </div>
         {analysis.score != null ? (
@@ -103,7 +104,7 @@ export function Detail({
             <p className="verdict">{analysis.verdict}</p>
           </div>
         ) : (
-          <p className="verdict">Rent is not scored against purchases.</p>
+          <p className="verdict">{t("detail.rentNotScored")}</p>
         )}
       </div>
       {analysis.flags.length > 0 ? (
@@ -121,86 +122,86 @@ export function Detail({
       <div className="cols">
         {buy ? (
           <section className="block">
-            <h3>Cash to close {analysis.stateName ? `· ${analysis.stateName}` : ""}</h3>
+            <h3>{t("detail.cashToClose")} {analysis.stateName ? `· ${analysis.stateName}` : ""}</h3>
             <dl>
-              <Line label="Price" value={eur(listing.priceEur)} />
+              <Line label={t("detail.price")} value={eur(listing.priceEur)} />
               {analysis.parkingEur != null ? (
                 <Line
-                  label={`Parking, ${analysis.parkingSpaces}× ${eur(analysis.parkingUnitEur)}${analysis.parkingSpacesAssumed ? " (one assumed)" : ""}`}
+                  label={`${t("detail.parking", { spaces: analysis.parkingSpaces ?? "", unit: eur(analysis.parkingUnitEur) })}${analysis.parkingSpacesAssumed ? t("detail.parkingAssumed") : ""}`}
                   value={eur(analysis.parkingEur)}
                 />
               ) : null}
-              <Line label={`Transfer tax${analysis.transferTaxPercent != null ? ` ${num(analysis.transferTaxPercent, 1)}%` : ""}`} value={eur(analysis.transferTaxEur)} />
-              <Line label="Notary" value={eur(analysis.notaryEur)} />
-              <Line label="Land register" value={eur(analysis.registerEur)} />
+              <Line label={`${t("detail.transferTax")}${analysis.transferTaxPercent != null ? ` ${num(analysis.transferTaxPercent, 1)}%` : ""}`} value={eur(analysis.transferTaxEur)} />
+              <Line label={t("detail.notary")} value={eur(analysis.notaryEur)} />
+              <Line label={t("detail.landRegister")} value={eur(analysis.registerEur)} />
               <Line
-                label={`Commission${analysis.commissionAssumed ? " (assumed)" : ""}${analysis.commissionPercent != null ? ` ${num(analysis.commissionPercent, 2)}%` : ""}`}
+                label={`${t("detail.commission")}${analysis.commissionAssumed ? t("detail.commissionAssumed") : ""}${analysis.commissionPercent != null ? ` ${num(analysis.commissionPercent, 2)}%` : ""}`}
                 value={eur(analysis.commissionEur)}
               />
-              <Line label="Extra costs" value={eur(analysis.extraEur)} />
-              <Line label="Cash to close" value={eur(analysis.cashToCloseEur)} total />
-              <Line label="Equity" value={eur(analysis.equityEur)} />
-              <Line label="Loan" value={eur(analysis.loanEur)} />
+              <Line label={t("detail.extraCosts")} value={eur(analysis.extraEur)} />
+              <Line label={t("detail.cashToClose")} value={eur(analysis.cashToCloseEur)} total />
+              <Line label={t("detail.equity")} value={eur(analysis.equityEur)} />
+              <Line label={t("detail.loan")} value={eur(analysis.loanEur)} />
               {analysis.remainingDebtEur != null ? (
-                <Line label={`Still owed after ${num(analysis.fixedYears, Number.isInteger(analysis.fixedYears) ? 0 : 1)} years`} value={eur(analysis.remainingDebtEur)} />
+                <Line label={t("detail.stillOwed", { years: num(analysis.fixedYears, Number.isInteger(analysis.fixedYears) ? 0 : 1) })} value={eur(analysis.remainingDebtEur)} />
               ) : null}
-              {analysis.refinanceMonthlyPlus1Eur != null ? <Line label="Then, rate +1 point" value={`${eur(analysis.refinanceMonthlyPlus1Eur)} / month`} /> : null}
-              {analysis.refinanceMonthlyPlus2Eur != null ? <Line label="Then, rate +2 points" value={`${eur(analysis.refinanceMonthlyPlus2Eur)} / month`} /> : null}
+              {analysis.refinanceMonthlyPlus1Eur != null ? <Line label={t("detail.refinance1")} value={t("detail.perMonth", { amount: eur(analysis.refinanceMonthlyPlus1Eur) })} /> : null}
+              {analysis.refinanceMonthlyPlus2Eur != null ? <Line label={t("detail.refinance2")} value={t("detail.perMonth", { amount: eur(analysis.refinanceMonthlyPlus2Eur) })} /> : null}
             </dl>
           </section>
         ) : (
           <section className="block">
-            <h3>Rent</h3>
+            <h3>{t("detail.rent")}</h3>
             <dl>
-              <Line label="Cold rent" value={eur(listing.coldRentEur ?? listing.priceEur)} />
-              <Line label="Warm rent" value={eur(listing.warmRentEur)} />
-              <Line label="Deposit" value={eur(listing.depositEur)} />
-              <Line label="Contract" value={listing.rentContract ?? "—"} />
+              <Line label={t("detail.coldRent")} value={eur(listing.coldRentEur ?? listing.priceEur)} />
+              <Line label={t("detail.warmRent")} value={eur(listing.warmRentEur)} />
+              <Line label={t("detail.deposit")} value={eur(listing.depositEur)} />
+              <Line label={t("detail.contract")} value={contractText(listing.rentContract)} />
             </dl>
           </section>
         )}
         <section className="block">
-          <h3>Each month</h3>
+          <h3>{t("detail.eachMonth")}</h3>
           <dl>
-            {buy ? <Line label="Loan" value={eur(analysis.monthlyDebt)} /> : null}
-            <Line label="Heating estimate" value={eur(analysis.monthlyHeating)} />
-            <Line label="Condo fee" value={eur(analysis.monthlyCondoFee)} />
-            {listing.leasehold || row.descriptionFindings?.filledFields?.includes("leasehold") ? <Line label="Ground rent" value={eur(analysis.monthlyGroundRent)} /> : null}
+            {buy ? <Line label={t("detail.loanPayment")} value={eur(analysis.monthlyDebt)} /> : null}
+            <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} />
+            <Line label={t("detail.condoFee")} value={eur(analysis.monthlyCondoFee)} />
+            {listing.leasehold || row.descriptionFindings?.filledFields?.includes("leasehold") ? <Line label={t("detail.groundRent")} value={eur(analysis.monthlyGroundRent)} /> : null}
             {buy && (listing.propertyType === "house" || listing.propertyType === "multi") ? (
               <>
-                {listing.condoFeeEur == null ? <Line label="Maintenance" value={eur(analysis.monthlyMaintenance)} /> : null}
-                <Line label="Property tax" value={eur(analysis.monthlyPropertyTax)} />
-                {listing.condoFeeEur == null ? <Line label="Insurance" value={eur(analysis.monthlyInsurance)} /> : null}
+                {listing.condoFeeEur == null ? <Line label={t("detail.maintenance")} value={eur(analysis.monthlyMaintenance)} /> : null}
+                <Line label={t("detail.propertyTax")} value={eur(analysis.monthlyPropertyTax)} />
+                {listing.condoFeeEur == null ? <Line label={t("detail.insurance")} value={eur(analysis.monthlyInsurance)} /> : null}
               </>
             ) : null}
             <Line label={totalLabel} value={eur(analysis.monthlyTotal ?? analysis.monthlyPartial)} total />
             {wholeBuilding && analysis.monthlyRentEur != null ? (
               <>
-                <Line label="Cold rent" value={eur(analysis.monthlyRentEur)} />
-                <Line label="After rent, without heating" value={eur(analysis.monthlyAfterRentEur)} />
+                <Line label={t("detail.coldRent")} value={eur(analysis.monthlyRentEur)} />
+                <Line label={t("detail.afterRent")} value={eur(analysis.monthlyAfterRentEur)} />
               </>
             ) : null}
           </dl>
           {wholeBuilding ? (
             <p className="note">
               {analysis.monthlyRentEur != null
-                ? "Heating is left out because tenants pay it. Vacancy is not counted, and part of the property tax and insurance can usually be passed on."
-                : "The exposé states no rent, so this is the cost of the whole building, not your own share."}
+                ? t("detail.wholeRentNote")
+                : t("detail.wholeNoRentNote")}
             </p>
           ) : null}
-          {analysis.grossYield != null ? <p className="note">Gross yield {num(analysis.grossYield, 1)}% on the cold rent you entered.</p> : null}
+          {analysis.grossYield != null ? <p className="note">{t("detail.grossYield", { yield: num(analysis.grossYield, 1) })}</p> : null}
           <MaxOffer row={row} />
           <Cohort row={row} />
         </section>
       </div>
       <section className="block">
-        <h3>Energy</h3>
+        <h3>{t("detail.energy")}</h3>
         <p>
-          {listing.energyClass ? `Class ${listing.energyClass}` : "No class"}
+          {listing.energyClass ? t("detail.energyClass", { class: listing.energyClass }) : t("detail.noClass")}
           {listing.energyKwh != null ? ` · ${num(listing.energyKwh)} kWh/m²·a` : ""}
-          {listing.energyCert ? ` · ${listing.energyCert} certificate` : ""}
+          {listing.energyCert ? ` · ${certText(listing.energyCert)}` : ""}
           {heatingText(listing) ? ` · ${heatingText(listing)}` : ""}
-          {listing.yearBuilt ? ` · built ${listing.yearBuilt}` : ""}
+          {listing.yearBuilt ? ` · ${t("detail.built", { year: listing.yearBuilt })}` : ""}
         </p>
         {analysis.subscores.some((part) => part.applicable) ? (
           <div className="bars">
@@ -221,21 +222,31 @@ export function Detail({
       <MaklerInquiry row={row} aiConfigured={aiConfigured} onLoadInquiry={onLoadInquiry} />
       <PriceHistoryBlock row={row} />
       <section className="block">
-        <h3>Notes</h3>
+        <h3>{t("detail.notes")}</h3>
         <Notes initial={row.notes} onSave={onNotes} />
       </section>
       <section className="block">
-        <h3>Correct</h3>
-        <p className="meta">A later save from the exposé replaces these. Warm rent and the condo fee stay as saved.</p>
+        <h3>{t("detail.correct")}</h3>
+        <p className="meta">{t("detail.correctNote")}</p>
         <CorrectForm row={row} states={states} onCorrect={onCorrect} />
       </section>
       <section className="block">
-        <h3>Remove</h3>
-        <p className="meta">Pass keeps the listing. Remove deletes it and its price history.</p>
+        <h3>{t("detail.remove")}</h3>
+        <p className="meta">{t("detail.removeNote")}</p>
         <RemoveListing key={row.id} onRemove={onRemove} />
       </section>
     </article>
   );
+}
+
+/** The server's codes for a certificate and a contract. An unknown one is shown as it came. */
+function certText(cert: string): string {
+  return cert === "demand" || cert === "consumption" ? t(`energyCert.${cert}`) : cert;
+}
+
+function contractText(contract: string | null): string {
+  if (contract === "open" || contract === "fixed" || contract === "stepped" || contract === "indexed") return t(`contract.${contract}`);
+  return contract ?? "—";
 }
 
 function heatingText(listing: DeskListing["listing"]): string {
@@ -243,19 +254,16 @@ function heatingText(listing: DeskListing["listing"]): string {
   return parts.length ? parts.join(", ") : (listing.heating ?? "");
 }
 
-const PARKING_LABEL: Record<string, string> = {
-  garage: "garage",
-  underground: "underground garage",
-  carport: "carport",
-  outdoor: "outdoor space",
-  other: "parking",
-};
+function parkingTypeText(type: string): string {
+  if (type === "garage" || type === "underground" || type === "carport" || type === "outdoor" || type === "other") return t(`parking.${type}`);
+  return type;
+}
 
 function parkingText(listing: DeskListing["listing"]): string | null {
   const parts: string[] = [];
   if (listing.parkingSpaces != null) parts.push(`${listing.parkingSpaces}×`);
-  if (listing.parkingType) parts.push(PARKING_LABEL[listing.parkingType] ?? listing.parkingType);
-  if (listing.parkingPriceEur != null) parts.push(`+${eur(listing.parkingPriceEur)} on the price`);
+  if (listing.parkingType) parts.push(parkingTypeText(listing.parkingType));
+  if (listing.parkingPriceEur != null) parts.push(t("parking.onPrice", { price: eur(listing.parkingPriceEur) }));
   return parts.length ? parts.join(" ") : null;
 }
 
@@ -265,28 +273,28 @@ function Facts({ row }: { row: DeskListing }) {
   const add = (label: string, value: string | null | undefined) => {
     if (value) lines.push([label, value]);
   };
-  add("Bedrooms", listing.bedrooms != null ? String(listing.bedrooms) : null);
-  add("Bathrooms", listing.bathrooms != null ? String(listing.bathrooms) : null);
-  add("Parking", parkingText(listing));
-  add("Floor", listing.floor);
-  add("Condition", listing.condition);
-  add("Heating", heatingText(listing) || null);
-  add("Available from", listing.availableFrom);
-  add("On the portal since", listing.listedAt ? when(listing.listedAt) : null);
-  add("Portal's earlier price", listing.portalPreviousPriceEur != null ? eur(listing.portalPreviousPriceEur) : null);
+  add(t("facts.bedrooms"), listing.bedrooms != null ? String(listing.bedrooms) : null);
+  add(t("facts.bathrooms"), listing.bathrooms != null ? String(listing.bathrooms) : null);
+  add(t("facts.parking"), parkingText(listing));
+  add(t("facts.floor"), listing.floor);
+  add(t("facts.condition"), listing.condition);
+  add(t("facts.heating"), heatingText(listing) || null);
+  add(t("facts.availableFrom"), listing.availableFrom);
+  add(t("facts.listedSince"), listing.listedAt ? when(listing.listedAt) : null);
+  add(t("facts.previousPrice"), listing.portalPreviousPriceEur != null ? eur(listing.portalPreviousPriceEur) : null);
   if (listing.portalMarketEurPerM2 != null) {
     const range =
       listing.portalMarketLowEurPerM2 != null && listing.portalMarketHighEurPerM2 != null
-        ? ` (${eur(listing.portalMarketLowEurPerM2)} to ${eur(listing.portalMarketHighEurPerM2)})`
+        ? t("facts.range", { low: eur(listing.portalMarketLowEurPerM2), high: eur(listing.portalMarketHighEurPerM2) })
         : "";
-    add("Portal's own estimate", `${eur(listing.portalMarketEurPerM2)} / m²${range}`);
+    add(t("facts.portalEstimate"), `${t("facts.perM2", { amount: eur(listing.portalMarketEurPerM2) })}${range}`);
   }
   const groups = new Map<string, string[]>();
   for (const pair of listing.details) groups.set(pair.label, [...(groups.get(pair.label) ?? []), pair.value]);
   if (lines.length === 0 && groups.size === 0) return null;
   return (
     <section className="block">
-      <h3>Details</h3>
+      <h3>{t("facts.title")}</h3>
       {lines.length > 0 ? (
         <dl>
           {lines.map(([label, value]) => (
@@ -295,11 +303,11 @@ function Facts({ row }: { row: DeskListing }) {
         </dl>
       ) : null}
       {listing.portalMarketEurPerM2 != null ? (
-        <p className="meta">The portal's estimate is its own model for similar objects. It does not say which area it covers, and it is not part of the score.</p>
+        <p className="meta">{t("facts.estimateNote")}</p>
       ) : null}
       {groups.size > 0 ? (
         <details className="fold">
-          <summary>Everything the exposé lists</summary>
+          <summary>{t("facts.everything")}</summary>
           <dl>
             {[...groups.entries()].map(([label, values]) => (
               <Line key={label} label={label} value={values.join(" · ")} />
@@ -334,7 +342,7 @@ function Findings({
     <section className="block">
       <div className="toolbar" style={{ marginBottom: 6 }}>
         <h3 style={{ margin: 0 }}>
-          Read from the description
+          {t("findings.title")}
           {findings?.source === "llm" ? ` · AI${findings.model ? ` (${findings.model})` : ""}` : ""}
         </h3>
         {aiConfigured && hasDescription && onExtractAi ? (
@@ -347,12 +355,12 @@ function Findings({
               setError("");
               void onExtractAi()
                 .catch((reason: unknown) => {
-                  setError(reason instanceof Error ? reason.message : "AI extraction failed.");
+                  setError(reason instanceof Error ? reason.message : t("findings.failed"));
                 })
                 .finally(() => setBusy(false));
             }}
           >
-            {busy ? "Extracting…" : findings?.source === "llm" ? "Re-extract with AI" : "Extract with AI"}
+            {busy ? t("findings.extracting") : findings?.source === "llm" ? t("findings.reextract") : t("findings.extract")}
           </button>
         ) : null}
       </div>
@@ -366,13 +374,13 @@ function Findings({
           ))}
         </ul>
       ) : (
-        <p className="meta">No findings matched the rules yet. Use Extract with AI to read the seller&apos;s text with your configured model.</p>
+        <p className="meta">{t("findings.none")}</p>
       )}
       {filled.length > 0 ? (
-        <p className="note">Filled missing fields from the description: {filled.join(", ")}. Stored portal or corrected values always take precedence.</p>
+        <p className="note">{t("findings.filled", { fields: filled.join(", ") })}</p>
       ) : null}
       {error ? <p className="error">{error}</p> : null}
-      <p className="meta">Picked out of the seller&apos;s text. Sentences that say &quot;no&quot; or &quot;not&quot; are skipped. Check the exposé before relying on any of it.</p>
+      <p className="meta">{t("findings.note")}</p>
     </section>
   );
 }
@@ -421,7 +429,7 @@ function MaklerInquiry({
       /* fall through */
     }
     setCopied(false);
-    setError("Could not copy automatically — select the text above and copy manually.");
+    setError(t("inquiry.copyFailed"));
   }
 
   function fetchInquiry(useLlm: boolean) {
@@ -432,7 +440,7 @@ function MaklerInquiry({
     void onLoadInquiry(useLlm)
       .then((res) => setInquiry(res))
       .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : "Could not generate questions.");
+        setError(reason instanceof Error ? reason.message : t("inquiry.failed"));
       })
       .finally(() => setBusy(false));
   }
@@ -441,7 +449,7 @@ function MaklerInquiry({
     <section className="block">
       <div className="toolbar" style={{ marginBottom: 6 }}>
         <h3 style={{ margin: 0 }}>
-          Questions for the agent
+          {t("inquiry.title")}
           {inquiry?.source === "llm" ? ` · AI${inquiry.model ? ` (${inquiry.model})` : ""}` : ""}
         </h3>
         <div className="row-actions">
@@ -451,7 +459,7 @@ function MaklerInquiry({
             disabled={busy}
             onClick={() => fetchInquiry(false)}
           >
-            {busy && !inquiry ? "Building…" : inquiry ? "Refresh checklist" : "Draft questions"}
+            {busy && !inquiry ? t("inquiry.building") : inquiry ? t("inquiry.refresh") : t("inquiry.draft")}
           </button>
           {aiConfigured ? (
             <button
@@ -460,16 +468,14 @@ function MaklerInquiry({
               disabled={busy}
               onClick={() => fetchInquiry(true)}
             >
-              {busy ? "Tailoring…" : "Tailor with AI"}
+              {busy ? t("inquiry.tailoring") : t("inquiry.tailor")}
             </button>
           ) : null}
         </div>
       </div>
       {error ? <p className="error">{error}</p> : null}
       {!inquiry ? (
-        <p className="meta">
-          Build an English due-diligence checklist and a ready-to-send German inquiry message based on missing fields and warning flags on {row.listing.title}.
-        </p>
+        <p className="meta">{t("inquiry.intro", { title: row.listing.title })}</p>
       ) : (
         <>
           <ul className="findings">
@@ -482,10 +488,10 @@ function MaklerInquiry({
             ))}
           </ul>
           <details className="fold" open>
-            <summary>German message to the Makler</summary>
+            <summary>{t("inquiry.summary")}</summary>
             <textarea
               readOnly
-              aria-label="German inquiry message"
+              aria-label={t("inquiry.messageLabel")}
               value={inquiry.messageGerman}
               style={{ marginTop: 8, minHeight: 150 }}
             />
@@ -497,7 +503,7 @@ function MaklerInquiry({
                   void copyMessage(inquiry.messageGerman);
                 }}
               >
-                {copied ? "Copied" : "Copy German text"}
+                {copied ? t("inquiry.copied") : t("inquiry.copy")}
               </button>
             </div>
           </details>
@@ -507,54 +513,41 @@ function MaklerInquiry({
   );
 }
 
-const DESCRIPTION_PARTS = [
-  ["object", "Description"],
-  ["furnishing", "Features"],
-  ["location", "Location"],
-  ["other", "Other"],
-] as const;
+const DESCRIPTION_PARTS = ["object", "furnishing", "location", "other"] as const;
 
 function DescriptionText({ row }: { row: DeskListing }) {
   const description = row.listing.description;
   if (!description) return null;
-  const parts = DESCRIPTION_PARTS.filter(([key]) => description[key]);
+  const parts = DESCRIPTION_PARTS.filter((key) => description[key]);
   if (parts.length === 0) return null;
   return (
     <section className="block">
-      <h3>Seller's text</h3>
-      {parts.map(([key, label]) => (
+      <h3>{t("description.title")}</h3>
+      {parts.map((key) => (
         <details className="fold" key={key} open={key === "object"}>
-          <summary>{label}</summary>
+          <summary>{t(`description.${key}`)}</summary>
           <p className="prose">{description[key]}</p>
         </details>
       ))}
-      <p className="meta">As published, in German.</p>
+      <p className="meta">{t("description.published")}</p>
     </section>
   );
 }
-
-const BAND_GROUPS: Record<NonNullable<DeskListing["districtSaleBand"]>["group"], string> = {
-  apartment: "used apartments",
-  detached: "detached one- and two-family houses",
-  terraced: "terraced and semi-detached houses",
-  smallMulti: "multi-family houses with 3 to 6 homes",
-  largeMulti: "multi-family houses with 7 to 20 homes",
-};
 
 function DistrictBand({ row }: { row: DeskListing }) {
   const band = row.districtSaleBand;
   if (!band) return null;
   return (
     <section className="block">
-      <h3>District sale band</h3>
+      <h3>{t("band.title")}</h3>
       <p>
-        {band.name} · {band.band} EUR/m² · {band.year}
+        {band.name} · {band.band} {"EUR/m²"} · {band.year}
       </p>
       <p className="meta">
-        Published sale band for {BAND_GROUPS[band.group]} in this district. Not the value of this building, and not the asking-price guide.
-        {band.group === "detached" && " Terraced and semi-detached houses are not in this figure."}
+        {t("band.note", { group: t(`band.${band.group}`) })}
+        {band.group === "detached" && t("band.detachedNote")}
       </p>
-      <p className="meta">AK OGA, Immobilienmarktbericht Deutschland 2025.</p>
+      <p className="meta">{t("band.source")}</p>
     </section>
   );
 }
@@ -574,20 +567,18 @@ function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean;
   if (land?.status === "published" || land?.status === "unpublished") {
     return (
       <section className="block">
-        <h3>Land value</h3>
-        <p className="meta">
-          Bodenrichtwert for this plot, in EUR per m² of land. Not the asking price per living m², and not a Kaufwert.
-        </p>
+        <h3>{t("land.title")}</h3>
+        <p className="meta">{t("land.intro")}</p>
         <p>
-          Zone {land.zone}
-          {land.status === "published" ? ` · ${eur(land.eurPerM2, landDigits(land.eurPerM2))} / m² of land` : " · value not published"}
-          {land.stichtag ? ` · as of ${land.stichtag}` : ""}
+          {t("land.zone", { zone: land.zone ?? "" })}
+          {` · ${land.status === "published" ? t("land.value", { amount: eur(land.eurPerM2, landDigits(land.eurPerM2)) }) : t("land.unpublished")}`}
+          {land.stichtag ? ` · ${t("land.asOf", { date: land.stichtag })}` : ""}
         </p>
         <p className="meta">
           {land.status === "unpublished"
-            ? "The committee does not publish a figure for this zone. Nothing here is stored as zero. "
-            : `Published standard land value from ${service?.name ?? "the state's service"} for private viewing. `}
-          Not the official paid Auskunft.
+            ? t("land.unpublishedNote")
+            : t("land.publishedNote", { service: service?.name ?? t("land.stateService") })}{" "}
+          {t("land.notOfficial")}
         </p>
         {service?.attribution ? (
           <p className="meta">
@@ -597,15 +588,13 @@ function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean;
           </p>
         ) : null}
         {approximate ? (
-          <p className="meta">
-            Approximate location: the portal does not publish the address, so this zone may not be the one the building is in. Drag the pin on the map to the building to look it up again.
-          </p>
+          <p className="meta">{t("land.approximate")}</p>
         ) : null}
       </section>
     );
   }
-  if (pending) return <p className="meta">Looking up the land value from {service?.name ?? "the state's service"}…</p>;
-  if (miss) return <p className="meta">The land value could not be loaded. The listing itself is unchanged.</p>;
+  if (pending) return <p className="meta">{t("land.pending", { service: service?.name ?? t("land.stateService") })}</p>;
+  if (miss) return <p className="meta">{t("land.miss")}</p>;
   return null;
 }
 
@@ -623,13 +612,13 @@ function MaxOffer({ row }: { row: DeskListing }) {
   if (listing.offer !== "buy" || !maxOffer) return null;
   const asking = listing.priceEur;
   const lines = [
-    maxOffer.budgetPriceEur != null ? { label: "Highest price inside your monthly budget", price: maxOffer.budgetPriceEur } : null,
-    maxOffer.scorePriceEur != null ? { label: `Highest price that still scores ${maxOffer.scoreTarget}`, price: maxOffer.scorePriceEur } : null,
+    maxOffer.budgetPriceEur != null ? { label: t("maxOffer.budget"), price: maxOffer.budgetPriceEur } : null,
+    maxOffer.scorePriceEur != null ? { label: t("maxOffer.score", { score: maxOffer.scoreTarget ?? "" }), price: maxOffer.scorePriceEur } : null,
   ].filter((line): line is { label: string; price: number } => line != null);
   if (!lines.length) return null;
   const against = (price: number) => {
     if (asking == null) return eur(price);
-    return `${eur(price)} (${price >= asking ? `${eur(price - asking)} above` : `${eur(asking - price)} below`} the asking price)`;
+    return t(price >= asking ? "maxOffer.above" : "maxOffer.below", { price: eur(price), difference: eur(Math.abs(price - asking)) });
   };
   return (
     <>
@@ -638,7 +627,7 @@ function MaxOffer({ row }: { row: DeskListing }) {
           <Line key={line.label} label={line.label} value={against(line.price)} />
         ))}
       </dl>
-      <p className="note">The score and the monthly total are recalculated at each price.</p>
+      <p className="note">{t("maxOffer.note")}</p>
     </>
   );
 }
@@ -646,21 +635,28 @@ function MaxOffer({ row }: { row: DeskListing }) {
 function Cohort({ row }: { row: DeskListing }) {
   const { cohort, rentComparison, listing } = row;
   if (cohort.count < 2) {
-    return <p className="note">No similar saved listing in {listing.city || "this place"} yet.</p>;
+    return <p className="note">{t("cohort.none", { city: listing.city || t("cohort.thisPlace") })}</p>;
   }
-  const delta = cohort.deltaPct == null ? "" : cohort.deltaPct > 0 ? `${num(cohort.deltaPct, 0)}% above` : `${num(Math.abs(cohort.deltaPct), 0)}% below`;
+  const delta = cohort.deltaPct == null ? "" : t(cohort.deltaPct > 0 ? "cohort.above" : "cohort.below", { pct: num(Math.abs(cohort.deltaPct), 0) });
   return (
     <>
       <p className="note">
-        {cohort.count} similar saved {listing.offer === "buy" ? "purchases" : "rentals"}. Median {eur(cohort.medianEurPerM2)} / m²
-        {delta ? `, this one is ${delta}` : ""}.
+        {t(listing.offer === "buy" ? "cohort.purchases" : "cohort.rentals", { count: cohort.count, median: eur(cohort.medianEurPerM2), delta })}
       </p>
       {rentComparison && rentComparison.rentCount > 0 && rentComparison.medianColdRentEur != null ? (
         <p className="note">
-          Saved rentals nearby of a similar size ask about {eur(rentComparison.medianColdRentEur)} cold.
+          {t("cohort.nearbyRent", { amount: eur(rentComparison.medianColdRentEur) })}{" "}
           {rentComparison.horizon
-            ? ` Over ${num(rentComparison.horizon.horizonYears)} years, buying costs about ${eur(rentComparison.horizon.unrecoverableBuyMonthlyEur)} a month that you do not get back (interest, upkeep, purchase costs and what your equity would have earned), against rent averaging ${eur(rentComparison.horizon.averageRentMonthlyEur)} (before any change in the home's price). Net wealth after that time: ${eur(rentComparison.horizon.netWealthBuyEur)} buying, ${eur(rentComparison.horizon.netWealthRentEur)} renting and investing the difference, so buying ends ${eur(Math.abs(rentComparison.horizon.buyAdvantageEur))} ${rentComparison.horizon.buyAdvantageEur >= 0 ? "ahead" : "behind"}. This depends on the price, return and rent assumptions. It leaves out selling costs, counts the whole Hausgeld although a renter pays operating costs too, holds your running costs flat while the rent rises, and keeps today's interest rate for the whole loan.`
-            : " The cost of owning is incomplete, so there is no comparison."}
+            ? t("cohort.horizon", {
+                years: num(rentComparison.horizon.horizonYears),
+                buy: eur(rentComparison.horizon.unrecoverableBuyMonthlyEur),
+                rent: eur(rentComparison.horizon.averageRentMonthlyEur),
+                wealthBuy: eur(rentComparison.horizon.netWealthBuyEur),
+                wealthRent: eur(rentComparison.horizon.netWealthRentEur),
+                advantage: eur(Math.abs(rentComparison.horizon.buyAdvantageEur)),
+                side: t(rentComparison.horizon.buyAdvantageEur >= 0 ? "cohort.ahead" : "cohort.behind"),
+              })
+            : t("cohort.incomplete")}
         </p>
       ) : null}
     </>
@@ -676,21 +672,15 @@ function Notes({ initial, onSave }: { initial: string; onSave: (notes: string) =
         onSave(String(data.get("notes") ?? ""));
       }}
     >
-      <textarea key={initial} name="notes" defaultValue={initial} aria-label="Notes" />
+      <textarea key={initial} name="notes" defaultValue={initial} aria-label={t("detail.notes")} />
       <div className="row-actions" style={{ marginTop: 8 }}>
-        <button className="primary" type="submit">Save notes</button>
+        <button className="primary" type="submit">{t("detail.saveNotes")}</button>
       </div>
     </form>
   );
 }
 
-const PROPERTY_OPTIONS = [
-  ["apartment", "Apartment"],
-  ["house", "House"],
-  ["land", "Plot"],
-  ["multi", "Multi-family"],
-  ["other", "Other"],
-] as const;
+const PROPERTY_OPTIONS = ["apartment", "house", "land", "multi", "other"] as const;
 
 const ENERGY_OPTIONS = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -698,7 +688,7 @@ function readNumber(value: FormDataEntryValue | null, label: string): number | n
   const text = String(value ?? "").trim();
   if (!text) return null;
   const parsed = Number(text);
-  if (!Number.isFinite(parsed)) throw new Error(`${label} must be a number, or empty.`);
+  if (!Number.isFinite(parsed)) throw new Error(t("correct.notNumber", { label }));
   return parsed;
 }
 
@@ -727,39 +717,39 @@ function CorrectForm({
             district: String(data.get("district") ?? ""),
             state: String(data.get("state") ?? "") || null,
             propertyType: String(data.get("propertyType") ?? ""),
-            livingAreaM2: readNumber(data.get("livingAreaM2"), "Living area"),
-            plotAreaM2: readNumber(data.get("plotAreaM2"), "Plot area"),
-            rooms: readNumber(data.get("rooms"), "Rooms"),
-            yearBuilt: readNumber(data.get("yearBuilt"), "Year built"),
+            livingAreaM2: readNumber(data.get("livingAreaM2"), t("correct.livingAreaName")),
+            plotAreaM2: readNumber(data.get("plotAreaM2"), t("correct.plotAreaName")),
+            rooms: readNumber(data.get("rooms"), t("correct.rooms")),
+            yearBuilt: readNumber(data.get("yearBuilt"), t("correct.yearBuilt")),
             energyClass: String(data.get("energyClass") ?? "") || null,
-            priceEur: readNumber(data.get("priceEur"), "Price"),
+            priceEur: readNumber(data.get("priceEur"), t("correct.priceName")),
           };
         } catch (reason: unknown) {
-          setError(reason instanceof Error ? reason.message : "Could not save.");
+          setError(reason instanceof Error ? reason.message : t("correct.failed"));
           return;
         }
         setBusy(true);
         setError("");
         void onCorrect(body)
           .catch((reason: unknown) => {
-            setError(reason instanceof Error ? reason.message : "Could not save.");
+            setError(reason instanceof Error ? reason.message : t("correct.failed"));
           })
           .finally(() => setBusy(false));
       }}
     >
       <div className="facts">
         <label>
-          City
+          {t("correct.city")}
           <input name="city" defaultValue={listing.city} />
         </label>
         <label>
-          District
+          {t("correct.district")}
           <input name="district" defaultValue={listing.district ?? ""} />
         </label>
         <label>
-          State
+          {t("correct.state")}
           <select name="state" defaultValue={listing.state ?? ""}>
-            <option value="">Unknown</option>
+            <option value="">{t("correct.unknown")}</option>
             {states.map((state) => (
               <option key={state.id} value={state.id}>
                 {state.name}
@@ -768,35 +758,35 @@ function CorrectForm({
           </select>
         </label>
         <label>
-          Type
+          {t("correct.type")}
           <select name="propertyType" defaultValue={listing.propertyType}>
-            {PROPERTY_OPTIONS.map(([id, label]) => (
+            {PROPERTY_OPTIONS.map((id) => (
               <option key={id} value={id}>
-                {label}
+                {propertyLabel(id)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Living area, m²
+          {t("correct.livingArea")}
           <input name="livingAreaM2" type="number" step="any" defaultValue={listing.livingAreaM2 ?? ""} />
         </label>
         <label>
-          Plot area, m²
+          {t("correct.plotArea")}
           <input name="plotAreaM2" type="number" step="any" defaultValue={listing.plotAreaM2 ?? ""} />
         </label>
         <label>
-          Rooms
+          {t("correct.rooms")}
           <input name="rooms" type="number" step="any" defaultValue={listing.rooms ?? ""} />
         </label>
         <label>
-          Year built
+          {t("correct.yearBuilt")}
           <input name="yearBuilt" type="number" step="1" defaultValue={listing.yearBuilt ?? ""} />
         </label>
         <label>
-          Energy class
+          {t("correct.energyClass")}
           <select name="energyClass" defaultValue={listing.energyClass ?? ""}>
-            <option value="">None</option>
+            <option value="">{t("correct.none")}</option>
             {ENERGY_OPTIONS.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -805,14 +795,14 @@ function CorrectForm({
           </select>
         </label>
         <label>
-          Price, euro
+          {t("correct.price")}
           <input name="priceEur" type="number" step="any" defaultValue={listing.priceEur ?? ""} />
         </label>
       </div>
       {error ? <p className="error">{error}</p> : null}
       <div className="row-actions">
         <button className="primary" type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save correction"}
+          {busy ? t("common.saving") : t("correct.save")}
         </button>
       </div>
     </form>
@@ -825,14 +815,14 @@ function RemoveListing({ onRemove }: { onRemove: () => Promise<void> }) {
   if (!confirming) {
     return (
       <button className="quiet" type="button" onClick={() => setConfirming(true)}>
-        Remove
+        {t("detail.remove")}
       </button>
     );
   }
   return (
     <div className="row-actions">
       <button className="quiet" type="button" disabled={busy} onClick={() => setConfirming(false)}>
-        Keep
+        {t("detail.keep")}
       </button>
       <button
         className="primary"
@@ -843,7 +833,7 @@ function RemoveListing({ onRemove }: { onRemove: () => Promise<void> }) {
           void onRemove().catch(() => setBusy(false));
         }}
       >
-        Remove listing
+        {t("detail.removeListing")}
       </button>
     </div>
   );

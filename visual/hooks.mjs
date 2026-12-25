@@ -15,6 +15,9 @@ export async function beforeScene({ context, scene }) {
   if (scene.name !== "gate") {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
+  if (scene.name.endsWith("-german")) {
+    await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
+  }
   await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(BASEMAP)));
 
   if (scene.name === "shortlist-empty") {

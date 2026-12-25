@@ -1,3 +1,5 @@
+import { plural, t } from "./i18n";
+
 export function eur(value: number | null | undefined, digits = 0): string {
   if (value == null || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat("en-IE", {
@@ -43,8 +45,8 @@ export type DeskHistory = {
 /** "−3% · 2 cuts · 45 d online" for a list row. The time is shown only when the portal gave the date. */
 export function historyText(history: DeskHistory): string | null {
   const change = moveLabel(history.totalChangePct);
-  const cuts = history.reductions > 0 ? `${history.reductions} ${history.reductions === 1 ? "cut" : "cuts"}` : null;
-  const online = history.startedBasis === "portal" ? `${history.daysOnMarket} d online` : null;
+  const cuts = history.reductions > 0 ? plural(history.reductions, "history.listCuts.one", "history.listCuts.other") : null;
+  const online = history.startedBasis === "portal" ? t("history.daysOnline", { count: history.daysOnMarket }) : null;
   const text = [change, cuts, online].filter(Boolean).join(" · ");
   return text || null;
 }
@@ -61,29 +63,22 @@ export function when(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
-export const STATUSES = [
-  { id: "open", label: "Open" },
-  { id: "visit", label: "Viewing" },
-  { id: "offer", label: "Offer" },
-  { id: "pass", label: "Pass" },
-] as const;
+export const STATUSES = ["open", "visit", "offer", "pass"] as const;
 
 export function statusLabel(id: string): string {
-  return STATUSES.find((item) => item.id === id)?.label ?? id;
+  const known = STATUSES.find((item) => item === id);
+  return known ? t(`status.${known}`) : id;
 }
 
 export function propertyLabel(type: string): string {
   switch (type) {
     case "apartment":
-      return "Apartment";
     case "house":
-      return "House";
     case "land":
-      return "Plot";
     case "multi":
-      return "Multi-family";
+      return t(`property.${type}`);
     default:
-      return "Other";
+      return t("property.other");
   }
 }
 

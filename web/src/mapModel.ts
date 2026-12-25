@@ -1,5 +1,6 @@
 import type { DeskListing } from "./api";
 import { scoreBand, type ScoreBand } from "./format";
+import { t } from "./i18n";
 
 /**
  * The pin colour follows the server's own verdict bands, so the map agrees with the
@@ -20,7 +21,7 @@ export type PinLook = { className: string; label: string };
 export function pinLook(row: DeskListing): PinLook {
   const band = scoreBand(row.analysis.verdict);
   if (band) return { className: BAND_CLASS[band], label: String(row.analysis.score) };
-  if (row.listing.offer === "rent") return { className: RENT_CLASS, label: "R" };
+  if (row.listing.offer === "rent") return { className: RENT_CLASS, label: t("map.rentPin") };
   return { className: RENT_CLASS, label: "–" };
 }
 

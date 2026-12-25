@@ -17,6 +17,24 @@ export default tseslint.config(
     },
   },
   {
+    // Every text of the desk comes from the message catalog, so a literal one cannot slip past it.
+    files: ["web/src/**/*.tsx"],
+    ignores: ["web/src/i18n/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "JSXText[value=/\\p{L}/u]",
+          ...[
+            "Literal[value=/\\p{L}/u]",
+            "JSXExpressionContainer > Literal[value=/\\p{L}/u]",
+            "JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]",
+          ].map((literal) => `JSXAttribute[name.name=/^(aria-label|title|placeholder|alt)$/] > ${literal}`),
+        ].map((selector) => ({ selector, message: "Put this text in web/src/i18n/ and show it with t()." })),
+      ],
+    },
+  },
+  {
     // The demo and the visual-check hooks are plain Node scripts; the hooks also hand functions to the browser.
     files: ["scripts/demo/**/*.mjs", "visual/**/*.mjs"],
     languageOptions: {
@@ -25,6 +43,6 @@ export default tseslint.config(
   },
   {
     // visual/.kit and visual/.out are extracted from the visual-kit image and written by it, not sources of this repo.
-    ignores: ["visual/.kit/", "visual/.out/", "dist/", "node_modules/", "drizzle/", "coverage/", "extension/", "web/", "android/", "ios/"],
+    ignores: ["visual/.kit/", "visual/.out/", "dist/", "node_modules/", "drizzle/", "coverage/", "extension/", "web/dist/", "android/", "ios/"],
   },
 );

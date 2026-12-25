@@ -31,8 +31,9 @@ import { AssumptionsForm } from "./Assumptions";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { Detail } from "./Detail";
+import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { DeskToken, StoredImage } from "./StoredImage";
-import { eur, historyText, historyTone, perM2Text, statusLabel } from "./format";
+import { eur, historyText, historyTone, perM2Text, statusLabel, STATUSES } from "./format";
 
 const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
 
@@ -79,6 +80,8 @@ type Mode = "detail" | "compare" | "assumptions" | "map" | "ai" | "chat";
 type Session = "checking" | "token" | "proxy";
 
 export function App() {
+  // Renders the whole desk again when the language changes.
+  useLanguage();
   const [token, setToken] = useState(storedToken);
   const [authed, setAuthed] = useState(Boolean(storedToken()));
   const [session, setSession] = useState<Session>("checking");
@@ -89,7 +92,7 @@ export function App() {
   const discoverModels = useCallback((body: AiSettingsUpdate) => loadAiModels(token, body), [token]);
   const [aiSettings, setAiSettings] = useState<AiSettingsPublic | null>(null);
   const [states, setStates] = useState<StateOption[]>([]);
-  const [error, setError] = useState("");
+  const [failed, setError] = useState<Message | null>(null);
   const [offer, setOffer] = useState<OfferFilter>("all");
   const [status, setStatus] = useState("all");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -149,20 +152,16 @@ export function App() {
       if (cancelled) return;
       if (reason instanceof ApiError && (reason.status === 401 || reason.status === 503)) {
         if (session === "proxy") {
-          setError(
-            reason.status === 401
-              ? "The session expired. Reload the page to sign in again."
-              : reason.message,
-          );
+          setError(reason.status === 401 ? { key: "app.sessionExpired" } : failure(reason, "app.loadFailed"));
           return;
         }
         rememberToken("");
         setToken("");
         setAuthed(false);
-        setError(reason.message);
+        setError(failure(reason, "app.loadFailed"));
         return;
       }
-      setError(reason instanceof Error ? reason.message : "Could not load the desk.");
+      setError(failure(reason, "app.loadFailed"));
     });
     return () => {
       cancelled = true;
@@ -233,8 +232,8 @@ export function App() {
   if (session === "checking") {
     return (
       <main className="gate">
-        <p className="mark">DuomoGrid</p>
-        <p className="lede">Opening the desk…</p>
+        <p className="mark">{t("app.name")}</p>
+        <p className="lede">{t("gate.opening")}</p>
       </main>
     );
   }
@@ -250,20 +249,20 @@ export function App() {
             if (!next) return;
             rememberToken(next);
             setToken(next);
-            setError("");
+            setError(null);
             setAuthed(true);
           }}
         >
-          <p className="mark">DuomoGrid</p>
-          <h1>The desk</h1>
-          <p className="lede">Paste the ingest token from the server. Listings stay on that machine.</p>
+          <p className="mark">{t("app.name")}</p>
+          <h1>{t("gate.title")}</h1>
+          <p className="lede">{t("gate.lede")}</p>
           <label>
-            Ingest token
+            {t("gate.token")}
             <input name="token" type="password" autoComplete="current-password" />
           </label>
-          {error ? <p className="error">{error}</p> : null}
+          {failed ? <p className="error">{say(failed)}</p> : null}
           <div className="row-actions" style={{ marginTop: 14 }}>
-            <button className="primary" type="submit">Open</button>
+            <button className="primary" type="submit">{t("gate.open")}</button>
           </div>
         </form>
       </main>
@@ -274,7 +273,7 @@ export function App() {
     <div className={reading ? "shell reading" : "shell"}>
       <aside className="rail">
         <div className="brand">
-          <h1 className="mark">DuomoGrid</h1>
+          <h1 className="mark">{t("app.name")}</h1>
           {session === "token" ? (
             <button
               type="button"
@@ -284,40 +283,40 @@ export function App() {
                 setAuthed(false);
               }}
             >
-              Lock
+              {t("app.lock")}
             </button>
           ) : null}
         </div>
-        <div className="filters" role="group" aria-label="Offer">
+        <div className="filters" role="group" aria-label={t("app.offerFilter")}>
           {(["all", "buy", "rent"] as const).map((item) => (
             <button key={item} className="chip" type="button" aria-pressed={offer === item} onClick={() => setOffer(item)}>
-              {item === "all" ? "All" : item === "buy" ? "Buy" : "Rent"}
+              {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
             </button>
           ))}
         </div>
         <div className="filters">
-          {["all", "open", "visit", "offer", "pass"].map((item) => (
+          {["all", ...STATUSES].map((item) => (
             <button key={item} className="chip" type="button" aria-pressed={status === item} onClick={() => setStatus(item)}>
-              {item === "all" ? "Any status" : statusLabel(item)}
+              {item === "all" ? t("app.anyStatus") : statusLabel(item)}
             </button>
           ))}
         </div>
         <div className="list">
-          {visible.length === 0 ? <p className="meta">Nothing in this filter.</p> : null}
+          {visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
           {visible.map((row) => (
             <div className="pick" key={row.id}>
               <input
                 type="checkbox"
-                aria-label={`Compare ${row.listing.title}`}
+                aria-label={t("app.compareListing", { title: row.listing.title })}
                 checked={picked.includes(row.id)}
                 onChange={() => togglePick(row.id)}
               />
               <button type="button" className={row.id === active?.id ? "item on" : "item"} onClick={() => open(row.id)}>
                 {row.coverUrl ? <StoredImage className="thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
                 <strong>{row.listing.title}</strong>
-                <span>{row.analysis.score ?? (row.listing.offer === "rent" ? "Rent" : "—")}</span>
+                <span>{row.analysis.score ?? (row.listing.offer === "rent" ? t("offer.rent") : "—")}</span>
                 <small>
-                  {[row.listing.city, row.listing.offer === "buy" ? "Buy" : "Rent"].filter(Boolean).join(" · ")}
+                  {[row.listing.city, row.listing.offer === "buy" ? t("offer.buy") : t("offer.rent")].filter(Boolean).join(" · ")}
                 </small>
                 <small>{eur(row.listing.priceEur)}</small>
                 <PriceMove row={row} />
@@ -328,19 +327,19 @@ export function App() {
       </aside>
       <main className="main">
         <div className="toolbar">
-          <p className="meta">{rows.length === 0 ? "No saved listings" : `${rows.length} saved`}</p>
+          <p className="meta">{rows.length === 0 ? t("app.noSaved") : t("app.savedCount", { count: rows.length })}</p>
           <div className="hero-actions">
             <button className="quiet" type="button" aria-pressed={mode === "map"} onClick={() => { setMode("map"); setReading(true); }}>
-              Map
+              {t("app.map")}
             </button>
             <button className="quiet" type="button" aria-pressed={mode === "assumptions"} onClick={() => { setMode("assumptions"); setReading(true); }}>
-              Settings
+              {t("app.settings")}
             </button>
             <button className="quiet" type="button" aria-pressed={mode === "chat"} onClick={() => { setMode("chat"); setReading(true); }}>
-              Ask AI
+              {t("app.askAi")}
             </button>
             <button className="quiet" type="button" aria-pressed={mode === "ai"} onClick={() => { setMode("ai"); setReading(true); }}>
-              AI
+              {t("app.ai")}
             </button>
             <button
               className="primary"
@@ -348,11 +347,11 @@ export function App() {
               disabled={compared.length < 2}
               onClick={() => { setMode("compare"); setReading(true); }}
             >
-              Compare {compared.length > 0 ? compared.length : ""}
+              {t("app.compare")} {compared.length > 0 ? compared.length : ""}
             </button>
           </div>
         </div>
-        {error ? <p className="error">{error}</p> : null}
+        {failed ? <p className="error">{say(failed)}</p> : null}
         {mode === "assumptions" && assumptions && market && suggestions ? (
           <AssumptionsForm
             // Keyed on the values, not on the whole row: a market refresh that moves no value
@@ -403,7 +402,7 @@ export function App() {
         ) : null}
         {mode === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
         {mode === "map" ? (
-          <Suspense fallback={<p className="meta">Loading the map…</p>}>
+          <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
             <ListingMap
               rows={visible}
               onOpen={open}
@@ -411,7 +410,7 @@ export function App() {
                 try {
                   await mutate(id, { latitude, longitude });
                 } catch (reason: unknown) {
-                  setError(reason instanceof Error ? reason.message : "Could not move the pin.");
+                  setError(failure(reason, "app.movePinFailed"));
                   throw reason;
                 }
               }}
@@ -429,9 +428,9 @@ export function App() {
             onCorrect={async (correction) => {
               try {
                 await mutate(active.id, correction);
-                setError("");
+                setError(null);
               } catch (reason: unknown) {
-                setError(reason instanceof Error ? reason.message : "Could not save the correction.");
+                setError(failure(reason, "app.correctionFailed"));
                 throw reason;
               }
             }}
@@ -443,9 +442,9 @@ export function App() {
                 setPicked((current) => current.filter((item) => item !== id));
                 setActiveId("");
                 setReading(false);
-                setError("");
+                setError(null);
               } catch (reason: unknown) {
-                setError(reason instanceof Error ? reason.message : "Could not remove the listing.");
+                setError(failure(reason, "app.removeFailed"));
                 throw reason;
               }
             }}
@@ -463,15 +462,13 @@ export function App() {
         {mode === "detail" && !active ? (
           rows.length === 0 ? (
             <section className="empty">
-              <h2 className="mark">Nothing saved yet.</h2>
-              <p className="lede">
-                Open one exposé on ImmoScout24 or Immowelt, or one building plot on baupilot.com, and use the extension. It sends that page here. This desk does not go looking for listings.
-              </p>
+              <h2 className="mark">{t("app.emptyTitle")}</h2>
+              <p className="lede">{t("app.emptyText")}</p>
             </section>
           ) : (
             <section className="empty">
-              <h2 className="mark">Listing removed.</h2>
-              <p className="lede">Pick another one from the list. Pass still only changes the status.</p>
+              <h2 className="mark">{t("app.removedTitle")}</h2>
+              <p className="lede">{t("app.removedText")}</p>
             </section>
           )
         ) : null}

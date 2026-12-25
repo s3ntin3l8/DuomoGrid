@@ -1,5 +1,6 @@
 import * as Radix from "@radix-ui/react-dialog";
 import { useRef, type ReactElement, type ReactNode } from "react";
+import { t } from "../i18n";
 
 /**
  * A modal dialog, a bottom sheet on a phone. Focus stays inside and returns to the opener:
@@ -13,7 +14,7 @@ export function Dialog({
   description,
   children,
   actions,
-  closeLabel = "Close",
+  closeLabel = t("ui.close"),
 }: {
   trigger?: ReactElement;
   open?: boolean;

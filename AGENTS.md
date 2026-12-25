@@ -4,7 +4,7 @@ Self-hosted Fastify service for buy and rent listings the user chooses to save.
 The browser extension reads only the exposé already open on ImmoScout24 or Immowelt,
 or one building plot open on baupilot.com (or, on a press, all available plots of the open development-area page), and POSTs to `/listings`. The desk in `web/` is a Vite app, built into `web/dist` and served
 on `/` outside of tests. Analysis (purchase costs, financing, energy, rent-versus-buy)
-runs on the server. SQLite lives in a Docker volume. UI, code, and docs are English; the extension popup is in German in a German browser.
+runs on the server. SQLite lives in a Docker volume. Code and docs are English; the interface is English or German from the catalog (`web/src/i18n/`), and the extension popup is in German in a German browser.
 City names and listing text stay as published.
 
 The repo was created from `node-backend-template` (Fastify + TypeScript, SQLite via Drizzle,
@@ -136,7 +136,8 @@ reports on <https://s3ntin3l8.github.io/DuomoGrid/> (`pr-<n>/`, and `main/` for 
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
   in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
-  at `/fonts/`.
+  at `/fonts/`. Every visible text is in
+  the catalog `web/src/i18n/` (`en.ts`, `de.ts`), shown with `t()`.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that

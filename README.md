@@ -2,7 +2,7 @@
 
 Self-hosted desk for homes you are thinking of buying or renting. You open a listing, the extension reads that page, and this server stores it and scores it. It does not crawl portals.
 
-Purchase costs follow the German rules (transfer tax by state, notary, land register, buyer commission) but every label in the product is English. Rental listings are stored beside purchases and are never ranked on the same score. A purchase can be compared with the cold rent of similar rentals you have already saved.
+Purchase costs follow the German rules (transfer tax by state, notary, land register, buyer commission) and the desk shows its labels in English or German (**Language**, on the **AI** screen). Rental listings are stored beside purchases and are never ranked on the same score. A purchase can be compared with the cold rent of similar rentals you have already saved.
 
 ## Run
 
