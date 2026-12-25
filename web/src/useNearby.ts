@@ -1,12 +1,12 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { loadListing, type DeskListing } from "./api";
 
-/** How long after a pending answer the listing is read once more. */
+/** How long after a pending answer the listing is read again. */
 const ASK_AGAIN_MS = 8000;
 
 /**
- * Fills in the places of the listing on show: at once when a write answered without them (a moved pin), and once more
- * after a pending answer. Only `nearby` is taken over, so a read can never undo a change made meanwhile.
+ * Fills in the places of the listing on show: at once when a write answered without them (a moved pin), and again
+ * for as long as the answer is pending. Only `nearby` is taken over, so a read can never undo a change made meanwhile.
  */
 export function useNearby(row: DeskListing | null, token: string, setRows: Dispatch<SetStateAction<DeskListing[]>>) {
   const id = row?.id;
@@ -14,7 +14,8 @@ export function useNearby(row: DeskListing | null, token: string, setRows: Dispa
   const longitude = row?.listing.longitude ?? null;
   // A list row has no findings yet; the detail read that fills them brings the places too.
   const unread = row != null && row.descriptionFindings != null && row.nearby == null && latitude != null;
-  const pending = row?.nearby?.status === "pending";
+  // The answer itself, not a flag: each read that is still pending brings a new one, which arms the next timer.
+  const pending = row?.nearby?.status === "pending" ? row.nearby : null;
   useEffect(() => {
     if (!id || (!unread && !pending)) return;
     const take = (read: (shown: DeskListing["nearby"]) => DeskListing["nearby"]) =>

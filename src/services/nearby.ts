@@ -24,7 +24,7 @@ export type NearbyView = {
   /** When the places were read. `null` when there are none to show. */
   fetchedAt: string | null;
   /** `null` when this point has not been searched. A category's empty list means none found within its radius. */
-  categories: { key: string; radiusM: number; places: Place[] }[] | null;
+  categories: { key: string; label: string; radiusM: number; places: Place[] }[] | null;
 };
 
 /** What is stored for this very point. A cache for another point says nothing about this one. */
@@ -41,9 +41,9 @@ function storedFor(json: string | null, point: GeoPoint): Stored | null {
 
 function viewOf(status: NearbyView["status"], stored: Stored | null): NearbyView {
   if (!stored) return { status, fetchedAt: null, categories: null };
-  const categories = AMENITY_CATEGORIES.flatMap(({ key, radiusM }) => {
+  const categories = AMENITY_CATEGORIES.flatMap(({ key, label, radiusM }) => {
     const places = stored.places[key];
-    return Array.isArray(places) ? [{ key, radiusM, places }] : [];
+    return Array.isArray(places) ? [{ key, label, radiusM, places }] : [];
   });
   return { status, fetchedAt: stored.fetchedAt, categories };
 }
@@ -98,15 +98,19 @@ export function createNearbyLookup(app: FastifyInstance) {
     return coolingDown(point) ? viewOf("failed", stored) : null;
   }
 
+  /** False once the listing was removed or its pin moved, while waiting in the queue or for the answer. */
+  function stillAt(id: string, point: GeoPoint) {
+    const row = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
+    return row != null && samePoint(row.latitude, row.longitude, point.latitude, point.longitude);
+  }
+
   async function lookUp(id: string, point: GeoPoint) {
     // Another listing at the same point may have failed while this one waited.
-    if (closing.signal.aborted || coolingDown(point)) return;
+    if (closing.signal.aborted || coolingDown(point) || !stillAt(id, point)) return;
     try {
       const places = await fetchPlaces(app.config.OVERPASS_URL, point, closing.signal);
       if (closing.signal.aborted) return;
-      const row = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
-      // Removed, or its pin moved, while the answer was on its way.
-      if (!row || !samePoint(row.latitude, row.longitude, point.latitude, point.longitude)) return;
+      if (!stillAt(id, point)) return;
       const stored: Stored = { ...point, fetchedAt: today().toISOString(), places };
       app.db.update(listings).set({ nearbyJson: JSON.stringify(stored) }).where(eq(listings.id, id)).run();
       failedUntil.delete(pointKey(point));

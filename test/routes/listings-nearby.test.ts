@@ -169,6 +169,33 @@ describe("places near a listing", () => {
     }
   });
 
+  it("skips a queued lookup for a point the listing has already left", async () => {
+    const { app, request, create, detail, settled } = await setup();
+    try {
+      const id = await create("809");
+      const move = (latitude: number) => app.inject({ method: "PATCH", url: `/listings/${id}`, headers, payload: { latitude, longitude: 11 } });
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      request.mockImplementationOnce(async () => {
+        await held;
+        return new Response(ANSWER);
+      });
+      await move(48.31);
+      await detail(id);
+      await move(48.32);
+      await detail(id);
+      await move(48.33);
+      await detail(id);
+      release();
+      await settled(id);
+      const asked = request.mock.calls.map(([, init]) => (init?.body as URLSearchParams).get("data"));
+      expect(asked).toHaveLength(2);
+      expect(asked[1]).toContain("48.330000");
+    } finally {
+      await app.close();
+    }
+  });
+
   it("asks nobody without a point", async () => {
     const { app, request, create, detail } = await setup();
     try {

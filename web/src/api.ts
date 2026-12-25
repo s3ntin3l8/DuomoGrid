@@ -522,16 +522,9 @@ export type DeskListing = {
   nearby: Nearby | null;
 };
 
-export type NearbyKey =
-  | "supermarket"
-  | "bakery"
-  | "school"
-  | "kindergarten"
-  | "pharmacy"
-  | "doctor"
-  | "playground"
-  | "stop"
-  | "station";
+/** Mirrors the server's category table; each key has a `nearby.<key>` text. */
+export const NEARBY_KEYS = ["supermarket", "bakery", "school", "kindergarten", "pharmacy", "doctor", "playground", "stop", "station"] as const;
+export type NearbyKey = (typeof NEARBY_KEYS)[number];
 
 export type NearbyPlace = { name: string | null; latitude: number; longitude: number; metres: number };
 
@@ -539,7 +532,7 @@ export type Nearby = {
   status: "off" | "pending" | "ready" | "failed";
   fetchedAt: string | null;
   /** `null` when this point has not been searched; an empty `places` means none within `radiusM`. */
-  categories: { key: NearbyKey; radiusM: number; places: NearbyPlace[] }[] | null;
+  categories: { key: NearbyKey; label: string; radiusM: number; places: NearbyPlace[] }[] | null;
 };
 
 export type AuthSession = { mode: "token" | "proxy" };
