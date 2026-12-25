@@ -67,9 +67,13 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
 
   function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault();
-    // A half-typed time reads as empty, which would save an all-day event.
-    const partial = [...submitted.currentTarget.querySelectorAll("input")].some((input) => input.validity.badInput);
-    const body = partial ? ({ key: "events.badTime" } as const) : read(draft, editing);
+    // A half-typed field reads as empty; an empty time would save an all-day event.
+    const partial = [...submitted.currentTarget.querySelectorAll("input")].filter((input) => input.validity.badInput);
+    const body = partial.some((input) => input.name === "date")
+      ? ({ key: "events.needDate" } as const)
+      : partial.length
+        ? ({ key: "events.badTime" } as const)
+        : read(draft, editing);
     if ("key" in body || "text" in body) {
       setError(body);
       return;
@@ -78,7 +82,7 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
     setBusy(true);
     void (editing ? actions.save(editing.id, body) : actions.add(body))
       .then(() => {
-        if (!editing && body.kind === "viewing") setOfferVisit(true);
+        if (!editing && body.kind === "viewing" && row.status === "open") setOfferVisit(true);
         fill(null);
         toast.saved();
       })

@@ -34,6 +34,7 @@ let events: Event[];
 let writes: { method: string; path: string; body?: Record<string, unknown> }[];
 let refuse: string | null;
 let status: string;
+let reads: string[];
 
 const row = (full: boolean) => ({
   id: "a", status, notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2027-01-01", listing,
@@ -72,7 +73,10 @@ async function server(path: string, init?: RequestInit) {
   }
   if (path === "/listings") return json([row(false)]);
   if (path === "/listings/a") return json(row(true));
-  if (path === "/events") return json(events.map((event) => ({ ...event, listingId: "a", listingTitle: "Home a", city: "Darmstadt", street: "Musterweg 4" })));
+  if (path.startsWith("/events?")) {
+    reads.push(path);
+    return json(events.map((event) => ({ ...event, listingId: "a", listingTitle: "Home a", city: "Darmstadt", street: "Musterweg 4" })));
+  }
   if (path === "/assumptions") return json({ assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null });
   if (path === "/ai/settings") return json(null);
   return json({ mode: "token" });
@@ -124,6 +128,7 @@ beforeEach(() => {
   localStorage.setItem("duomo.token", "test-token");
   events = [];
   writes = [];
+  reads = [];
   refuse = null;
   status = "open";
   vi.stubGlobal("fetch", server);
@@ -241,8 +246,12 @@ describe("what is coming up", () => {
     await mount("#/");
     const entry = host.querySelector<HTMLAnchorElement>(".sl-upcoming")!;
     expect(entry.textContent).toBe(t("upcoming.button", { count: 2 }));
+    act(() => root.unmount());
+    host.remove();
     await mount("#/upcoming");
-    const page = [...document.querySelectorAll(".up")].at(-1)!;
+    // Only what is still to come is asked for, not everything since midnight.
+    expect(reads.at(-1)).toBe(`/events?from=${encodeURIComponent("2027-01-02T09:00:00.000Z")}`);
+    const page = host.querySelector(".up")!;
     expect([...page.querySelectorAll("h2")].map((heading) => heading.textContent)).toEqual([t("upcoming.today"), t("upcoming.tomorrow")]);
     expect(page.querySelector(".up-time")?.textContent).toBe("14:30");
     expect(page.querySelector(".up-open")?.getAttribute("href")).toBe("#/listing/a/visit");

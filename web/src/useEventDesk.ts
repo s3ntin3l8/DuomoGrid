@@ -25,7 +25,8 @@ export function useEventDesk(token: string, setRows: Dispatch<SetStateAction<Des
   const loadUpcoming = useCallback(async (nextToken: string) => {
     const read = ++listRead.current;
     try {
-      const events = await loadEvents(nextToken);
+      // From now: the server's default is the start of today, which would keep what has already ended.
+      const events = await loadEvents(nextToken, new Date().toISOString());
       if (read !== listRead.current) return;
       setUpcoming(Array.isArray(events) ? events : null);
       setFailed(!Array.isArray(events));
