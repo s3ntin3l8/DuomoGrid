@@ -368,8 +368,8 @@ export const de: Record<keyof typeof en, string> = {
   "ai.modelsAvailable.one": "{count} Modell verfügbar.",
   "ai.modelsAvailable.other": "{count} Modelle verfügbar.",
   "ai.noModels": "Keine Modelle geladen. Ein Modell lässt sich von Hand eingeben.",
-  "ai.apiKeyOptional": "API-Schlüssel (für lokales Ollama / LM Studio nicht nötig)",
-  "ai.apiKeyRequired": "API-Schlüssel (für Anthropic erforderlich)",
+  "ai.apiKeyOptional": "API-Schlüssel (für lokales Ollama / LM Studio nicht nötig)", // pragma: allowlist secret
+  "ai.apiKeyRequired": "API-Schlüssel (für Anthropic erforderlich)", // pragma: allowlist secret
   "ai.keyCleared": "Schlüssel wird beim Speichern gelöscht",
   "ai.keyFromEnv": "Aus .env: {preview} (leer lassen, um ihn zu behalten)",
   "ai.keyStored": "Gespeichert: {preview} (leer lassen, um ihn zu behalten)",

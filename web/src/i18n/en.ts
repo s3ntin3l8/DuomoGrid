@@ -360,8 +360,8 @@ export const en = {
   "ai.modelsAvailable.one": "{count} model available.",
   "ai.modelsAvailable.other": "{count} models available.",
   "ai.noModels": "No models loaded. You can enter a model manually.",
-  "ai.apiKeyOptional": "API key (optional for local Ollama / LM Studio)",
-  "ai.apiKeyRequired": "API key (required for Anthropic)",
+  "ai.apiKeyOptional": "API key (optional for local Ollama / LM Studio)", // pragma: allowlist secret
+  "ai.apiKeyRequired": "API key (required for Anthropic)", // pragma: allowlist secret
   "ai.keyCleared": "Key will be cleared on save",
   "ai.keyFromEnv": "From .env: {preview} (leave blank to keep)",
   "ai.keyStored": "Stored: {preview} (leave blank to keep)",
