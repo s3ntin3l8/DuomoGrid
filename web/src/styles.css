@@ -148,7 +148,20 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .map-canvas.maplibregl-map { font: inherit; }
 .map-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-secondary); color: var(--muted); }
 .unplaced { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.unplaced .item { width: 100%; border-color: var(--line); }
+.unplaced li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.unplaced .item { flex: 1; min-width: 12rem; border-color: var(--line); }
+.placing-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); background: var(--sheet); }
+.placing-text { flex: 1; min-width: 14rem; display: grid; }
+.placing-text small { color: var(--muted); font-size: var(--text-secondary); }
+.placing-text .error { margin: var(--space-1) 0 0; padding: 0; }
+.placing-actions { display: flex; gap: var(--space-2); }
+/* The pins only show where they are: a touch or a drag on one moves the map. */
+.map-stage.placing .map-pin { pointer-events: none; }
+.map-stage.placing canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.map-crosshair { position: absolute; z-index: 2; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; pointer-events: none; }
+.map-crosshair::before, .map-crosshair::after { content: ""; position: absolute; background: var(--ink); outline: 1px solid var(--sheet); }
+.map-crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; translate: -50% 0; }
+.map-crosshair::after { top: 50%; left: 0; height: 2px; width: 100%; translate: 0 -50%; }
 .text-button { border: 0; background: none; color: var(--cedar); padding: 0 0 0 8px; }
 
 /* The pin: a badge with the score, coloured by the server's own verdict band. */

@@ -9,17 +9,7 @@ import { t, type MessageKey } from "../../web/src/i18n";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
-vi.mock("../../web/src/Map", () => ({
-  ListingMap: ({ onPlace }: { onPlace?: (latitude: number, longitude: number) => void }) => (
-    <div className="fake-map">
-      {onPlace ? (
-        <button type="button" onClick={() => onPlace(49.87, 8.65)}>
-          drop
-        </button>
-      ) : null}
-    </div>
-  ),
-}));
+vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div className="fake-map" /> }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -179,10 +169,11 @@ describe("the header's menu and the location", () => {
     expect(button(t("detail.removeListing"), document.body)).toBeDefined();
   });
 
-  it("places a listing that has no point", async () => {
+  it("sends a listing that has no point to the map to be placed", async () => {
     await mount("#/listing/a/location");
-    await press(button(t("location.place")));
-    await press(button("drop"));
-    expect(patches).toEqual([{ path: "/listings/a", body: { latitude: 49.87, longitude: 8.65 } }]);
+    expect(host.querySelector(".fake-map")).toBeNull();
+    await press(button(t("map.place")));
+    expect(window.location.hash).toBe("#/map");
+    expect(patches).toEqual([]);
   });
 });

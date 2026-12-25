@@ -5,17 +5,14 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListingMap } from "../../web/src/Map";
-import { t } from "../../web/src/i18n";
 
-const seen = vi.hoisted(() => ({ click: null as null | ((event: unknown) => void), resized: 0 }));
+const seen = vi.hoisted(() => ({ resized: 0 }));
 
-/** jsdom has no WebGL, so the map is a stand-in that keeps the click handler. */
+/** jsdom has no WebGL, so the map is a stand-in. */
 vi.mock("maplibre-gl", () => {
   class FakeMap {
     addControl() {}
-    on(name: string, handler: (event: unknown) => void) {
-      if (name === "click") seen.click = handler;
-    }
+    on() {}
     once() {}
     off() {}
     loaded() {
@@ -23,9 +20,6 @@ vi.mock("maplibre-gl", () => {
     }
     resize() {
       seen.resized += 1;
-    }
-    getCenter() {
-      return { lat: 50, lng: 9 };
     }
     remove() {}
   }
@@ -36,8 +30,8 @@ vi.mock("maplibre-gl", () => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("a map in placing mode", () => {
-  it("names a point by a click or by its centre, and follows its box", async () => {
+describe("one listing's own map", () => {
+  it("follows its box", async () => {
     let observe = () => {};
     const disconnect = vi.fn();
     vi.stubGlobal(
@@ -52,17 +46,10 @@ describe("a map in placing mode", () => {
         disconnect = disconnect;
       },
     );
-    const onPlace = vi.fn();
     const host = document.createElement("div");
     const root = createRoot(host);
-    await act(async () => root.render(<ListingMap single rows={[]} selectedId={null} onSelect={vi.fn()} onMove={vi.fn()} onPlace={onPlace} />));
+    await act(async () => root.render(<ListingMap single rows={[]} selectedId={null} onSelect={vi.fn()} onMove={vi.fn()} />));
     expect(seen.resized).toBe(1);
-    expect(host.textContent).toContain(t("location.placeHint"));
-
-    seen.click?.({ lngLat: { lat: 49.87, lng: 8.65 }, originalEvent: { target: host } });
-    expect(onPlace).toHaveBeenLastCalledWith(49.87, 8.65);
-    act(() => host.querySelector("button")?.click());
-    expect(onPlace).toHaveBeenLastCalledWith(50, 9);
 
     act(() => root.unmount());
     expect(disconnect).toHaveBeenCalled();

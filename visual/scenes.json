@@ -95,6 +95,27 @@
       "settle": ".map-pin"
     },
     {
+      "name": "map-placing",
+      "path": "/#/map",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "button:text-is(\"Place on map\") >> visible=true"
+        }
+      ],
+      "settle": ".placing-bar"
+    },
+    {
       "name": "shortlist-everything",
       "path": "/",
       "viewports": [

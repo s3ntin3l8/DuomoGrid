@@ -4,7 +4,7 @@ import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
 import { STATUSES } from "./format";
 import { plural, t } from "./i18n";
-import { splitByPoint } from "./mapModel";
+import { placingView, splitByPoint } from "./mapModel";
 import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
@@ -48,6 +48,10 @@ export function Shortlist({
   onOpen,
   onMove,
   upcoming,
+  placing,
+  onPlace,
+  onCancelPlacing,
+  onSetPoint,
 }: {
   mapRoute: boolean;
   loaded: boolean;
@@ -76,11 +80,18 @@ export function Shortlist({
   onMove: (id: string, latitude: number, longitude: number) => void;
   /** How many viewings and deadlines are coming. Null while that is not known. */
   upcoming: number | null;
+  /** The listing whose point is being placed on the map. */
+  placing: DeskListing | null;
+  onPlace: (id: string) => void;
+  onCancelPlacing: () => void;
+  /** Saves the point of the placed listing and ends placing it. It rejects when the save failed. */
+  onSetPoint: (id: string, latitude: number, longitude: number) => Promise<void>;
 }) {
   const wide = useWide();
   const [chosen, setChosen] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
-  const selected = visible.find((row) => row.id === chosen) ?? null;
+  // While a point is placed no card is shown: it would cover the map around the crosshair.
+  const selected = placing ? null : (visible.find((row) => row.id === chosen) ?? null);
   const selectedId = selected?.id ?? null;
   const showList = wide || !mapRoute;
   const showMap = wide || mapRoute;
@@ -109,7 +120,7 @@ export function Shortlist({
     unplaced.length > 0 ? (
       <div className="sl-unplaced">
         <p className="meta">{plural(unplaced.length, "map.missing.one", "map.missing.other")}</p>
-        <UnplacedList rows={unplaced} onOpen={onOpen} />
+        <UnplacedList rows={unplaced} onOpen={onOpen} onPlace={onPlace} />
       </div>
     ) : null;
 
@@ -155,7 +166,28 @@ export function Shortlist({
           ) : (
             <>
               <Suspense fallback={<MapSkeleton />}>
-                <ListingMap rows={visible} selectedId={selectedId} onSelect={choosePin} onMove={onMove}>
+                <ListingMap
+                  rows={visible}
+                  selectedId={selectedId}
+                  onSelect={choosePin}
+                  onMove={onMove}
+                  placing={
+                    placing
+                      ? {
+                          id: placing.id,
+                          title: placing.listing.title,
+                          where: [placing.listing.street, placing.listing.city].filter(Boolean).join(", "),
+                          view: placingView(placing, rows),
+                        }
+                      : null
+                  }
+                  onPlace={async (latitude, longitude) => {
+                    if (!placing) return;
+                    await onSetPoint(placing.id, latitude, longitude);
+                    setChosen(placing.id);
+                  }}
+                  onCancelPlacing={onCancelPlacing}
+                >
                   {selected ? (
                     <PinCard
                       row={selected}
@@ -168,7 +200,7 @@ export function Shortlist({
                   ) : null}
                 </ListingMap>
               </Suspense>
-              {showList ? null : unplacedBlock}
+              {showList || placing ? null : unplacedBlock}
             </>
           )}
         </div>

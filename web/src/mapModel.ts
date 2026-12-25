@@ -42,6 +42,48 @@ export function splitByPoint(rows: DeskListing[]): { placed: DeskListing[]; unpl
   return { placed, unplaced };
 }
 
+/** The town as the server compares it. A deliberate copy of `fold()` in `src/domain/reference.ts`; change them together. */
+export function fold(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replaceAll("ß", "ss")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+export type MapView = { latitude: number; longitude: number; zoom: number };
+
+/** Close enough to pick out streets in a town. */
+export const TOWN_ZOOM = 14;
+/** A two-digit postal area is a whole district of towns. */
+export const AREA_ZOOM = 11;
+
+/**
+ * Where the map starts when `row` is placed by hand: the mean of the saved listings in the same town, else of those in
+ * the same two-digit postal area. `null` keeps the view as it is. There is no geocoder, and no address leaves the desk.
+ */
+export function placingView(row: DeskListing, rows: DeskListing[]): MapView | null {
+  const others = splitByPoint(rows.filter((other) => other.id !== row.id)).placed;
+  const town = fold(row.listing.city ?? "");
+  const sameTown = town ? others.filter((other) => fold(other.listing.city ?? "") === town) : [];
+  if (sameTown.length > 0) return meanView(sameTown, TOWN_ZOOM);
+  const area = postalArea(row);
+  const sameArea = area ? others.filter((other) => postalArea(other) === area) : [];
+  return sameArea.length > 0 ? meanView(sameArea, AREA_ZOOM) : null;
+}
+
+function postalArea(row: DeskListing): string | null {
+  return /^\d{2}/.exec(row.listing.postalCode?.trim() ?? "")?.[0] ?? null;
+}
+
+function meanView(rows: DeskListing[], zoom: number): MapView {
+  const mean = (of: (row: DeskListing) => number) => rows.reduce((sum, row) => sum + of(row), 0) / rows.length;
+  return { latitude: mean((row) => row.listing.latitude ?? 0), longitude: mean((row) => row.listing.longitude ?? 0), zoom };
+}
+
 /** A point on the screen, with the listing it belongs to. */
 export type PinPoint = { id: string; x: number; y: number };
 
