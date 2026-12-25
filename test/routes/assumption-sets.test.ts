@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { assumptionSets, settings } from "../../src/db/schema.js";
 import { DEFAULT_ASSUMPTIONS } from "../../src/domain/types.js";
@@ -174,12 +174,23 @@ describe("routes/assumptions sets", () => {
     expect((await activate(app, id)).json().assumptions).toEqual(DEFAULT_ASSUMPTIONS);
   });
 
-  it("does not move a stored set when the live assumptions are refreshed", async () => {
+  it("moves a market value in the live assumptions on refresh, and not inside a stored set", async () => {
+    const market = { interestPercent: 3.1, interestProvenance: { source: "market", asOf: "2026-08", note: null } };
+    app.db.insert(settings).values({ key: "assumptions", value: JSON.stringify(market) }).run();
     const { id } = (await create(app, "Plan")).json();
     const stored = () => app.db.select().from(assumptionSets).where(eq(assumptionSets.id, id)).all()[0]?.body;
     const before = stored();
-    await app.inject({ method: "POST", url: "/assumptions/refresh", headers });
+    // A Bundesbank answer with one observation, for every series.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("Dezimalstellen;2;\n2026-09;3,91;\n")),
+    );
+
+    const res = await app.inject({ method: "POST", url: "/assumptions/refresh", headers });
+    expect(res.statusCode).toBe(200);
+    expect((await live(app)).interestPercent).toBe(3.91);
     expect(stored()).toBe(before);
+    expect(JSON.parse(before!)).toMatchObject(market);
   });
 
   const routes = [
