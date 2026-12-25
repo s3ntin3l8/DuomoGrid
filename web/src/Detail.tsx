@@ -561,6 +561,7 @@ function landDigits(value: number | null): number {
 
 function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean; miss: boolean }) {
   const land = row.bodenrichtwert;
+  const service = row.bodenrichtwertService;
   const approximate = row.listing.locationPrecision === "approximate";
   if (land?.status === "published" || land?.status === "unpublished") {
     return (
@@ -577,9 +578,16 @@ function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean;
         <p className="meta">
           {land.status === "unpublished"
             ? "The committee does not publish a figure for this zone. Nothing here is stored as zero. "
-            : "Published Bavarian standard land value for private viewing. "}
+            : `Published standard land value from ${service?.name ?? "the state's service"} for private viewing. `}
           Not the official paid Auskunft.
         </p>
+        {service?.attribution ? (
+          <p className="meta">
+            <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noreferrer">
+              {service.attribution}
+            </a>
+          </p>
+        ) : null}
         {approximate ? (
           <p className="meta">
             Approximate location: the portal does not publish the address, so this zone may not be the one the building is in. Drag the pin on the map to the building to look it up again.
@@ -588,7 +596,7 @@ function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean;
       </section>
     );
   }
-  if (pending) return <p className="meta">Looking up the Bavarian land value…</p>;
+  if (pending) return <p className="meta">Looking up the land value from {service?.name ?? "the state's service"}…</p>;
   if (miss) return <p className="meta">The land value could not be loaded. The listing itself is unchanged.</p>;
   return null;
 }

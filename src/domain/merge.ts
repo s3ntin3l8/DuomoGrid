@@ -24,6 +24,7 @@ export type MergeExisting = {
   brwZone: string | null;
   brwEurPerM2: number | null;
   brwStichtag: string | null;
+  brwSource: string | null;
   street: string | null;
   notes: string;
   status: string;
@@ -76,6 +77,7 @@ export type ListingWrite = {
   brwZone: string | null;
   brwEurPerM2: number | null;
   brwStichtag: string | null;
+  brwSource: string | null;
   propertyType: string;
   livingAreaM2: number | null;
   plotAreaM2: number | null;
@@ -183,18 +185,20 @@ export type BrwColumns = {
   brwZone: string | null;
   brwEurPerM2: number | null;
   brwStichtag: string | null;
+  brwSource: string | null;
 };
 
 export function clearedBrw(): BrwColumns {
-  return { brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null };
+  return { brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null, brwSource: null };
 }
 
-export function keptBrw(row: Pick<MergeExisting, "brwStatus" | "brwZone" | "brwEurPerM2" | "brwStichtag">): BrwColumns {
+export function keptBrw(row: Pick<MergeExisting, "brwStatus" | "brwZone" | "brwEurPerM2" | "brwStichtag" | "brwSource">): BrwColumns {
   return {
     brwStatus: row.brwStatus,
     brwZone: row.brwZone,
     brwEurPerM2: row.brwEurPerM2,
     brwStichtag: row.brwStichtag,
+    brwSource: row.brwSource,
   };
 }
 

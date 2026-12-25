@@ -516,7 +516,7 @@ export async function executeAgentTool(
 
     const market = row
       ? {
-          bodenrichtwert: asBodenrichtwert(bodenrichtwertView(row)),
+          bodenrichtwert: asBodenrichtwert(bodenrichtwertView(row, ctx.model)),
           districtSaleBand: districtSaleBandFor({
             offer: row.offer,
             propertyType: row.propertyType,

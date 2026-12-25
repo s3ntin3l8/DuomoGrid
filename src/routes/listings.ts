@@ -7,6 +7,7 @@ import {
   type AiSettings,
 } from "../domain/ai.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
+import { resolveState } from "../domain/reference.js";
 import { analyze } from "../domain/analyze.js";
 import { cohortSummary, rentAgainstBuy, type CohortRow, type PurchaseSnapshot } from "../domain/compare.js";
 import { maxOffer } from "../domain/max-offer.js";
@@ -30,9 +31,10 @@ import {
   samePoint,
   type BrwColumns,
 } from "../domain/merge.js";
-import { fetchBodenrichtwert, type Bodenrichtwert } from "../domain/bodenrichtwert.js";
+import type { Bodenrichtwert } from "../domain/bodenrichtwert.js";
+import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } from "../domain/land-services.js";
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
-import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source } from "../domain/types.js";
+import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
 import { listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
@@ -145,18 +147,27 @@ export function toCohort(row: ListingRow, priceEur: number | null): CohortRow {
   };
 }
 
-function columnsFromHit(hit: Bodenrichtwert): BrwColumns {
+function columnsFromHit(hit: Bodenrichtwert, brwSource: string): BrwColumns {
   if (hit.status === "published") {
-    return { brwStatus: "published", brwZone: hit.zone, brwEurPerM2: hit.eurPerM2, brwStichtag: hit.stichtag };
+    return { brwStatus: "published", brwZone: hit.zone, brwEurPerM2: hit.eurPerM2, brwStichtag: hit.stichtag, brwSource };
   }
   if (hit.status === "unpublished") {
-    return { brwStatus: "unpublished", brwZone: hit.zone, brwEurPerM2: null, brwStichtag: hit.stichtag };
+    return { brwStatus: "unpublished", brwZone: hit.zone, brwEurPerM2: null, brwStichtag: hit.stichtag, brwSource };
   }
-  return { brwStatus: "none", brwZone: null, brwEurPerM2: null, brwStichtag: null };
+  return { brwStatus: "none", brwZone: null, brwEurPerM2: null, brwStichtag: null, brwSource };
 }
 
-export function bodenrichtwertView(row: ListingRow) {
+/** The service that would be asked about this listing now. `null` when its state has none. */
+export function landSourceOf(row: ListingRow, model: Assumptions): LandSource | null {
+  return landSourceFor(resolveState({ state: row.state as StateId | null, postalCode: row.postalCode }, model).id);
+}
+
+export function bodenrichtwertView(row: ListingRow, model: Assumptions) {
   if (row.latitude == null || row.longitude == null) return null;
+  const source = landSourceOf(row, model);
+  if (!source) return { status: "none" as const, zone: null, eurPerM2: null, stichtag: null };
+  // An answer from another service (a corrected state, an older year) is not an answer for this listing.
+  if (!sameLandSource(row.brwSource, source)) return { status: "unknown" as const, zone: null, eurPerM2: null, stichtag: null };
   if (row.brwStatus === "published" && row.brwZone && row.brwEurPerM2 != null && row.brwEurPerM2 > 0) {
     return { status: "published" as const, zone: row.brwZone, eurPerM2: row.brwEurPerM2, stichtag: row.brwStichtag };
   }
@@ -412,7 +423,8 @@ export function createListingPresenter(db: DbInstance) {
       createdAt: row.createdAt,
       now: new Date(),
     });
-    const bodenrichtwert = bodenrichtwertView(row);
+    const bodenrichtwert = bodenrichtwertView(row, model);
+    const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
     const market = {
       bodenrichtwert: asBodenrichtwert(bodenrichtwert),
       districtSaleBand,
@@ -456,6 +468,7 @@ export function createListingPresenter(db: DbInstance) {
       cohort: cohortSummary(subject, everyone),
       rentComparison: rentAgainstBuy({ ...subject, purchase: purchaseOf(analysis) }, everyone, model),
       bodenrichtwert,
+      bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,
     };
   }
@@ -504,24 +517,27 @@ export async function listingsRoute(app: FastifyInstance) {
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
 
-  function landValueCached(row: ListingRow) {
+  function landValueCached(row: ListingRow, source: LandSource) {
+    if (!sameLandSource(row.brwSource, source)) return false;
     if (row.brwStatus === "none") return true;
     if (row.brwStatus === "unpublished" && row.brwZone) return true;
     return row.brwStatus === "published" && Boolean(row.brwZone) && row.brwEurPerM2 != null && row.brwEurPerM2 > 0;
   }
 
   async function ensureBodenrichtwert(row: ListingRow): Promise<ListingRow> {
-    if (row.latitude == null || row.longitude == null || landValueCached(row)) return row;
-    const key = `${row.id}:${row.latitude}:${row.longitude}`;
+    if (row.latitude == null || row.longitude == null) return row;
+    const source = landSourceOf(row, presenter.assumptions());
+    if (!source || landValueCached(row, source)) return row;
+    const key = `${row.id}:${row.latitude}:${row.longitude}:${source.key}`;
     const until = lookupFailedUntil.get(key);
     if (until != null && Date.now() < until) return row;
     const pending = lookupInflight.get(key);
     if (pending) return pending;
     const job = (async () => {
       try {
-        const hit = await fetchBodenrichtwert(row.latitude as number, row.longitude as number);
+        const hit = await fetchBodenrichtwert(source.state, row.latitude as number, row.longitude as number);
         lookupFailedUntil.delete(key);
-        app.db.update(listings).set(columnsFromHit(hit)).where(eq(listings.id, row.id)).run();
+        app.db.update(listings).set(columnsFromHit(hit, source.key)).where(eq(listings.id, row.id)).run();
         return app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0] ?? row;
       } catch {
         lookupFailedUntil.set(key, Date.now() + 30_000);

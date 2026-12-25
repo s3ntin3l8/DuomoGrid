@@ -30,6 +30,7 @@ export const listings = sqliteTable("listings", {
   brwZone: text("brw_zone"),
   brwEurPerM2: real("brw_eur_per_m2"),
   brwStichtag: text("brw_stichtag"),
+  brwSource: text("brw_source"),
   propertyType: text("property_type").notNull(),
   livingAreaM2: real("living_area_m2"),
   plotAreaM2: real("plot_area_m2"),
