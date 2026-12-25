@@ -39,6 +39,12 @@ function numberOrNull(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/** A price index is about 100 to 300, so anything outside 50 to 500 is a typing mistake and reads as none. */
+function priceIndexOrNull(value: unknown): number | null {
+  const parsed = numberOrNull(value);
+  return parsed != null && parsed >= 50 && parsed <= 500 ? parsed : null;
+}
+
 /**
  * Read the origin of a value. An unknown origin is `builtin`, never `user`: a row that claims the
  * user set a number but does not say so must not be protected from a refresh.
@@ -76,6 +82,7 @@ export function normalizeAssumptions(input: unknown): Assumptions {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const state = typeof body.defaultState === "string" ? body.defaultState.toUpperCase() : "";
   const defaultState = STATES.some((item) => item.id === state) ? (state as StateId) : null;
+  const constructionCostIndex = priceIndexOrNull(body.constructionCostIndex);
   const termYears = positive(body.termYears, DEFAULT_ASSUMPTIONS.termYears);
   return {
     equityMode: body.equityMode === "eur" ? "eur" : "percent",
@@ -104,5 +111,9 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     monthlyBudgetEur: numberOrNull(body.monthlyBudgetEur),
     targetEurPerM2: numberOrNull(body.targetEurPerM2),
     defaultState,
+    constructionCostIndex,
+    // No index has no origin.
+    constructionCostIndexProvenance:
+      constructionCostIndex == null ? BUILTIN_PROVENANCE : provenanceOr(body.constructionCostIndexProvenance),
   };
 }

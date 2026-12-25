@@ -22,6 +22,8 @@ import {
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
+import { valuationOf } from "../domain/valuation/index.js";
+import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -447,7 +449,7 @@ export function createListingPresenter(db: DbInstance) {
       .select()
       .from(listings)
       .all()
-      .map((item) => toCohort(item, priceMap.get(item.id) ?? null));
+      .map((item) => ({ id: item.id, ...toCohort(item, priceMap.get(item.id) ?? null) }));
     const subject = toCohort(row, priceEur);
     return {
       id: row.id,
@@ -470,6 +472,24 @@ export function createListingPresenter(db: DbInstance) {
       analysis,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
       maxOffer: full ? maxOffer(analysed, model, market) : null,
+      // An estimate for display only, and only for one listing at a time.
+      valuation: full
+        ? valuationOf(
+            { ...analysed, id: row.id },
+            {
+              owner: parseValuation(row.valuationJson),
+              published:
+                bodenrichtwert?.status === "published"
+                  ? { eurPerM2: bodenrichtwert.eurPerM2, approximate: precisionOf(row.locationPrecision) === "approximate" }
+                  : null,
+              constructionCostIndex: model.constructionCostIndex,
+              saleBand: districtSaleBand,
+              rows: everyone,
+              parkingEur: analysis.parkingEur,
+              now: new Date(),
+            },
+          )
+        : null,
       observations: full ? allObservations : allObservations.slice(0, 12),
       priceHistory,
       cohort: cohortSummary(subject, everyone),
@@ -597,6 +617,7 @@ export async function listingsRoute(app: FastifyInstance) {
       offerAnswer?: unknown;
       counterEur?: unknown;
       passReason?: unknown;
+      valuation?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
@@ -607,6 +628,8 @@ export async function listingsRoute(app: FastifyInstance) {
     const facts = parsed.facts;
     const offered = readOffer(body, row);
     if (!offered.ok) return reply.code(400).send({ error: offered.error });
+    const valued = readValuationPatch(body, row);
+    if (!valued.ok) return reply.code(400).send({ error: valued.error });
     const notes = typeof body.notes === "string" ? body.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof body.status === "string" && ["open", "visit", "offer", "pass"].includes(body.status) ? body.status : row.status;
@@ -639,6 +662,7 @@ export async function listingsRoute(app: FastifyInstance) {
       notes,
       status: nextStatus,
       ...offered.changes,
+      ...valued.changes,
       latitude,
       longitude,
       locationPrecision,

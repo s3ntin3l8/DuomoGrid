@@ -99,6 +99,13 @@
       "when": 1798160600666,
       "tag": "0013_pale_bucky",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798161276256,
+      "tag": "0014_equal_madripoor",
+      "breakpoints": true
     }
   ]
 }

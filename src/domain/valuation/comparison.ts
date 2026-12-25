@@ -14,12 +14,12 @@ import { roundToThousand } from "./round.js";
 const MIN_COMPARABLES = 3;
 
 export type ComparisonInput = {
-  subject: { id: number; city: string; propertyType: PropertyType; livingAreaM2: number | null };
+  subject: { id: number | string; city: string; propertyType: PropertyType; livingAreaM2: number | null };
   /** The owner's own EUR/m², for example from the local expert committee's report. */
   ownerEurPerM2: number | null;
   saleBand: DistrictSaleBand | null;
   /** Saved listings. Rentals, other cities and types, and the subject itself are ignored. */
-  rows: (CohortRow & { id: number })[];
+  rows: (CohortRow & { id: number | string })[];
   /** The stated price of all parking spaces together, as `Analysis.parkingEur`. */
   parkingEur: number | null;
 };

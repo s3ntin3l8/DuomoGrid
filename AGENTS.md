@@ -103,7 +103,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
   download headers), `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`,
-  `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`; nothing calls them yet).
+  `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`, the owner's figures in `inputs`, and `valuationOf` in `index`, which the detail response calls).
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
