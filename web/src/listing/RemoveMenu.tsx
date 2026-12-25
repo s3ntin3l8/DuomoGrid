@@ -9,8 +9,10 @@ import { useSaveToast } from "../ui/Toast";
 /** What removing takes with it, as one phrase. */
 function goesWith(row: DeskListing): string {
   const photos = row.listing.images.filter((image) => image.kind === "photo").length;
+  // The list's row, shown until the detail loads or when it fails, has a cover but no images: photos without a count.
+  const uncounted = !row.listing.images.length && row.coverUrl;
   const parts = [
-    photos ? plural(photos, "detail.goes.photos.one", "detail.goes.photos.other") : null,
+    photos ? plural(photos, "detail.goes.photos.one", "detail.goes.photos.other") : uncounted ? t("detail.goes.photos.uncounted") : null,
     t("detail.goes.notes"),
     row.attachmentCount ? t("detail.goes.files") : null,
   ].filter(Boolean);

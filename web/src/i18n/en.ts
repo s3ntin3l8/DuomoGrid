@@ -136,6 +136,7 @@ export const en = {
   "detail.toPassed": "Move to Passed instead",
   "detail.goes.photos.one": "its {count} photo",
   "detail.goes.photos.other": "its {count} photos",
+  "detail.goes.photos.uncounted": "its photos",
   "detail.goes.notes": "your notes",
   "detail.goes.files": "your own files",
   "detail.goes.history": "its price history",

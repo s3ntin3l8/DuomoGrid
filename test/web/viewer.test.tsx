@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
 import { Gallery } from "../../web/src/Gallery";
+import { Viewer } from "../../web/src/listing/Viewer";
 import { t } from "../../web/src/i18n";
 import type { DeskListing } from "../../web/src/api";
 import { analyze } from "../../src/domain/analyze.js";
@@ -91,6 +92,12 @@ describe("the viewer", () => {
     expect(tabNames()).toEqual([t("viewer.plans", { count: 4 })]);
   });
 
+  it("opens on the third photo with its position", async () => {
+    await render(<Viewer title="Home" images={pictures("photo", 4)} start={{ kind: "photo", index: 2 }} onClose={() => undefined} />);
+    expect(position()).toBe("3 of 4");
+    expect(shownImage()).toContain("photo-3");
+  });
+
   it("has no floor plans tab without floor plans", async () => {
     await open(pictures("photo", 3));
     expect(tabNames()).toEqual([t("viewer.photos", { count: 3 })]);
@@ -145,15 +152,18 @@ describe("the remove dialog", () => {
   };
   let writes: { method: string; path: string; body: unknown }[];
 
-  beforeEach(async () => {
+  /** Opens the dialog; without `detailLoads` the desk only ever has the list's row, which carries no images. */
+  async function openDialog(detailLoads = true) {
     writes = [];
     localStorage.clear();
     sessionStorage.clear();
     localStorage.setItem("duomo.token", "test-token");
     vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
       if (init?.method) writes.push({ method: init.method, path, body: init.body ? JSON.parse(String(init.body)) : null });
+      if (path === "/listings/a" && !detailLoads && !init?.method) return new Response("{}", { status: 500 });
+      const summary = { ...saved, coverUrl: listing.images[0].url, listing: { ...listing, images: [] } };
       const body = path === "/listings/a" ? { ...saved, status: writes.length ? "pass" : "open" }
-        : path === "/listings" ? [saved]
+        : path === "/listings" ? [detailLoads ? saved : summary]
         : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null }
         : path === "/ai/settings" ? null
         : { mode: "token" };
@@ -163,30 +173,39 @@ describe("the remove dialog", () => {
     await render(<App />);
     await press(document.querySelector(".lp-more"));
     await press(button(t("detail.remove")));
-  });
+  }
 
   const dialog = () => document.querySelector('[role="dialog"]');
 
-  it("names what goes and starts on Keep it", () => {
-    expect(dialog()?.textContent).toContain("Bright flat, with its 18 photos, your notes and its price history.");
-    expect(document.activeElement).toBe(button(t("detail.keep")));
+  it("still names the photos when the detail did not load", async () => {
+    await openDialog(false);
+    expect(dialog()?.textContent).toContain("Bright flat, with its photos, your notes and its price history.");
   });
 
-  it("keeps the listing and returns the focus to the menu", async () => {
-    await press(button(t("detail.keep")));
-    expect(dialog()).toBeNull();
-    expect(document.activeElement).toBe(document.querySelector(".lp-more"));
-    expect(writes).toEqual([]);
-  });
+  describe("with the detail loaded", () => {
+    beforeEach(() => openDialog());
 
-  it("moves to Passed instead, without a removal", async () => {
-    await press(button(t("detail.toPassed")));
-    expect(writes).toEqual([{ method: "PATCH", path: "/listings/a", body: { status: "pass" } }]);
-    expect(dialog()).toBeNull();
-  });
+    it("names what goes and starts on Keep it", () => {
+      expect(dialog()?.textContent).toContain("Bright flat, with its 18 photos, your notes and its price history.");
+      expect(document.activeElement).toBe(button(t("detail.keep")));
+    });
 
-  it("removes once", async () => {
-    await press(button(t("detail.removeListing")));
-    expect(writes.map((write) => [write.method, write.path])).toEqual([["DELETE", "/listings/a"]]);
+    it("keeps the listing and returns the focus to the menu", async () => {
+      await press(button(t("detail.keep")));
+      expect(dialog()).toBeNull();
+      expect(document.activeElement).toBe(document.querySelector(".lp-more"));
+      expect(writes).toEqual([]);
+    });
+
+    it("moves to Passed instead, without a removal", async () => {
+      await press(button(t("detail.toPassed")));
+      expect(writes).toEqual([{ method: "PATCH", path: "/listings/a", body: { status: "pass" } }]);
+      expect(dialog()).toBeNull();
+    });
+
+    it("removes once", async () => {
+      await press(button(t("detail.removeListing")));
+      expect(writes.map((write) => [write.method, write.path])).toEqual([["DELETE", "/listings/a"]]);
+    });
   });
 });
