@@ -1,0 +1,71 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { act } from "react";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Settings } from "../../web/src/Settings";
+
+let root: Root;
+let host: HTMLDivElement;
+
+const titles = () => [...host.querySelectorAll("h2")].map((title) => title.textContent);
+const render = (session: "token" | "proxy", section?: string) =>
+  act(async () =>
+    root.render(<Settings section={section} session={session} onForgetToken={vi.fn()} model={<h2>Language model</h2>} />),
+  );
+
+beforeEach(() => {
+  localStorage.clear();
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(document, "execCommand");
+});
+
+describe("the settings cards", () => {
+  it("shows three cards, a list that jumps to each, and a way to the assumptions", async () => {
+    await render("token");
+    expect(titles()).toEqual(["Language model", "Use from other tools", "This desk"]);
+    expect([...host.querySelectorAll(".settings-nav a")].map((link) => link.getAttribute("href"))).toEqual([
+      "#/settings/model",
+      "#/settings/tools",
+      "#/settings/desk",
+      "#/assumptions",
+    ]);
+    expect(host.querySelector('.settings-links a[href="#/assumptions"]')).not.toBeNull();
+    expect(host.textContent).toContain("Opened with the server token");
+  });
+
+  it("scrolls to the card the address names", async () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    await render("token", "desk");
+    expect(scrolled).toEqual(["settings-desk"]);
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("offers no token button behind a sign-in proxy", async () => {
+    await render("proxy");
+    expect(host.textContent).toContain("Signed in through your sign-in proxy");
+    expect(host.textContent).not.toContain("Forget the token");
+  });
+
+  it("copies a snippet without a clipboard", async () => {
+    vi.stubGlobal("navigator", {});
+    Object.defineProperty(document, "execCommand", { value: vi.fn(() => true), configurable: true });
+    await render("token");
+    await act(async () => host.querySelector<HTMLButtonElement>(".snippet button")?.click());
+    expect(host.querySelector(".snippet [role=status]")?.textContent).toBe("Copied.");
+  });
+});

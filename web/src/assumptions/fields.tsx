@@ -1,0 +1,126 @@
+import { useId, useState } from "react";
+import { say, t, type Message } from "../i18n";
+import { Button } from "../ui/Button";
+import { Tag } from "../ui/Tag";
+import { differs, notNegative, provenanceOf, suggestionOf, valueOf, type Check, type MarketDraft, type MarketField } from "./draft";
+
+const SOURCE_KEYS = { user: "market.sourceUser", market: "market.sourceMarket", builtin: "market.sourceBuiltin" } as const;
+const SOURCE_TONES = { user: "info", market: "good", builtin: "neutral" } as const;
+
+/**
+ * A field that can follow the market. The value, where it came from, and the figure on offer.
+ */
+export function MarketFieldRow({
+  field,
+  label,
+  hint,
+  unit = "percent",
+  check = notNegative,
+  form,
+}: {
+  field: MarketField;
+  label: string;
+  /** A line that says what the field is for, shown under it. */
+  hint?: string;
+  /** How the value reads: a percentage or a price per kWh. */
+  unit?: "percent" | "perKwh";
+  check?: Check;
+  form: MarketDraft;
+}) {
+  const value = valueOf(form.draft, field);
+  const provenance = provenanceOf(form.draft, field);
+  const suggestion = suggestionOf(form.suggestions, field);
+  const source = provenance.source;
+  const moved = differs(suggestion, value);
+  return (
+    <div className="market-field">
+      <div className="market-field-head">
+        <Field label={label} value={value} check={check} onCommit={(next) => next != null && form.setValueOf(field, next)} />
+        <Tag tone={SOURCE_TONES[source]}>{t(SOURCE_KEYS[source])}</Tag>
+      </div>
+      {hint ? <p className="meta">{hint}</p> : null}
+      {provenance.asOf ? <p className="meta">{t("market.from", { note: provenance.note ?? t("market.theMarket"), date: provenance.asOf })}</p> : null}
+      {suggestion ? (
+        <div className="market-field-market">
+          <p className="meta">{suggestion.detail}</p>
+          <p className="meta">
+            {t(
+              suggestion.asOf
+                ? suggestion.preliminary ? "market.asOfProvisional" : "market.sourceAsOf"
+                : suggestion.preliminary ? "market.provisional" : "market.source",
+              { source: suggestion.source, date: suggestion.asOf },
+            )}
+          </p>
+          <div className="row-actions">
+            {moved ? (
+              <Button variant="quiet" onClick={() => form.accept(field, suggestion)}>
+                {t("market.use", { value: suggestion.value.toFixed(unit === "perKwh" ? 4 : 2), unit: unit === "perKwh" ? "€/kWh" : "%" })}
+              </Button>
+            ) : null}
+            {source !== "user" ? (
+              <Button variant="quiet" onClick={() => form.pin(field)}>
+                {t("market.keepMine")}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {source === "market" && !moved ? <p className="note">{t("market.following")}</p> : null}
+    </div>
+  );
+}
+
+/** A number that saves on Enter or on leaving the field, when it changed and is valid. */
+export function Field({
+  label,
+  value,
+  onCommit,
+  check,
+  optional = false,
+}: {
+  label: string;
+  value: number | null;
+  onCommit: (value: number | null) => void;
+  check?: Check;
+  optional?: boolean;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<Message | null>(null);
+  const errorId = useId();
+
+  function commit() {
+    if (draft == null) return;
+    const text = draft.trim();
+    const parsed = text === "" ? null : Number(text);
+    const problem: Message | null =
+      parsed == null ? (optional ? null : { key: "settings.notNumber" }) : !Number.isFinite(parsed) ? { key: "settings.notNumber" } : (check?.(parsed) ?? null);
+    setError(problem);
+    if (problem) return;
+    setDraft(null);
+    if (parsed !== value) onCommit(parsed);
+  }
+
+  return (
+    <div>
+      <label>
+        {label}
+        <input
+          inputMode="decimal"
+          value={draft ?? value ?? ""}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commit();
+          }}
+        />
+      </label>
+      {error ? (
+        <p className="error" id={errorId}>
+          {say(error)}
+        </p>
+      ) : null}
+    </div>
+  );
+}

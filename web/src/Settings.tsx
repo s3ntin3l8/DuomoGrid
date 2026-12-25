@@ -1,0 +1,156 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { copyText } from "./copy";
+import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
+import { formatRoute } from "./route";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Chip } from "./ui/Chip";
+import { useAutoSave } from "./ui/useAutoSave";
+import "./settings.css";
+
+/** Each language is named in itself, so it can be found from either one. */
+const LANGUAGES = [
+  { id: "en", name: "English" },
+  { id: "de", name: "Deutsch" },
+] as const;
+
+const SECTIONS = [
+  { id: "model", title: "ai.title" },
+  { id: "tools", title: "ai.mcpTitle" },
+  { id: "desk", title: "desk.title" },
+] as const satisfies readonly { id: string; title: MessageKey }[];
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const STDIO_CONFIG = `{
+  "mcpServers": {
+    "duomogrid": {
+      "command": "npm",
+      "args": ["run", "--silent", "mcp"]
+    }
+  }
+}`;
+
+const HTTP_CONFIG = `POST /mcp
+Authorization: Bearer <INGEST_TOKEN>
+Content-Type: application/json`;
+
+export function Settings({
+  section,
+  session,
+  onForgetToken,
+  model,
+}: {
+  /** The card the address names. */
+  section?: string;
+  session: "token" | "proxy";
+  onForgetToken: () => void;
+  /** The language model's form, once its settings have loaded. */
+  model: ReactNode;
+}) {
+  const shown = SECTIONS.filter((item) => item.id !== "model" || model);
+  const present = shown.some((item) => item.id === section);
+
+  useEffect(() => {
+    if (section && present) document.getElementById(`settings-${section}`)?.scrollIntoView?.();
+  }, [section, present]);
+
+  const card = (id: SectionId, children: ReactNode) => (
+    <Card id={`settings-${id}`} className="settings-card">
+      {children}
+    </Card>
+  );
+
+  return (
+    <div className="settings">
+      <nav className="settings-nav" aria-label={t("settings.sections")}>
+        {shown.map((item) => (
+          <a key={item.id} href={formatRoute({ screen: "settings", section: item.id })} aria-current={section === item.id ? "true" : undefined}>
+            {t(item.title)}
+          </a>
+        ))}
+        <a className="settings-nav-note" href={formatRoute({ screen: "assumptions" })}>
+          {t("settings.seeAssumptions")}
+        </a>
+      </nav>
+      <div className="settings-cards">
+        <h1>{t("nav.settings")}</h1>
+        {/* Below 1200 px the navigation has no entry for the assumptions. */}
+        <div className="settings-links">
+          <a href={formatRoute({ screen: "assumptions" })}>
+            <span>{t("nav.assumptions")}</span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </div>
+        {model ? card("model", model) : null}
+        {card("tools", <OtherTools />)}
+        {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
+      </div>
+    </div>
+  );
+}
+
+function OtherTools() {
+  return (
+    <>
+      <h2>{t("ai.mcpTitle")}</h2>
+      <p className="meta">{t("ai.mcpIntro")}</p>
+      <p className="note">
+        <strong>{t("ai.mcpStdio")}</strong> {t("ai.mcpStdioNote")}
+      </p>
+      <Snippet text={STDIO_CONFIG} name={t("ai.mcpStdio")} />
+      <p className="note">
+        <strong>{t("ai.mcpHttp")}</strong> {t("ai.mcpHttpNote")}
+      </p>
+      <Snippet text={HTTP_CONFIG} name={t("ai.mcpHttp")} />
+    </>
+  );
+}
+
+function Snippet({ text, name }: { text: string; name: string }) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  return (
+    <div className="snippet">
+      <pre className="code-box">{text}</pre>
+      <div className="row-actions">
+        <Button variant="quiet" aria-label={t("copy.named", { name })} onClick={() => void copyText(text).then(setCopied)}>
+          {t("copy.label")}
+        </Button>
+        <span className={copied === false ? "error" : "meta"} role="status">
+          {copied == null ? "" : copied ? t("copy.done") : t("copy.failed")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onForgetToken: () => void }) {
+  // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
+  const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
+  return (
+    <>
+      <h2>{t("desk.title")}</h2>
+      <div className="settings-row">
+        <div>
+          <strong>{t(session === "token" ? "desk.tokenTitle" : "desk.proxyTitle")}</strong>
+          <p className="meta">{t(session === "token" ? "desk.tokenText" : "desk.proxyText")}</p>
+        </div>
+        {session === "token" ? (
+          <Button variant="quiet" onClick={onForgetToken}>
+            {t("desk.forget")}
+          </Button>
+        ) : null}
+      </div>
+      <div className="settings-row">
+        <strong>{t("language.title")}</strong>
+        <div className="row-actions" role="group" aria-label={t("language.title")}>
+          {LANGUAGES.map((item) => (
+            <Chip key={item.id} lang={item.id} pressed={language.value === item.id} onPressedChange={() => language.change(item.id)}>
+              {item.name}
+            </Chip>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

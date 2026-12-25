@@ -81,7 +81,7 @@ describe("desk auth gate", () => {
       expect(api.loadListings).toHaveBeenCalledWith("");
     });
     expect(document.body.textContent).not.toContain("Ingest token");
-    expect(document.body.textContent).not.toContain("Lock");
+    expect(document.body.textContent).not.toContain("Forget the token");
   });
 
   it("shows the token prompt in token mode and does not load yet", async () => {

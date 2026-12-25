@@ -1,0 +1,24 @@
+/* The assumptions: sections and market fields. Tokens only. */
+
+.assumptions { max-width: 720px; display: grid; gap: var(--space-3); }
+.assumptions h1 { margin: 0; font-family: var(--font-title); font-weight: 500; }
+.assumptions .lede { margin: 0; }
+.assumptions .fields { margin: var(--space-2) 0 0; }
+.assumptions .meta { margin: 0; }
+.assumptions-rare {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.assumptions .ui-disclosure-summary { font-variant-numeric: tabular-nums; min-width: 0; }
+
+.readout { display: grid; gap: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); }
+.readout strong { font-size: var(--text-body); font-variant-numeric: tabular-nums; }
+.market-field { display: grid; gap: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-3); }
+.market-field-head { display: flex; gap: var(--space-3); align-items: flex-start; justify-content: space-between; }
+.market-field-head > div { flex: 1; }
+.market-field-market { display: grid; gap: var(--space-2); border-top: 1px dashed var(--line); padding-top: var(--space-2); }
+.market-field-market .meta { line-height: 1.45; }

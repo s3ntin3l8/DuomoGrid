@@ -33,6 +33,7 @@ import { Compare } from "./Compare";
 import { Detail } from "./Detail";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { formatRoute, useRoute } from "./route";
+import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { useSaveToast } from "./ui/Toast";
@@ -395,29 +396,27 @@ export function App() {
             />
           ) : null}
           {screen === "settings" ? (
-            <div className="settings-links">
-              {/* Below 1200 px the navigation has no entry for the assumptions. */}
-              <a href={formatRoute({ screen: "assumptions" })}>{t("nav.assumptions")}</a>
-              {session === "token" ? (
-                <button type="button" className="quiet" onClick={lock}>
-                  {t("app.lock")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-          {screen === "settings" && aiSettings ? (
-            <AiSettingsForm
-              key={JSON.stringify(aiSettings)}
-              initial={aiSettings}
-              onLoadModels={discoverModels}
-              onSave={async (next) => {
-                const saved = await saveAiSettings(token, next);
-                setAiSettings(saved);
-                // The save worked, so a desk that cannot be read is not a failed save.
-                void refresh(token).catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
-                return saved;
-              }}
-              onTest={(override) => testAiConnection(token, override)}
+            <Settings
+              section={route.section}
+              session={session === "proxy" ? "proxy" : "token"}
+              onForgetToken={lock}
+              model={
+                aiSettings ? (
+                  <AiSettingsForm
+                    key={JSON.stringify(aiSettings)}
+                    initial={aiSettings}
+                    onLoadModels={discoverModels}
+                    onSave={async (next) => {
+                      const saved = await saveAiSettings(token, next);
+                      setAiSettings(saved);
+                      // The save worked, so a desk that cannot be read is not a failed save.
+                      void refresh(token).catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                      return saved;
+                    }}
+                    onTest={(override) => testAiConnection(token, override)}
+                  />
+                ) : null
+              }
             />
           ) : null}
           {screen === "ask" ? (

@@ -10,15 +10,21 @@ export function Disclosure({
   summary,
   children,
   defaultOpen = false,
+  open: controlled,
+  onOpenChange,
   className,
 }: {
   title: ReactNode;
   summary: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
+  /** Pass both to hold the state outside, for instance across a remount. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [own, setOwn] = useState(defaultOpen);
+  const open = controlled ?? own;
   const id = useId();
   return (
     <section className={cx("ui-disclosure", className)}>
@@ -27,7 +33,10 @@ export function Disclosure({
         className="ui-disclosure-head"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOwn(!open);
+          onOpenChange?.(!open);
+        }}
       >
         <span className="ui-disclosure-title">{title}</span>
         {open ? null : <span className="ui-disclosure-summary">{summary}</span>}

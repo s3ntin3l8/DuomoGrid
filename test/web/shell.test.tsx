@@ -161,7 +161,7 @@ describe("the desk's addresses", () => {
     expect(current()).toEqual(["#/settings"]);
     expect(host.querySelector('.settings-links a[href="#/assumptions"]')).not.toBeNull();
 
-    await click([...host.querySelectorAll("button")].find((button) => button.textContent === "Lock"));
+    await click([...host.querySelectorAll("button")].find((button) => button.textContent === "Forget the token on this device"));
     expect(host.querySelector('input[name="token"]')).not.toBeNull();
     expect(window.location.hash).toBe("#/settings");
     const input = host.querySelector<HTMLInputElement>('input[name="token"]');
