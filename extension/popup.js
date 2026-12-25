@@ -1,42 +1,52 @@
 import { isAreaPage, readArea, showArea } from "./area.js";
 import { pairFromPage } from "./pair.js";
+import { findSaved, limitDelta, postListing } from "./server.js";
+import { element, money, showCard, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
 import { isNewer, updateLink } from "./update.js";
 
 let current = null;
 let area = null;
+let savedId = "";
+/** Raised by every press and change of server, so a slow answer never draws over a newer state. */
+let generation = 0;
+let saving = false;
 const RELEASES = "https://api.github.com/repos/s3ntin3l8/DuomoGrid/releases/latest";
 const UPDATE_TTL_MS = 60 * 60 * 1000;
 
-function money(value) {
-  if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
+const $ = (selector) => document.querySelector(selector);
+
+/** The primary button and the two quiet ones below it. An empty `send` hides the button. */
+function showButtons({ send = "", open = false, check = false, openQuiet = false }) {
+  const button = $("#send");
+  button.hidden = !send;
+  button.disabled = !send;
+  if (send) button.textContent = send;
+  $("#open").hidden = !open || !savedId;
+  $("#open").className = openQuiet ? "quiet" : "";
+  $("#check").hidden = !check;
 }
 
-function showStatus(text) {
-  const node = document.querySelector("#status");
-  node.hidden = !text;
-  node.textContent = text || "";
+function showReady() {
+  savedId = "";
+  showCard(current);
+  showStatus("");
+  showButtons({ send: "Save to your shortlist" });
 }
 
-function render(listing) {
-  current = listing;
-  document.querySelector("#card").hidden = false;
-  document.querySelector("#title").textContent = listing.title || "Listing";
-  const place = [listing.district, listing.city].filter(Boolean).join(", ");
-  document.querySelector("#meta").textContent = place || listing.source;
-  document.querySelector("#price").textContent = money(listing.priceEur);
-  // A plot has no living area and no energy figure, so neither is reported as missing.
-  const land = listing.propertyType === "land";
-  const area = land ? listing.plotAreaM2 : listing.livingAreaM2;
-  document.querySelector("#area").textContent = area ? `${area} m2` : "—";
-  document.querySelector("#energy").textContent = listing.energyClass || "—";
-  document.querySelector("#send").disabled = false;
-  document.querySelector("#copy").disabled = false;
-  const gaps = [];
-  if (listing.priceEur == null) gaps.push("price");
-  if (area == null) gaps.push("area");
-  if (!land && !listing.energyClass && listing.energyKwh == null) gaps.push("energy");
-  showStatus(gaps.length ? `Not detected: ${gaps.join(", ")}.` : "");
+/** A listing saved before at another price gets its own state. Anything else stays ready. */
+async function lookUp(connection) {
+  const asked = generation;
+  if (!current || !/^https?:\/\//.test(connection.apiUrl) || !connection.ingestToken) return;
+  const stored = await findSaved(connection, current);
+  const before = stored?.listing.priceEur;
+  if (asked !== generation || before == null || current.priceEur == null || before === current.priceEur) return;
+  savedId = deskId(stored.id);
+  showPriceChanged(stored, current.priceEur);
+  showButtons({ send: "Update it", open: true, openQuiet: true });
+}
+
+function deskId(id) {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : "";
 }
 
 async function readTab(tabId) {
@@ -54,29 +64,28 @@ async function readTab(tabId) {
   return injected?.result;
 }
 
-function showPaired(apiUrl) {
-  const node = document.querySelector("#paired");
-  const manual = document.querySelector("#manual");
-  if (!apiUrl) {
-    node.hidden = true;
-    manual.open = true;
-    return;
+function showHost(apiUrl) {
+  let host = "";
+  try {
+    host = new URL(apiUrl).host;
+  } catch {
+    /* not paired, or not an address yet */
   }
-  node.hidden = false;
-  node.textContent = `Paired with ${apiUrl}`;
-  manual.open = false;
+  $("#host").textContent = host;
 }
 
 async function init() {
   const stored = await chrome.storage.sync.get(["apiUrl", "ingestToken", "autoUpdate"]);
-  document.querySelector("#auto").checked = Boolean(stored.autoUpdate);
-  document.querySelector("#url").value = stored.apiUrl || "http://127.0.0.1:3000";
-  document.querySelector("#token").value = stored.ingestToken || "";
-  showPaired(stored.apiUrl && stored.ingestToken ? stored.apiUrl : "");
+  $("#auto").checked = Boolean(stored.autoUpdate);
+  $("#url").value = stored.apiUrl || "http://127.0.0.1:3000";
+  $("#token").value = stored.ingestToken || "";
+  const paired = Boolean(stored.apiUrl && stored.ingestToken);
+  showHost(paired ? stored.apiUrl : "");
+  $("#manual").open = !paired;
   void noticeUpdate();
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) {
-    showStatus("No active tab.");
+    showNothing("");
     return;
   }
   // A development area is read only here, after the popup was opened.
@@ -84,13 +93,14 @@ async function init() {
     try {
       const found = await readArea(tab.id);
       if (!found?.ok) {
-        showStatus(found?.reason || "This page cannot be read.");
+        showNothing(found?.reason || "This page cannot be read.");
         return;
       }
-      area = showArea(found, money);
       showStatus("");
+      showButtons({ send: "Save plots" });
+      area = showArea(found, money);
     } catch {
-      showStatus("This page cannot be read. Reload it, then open the popup again.");
+      showNothing("This page cannot be read. Reload it, then open the popup again.");
     }
     return;
   }
@@ -99,21 +109,33 @@ async function init() {
   try {
     const response = await readTab(tab.id);
     if (!response?.ok) {
-      showStatus(expose ? response?.reason || "This is not a single listing." : "Open a listing to save it, or pair from the desk.");
+      showNothing(expose ? response?.reason || "This is not a single listing." : "");
       return;
     }
-    render(response.listing);
+    current = response.listing;
   } catch {
-    showStatus(expose ? "This page cannot be read. Open one listing on ImmoScout24, Immowelt or baupilot.com." : "Open a listing to save it, or pair from the desk.");
+    showNothing(expose ? "This page cannot be read. Open one listing on ImmoScout24, Immowelt or baupilot.com." : "");
+    return;
   }
+  showReady();
+  $("#copy").disabled = false;
+  await lookUp({ apiUrl: stored.apiUrl || "", ingestToken: stored.ingestToken || "" });
 }
 
 async function remember() {
   const apiUrl = document.querySelector("#url").value.trim().replace(/\/$/, "");
   const ingestToken = document.querySelector("#token").value.trim();
   await chrome.storage.sync.set({ apiUrl, ingestToken });
-  showPaired(apiUrl && ingestToken ? apiUrl : "");
+  showHost(apiUrl && ingestToken ? apiUrl : "");
   return { apiUrl, ingestToken };
+}
+
+/** Another server, or another token, knows other listings. */
+async function changeConnection(connection) {
+  if (!current || saving) return;
+  generation += 1;
+  showReady();
+  await lookUp(connection);
 }
 
 document.querySelector("#pair").addEventListener("click", async () => {
@@ -137,7 +159,9 @@ document.querySelector("#pair").addEventListener("click", async () => {
     await chrome.storage.sync.set({ apiUrl, ingestToken: paired.ingestToken });
     document.querySelector("#url").value = apiUrl;
     document.querySelector("#token").value = paired.ingestToken;
-    showPaired(apiUrl);
+    showHost(apiUrl);
+    $("#manual").open = false;
+    void changeConnection({ apiUrl, ingestToken: paired.ingestToken });
     showStatus("Paired.");
   } catch {
     showStatus("Open the desk, then pair.");
@@ -148,57 +172,72 @@ document.querySelector("#auto").addEventListener("change", (event) => {
   void chrome.storage.sync.set({ autoUpdate: event.target.checked });
 });
 document.querySelector("#url").addEventListener("change", () => {
-  void remember();
+  void remember().then(changeConnection);
 });
 document.querySelector("#token").addEventListener("change", () => {
-  void remember();
+  void remember().then(changeConnection);
 });
 
-/** One POST to the paired server, for a single save and for each plot of an area. */
-async function postListing({ apiUrl, ingestToken }, listing) {
-  try {
-    const response = await fetch(`${apiUrl}/listings`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${ingestToken}` },
-      body: JSON.stringify(listing),
-    });
-    if (!response.ok) {
-      let message = `The server rejected the listing (${response.status}).`;
-      if (response.status === 422) {
-        try {
-          const body = await response.json();
-          if (typeof body?.error === "string" && body.error) message = body.error;
-        } catch {
-          /* non-JSON body */
-        }
-      }
-      // A wrong or missing token fails every listing alike.
-      return { ok: false, message, stop: response.status === 401 || response.status === 503 };
-    }
-    const body = await response.json();
-    return { ok: true, created: Boolean(body.created) };
-  } catch {
-    return { ok: false, message: "Could not reach the server.", stop: true };
-  }
+function showFailure(result) {
+  const headline = result.unreachable ? "Could not reach your server." : result.message;
+  showStatus([element("strong", headline), " Nothing was saved."], "bad");
+  // A 422 is about the listing itself, so the address and token are not the thing to check.
+  showButtons({ send: "Try again", check: result.status !== 422, open: true, openQuiet: true });
 }
 
-document.querySelector("#send").addEventListener("click", async () => {
-  if (!current && !area) return;
-  const connection = await remember();
-  if (!/^https?:\/\//.test(connection.apiUrl)) {
-    showStatus("Enter the server URL, including http:// or https://.");
+async function saveListing(connection) {
+  // A lookup still on its way must not draw over the save.
+  generation += 1;
+  saving = true;
+  $("#send").disabled = true;
+  $("#check").hidden = true;
+  showStatus("Saving…");
+  const result = await postListing(connection, current);
+  saving = false;
+  if (!result.ok) {
+    showFailure(result);
+    $("#send").focus();
     return;
   }
-  if (!connection.ingestToken) {
-    showStatus("Enter the ingest token from the server.");
+  const asked = generation;
+  const { analysis, id } = result.saved;
+  savedId = deskId(id);
+  showSaved(result.created, current, analysis, null);
+  showButtons({ open: true });
+  $("#open").focus();
+  // The answer to a save does not carry the budget, so it is read afterwards.
+  const delta = await limitDelta(connection, analysis?.monthlyTotal);
+  if (delta != null && asked === generation) showSaved(result.created, current, analysis, delta);
+}
+
+$("#send").addEventListener("click", async () => {
+  if (saving || (!current && !area)) return;
+  const connection = await remember();
+  const problem = !/^https?:\/\//.test(connection.apiUrl)
+    ? "Enter the server URL, including http:// or https://."
+    : !connection.ingestToken
+      ? "Enter the ingest token from the server."
+      : "";
+  if (problem) {
+    showStatus(problem, "bad");
+    $("#manual").open = true;
     return;
   }
   if (area) {
     await area.save((listing) => postListing(connection, listing), showStatus);
     return;
   }
-  const result = await postListing(connection, current);
-  showStatus(!result.ok ? result.message : result.created ? "Saved." : "Updated the existing listing.");
+  await saveListing(connection);
+});
+
+$("#open").addEventListener("click", async () => {
+  const { apiUrl } = await remember();
+  if (savedId && /^https?:\/\//.test(apiUrl)) await chrome.tabs.create({ url: `${apiUrl}/#/listing/${savedId}` });
+});
+
+$("#check").addEventListener("click", () => {
+  $("#manual").open = true;
+  $("#url").focus();
 });
 
 document.querySelector("#copy").addEventListener("click", async () => {

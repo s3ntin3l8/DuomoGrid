@@ -119,7 +119,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
-- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup.
+- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
   origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired

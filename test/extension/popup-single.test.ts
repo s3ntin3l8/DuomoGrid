@@ -15,7 +15,8 @@ describe("the popup on a single listing", () => {
   beforeEach(async () => {
     vi.resetModules();
     doc = new JSDOM(html).window.document;
-    fetched = vi.fn();
+    // The popup first asks whether this listing is saved already.
+    fetched = vi.fn().mockResolvedValue(reply(200, []));
     vi.stubGlobal("document", doc);
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("chrome", {
@@ -36,12 +37,14 @@ describe("the popup on a single listing", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ["201", () => Promise.resolve(reply(201, { created: true })), "Saved."],
-    ["200", () => Promise.resolve(reply(200, { created: false })), "Updated the existing listing."],
-    ["422", () => Promise.resolve(reply(422, { error: "Refused for a reason." })), "Refused for a reason."],
-    ["401", () => Promise.resolve(reply(401)), "The server rejected the listing (401)."],
-    ["an unreachable server", () => Promise.reject(new TypeError("offline")), "Could not reach the server."],
+    ["201", () => Promise.resolve(reply(201, { created: true })), "✓ Saved. "],
+    ["200", () => Promise.resolve(reply(200, { created: false })), "✓ Updated. "],
+    ["422", () => Promise.resolve(reply(422, { error: "Refused for a reason." })), "Refused for a reason. Nothing was saved."],
+    ["401", () => Promise.resolve(reply(401)), "The server rejected the listing (401). Nothing was saved."],
+    ["an unreachable server", () => Promise.reject(new TypeError("offline")), "Could not reach your server. Nothing was saved."],
   ])("reports %s", async (_name, answer, message) => {
+    await vi.waitFor(() => expect(fetched).toHaveBeenCalledTimes(1));
+    fetched.mockClear();
     fetched.mockImplementation(answer);
     doc.querySelector<HTMLButtonElement>("#send")!.click();
     await vi.waitFor(() => expect(doc.querySelector("#status")!.textContent).toBe(message));
