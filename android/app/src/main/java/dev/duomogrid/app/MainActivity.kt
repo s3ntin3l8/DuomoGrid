@@ -33,6 +33,8 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var store: PairingStore
+    private val files = FileChooser(this)
+    private val pdfs = PdfOpener(this)
     private var web: WebView? = null
     private var pairFailureNotice: String? = null
 
@@ -42,6 +44,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = PairingStore(this)
+        val cache = cacheDir
+        io.execute { SharedCache.prune(cache) }
         listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID)
         val pairing = store.load()
         if (pairing == null) showPairing(null) else showDesk(pairing)
@@ -73,7 +77,16 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         dropWeb()
         io.shutdown()
+        pdfs.shutdown()
         super.onDestroy()
+    }
+
+    @Deprecated("startActivityForResult is fine for a plain Activity.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!files.onResult(requestCode, resultCode, data)) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     @Deprecated("Activity.onBackPressed is fine for a plain Activity on API 29+.")
@@ -85,6 +98,7 @@ class MainActivity : Activity() {
     /** WebView.destroy() must follow removal from the view hierarchy, or it leaks the renderer. */
     private fun dropWeb() {
         val view = web ?: return
+        files.cancel()
         (view.parent as? ViewGroup)?.removeView(view)
         view.destroy()
         web = null
@@ -174,6 +188,7 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            webChromeClient = files.client(pairing.server)
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
@@ -253,6 +268,7 @@ class MainActivity : Activity() {
                 }
             }
         }
+        if (webMessageListener) pdfs.listen(view, pairing)
         dropWeb()
         web = view
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))

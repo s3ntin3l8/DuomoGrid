@@ -147,7 +147,11 @@ request showed or named in its marker.
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
   origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired
-  origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). `ShareActivity`
+  origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). The desk's file inputs go
+  through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,
+  every callback answered), and `web/src/nativeFiles.ts` posts a PDF's attachment path to the `duomoPdf` listener, which
+  `PdfOpener`/`PdfDownload` check, fetch with the token (no redirects) and open from the cache through a `FileProvider`
+  (`SharedCache`, pruned after a day at start). `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
   is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots

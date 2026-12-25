@@ -77,6 +77,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 dependencies {
+    implementation("androidx.core:core:1.15.0")
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("androidx.webkit:webkit:1.12.1")
 

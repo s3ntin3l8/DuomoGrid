@@ -230,6 +230,17 @@ describe("our photos and documents", () => {
     expect(host.querySelector("[role=alert] .ui-toast")?.textContent).toContain(t("files.openFailed"));
   });
 
+  it("hands a PDF's path to the Android app when it listens, and saves nothing itself", async () => {
+    await mount(ids[0]);
+    const postMessage = vi.fn();
+    vi.stubGlobal("duomoPdf", { postMessage });
+    const read = calls.length;
+    await press(named("files.open", "minutes.pdf"));
+    expect(postMessage).toHaveBeenCalledWith(`/listings/${ids[0]}/attachments/d1`);
+    expect(calls).toHaveLength(read);
+    expect(made).toBe(1);
+  });
+
   it("releases its object URLs on unmount", async () => {
     await mount(ids[0]);
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
