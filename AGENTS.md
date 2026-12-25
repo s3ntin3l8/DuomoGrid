@@ -89,7 +89,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
   Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason), `events` (viewings and deadlines:
   `/listings/:id/events` and `GET /events`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
-  (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
+  (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
   (GET/PUT/DELETE the owner's Mietspiegel tables).
   All seven are guarded by `src/auth/guard.ts`. `root` serves the built desk.

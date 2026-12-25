@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, real, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
@@ -91,6 +92,20 @@ export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/** Named snapshots of the assumptions. `body` is read back through `normalizeAssumptions`. */
+export const assumptionSets = sqliteTable(
+  "assumption_sets",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    body: text("body").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  // SQLite folds ASCII only; the route also compares names with full Unicode case folding.
+  (table) => [uniqueIndex("assumption_sets_name").on(sql`lower(${table.name})`)],
+);
 
 export const observations = sqliteTable("observations", {
   id: integer("id").primaryKey({ autoIncrement: true }),

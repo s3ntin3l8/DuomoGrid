@@ -1,10 +1,11 @@
+import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { applySuggestion, pinField, readMarketSnapshot, refreshAssumptions, suggestionsFor, type MarketField, type MarketSnapshot } from "../domain/suggestions.js";
 import { DEFAULT_ASSUMPTIONS, STATES, type Assumptions } from "../domain/types.js";
-import { settings } from "../db/schema.js";
+import { assumptionSets, settings } from "../db/schema.js";
 
 /** How long a market snapshot is reused before it is fetched again. */
 const SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -13,6 +14,41 @@ const FAILED_RETRY_MS = 5 * 60 * 1000;
 
 /** Every field a refresh may move, in the order the desk shows them. */
 const MARKET_FIELDS: MarketField[] = ["interest", "notary", "register", "commission", "electric", "gas", "district", "oil", "biomass", "unknown"];
+
+/** The longest name a set may have, counted in characters rather than UTF-16 units. */
+const SET_NAME_MAX = 40;
+
+/** A set's name, trimmed, or null when it is not 1 to 40 characters of text. */
+function setName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.normalize("NFC").trim();
+  const length = [...name].length;
+  return length >= 1 && length <= SET_NAME_MAX ? name : null;
+}
+
+/** A stored body, always read through `normalizeAssumptions` so a newer field gets its default. */
+function readBody(raw: string): Assumptions {
+  try {
+    return normalizeAssumptions(JSON.parse(raw));
+  } catch {
+    return DEFAULT_ASSUMPTIONS;
+  }
+}
+
+function presentSet(row: typeof assumptionSets.$inferSelect) {
+  const body = readBody(row.body);
+  return {
+    id: row.id,
+    name: row.name,
+    updatedAt: row.updatedAt,
+    summary: {
+      // In percent mode the amount depends on a price, so there is no figure to show.
+      equityEur: body.equityMode === "eur" ? body.equityEur : null,
+      interestPercent: body.interestPercent,
+      monthlyBudgetEur: body.monthlyBudgetEur,
+    },
+  };
+}
 
 export async function assumptionsRoute(app: FastifyInstance) {
   installIngestGuard(app, "/assumptions");
@@ -33,12 +69,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
 
   function current(): Assumptions {
     const raw = readSetting("assumptions");
-    if (!raw) return DEFAULT_ASSUMPTIONS;
-    try {
-      return normalizeAssumptions(JSON.parse(raw));
-    } catch {
-      return DEFAULT_ASSUMPTIONS;
-    }
+    return raw ? readBody(raw) : DEFAULT_ASSUMPTIONS;
   }
 
   function save(assumptions: Assumptions) {
@@ -238,11 +269,12 @@ export async function assumptionsRoute(app: FastifyInstance) {
     };
   }
 
-  app.get("/assumptions", async () => {
-    const assumptions = current();
+  async function assumptionsResponse(assumptions: Assumptions) {
     const market = await snapshot(false);
     return { assumptions, states: STATES, market, suggestions: suggestionsFor(market) };
-  });
+  }
+
+  app.get("/assumptions", async () => assumptionsResponse(current()));
 
   /**
    * Read the market again and move the values that follow it. A value the owner typed, and a
@@ -280,5 +312,79 @@ export async function assumptionsRoute(app: FastifyInstance) {
     }
     save(next);
     return { assumptions: next, states: STATES, market, suggestions };
+  });
+
+  function findSet(id: string) {
+    return app.db.select().from(assumptionSets).where(eq(assumptionSets.id, id)).all()[0];
+  }
+
+  /**
+   * Whether another set already has this name, ignoring case. The handlers do not await between
+   * this check and their write, so two requests cannot both pass it.
+   */
+  function nameTaken(name: string, exceptId?: string): boolean {
+    const folded = name.toLowerCase();
+    return app.db
+      .select()
+      .from(assumptionSets)
+      .all()
+      .some((row) => row.id !== exceptId && row.name.toLowerCase() === folded);
+  }
+
+  const NAME_ERROR = `name must be 1 to ${SET_NAME_MAX} characters.`;
+  const TAKEN_ERROR = "A set with this name already exists.";
+  const MISSING_ERROR = "Assumption set not found.";
+
+  app.get("/assumptions/sets", async () =>
+    app.db.select().from(assumptionSets).orderBy(asc(assumptionSets.createdAt)).all().map(presentSet),
+  );
+
+  app.post("/assumptions/sets", async (request, reply) => {
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    const name = setName(body.name);
+    if (!name) return reply.code(400).send({ error: NAME_ERROR });
+    if (nameTaken(name)) return reply.code(409).send({ error: TAKEN_ERROR });
+    const now = new Date().toISOString();
+    const row = { id: crypto.randomUUID(), name, body: JSON.stringify(current()), createdAt: now, updatedAt: now };
+    app.db.insert(assumptionSets).values(row).run();
+    return reply.code(201).send(presentSet(row));
+  });
+
+  app.put<{ Params: { id: string } }>("/assumptions/sets/:id", async (request, reply) => {
+    const row = findSet(request.params.id);
+    if (!row) return reply.code(404).send({ error: MISSING_ERROR });
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    if (body.fromCurrent !== undefined && body.fromCurrent !== true) {
+      return reply.code(400).send({ error: "fromCurrent must be true when it is given." });
+    }
+    if (body.name === undefined && body.fromCurrent === undefined) {
+      return reply.code(400).send({ error: "Give a name, fromCurrent, or both." });
+    }
+    const name = body.name === undefined ? row.name : setName(body.name);
+    if (!name) return reply.code(400).send({ error: NAME_ERROR });
+    if (nameTaken(name, row.id)) return reply.code(409).send({ error: TAKEN_ERROR });
+    const next = {
+      ...row,
+      name,
+      body: body.fromCurrent === true ? JSON.stringify(current()) : row.body,
+      updatedAt: new Date().toISOString(),
+    };
+    app.db.update(assumptionSets).set(next).where(eq(assumptionSets.id, row.id)).run();
+    return presentSet(next);
+  });
+
+  app.delete<{ Params: { id: string } }>("/assumptions/sets/:id", async (request, reply) => {
+    const row = findSet(request.params.id);
+    if (!row) return reply.code(404).send({ error: MISSING_ERROR });
+    app.db.delete(assumptionSets).where(eq(assumptionSets.id, row.id)).run();
+    return reply.code(204).send();
+  });
+
+  app.post<{ Params: { id: string } }>("/assumptions/sets/:id/activate", async (request, reply) => {
+    const row = findSet(request.params.id);
+    if (!row) return reply.code(404).send({ error: MISSING_ERROR });
+    const assumptions = readBody(row.body);
+    save(assumptions);
+    return assumptionsResponse(assumptions);
   });
 }
