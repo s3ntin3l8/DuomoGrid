@@ -144,6 +144,7 @@ describe("the remove dialog", () => {
   } as unknown as ListingInput;
   const saved = {
     id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing,
+    photoCount: 18, floorPlanCount: 0, eventCount: 0, events: null,
     analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null, observations: [],
@@ -179,13 +180,23 @@ describe("the remove dialog", () => {
 
   it("still names the photos when the detail did not load", async () => {
     await openDialog(false);
-    expect(dialog()?.textContent).toContain("Bright flat, with its photos, your notes and its price history.");
+    expect(dialog()?.textContent).toContain("Bright flat, with its 18 photos, your notes and its price history.");
   });
 
-  it("names the viewings and deadlines, from the list's next one when the detail did not load", async () => {
+  it("names the floor plans too", async () => {
+    await openDialog(false, { floorPlanCount: 2 });
+    expect(dialog()?.textContent).toContain("Bright flat, with its 18 photos, its 2 floor plans, your notes and its price history.");
+  });
+
+  it("names events that are all over when the detail did not load", async () => {
+    await openDialog(false, { eventCount: 1, nextEvent: null });
+    expect(dialog()?.textContent).toContain("your notes, your viewings and deadlines and its price history.");
+  });
+
+  it("names the viewings and deadlines, from the list's count when the detail did not load", async () => {
     const nextEvent = { id: "e", listingId: "a", kind: "viewing", title: null, startsAt: "2027-01-09T13:30:00.000Z", allDay: false, durationMinutes: null, note: null };
-    await openDialog(false, { nextEvent } as unknown as Partial<DeskListing>);
-    expect(dialog()?.textContent).toContain("Bright flat, with its photos, your notes, your viewings and deadlines and its price history.");
+    await openDialog(false, { nextEvent, eventCount: 1 } as unknown as Partial<DeskListing>);
+    expect(dialog()?.textContent).toContain("Bright flat, with its 18 photos, your notes, your viewings and deadlines and its price history.");
   });
 
   describe("with the detail loaded", () => {

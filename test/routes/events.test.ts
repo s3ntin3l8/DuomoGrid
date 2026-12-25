@@ -54,7 +54,7 @@ describe("listing events", () => {
     expect(detail.events.map((item: { id: string }) => item.id)).toEqual([eventId]);
     expect(detail.nextEvent.id).toBe(eventId);
     const rows = (await app.inject({ method: "GET", url: "/listings", headers })).json() as { id: string }[];
-    expect(rows.find((row) => row.id === id)).toMatchObject({ events: null, nextEvent: { id: eventId } });
+    expect(rows.find((row) => row.id === id)).toMatchObject({ events: null, eventCount: 1, nextEvent: { id: eventId } });
 
     const url = `/listings/${id}/events/${eventId}`;
     const changed = await app.inject({ method: "PATCH", url, headers, payload: { note: "Bring the plan", kind: "other" } });
@@ -68,7 +68,7 @@ describe("listing events", () => {
     const removed = await app.inject({ method: "DELETE", url, headers });
     expect(removed.json()).toEqual({ deleted: true });
     const after = (await app.inject({ method: "GET", url: `/listings/${id}`, headers })).json();
-    expect(after).toMatchObject({ events: [], nextEvent: null });
+    expect(after).toMatchObject({ events: [], eventCount: 0, nextEvent: null });
     await app.close();
   });
 

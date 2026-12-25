@@ -8,15 +8,13 @@ import { useSaveToast } from "../ui/Toast";
 
 /** What removing takes with it, as one phrase. */
 function goesWith(row: DeskListing): string {
-  const photos = row.listing.images.filter((image) => image.kind === "photo").length;
-  // The list's row, shown until the detail loads or when it fails, has a cover but no images: photos without a count.
-  const uncounted = !row.listing.images.length && row.coverUrl;
   const parts = [
-    photos ? plural(photos, "detail.goes.photos.one", "detail.goes.photos.other") : uncounted ? t("detail.goes.photos.uncounted") : null,
+    row.photoCount ? plural(row.photoCount, "detail.goes.photos.one", "detail.goes.photos.other") : null,
+    row.floorPlanCount ? plural(row.floorPlanCount, "detail.goes.plans.one", "detail.goes.plans.other") : null,
     t("detail.goes.notes"),
     row.attachmentCount ? t("detail.goes.files") : null,
-    // The list's row has no events, only the next one.
-    row.events?.length || row.nextEvent ? t("detail.goes.events") : null,
+    // Loaded events follow edits made here; the list's row only has the count.
+    (row.events ? row.events.length : row.eventCount) ? t("detail.goes.events") : null,
   ].filter(Boolean);
   return t("detail.goes.and", { first: parts.join(", "), last: t("detail.goes.history") });
 }

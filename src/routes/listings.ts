@@ -474,9 +474,13 @@ export function createListingPresenter(db: DbInstance) {
       // The list shows a thumbnail, so the first photo travels with every row. The rest stays on the detail route.
       coverUrl: coverUrl ?? null,
       coverCopyPath: copyPath(coverUrl),
+      // The remove dialog names these, also when only the list's row is there.
+      photoCount: input.images.filter((image) => image.kind === "photo").length,
+      floorPlanCount: input.images.filter((image) => image.kind === "floorplan").length,
       descriptionFindings: full ? findings : null,
       events: full ? (dated.get(row.id) ?? []) : null,
       nextEvent: nextEvent(dated.get(row.id) ?? [], today()),
+      eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
       analysis,

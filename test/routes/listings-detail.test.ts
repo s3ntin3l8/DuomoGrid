@@ -131,6 +131,7 @@ describe("listings", () => {
     const listed = ((await app.inject({ method: "GET", url: "/listings", headers })).json() as Row[]).find((item) => item.id === id) as Row;
     expect(listed.listing.images).toEqual([]);
     expect(listed.coverUrl).toBe(photo.url);
+    expect(listed).toMatchObject({ photoCount: 1, floorPlanCount: 1 });
 
     const detail = await app.inject({ method: "GET", url: `/listings/${id}`, headers });
     expect(detail.json().listing.images).toEqual([

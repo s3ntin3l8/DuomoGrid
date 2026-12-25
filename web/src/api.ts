@@ -407,6 +407,9 @@ export type DeskListing = {
   /** The first photo, on the list as well, for the row thumbnail. */
   coverUrl: string | null;
   coverCopyPath: string | null;
+  /** On every row: the list leaves the images out. */
+  photoCount: number;
+  floorPlanCount: number;
   /** Null on the list. Present once the detail route has answered. */
   descriptionFindings: {
     items: { key: string; label: string; snippet: string; year?: number; amountEur?: number }[];
@@ -420,6 +423,8 @@ export type DeskListing = {
   events: ListingEvent[] | null;
   /** The earliest one not yet over, on every row. */
   nextEvent: ListingEvent | null;
+  /** On every row, past events included. */
+  eventCount: number;
   /** The household's own files, oldest first. Null on the list. */
   attachments: Attachment[] | null;
   attachmentCount: number;
