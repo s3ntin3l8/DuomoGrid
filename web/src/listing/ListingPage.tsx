@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
+import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
 import type { ChecklistApi } from "../checklist";
 import { area, num, propertyLabel, statusLabel } from "../format";
 import { Gallery } from "../Gallery";
@@ -17,6 +17,7 @@ import { Questions } from "./Questions";
 import { RemoveMenu } from "./RemoveMenu";
 import { hasSellerText, SellerText } from "./SellerText";
 import { Value } from "./Value";
+import { StatusDetails } from "./StatusDetails";
 import { VerdictCard } from "./VerdictCard";
 import { visitTab } from "./Visit";
 import "./listing.css";
@@ -37,6 +38,10 @@ export type ListingPageProps = {
   /** Sets the point: a placed or dragged pin, and a cleared point put back. */
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
   onAsk: () => void;
+  /** What a trial figure is worked out with. */
+  assumptions?: Assumptions | null;
+  /** Writes what a status holds. Without it the verdict card has only the buttons. */
+  onDetails?: (body: ListingPatch) => Promise<unknown> | void;
   /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
   events?: EventActions;
   /** Reads and writes the viewing checklist. */
@@ -132,7 +137,23 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
       </header>
       <div className="lp-lead">
         <Gallery row={row} part="cover" />
-        <VerdictCard row={shownRow} budgetEur={props.budgetEur ?? null} onStatus={status.change} onQuestions={() => onTab("questions")} />
+        <VerdictCard
+          row={shownRow}
+          budgetEur={props.budgetEur ?? null}
+          onStatus={status.change}
+          onQuestions={() => onTab("questions")}
+          details={
+            props.onDetails ? (
+              <StatusDetails
+                row={shownRow}
+                notes={notes.value}
+                assumptions={props.assumptions ?? null}
+                onPatch={async (body) => void (await props.onDetails!(body))}
+                onVisit={props.events ? () => onTab("visit") : undefined}
+              />
+            ) : null
+          }
+        />
       </div>
       <Tabs
         className="lp-tabs"

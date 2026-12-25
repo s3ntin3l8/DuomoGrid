@@ -311,15 +311,17 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   let refinanceMonthlyPlus1Eur: number | null = null;
   let refinanceMonthlyPlus2Eur: number | null = null;
 
+  // Set without an asking price too: the desk tries other prices, and only the analysis holds a space the description named.
+  if (buy && listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
+    parkingUnitEur = roundEuro(listing.parkingPriceEur);
+    parkingSpaces = listing.parkingSpaces ?? 1;
+    parkingSpacesAssumed = listing.parkingSpaces == null;
+  }
+
   if (buy && price != null && price > 0) {
     // A parking space sold with the home is part of the same purchase, so taxes and fees are charged on it too.
     // Without a stated price nothing is added, and it is never counted as zero.
-    if (listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
-      parkingUnitEur = roundEuro(listing.parkingPriceEur);
-      parkingSpaces = listing.parkingSpaces ?? 1;
-      parkingSpacesAssumed = listing.parkingSpaces == null;
-      parkingEur = roundEuro(parkingUnitEur * parkingSpaces);
-    }
+    if (parkingUnitEur != null && parkingSpaces != null) parkingEur = roundEuro(parkingUnitEur * parkingSpaces);
     const purchaseBase = roundEuro(price) + (parkingEur ?? 0);
     if (stateInfo) {
       transferTaxPercent = stateInfo.tax;

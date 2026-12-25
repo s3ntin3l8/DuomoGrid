@@ -191,6 +191,27 @@
       "settle": ".detail h2"
     },
     {
+      "name": "listing-status-pass",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Top floor flat in need of work\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
       "name": "listing-house",
       "path": "/",
       "viewports": [

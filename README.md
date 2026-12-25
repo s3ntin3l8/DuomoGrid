@@ -98,7 +98,7 @@ Each GitHub release includes `duomogrid-extension-<version>.zip`, with `manifest
 
 ## Offers and passing
 
-A saved listing holds one offer and the reason for passing on it. `PATCH /listings/:id` takes `offerEur` and `counterEur` (whole euros), `offerMadeOn` (`YYYY-MM-DD`), `offerAnswer` (`waiting`, `countered`, `accepted` or `declined`) and `passReason` (`price`, `condition`, `location`, `gone` or `other`); `null` clears a field. `counterEur` needs the answer `countered`, and a rental takes no `offerEur`. None of them changes the status, and a re-save keeps them. The MCP tool `update_listing` takes the same fields. A row of the shortlist shows the offer amount and its answer; the desk does not show the rest or edit any of it yet.
+A saved listing holds one offer and the reason for passing on it. `PATCH /listings/:id` takes `offerEur` and `counterEur` (whole euros), `offerMadeOn` (`YYYY-MM-DD`), `offerAnswer` (`waiting`, `countered`, `accepted` or `declined`) and `passReason` (`price`, `condition`, `location`, `gone` or `other`); `null` clears a field. `counterEur` needs the answer `countered`, and a rental takes no `offerEur`. None of them changes the status, and a re-save keeps them. The MCP tool `update_listing` takes the same fields. In the desk, the buttons under a listing's status hold these: with Offer, the amount, the date, the answer and the counter-offer; with Pass, the reason and a note that is added to the listing's notes. A rental has the reason only. A row of the shortlist shows the offer and its answer, or why it was passed over.
 
 ## Viewings and deadlines
 

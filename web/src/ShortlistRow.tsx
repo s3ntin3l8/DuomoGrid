@@ -81,6 +81,8 @@ function marks(row: DeskListing): string[] {
     const made = t("row.offer", { amount: eur(offer.eur) });
     found.push(offer.answer ? `${made}, ${t(`row.answer.${offer.answer}`)}` : made);
   }
+  // The reason outlives the status on the server, but only means something while the listing is passed.
+  if (row.status === "pass" && row.passReason) found.push(t("row.passed", { reason: t(`row.reason.${row.passReason}`) }));
   return found;
 }
 

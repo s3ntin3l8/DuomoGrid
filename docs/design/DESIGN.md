@@ -376,7 +376,6 @@ What a feature's issue calls "Settings" is one of two pages now.
 Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
 the desk leaves the element out.
 
-- Offer amount, answer and counter-offer; the reason for passing (`Status`).
 - "Since your last visit" and "No longer on the portal" (`Changes`).
 - Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
