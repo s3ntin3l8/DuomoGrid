@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
+import { blockOutgoingRequests, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
 
 describe("demo instance guard rails", () => {
   const dir = path.join("/tmp", "duomogrid-demo-test");
@@ -14,6 +14,18 @@ describe("demo instance guard rails", () => {
 
   it.each(["file:./data/app.db", "file:/var/lib/duomogrid/app.db", `${own}.bak`])("refuses DATABASE_URL=%s", (url) => {
     expect(() => demoDatabaseUrl(url, dir)).toThrow(/refuses DATABASE_URL/);
+  });
+
+  it("fails every outgoing request and names only the host", async () => {
+    const original = globalThis.fetch;
+    try {
+      blockOutgoingRequests();
+      for (const input of ["https://example.org/a?key=1", new URL("https://example.org/b"), new Request("https://example.org/c")]) {
+        await expect(fetch(input)).rejects.toThrow("The demo makes no outgoing requests (example.org).");
+      }
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 
   it("stops the script before it builds or starts anything", () => {
