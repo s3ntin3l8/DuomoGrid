@@ -93,6 +93,9 @@
 .ui-dialog-description { margin: 0; color: var(--muted); }
 .ui-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
+.ui-full { position: fixed; z-index: 51; inset: 0; display: flex; flex-direction: column; }
+.ui-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .ui-popover {
   z-index: 40;
   max-width: calc(100vw - var(--space-4));
@@ -177,7 +180,7 @@
     max-height: 90%;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
-  .ui-dialog-actions { display: grid; }
+  .ui-dialog-actions { display: grid; justify-content: stretch; }
 }
 
 .ui-toaster {

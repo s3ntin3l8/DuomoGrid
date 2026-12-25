@@ -27,7 +27,7 @@ export async function beforeScene({ context, scene }) {
   if (scene.name === "shortlist-empty") {
     await context.route("**/listings", (route) => route.fulfill(json([])));
   }
-  if (scene.name === "listing-cover") {
+  if (scene.name === "listing-cover" || scene.name.startsWith("viewer-")) {
     await context.route("https://pictures.immobilienscout24.de/**", (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: PHOTO }));
     const images = [1, 2, 3].map((number) => ({ url: `${PHOTO_URL}?${number}`, caption: null, kind: number === 3 ? "floorplan" : "photo", copyPath: null }));
     const withPhotos = (row) => ({ ...row, coverUrl: `${PHOTO_URL}?1`, coverCopyPath: null, listing: { ...row.listing, images: row.listing.images.length || !row.descriptionFindings ? row.listing.images : images } });
