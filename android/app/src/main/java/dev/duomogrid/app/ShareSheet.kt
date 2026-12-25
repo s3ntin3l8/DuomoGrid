@@ -211,17 +211,20 @@ class ShareSheet(private val activity: Activity) {
     }
 
     /** The server's verdict words are fixed (`analyze.ts`); one this app does not know is shown as it came. */
-    private fun verdict(words: String): String = when (words) {
-        "workable" -> activity.getString(R.string.share_verdict_workable)
-        "worth a look" -> activity.getString(R.string.share_verdict_worth_a_look)
-        "mixed" -> activity.getString(R.string.share_verdict_mixed)
-        "careful" -> activity.getString(R.string.share_verdict_careful)
-        else -> words
-    }
+    private fun verdict(words: String): String = VERDICTS[words]?.let { activity.getString(it) } ?: words
 
     /** Every digit as published, without grouping, with the language's decimal mark. */
     private fun plain(value: Double): String = activity.numberFormat().apply {
         isGroupingUsed = false
         maximumFractionDigits = 340
     }.format(BigDecimal.valueOf(value))
+
+    companion object {
+        val VERDICTS: Map<String, Int> = mapOf(
+            "workable" to R.string.share_verdict_workable,
+            "worth a look" to R.string.share_verdict_worth_a_look,
+            "mixed" to R.string.share_verdict_mixed,
+            "careful" to R.string.share_verdict_careful,
+        )
+    }
 }

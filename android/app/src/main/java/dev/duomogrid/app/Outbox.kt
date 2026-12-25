@@ -27,7 +27,7 @@ class Outbox(private val file: File) {
         /** Blank when the body has none; the screen names it then. */
         val title: String
             get() = try {
-                JSONObject(body).optString("title")
+                Extracted.shownTitle(JSONObject(body).optString("title"))
             } catch (e: Exception) {
                 ""
             }

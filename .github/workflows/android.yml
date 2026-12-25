@@ -6,12 +6,14 @@ on:
     paths:
       - "android/**"
       - "extension/extract.js"
+      - "src/domain/analyze.ts"
       - ".github/workflows/android.yml"
   pull_request:
     branches: ["main"]
     paths:
       - "android/**"
       - "extension/extract.js"
+      - "src/domain/analyze.ts"
       - ".github/workflows/android.yml"
 
 # Only a pull request's older run is cancelled. Every other run gets its own

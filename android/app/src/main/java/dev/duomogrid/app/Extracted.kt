@@ -8,7 +8,7 @@ sealed interface Extracted {
     /** A listing with data in it. Only this is ever posted; [listing] is `result.listing`, unchanged. */
     data class Ready(val listing: JSONObject) : Extracted {
         /** Blank when the exposé has none; the screen names it then. */
-        val title: String get() = listing.optString("title")
+        val title: String get() = shownTitle(listing.optString("title"))
         val isRent: Boolean get() = listing.optString("listingKind") == "rent"
 
         /** The asking price, or the cold rent for a rental. Null when the exposé has none. */
@@ -34,6 +34,12 @@ sealed interface Extracted {
 
         val NOT_LOADED = UiText(R.string.page_not_loaded)
         val UNREADABLE = UiText(R.string.page_unreadable)
+
+        /** What `extract.js` sends as the title of an exposé that has none. */
+        private const val NO_TITLE = "Listing"
+
+        /** [title] as the screen shows it: blank when the exposé has none. The posted body keeps what was sent. */
+        fun shownTitle(title: String): String = if (title == NO_TITLE) "" else title
 
         private const val SCRIPT_FAILED = "This page cannot be read."
 
