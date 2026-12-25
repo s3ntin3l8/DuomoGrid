@@ -151,7 +151,9 @@ request showed or named in its marker.
   through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,
   every callback answered), and `web/src/nativeFiles.ts` posts a PDF's attachment path to the `duomoPdf` listener, which
   `PdfOpener`/`PdfDownload` check, fetch with the token (no redirects) and open from the cache through a `FileProvider`
-  (`SharedCache`, pruned after a day at start). `ShareActivity`
+  (`SharedCache`, pruned after a day at start). `MainActivity` follows the phone's light or dark setting (`Theme.DuomoGrid`), so the desk's System
+  choice does too, and colours its status and navigation bar areas from the desk's `theme-color` while the page has a
+  `data-theme` (`DeskTheme` posts it to the `duomoTheme` listener, paired origin only; `ThemeColor` picks the icons). `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
   is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots
@@ -170,7 +172,8 @@ request showed or named in its marker.
   detect-secrets and Docker ignore `android/`.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
   is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
-  document-start script that acts only on the paired origin. `ShareExtension/` takes Safari's preprocessing result, a
+  document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
+  on the paired origin only (`DeskTheme` in `Shared/`). `ShareExtension/` takes Safari's preprocessing result, a
   URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit
