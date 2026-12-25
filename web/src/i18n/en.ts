@@ -1,12 +1,22 @@
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
 export const en = {
   "app.name": "DuomoGrid",
+  "app.monogram": "DG",
 
   "gate.opening": "Opening the desk…",
   "gate.title": "The desk",
   "gate.lede": "Paste the ingest token from the server. Listings stay on that machine.",
   "gate.token": "Ingest token",
   "gate.open": "Open",
+
+  "nav.main": "Main",
+  "nav.shortlist": "Shortlist",
+  "nav.map": "Map",
+  "nav.compare": "Compare",
+  "nav.assumptions": "Assumptions",
+  "nav.ask": "Ask",
+  "nav.askAssistant": "Ask the assistant",
+  "nav.settings": "Settings",
 
   "app.lock": "Lock",
   "app.offerFilter": "Offer",
@@ -16,17 +26,14 @@ export const en = {
   "app.compareListing": "Compare {title}",
   "app.noSaved": "No saved listings",
   "app.savedCount": "{count} saved",
-  "app.map": "Map",
-  "app.settings": "Settings",
-  "app.askAi": "Ask AI",
-  "app.ai": "AI",
-  "app.compare": "Compare",
   "app.loadingMap": "Loading the map…",
   "app.emptyTitle": "Nothing saved yet.",
   "app.emptyText":
     "Open one exposé on ImmoScout24 or Immowelt, or one building plot on baupilot.com, and use the extension. It sends that page here. This desk does not go looking for listings.",
   "app.removedTitle": "Listing removed.",
   "app.removedText": "Pick another one from the list. Pass still only changes the status.",
+  "app.unknownTitle": "Listing not found.",
+  "app.unknownText": "It may have been removed. Pick another one from the list.",
   "app.sessionExpired": "The session expired. Reload the page to sign in again.",
   "app.loadFailed": "Could not load the desk.",
   "app.movePinFailed": "Could not move the pin.",
@@ -270,6 +277,7 @@ export const en = {
 
   "compare.kicker": "Side by side",
   "compare.title": "Compare",
+  "compare.pickTwo": "Pick two or three listings in the shortlist to compare them.",
   "compare.offer": "Offer",
   "compare.price": "Price",
   "compare.perM2": "Per m²",

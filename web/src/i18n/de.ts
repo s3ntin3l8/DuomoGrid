@@ -3,12 +3,22 @@ import type { en } from "./en";
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
 export const de: Record<keyof typeof en, string> = {
   "app.name": "DuomoGrid",
+  "app.monogram": "DG",
 
   "gate.opening": "Übersicht wird geöffnet…",
   "gate.title": "Die Übersicht",
   "gate.lede": "Ingest-Token des Servers einfügen. Die Angebote bleiben auf diesem Rechner.",
   "gate.token": "Ingest-Token",
   "gate.open": "Öffnen",
+
+  "nav.main": "Hauptnavigation",
+  "nav.shortlist": "Merkliste",
+  "nav.map": "Karte",
+  "nav.compare": "Vergleich",
+  "nav.assumptions": "Annahmen",
+  "nav.ask": "Fragen",
+  "nav.askAssistant": "Assistent fragen",
+  "nav.settings": "Einstellungen",
 
   "app.lock": "Sperren",
   "app.offerFilter": "Angebotsart",
@@ -18,17 +28,14 @@ export const de: Record<keyof typeof en, string> = {
   "app.compareListing": "{title} vergleichen",
   "app.noSaved": "Keine gespeicherten Angebote",
   "app.savedCount": "{count} gespeichert",
-  "app.map": "Karte",
-  "app.settings": "Einstellungen",
-  "app.askAi": "KI fragen",
-  "app.ai": "KI",
-  "app.compare": "Vergleich",
   "app.loadingMap": "Karte wird geladen…",
   "app.emptyTitle": "Noch nichts gespeichert.",
   "app.emptyText":
     "Ein Exposé bei ImmoScout24 oder Immowelt oder ein Baugrundstück bei baupilot.com öffnen und die Erweiterung benutzen. Sie schickt diese Seite hierher. Diese Übersicht sucht nicht selbst nach Angeboten.",
   "app.removedTitle": "Angebot entfernt.",
   "app.removedText": "Ein anderes aus der Liste wählen. „Verworfen“ ändert weiterhin nur den Status.",
+  "app.unknownTitle": "Angebot nicht gefunden.",
+  "app.unknownText": "Vielleicht wurde es entfernt. Ein anderes aus der Liste wählen.",
   "app.sessionExpired": "Die Sitzung ist abgelaufen. Zum erneuten Anmelden die Seite neu laden.",
   "app.loadFailed": "Die Übersicht konnte nicht geladen werden.",
   "app.movePinFailed": "Die Markierung konnte nicht verschoben werden.",
@@ -278,6 +285,7 @@ export const de: Record<keyof typeof en, string> = {
 
   "compare.kicker": "Nebeneinander",
   "compare.title": "Vergleich",
+  "compare.pickTwo": "Zum Vergleichen zwei oder drei Angebote in der Merkliste auswählen.",
   "compare.offer": "Angebotsart",
   "compare.price": "Preis",
   "compare.perM2": "Je m²",

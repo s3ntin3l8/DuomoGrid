@@ -83,7 +83,7 @@
     },
     {
       "name": "map",
-      "path": "/",
+      "path": "/#/map",
       "viewports": [
         "phone",
         "medium",
@@ -91,14 +91,6 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".item:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": ".toolbar button:text-is(\"Map\")"
-        }
       ],
       "settle": ".map-pin"
     },
@@ -193,6 +185,19 @@
       "settle": ".detail h2"
     },
     {
+      "name": "listing-unknown",
+      "path": "/#/listing/nothing-here",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".empty"
+    },
+    {
       "name": "compare",
       "path": "/",
       "viewports": [
@@ -214,14 +219,14 @@
           "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".toolbar button:has-text(\"Compare\")"
+          "click": "nav a[href=\"#/compare\"]"
         }
       ],
       "settle": ".compare table"
     },
     {
-      "name": "assumptions",
-      "path": "/",
+      "name": "compare-unpicked",
+      "path": "/#/compare",
       "viewports": [
         "phone",
         "medium",
@@ -230,13 +235,18 @@
       "schemes": [
         "light"
       ],
-      "steps": [
-        {
-          "click": ".item:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": ".toolbar button:text-is(\"Settings\")"
-        }
+      "settle": ".empty"
+    },
+    {
+      "name": "assumptions",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
       ],
       "settle": "button:text-is(\"Save settings\")"
     },
@@ -256,7 +266,7 @@
           "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".toolbar button:text-is(\"Ask AI\")"
+          "click": "nav a[href=\"#/ask\"]"
         }
       ],
       "settle": "text=Configure AI provider"
@@ -277,7 +287,7 @@
           "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".toolbar button:text-is(\"Ask AI\")"
+          "click": "nav a[href=\"#/ask\"]"
         }
       ],
       "settle": "textarea, input[type=text]"
@@ -298,7 +308,7 @@
           "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".toolbar button:text-is(\"AI\")"
+          "click": "nav a[href=\"#/settings\"]"
         }
       ],
       "settle": "form"
@@ -323,7 +333,7 @@
     },
     {
       "name": "assumptions-german",
-      "path": "/",
+      "path": "/#/assumptions",
       "viewports": [
         "phone",
         "medium",
@@ -331,14 +341,6 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".item:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": ".toolbar button:text-is(\"Einstellungen\")"
-        }
       ],
       "settle": "text=Einstellungen speichern"
     },
@@ -358,7 +360,7 @@
           "click": ".item:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".toolbar button:text-is(\"KI\")"
+          "click": "nav a[href=\"#/settings\"]"
         }
       ],
       "settle": "form"

@@ -134,7 +134,9 @@ request showed or named in its marker.
   the demo stays repeatable.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
-- **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand. Colours, type, radii,
+- **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
+  Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
+  navigation around them (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
   in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them

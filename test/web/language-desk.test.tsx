@@ -34,8 +34,22 @@ function button(name: string): HTMLButtonElement {
 
 const press = (name: string) => act(async () => button(name).click());
 
+/** Follow a navigation link. jsdom fires `hashchange` a task later. */
+function link(name: string): HTMLAnchorElement {
+  const found = [...host.querySelectorAll("nav a")].find((item) => item.textContent?.includes(name));
+  if (!found) throw new Error(`No link "${name}"`);
+  return found as HTMLAnchorElement;
+}
+const follow = (name: string) =>
+  act(async () => {
+    link(name).click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "#/");
   localStorage.setItem("duomo.token", "test-token");
   vi.stubGlobal("fetch", async (path: string) => {
     const body = path === "/listings" ? [] : path === "/ai/settings" ? AI : path === "/assumptions" ? ASSUMPTIONS : { mode: "token" };
@@ -51,20 +65,19 @@ afterEach(() => {
 
 describe("the desk's language", () => {
   it("changes at once, and is kept across a remount", async () => {
-    await press("AI");
+    await follow("Settings");
     expect(host.querySelector("h2")?.textContent).toBe("AI & Agents");
 
     await press("Deutsch");
     expect(document.documentElement.lang).toBe("de");
     expect(host.querySelector("h2")?.textContent).toBe("KI & Agenten");
-    button("Einstellungen");
-    button("Karte");
-    button("Vergleich");
+    link("Einstellungen");
+    link("Karte");
+    link("Vergleich");
 
     unmount();
     await mount();
-    button("Einstellungen");
-    await press("KI");
+    link("Einstellungen");
     expect(host.querySelector("h2")?.textContent).toBe("KI & Agenten");
     expect(button("Deutsch").getAttribute("aria-pressed")).toBe("true");
 
@@ -77,7 +90,7 @@ describe("an error already on screen", () => {
   const badGateway = () => new Response("<html></html>", { status: 502 });
 
   it("follows the language, both on the AI screen and in the desk's banner", async () => {
-    await press("AI");
+    await follow("Settings");
     const working = globalThis.fetch;
     vi.stubGlobal("fetch", async () => badGateway());
     await press("Save AI settings");
