@@ -111,9 +111,9 @@ curl -X POST "http://localhost:3000/listings/<id>/attachments?name=minutes.pdf" 
   -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/pdf" --data-binary @minutes.pdf
 ```
 
-`GET /listings/:id/attachments/:attachmentId` downloads it, `PATCH` with `{"name": "..."}` renames it and `DELETE` removes it. `GET /listings/:id` lists them; `GET /listings` counts them. The desk does not show them yet.
+`GET /listings/:id/attachments/:attachmentId` downloads it, `PATCH` with `{"name": "..."}` renames it and `DELETE` removes it. `GET /listings/:id` lists them; `GET /listings` counts them. In the desk they are on a listing's **Visit** tab: **Our photos and documents** adds files (on a computer also by drag and drop), shows the photos, and lists the documents with their size and date. Files can be renamed and, after a question, deleted. The Android and iOS apps may not be able to choose or open files there yet.
 
-**Photos are stored unchanged, including any location and other data inside them.** The files go to `ATTACHMENT_DIR` (by default an `attachments` folder next to the database, inside the Docker volume), apart from the portal's image copies. A re-save of the listing does not touch them, deleting the listing deletes them, and the backup includes them.
+**The server stores files unchanged, including any location and other data inside them.** The desk scales a photo wider or taller than 2560 px down to a JPEG before uploading it, which removes that data; a smaller photo, one the browser cannot decode, and a file sent through the API keep it. The files go to `ATTACHMENT_DIR` (by default an `attachments` folder next to the database, inside the Docker volume), apart from the portal's image copies. A re-save of the listing does not touch them, deleting the listing deletes them, and the backup includes them.
 
 ## What a saved listing shows
 

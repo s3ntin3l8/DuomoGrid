@@ -123,8 +123,8 @@ describe.each([["a", "a purchase"], ["r", "a rental"]])("the tabs of %s (%s)", (
     }
     await mount(`#/listing/${id}`);
     expect(openTab()).toBe(t("listing.tab.overview"));
-    // Nothing to show and nothing to add yet.
-    expect(tabs().map((tab) => tab.textContent)).not.toContain(t("listing.tab.visit"));
+    // Always there: files can be added to any listing.
+    expect(tabs().map((tab) => tab.textContent)).toContain(t("listing.tab.visit"));
   });
 
   it("changes the address when a tab is chosen", async () => {

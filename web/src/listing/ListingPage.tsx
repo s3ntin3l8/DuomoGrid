@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
+import type { Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
 import { area, num, propertyLabel, statusLabel } from "../format";
 import { Gallery } from "../Gallery";
 import { t } from "../i18n";
@@ -40,6 +40,8 @@ export type ListingPageProps = {
   aiConfigured?: boolean;
   onExtractAi?: () => Promise<void>;
   onLoadInquiry?: (useLlm?: boolean) => Promise<DueDiligenceInquiry>;
+  /** Changes this listing's own files. An upload may call it after the page is gone. */
+  onFiles: (change: (files: Attachment[]) => Attachment[]) => void;
 };
 
 export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }: ListingPageProps) {
@@ -70,7 +72,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     listing.yearBuilt ? t("detail.built", { year: listing.yearBuilt }) : null,
   ].filter(Boolean);
 
-  const visit = visitTab();
+  const visit = visitTab(row, props.onFiles);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
     ["costs", <Costs row={row} />],

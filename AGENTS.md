@@ -135,7 +135,7 @@ request showed or named in its marker.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
-  A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
+  The household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
   navigation around them (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
