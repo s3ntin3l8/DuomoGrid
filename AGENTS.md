@@ -100,19 +100,20 @@ request showed or named in its marker.
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
   Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason), `events` (viewings and deadlines:
-  `/listings/:id/events` and `GET /events`), `attachments` (the household's own files under
+  `/listings/:id/events` and `GET /events`), `checklist` (the viewing checklist under `/listings/:id/checklist`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
   (GET/PUT/DELETE the owner's Mietspiegel tables).
-  All seven are guarded by `src/auth/guard.ts`. `root` serves the built desk.
+  All eight are guarded by `src/auth/guard.ts`. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
-  deadline input, order and when one is over), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
+  deadline input, order and when one is over), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
+  `amenities` (the categories of places nearby, the Overpass query and the reading of its answer), `distance` (haversine),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
@@ -122,6 +123,8 @@ request showed or named in its marker.
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
+- **Places nearby** (`src/services/nearby.ts`): the Overpass lookup behind `GET /listings/:id` and its cache in
+  `listings.nearby_json`. The rules are in the skill.
 - **Attachments** (`src/services/attachment-store.ts`): the household's own photos and PDFs. The rules are in the skill.
 - **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
   `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
@@ -135,8 +138,10 @@ request showed or named in its marker.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
-  Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
-  navigation around them (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
+  What a status holds (the offer, the reason for passing, the pointer to the viewings) is `listing/StatusDetails.tsx`, under the status buttons; `web/src/whatIf.ts` works out the monthly cost at another price with `analyze()` from `src/domain/`, so anything that module imports has to type-check without Node.
+  What stands before the desk (checking, token, session over, no token on the server) is `Gate.tsx`; every request reports to `reachability.ts`, which drives the banner `Unreachable.tsx`; the loading placeholders are `Skeleton.tsx`.
+  The viewing checklist (`listing/Checklist.tsx`, state in `checklist.ts`) and the household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. The portal's photos and floor plans open full screen in `listing/Viewer.tsx`. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
+  navigation around them (`#/upcoming`, `web/src/Upcoming.tsx`, is reached from the shortlist's bar; viewings and deadlines are written in `web/src/listing/Events.tsx`, and event times are Berlin time through `web/src/berlin.ts`) (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. `web/src/theme.ts` sets `data-theme` (System,
   Light or Dark, kept in `duomo.theme`); an inline script in `web/index.html` does the same before the first paint, and
@@ -149,7 +154,13 @@ request showed or named in its marker.
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
   origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired
-  origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). `ShareActivity`
+  origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). The desk's file inputs go
+  through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,
+  every callback answered), and `web/src/nativeFiles.ts` posts a PDF's attachment path to the `duomoPdf` listener, which
+  `PdfOpener`/`PdfDownload` check, fetch with the token (no redirects) and open from the cache through a `FileProvider`
+  (`SharedCache`, pruned after a day at start). `MainActivity` follows the phone's light or dark setting (`Theme.DuomoGrid`), so the desk's System
+  choice does too, and colours its status and navigation bar areas from the desk's `theme-color` while the page has a
+  `data-theme` (`DeskTheme` posts it to the `duomoTheme` listener, paired origin only; `ThemeColor` picks the icons). `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
   is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots
@@ -168,7 +179,8 @@ request showed or named in its marker.
   detect-secrets and Docker ignore `android/`.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
   is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
-  document-start script that acts only on the paired origin. `ShareExtension/` takes Safari's preprocessing result, a
+  document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
+  on the paired origin only (`DeskTheme` in `Shared/`). `ShareExtension/` takes Safari's preprocessing result, a
   URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit

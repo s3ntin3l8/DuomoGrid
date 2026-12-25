@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import type { DeskListing } from "./api";
-import { t } from "./i18n";
+import { plural, t } from "./i18n";
+import { Viewer, type ViewerStart } from "./listing/Viewer";
 import { StoredImage } from "./StoredImage";
 
 type Image = DeskListing["listing"]["images"][number];
-type Open = { list: Image[]; index: number } | null;
+/** What the viewer needs of a picture. One of the household's own has no portal address. */
+export type Viewed = Pick<Image, "url" | "copyPath" | "caption">;
 
-function Picture({ image }: { image: Image }) {
+function Picture({ image }: { image: Viewed }) {
   return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={t("gallery.gone")} />;
 }
 
-function fromPortal(images: Image[]): boolean {
+function fromPortal(images: Viewed[]): boolean {
   return images.some((image) => !image.copyPath);
 }
 
-function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose: () => void; onStep: (by: number) => void }) {
+/** The household's own photos. The portal's pictures open in `listing/Viewer.tsx`. */
+export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; index: number }; onClose: () => void; onStep: (by: number) => void }) {
   const image = open.list[open.index];
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -41,9 +44,11 @@ function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose:
           <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
             {t("gallery.next")}
           </button>
-          <a href={image.url} target="_blank" rel="noreferrer noopener">
-            {t("gallery.original")}
-          </a>
+          {image.url ? (
+            <a href={image.url} target="_blank" rel="noreferrer noopener">
+              {t("gallery.original")}
+            </a>
+          ) : null}
           <button className="primary" type="button" onClick={onClose}>
             {t("gallery.close")}
           </button>
@@ -53,40 +58,61 @@ function Lightbox({ open, onClose, onStep }: { open: NonNullable<Open>; onClose:
   );
 }
 
-/** Photos as a strip under the title, floor plans as their own block. Both open in the same lightbox. */
-export function Gallery({ row, part }: { row: DeskListing; part: "photos" | "floorplans" }) {
-  const [open, setOpen] = useState<Open>(null);
+/** The cover with the number of pictures, or the floor plans as their own block. Both open the full-screen viewer. */
+export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floorplans" }) {
+  const [open, setOpen] = useState<ViewerStart | null>(null);
+  // A click does not focus a button in every browser, and the viewer gives the focus back to whatever had it.
+  const show = (button: HTMLButtonElement, start: ViewerStart) => {
+    button.focus();
+    setOpen(start);
+  };
   const all = row.listing.images;
-  const list = all.filter((image) => (part === "photos" ? image.kind === "photo" : image.kind === "floorplan"));
-  if (list.length === 0) return null;
-  const step = (by: number) => setOpen((current) => (current ? { ...current, index: (current.index + by + current.list.length) % current.list.length } : current));
-  const strip = (
-    <div className={part === "photos" ? "strip" : "plans"}>
-      {list.map((image, index) => (
-        <button key={image.url} type="button" className="shot" onClick={() => setOpen({ list, index })} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
-          <Picture image={image} />
-          {part === "floorplans" && image.caption ? <span>{image.caption}</span> : null}
-        </button>
-      ))}
-    </div>
-  );
-  const lightbox = open ? <Lightbox open={open} onClose={() => setOpen(null)} onStep={step} /> : null;
-  if (part === "photos") {
+  const photos = all.filter((image) => image.kind === "photo");
+  const plans = all.filter((image) => image.kind === "floorplan");
+  const viewer = open ? <Viewer title={row.listing.title} images={all} start={open} onClose={() => setOpen(null)} /> : null;
+  if (part === "cover") {
+    // The list carries the cover alone; the other pictures arrive with the detail.
+    const cover = photos[0] ?? (row.coverUrl ? { url: row.coverUrl, copyPath: row.coverCopyPath, caption: null } : null);
+    if (!cover) return null;
+    const count = [
+      photos.length ? plural(photos.length, "gallery.photos.one", "gallery.photos.other") : null,
+      plans.length ? plural(plans.length, "gallery.plans.one", "gallery.plans.other") : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return (
-      <>
-        {strip}
-        {fromPortal(list) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
-        {lightbox}
-      </>
+      <div className="lp-cover">
+        <button
+          type="button"
+          className="shot"
+          // The label replaces the button's content as its name, so it has to carry the visible count.
+          aria-label={[cover.caption ?? t("gallery.imageNumber", { number: 1 }), count].filter(Boolean).join(", ")}
+          disabled={!photos.length && !plans.length}
+          onClick={(event) => show(event.currentTarget, { kind: photos.length ? "photo" : "floorplan", index: 0 })}
+        >
+          <StoredImage copyPath={cover.copyPath} url={cover.url} alt={cover.caption ?? ""} goneText={t("gallery.gone")} />
+          {count ? <span className="lp-count">{count}</span> : null}
+        </button>
+        {fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
+        {viewer}
+      </div>
     );
   }
+  if (plans.length === 0) return null;
   return (
     <section className="block">
       <h3>{t("gallery.floorPlans")}</h3>
-      {strip}
-      {/* The photo strip carries this note. When it does not, the plans must say it themselves. */}
-      {fromPortal(list) && !fromPortal(all.filter((image) => image.kind === "photo")) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
-      {lightbox}
+      <div className="plans">
+        {plans.map((image, index) => (
+          <button key={image.url} type="button" className="shot" onClick={(event) => show(event.currentTarget, { kind: "floorplan", index })} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
+            <Picture image={image} />
+            {image.caption ? <span>{image.caption}</span> : null}
+          </button>
+        ))}
+      </div>
+      {/* The cover carries this note. When it does not, the plans must say it themselves. */}
+      {fromPortal(plans) && !fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
+      {viewer}
     </section>
   );
 }

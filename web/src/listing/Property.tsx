@@ -1,0 +1,248 @@
+import { useState } from "react";
+import type { DeskListing, ListingPatch, StateOption } from "../api";
+import { Gallery } from "../Gallery";
+import { eur, num, propertyLabel, when } from "../format";
+import { t } from "../i18n";
+import { useSaveToast } from "../ui/Toast";
+import { heatingText, Line } from "./parts";
+
+export function Property({ row, states, onCorrect }: { row: DeskListing; states: StateOption[]; onCorrect: (body: ListingPatch) => Promise<void> }) {
+  const { listing, analysis } = row;
+  return (
+    <>
+      <Facts row={row} />
+      <section className="block">
+        <h3>{t("detail.energy")}</h3>
+        <p>
+          {listing.energyClass ? t("detail.energyClass", { class: listing.energyClass }) : t("detail.noClass")}
+          {listing.energyKwh != null ? ` · ${num(listing.energyKwh)} kWh/m²·a` : ""}
+          {listing.energyCert ? ` · ${certText(listing.energyCert)}` : ""}
+          {heatingText(listing) ? ` · ${heatingText(listing)}` : ""}
+          {listing.yearBuilt ? ` · ${t("detail.built", { year: listing.yearBuilt })}` : ""}
+        </p>
+        {analysis.subscores.some((part) => part.applicable) ? (
+          <div className="bars">
+            {analysis.subscores.filter((part) => part.applicable).map((part) => (
+              <div className="bar-row" key={part.key}>
+                <span>{part.label}</span>
+                <div className="track"><span style={{ width: `${part.score}%` }} /></div>
+                <span>{part.score}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </section>
+      <Gallery row={row} part="floorplans" />
+      <section className="block">
+        <h3>{t("detail.correct")}</h3>
+        <p className="meta">{t("detail.correctNote")}</p>
+        <CorrectForm row={row} states={states} onCorrect={onCorrect} />
+      </section>
+    </>
+  );
+}
+
+/** The server's codes for a certificate and a contract. An unknown one is shown as it came. */
+function certText(cert: string): string {
+  return cert === "demand" || cert === "consumption" ? t(`energyCert.${cert}`) : cert;
+}
+
+function parkingTypeText(type: string): string {
+  if (type === "garage" || type === "underground" || type === "carport" || type === "outdoor" || type === "other") return t(`parking.${type}`);
+  return type;
+}
+
+function parkingText(listing: DeskListing["listing"]): string | null {
+  const parts: string[] = [];
+  if (listing.parkingSpaces != null) parts.push(`${listing.parkingSpaces}×`);
+  if (listing.parkingType) parts.push(parkingTypeText(listing.parkingType));
+  if (listing.parkingPriceEur != null) parts.push(t("parking.onPrice", { price: eur(listing.parkingPriceEur) }));
+  return parts.length ? parts.join(" ") : null;
+}
+
+function Facts({ row }: { row: DeskListing }) {
+  const { listing } = row;
+  const lines: [string, string][] = [];
+  const add = (label: string, value: string | null | undefined) => {
+    if (value) lines.push([label, value]);
+  };
+  add(t("facts.bedrooms"), listing.bedrooms != null ? String(listing.bedrooms) : null);
+  add(t("facts.bathrooms"), listing.bathrooms != null ? String(listing.bathrooms) : null);
+  add(t("facts.parking"), parkingText(listing));
+  add(t("facts.floor"), listing.floor);
+  add(t("facts.condition"), listing.condition);
+  add(t("facts.heating"), heatingText(listing) || null);
+  add(t("facts.availableFrom"), listing.availableFrom);
+  add(t("facts.listedSince"), listing.listedAt ? when(listing.listedAt) : null);
+  add(t("facts.previousPrice"), listing.portalPreviousPriceEur != null ? eur(listing.portalPreviousPriceEur) : null);
+  if (listing.portalMarketEurPerM2 != null) {
+    const range =
+      listing.portalMarketLowEurPerM2 != null && listing.portalMarketHighEurPerM2 != null
+        ? t("facts.range", { low: eur(listing.portalMarketLowEurPerM2), high: eur(listing.portalMarketHighEurPerM2) })
+        : "";
+    add(t("facts.portalEstimate"), `${t("facts.perM2", { amount: eur(listing.portalMarketEurPerM2) })}${range}`);
+  }
+  const groups = new Map<string, string[]>();
+  for (const pair of listing.details) groups.set(pair.label, [...(groups.get(pair.label) ?? []), pair.value]);
+  if (lines.length === 0 && groups.size === 0) return null;
+  return (
+    <section className="block">
+      <h3>{t("facts.title")}</h3>
+      {lines.length > 0 ? (
+        <dl>
+          {lines.map(([label, value]) => (
+            <Line key={label} label={label} value={value} />
+          ))}
+        </dl>
+      ) : null}
+      {listing.portalMarketEurPerM2 != null ? (
+        <p className="meta">{t("facts.estimateNote")}</p>
+      ) : null}
+      {groups.size > 0 ? (
+        <details className="fold">
+          <summary>{t("facts.everything")}</summary>
+          <dl>
+            {[...groups.entries()].map(([label, values]) => (
+              <Line key={label} label={label} value={values.join(" · ")} />
+            ))}
+          </dl>
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
+const PROPERTY_OPTIONS = ["apartment", "house", "land", "multi", "other"] as const;
+
+const ENERGY_OPTIONS = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
+
+function readNumber(value: FormDataEntryValue | null, label: string): number | null {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const parsed = Number(text);
+  if (!Number.isFinite(parsed)) throw new Error(t("correct.notNumber", { label }));
+  return parsed;
+}
+
+function CorrectForm({
+  row,
+  states,
+  onCorrect,
+}: {
+  row: DeskListing;
+  states: StateOption[];
+  onCorrect: (body: ListingPatch) => Promise<void>;
+}) {
+  const listing = row.listing;
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const toast = useSaveToast();
+  function send(body: ListingPatch) {
+    setBusy(true);
+    setError("");
+    void onCorrect(body)
+      .then(() => toast.done({ key: "toast.saved" }))
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : t("correct.failed"));
+        toast.failed({ retry: () => send(body) });
+      })
+      .finally(() => setBusy(false));
+  }
+  return (
+    <form
+      key={`${row.id}:${row.updatedAt}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        let body: ListingPatch;
+        try {
+          body = {
+            city: String(data.get("city") ?? ""),
+            district: String(data.get("district") ?? ""),
+            state: String(data.get("state") ?? "") || null,
+            propertyType: String(data.get("propertyType") ?? ""),
+            livingAreaM2: readNumber(data.get("livingAreaM2"), t("correct.livingAreaName")),
+            plotAreaM2: readNumber(data.get("plotAreaM2"), t("correct.plotAreaName")),
+            rooms: readNumber(data.get("rooms"), t("correct.rooms")),
+            yearBuilt: readNumber(data.get("yearBuilt"), t("correct.yearBuilt")),
+            energyClass: String(data.get("energyClass") ?? "") || null,
+            priceEur: readNumber(data.get("priceEur"), t("correct.priceName")),
+          };
+        } catch (reason: unknown) {
+          setError(reason instanceof Error ? reason.message : t("correct.failed"));
+          return;
+        }
+        send(body);
+      }}
+    >
+      <div className="facts">
+        <label>
+          {t("correct.city")}
+          <input name="city" defaultValue={listing.city} />
+        </label>
+        <label>
+          {t("correct.district")}
+          <input name="district" defaultValue={listing.district ?? ""} />
+        </label>
+        <label>
+          {t("correct.state")}
+          <select name="state" defaultValue={listing.state ?? ""}>
+            <option value="">{t("correct.unknown")}</option>
+            {states.map((state) => (
+              <option key={state.id} value={state.id}>
+                {state.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("correct.type")}
+          <select name="propertyType" defaultValue={listing.propertyType}>
+            {PROPERTY_OPTIONS.map((id) => (
+              <option key={id} value={id}>
+                {propertyLabel(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("correct.livingArea")}
+          <input name="livingAreaM2" type="number" step="any" defaultValue={listing.livingAreaM2 ?? ""} />
+        </label>
+        <label>
+          {t("correct.plotArea")}
+          <input name="plotAreaM2" type="number" step="any" defaultValue={listing.plotAreaM2 ?? ""} />
+        </label>
+        <label>
+          {t("correct.rooms")}
+          <input name="rooms" type="number" step="any" defaultValue={listing.rooms ?? ""} />
+        </label>
+        <label>
+          {t("correct.yearBuilt")}
+          <input name="yearBuilt" type="number" step="1" defaultValue={listing.yearBuilt ?? ""} />
+        </label>
+        <label>
+          {t("correct.energyClass")}
+          <select name="energyClass" defaultValue={listing.energyClass ?? ""}>
+            <option value="">{t("correct.none")}</option>
+            {ENERGY_OPTIONS.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("correct.price")}
+          <input name="priceEur" type="number" step="any" defaultValue={listing.priceEur ?? ""} />
+        </label>
+      </div>
+      {error ? <p className="error">{error}</p> : null}
+      <div className="row-actions">
+        <button className="primary" type="submit" disabled={busy}>
+          {busy ? t("common.saving") : t("correct.save")}
+        </button>
+      </div>
+    </form>
+  );
+}

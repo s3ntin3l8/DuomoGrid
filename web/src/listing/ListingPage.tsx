@@ -1,0 +1,179 @@
+import { useState, type ReactNode } from "react";
+import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
+import type { ChecklistApi } from "../checklist";
+import { area, num, propertyLabel, statusLabel } from "../format";
+import { Gallery } from "../Gallery";
+import { t } from "../i18n";
+import { restorable, samePoint, type Point } from "../points";
+import { Tabs, type Tab } from "../ui/Tabs";
+import { useAutoSave } from "../ui/useAutoSave";
+import { Costs } from "./Costs";
+import type { EventActions } from "./Events";
+import { hasHistory, History } from "./History";
+import { Location } from "./Location";
+import { Overview } from "./Overview";
+import { Property } from "./Property";
+import { Questions } from "./Questions";
+import { RemoveMenu } from "./RemoveMenu";
+import { hasSellerText, SellerText } from "./SellerText";
+import { Value } from "./Value";
+import { StatusDetails } from "./StatusDetails";
+import { VerdictCard } from "./VerdictCard";
+import { visitTab } from "./Visit";
+import "./listing.css";
+
+export type ListingPageProps = {
+  row: DeskListing;
+  states: StateOption[];
+  /** The tab in the address. None, or one this listing does not have, is Overview. */
+  tab?: string;
+  onTab: (tab: string | undefined) => void;
+  budgetEur?: number | null;
+  onBack: () => void;
+  onStatus: (status: string) => Promise<void> | void;
+  onNotes: (notes: string) => Promise<void> | void;
+  onCorrect: (body: ListingPatch) => Promise<void>;
+  onRemove: () => Promise<void>;
+  onClearPoint: () => Promise<void> | void;
+  /** Sets the point: a placed or dragged pin, and a cleared point put back. */
+  onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
+  onAsk: () => void;
+  /** Opens the map to place a listing that has no point. */
+  onPlace?: () => void;
+  /** What a trial figure is worked out with. */
+  assumptions?: Assumptions | null;
+  /** Writes what a status holds. Without it the verdict card has only the buttons. */
+  onDetails?: (body: ListingPatch) => Promise<unknown> | void;
+  /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
+  events?: EventActions;
+  /** Reads and writes the viewing checklist. */
+  checklist?: ChecklistApi;
+  landPending: boolean;
+  landMiss: boolean;
+  aiConfigured?: boolean;
+  onExtractAi?: () => Promise<void>;
+  onLoadInquiry?: (useLlm?: boolean) => Promise<DueDiligenceInquiry>;
+  /** Changes this listing's own files. An upload may call it after the page is gone. */
+  onFiles: (change: (files: Attachment[]) => Attachment[]) => void;
+};
+
+export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }: ListingPageProps) {
+  const [inquiry, setInquiry] = useState<DueDiligenceInquiry | null>(null);
+  const { listing } = row;
+  // The savers live on the page, so a save and what it shows outlive a change of tab.
+  const status = useAutoSave({ value: row.status, save: async (next) => void (await props.onStatus(next)) });
+  const notes = useAutoSave({ value: row.notes, save: async (next) => void (await props.onNotes(next)), keepOnFailure: () => true });
+  const point = useAutoSave<Point | null>({
+    value:
+      listing.latitude != null && listing.longitude != null
+        ? { latitude: listing.latitude, longitude: listing.longitude, approximate: listing.locationPrecision === "approximate" }
+        : null,
+    isEqual: samePoint,
+    save: async (next) => {
+      if (!next) await props.onClearPoint();
+      else await props.onSetPoint(next.latitude, next.longitude);
+    },
+    canUndo: restorable,
+  });
+  const shownRow = { ...row, status: status.value };
+  const facts = [
+    [listing.district, listing.city, listing.postalCode].filter(Boolean).join(", ") || t("detail.noPlace"),
+    listing.street,
+    listing.livingAreaM2 ? area(listing.livingAreaM2) : null,
+    listing.rooms ? t("detail.rooms", { rooms: num(listing.rooms, 1) }) : null,
+    listing.floor,
+    listing.yearBuilt ? t("detail.built", { year: listing.yearBuilt }) : null,
+  ].filter(Boolean);
+
+  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist);
+  const entries: [string, ReactNode][] = [
+    ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
+    ["costs", <Costs row={row} />],
+    ["property", <Property row={row} states={props.states} onCorrect={props.onCorrect} />],
+    ["text", hasSellerText(row) ? <SellerText row={row} aiConfigured={aiConfigured} onExtractAi={props.onExtractAi} /> : null],
+    [
+      "questions",
+      props.onLoadInquiry ? (
+        <Questions row={row} aiConfigured={aiConfigured} onLoadInquiry={props.onLoadInquiry} inquiry={inquiry} onInquiry={setInquiry} />
+      ) : null,
+    ],
+    ["visit", visit],
+    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} />],
+    ["value", <Value row={row} landPending={props.landPending} landMiss={props.landMiss} />],
+    ["history", hasHistory(row) ? <History row={row} /> : null],
+  ];
+  const tabs: Tab[] = entries
+    .filter(([, content]) => content != null)
+    .map(([id, content]) => ({ id, content, label: t(`listing.tab.${id as TabId}`) }));
+  const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
+
+  return (
+    <article className="detail listing-page">
+      <div className="lp-top">
+        <button className="quiet lp-back" type="button" onClick={props.onBack}>
+          {t("listing.back", { status: statusLabel(status.value) })}
+        </button>
+        <RemoveMenu
+          key={row.id}
+          row={shownRow}
+          onPass={() => status.change("pass")}
+          onRemove={props.onRemove}
+        />
+      </div>
+      <header className="lp-header">
+        <p className="kicker">
+          {listing.offer === "buy" ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)}
+        </p>
+        <h2>{listing.title}</h2>
+        <p className="meta">
+          {facts.join(" · ")}
+          {listing.sourceUrl ? (
+            <>
+              {" · "}
+              <a href={listing.sourceUrl} target="_blank" rel="noreferrer">
+                {t("detail.openListing")}
+              </a>
+            </>
+          ) : null}
+        </p>
+      </header>
+      <div className="lp-lead">
+        <Gallery row={row} part="cover" />
+        <VerdictCard
+          row={shownRow}
+          budgetEur={props.budgetEur ?? null}
+          onStatus={status.change}
+          onQuestions={() => onTab("questions")}
+          details={
+            props.onDetails ? (
+              <StatusDetails
+                row={shownRow}
+                notes={notes.value}
+                assumptions={props.assumptions ?? null}
+                onPatch={async (body) => void (await props.onDetails!(body))}
+                onVisit={props.events ? () => onTab("visit") : undefined}
+              />
+            ) : null
+          }
+        />
+      </div>
+      <Tabs
+        className="lp-tabs"
+        label={t("listing.sections")}
+        tabs={tabs}
+        value={shown}
+        onValueChange={(next) => onTab(next === "overview" ? undefined : next)}
+      />
+      <div className="lp-actions">
+        <button className="lp-accent" type="button" onClick={() => onTab("questions")}>
+          {t("inquiry.title")}
+        </button>
+        <button className="quiet" type="button" onClick={props.onAsk}>
+          {t("nav.askAssistant")}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+type TabId = "overview" | "costs" | "property" | "text" | "questions" | "visit" | "location" | "value" | "history";

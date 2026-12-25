@@ -33,8 +33,8 @@ afterEach(() => {
 
 describe("the list under the map", () => {
   it("shows title, city, offer, price and score, and never a score for a rental", () => {
-    act(() => root.render(<UnplacedList rows={[row("a", "buy", 72), row("b", "rent", null), row("c", "buy", null)]} onOpen={() => {}} />));
-    const items = [...host.querySelectorAll("button")].map((button) => [...button.children].map((child) => child.textContent));
+    act(() => root.render(<UnplacedList rows={[row("a", "buy", 72), row("b", "rent", null), row("c", "buy", null)]} onOpen={() => {}} onPlace={() => {}} />));
+    const items = [...host.querySelectorAll("button.item")].map((button) => [...button.children].map((child) => child.textContent));
     expect(items).toEqual([
       ["Home a", "72", "München · Buy", "€1,200"],
       ["Home b", "Rent", "München · Rent", "€1,200"],
@@ -44,13 +44,13 @@ describe("the list under the map", () => {
 
   it("opens the listing that was clicked", () => {
     const onOpen = vi.fn();
-    act(() => root.render(<UnplacedList rows={[row("a", "buy", 72), row("b", "buy", 50)]} onOpen={onOpen} />));
-    act(() => host.querySelectorAll("button")[1]?.click());
+    act(() => root.render(<UnplacedList rows={[row("a", "buy", 72), row("b", "buy", 50)]} onOpen={onOpen} onPlace={() => {}} />));
+    act(() => host.querySelectorAll("button.item")[1]?.click());
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("b");
   });
 
   it("renders nothing when every listing has a point", () => {
-    act(() => root.render(<UnplacedList rows={[]} onOpen={() => {}} />));
+    act(() => root.render(<UnplacedList rows={[]} onOpen={() => {}} onPlace={() => {}} />));
     expect(host.innerHTML).toBe("");
   });
 });

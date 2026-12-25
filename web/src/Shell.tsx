@@ -33,9 +33,9 @@ const WITHIN: Partial<Record<Screen, Screen>> = { map: "shortlist", assumptions:
 
 /** The frame of every screen: the navigation, the bars that belong to the whole desk, and the screen. */
 export function Shell({ screen, bars, children }: { screen: Screen; bars?: ReactNode; children: ReactNode }) {
-  const current = screen === "listing" ? "shortlist" : screen;
+  const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen;
   return (
-    <div className="frame">
+    <div className="frame" data-screen={screen}>
       <header className="desk-bar">
         <span className="desk-brand mark">
           <span className="desk-brand-full">{t("app.name")}</span>

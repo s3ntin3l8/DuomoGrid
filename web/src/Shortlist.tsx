@@ -1,12 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import type { DeskListing } from "./api";
+import { Changes, type LastVisitState } from "./ChangesButton";
+import type { Model } from "./changes";
 import { STATUSES } from "./format";
 import { plural, t } from "./i18n";
-import { splitByPoint } from "./mapModel";
+import { placingView, splitByPoint } from "./mapModel";
 import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
+import { MapSkeleton, ShortlistSkeleton } from "./Skeleton";
 import { Chip } from "./ui/Chip";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
@@ -27,9 +30,12 @@ const TABS: StatusTab[] = [...STATUSES, "all"];
 export function Shortlist({
   mapRoute,
   loaded,
+  loading,
   removed,
   total,
   rows,
+  model,
+  lastVisit,
   offered,
   visible,
   offer,
@@ -41,14 +47,24 @@ export function Shortlist({
   onClearPicks,
   onOpen,
   onMove,
+  upcoming,
+  placing,
+  onPlace,
+  onCancelPlacing,
+  onSetPoint,
 }: {
   mapRoute: boolean;
   loaded: boolean;
+  /** The first read is still on its way. */
+  loading: boolean;
   /** A listing was just removed, which the list alone would not say. */
   removed: boolean;
   total: number;
   /** Every saved listing, for the names of the picks. */
   rows: DeskListing[];
+  /** The assumptions and what the market suggests; `null` until loaded. */
+  model: Model | null;
+  lastVisit: LastVisitState;
   /** After the buy or rent filter: what the status tabs count. */
   offered: DeskListing[];
   /** After the status tab as well: the rows and the pins. */
@@ -62,11 +78,20 @@ export function Shortlist({
   onClearPicks: () => void;
   onOpen: (id: string) => void;
   onMove: (id: string, latitude: number, longitude: number) => void;
+  /** How many viewings and deadlines are coming. Null while that is not known. */
+  upcoming: number | null;
+  /** The listing whose point is being placed on the map. */
+  placing: DeskListing | null;
+  onPlace: (id: string) => void;
+  onCancelPlacing: () => void;
+  /** Saves the point of the placed listing and ends placing it. It rejects when the save failed. */
+  onSetPoint: (id: string, latitude: number, longitude: number) => Promise<void>;
 }) {
   const wide = useWide();
   const [chosen, setChosen] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
-  const selected = visible.find((row) => row.id === chosen) ?? null;
+  // While a point is placed no card is shown: it would cover the map around the crosshair.
+  const selected = placing ? null : (visible.find((row) => row.id === chosen) ?? null);
   const selectedId = selected?.id ?? null;
   const showList = wide || !mapRoute;
   const showMap = wide || mapRoute;
@@ -74,10 +99,12 @@ export function Shortlist({
   const { unplaced } = splitByPoint(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
-  // A pin chosen on the map brings its row into view.
-  useEffect(() => {
-    if (selectedId) items.current.get(selectedId)?.scrollIntoView?.({ block: "nearest" });
-  }, [selectedId]);
+  // A pin chosen on the map brings its row into view. A row chosen in the list stays where it is: scrolling it between
+  // the press and the release moves the title from under the pointer, and the click that opens the listing is lost.
+  function choosePin(id: string | null) {
+    setChosen(id);
+    if (id) items.current.get(id)?.scrollIntoView?.({ block: "nearest" });
+  }
 
   const chips = (
     <div className="sl-offers" role="group" aria-label={t("app.offerFilter")}>
@@ -93,7 +120,7 @@ export function Shortlist({
     unplaced.length > 0 ? (
       <div className="sl-unplaced">
         <p className="meta">{plural(unplaced.length, "map.missing.one", "map.missing.other")}</p>
-        <UnplacedList rows={unplaced} onOpen={onOpen} />
+        <UnplacedList rows={unplaced} onOpen={onOpen} onPlace={onPlace} />
       </div>
     ) : null;
 
@@ -106,6 +133,7 @@ export function Shortlist({
             <ShortlistEmpty wide={wide} />
           ) : (
             <>
+              {loading ? <ShortlistSkeleton /> : null}
               {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
               <ul className="sl-rows">
                 {visible.map((row) => (
@@ -137,8 +165,29 @@ export function Shortlist({
             <p className="ui-card sl-map-empty">{t("empty.map")}</p>
           ) : (
             <>
-              <Suspense fallback={<p className="meta">{t("app.loadingMap")}</p>}>
-                <ListingMap rows={visible} selectedId={selectedId} onSelect={setChosen} onMove={onMove}>
+              <Suspense fallback={<MapSkeleton />}>
+                <ListingMap
+                  rows={visible}
+                  selectedId={selectedId}
+                  onSelect={choosePin}
+                  onMove={onMove}
+                  placing={
+                    placing
+                      ? {
+                          id: placing.id,
+                          title: placing.listing.title,
+                          where: [placing.listing.street, placing.listing.city].filter(Boolean).join(", "),
+                          view: placingView(placing, rows),
+                        }
+                      : null
+                  }
+                  onPlace={async (latitude, longitude) => {
+                    if (!placing) return;
+                    await onSetPoint(placing.id, latitude, longitude);
+                    setChosen(placing.id);
+                  }}
+                  onCancelPlacing={onCancelPlacing}
+                >
                   {selected ? (
                     <PinCard
                       row={selected}
@@ -151,7 +200,7 @@ export function Shortlist({
                   ) : null}
                 </ListingMap>
               </Suspense>
-              {showList ? null : unplacedBlock}
+              {showList || placing ? null : unplacedBlock}
             </>
           )}
         </div>
@@ -174,7 +223,15 @@ export function Shortlist({
           label={t("shortlist.statusTabs")}
           value={status}
           onValueChange={(next) => onStatus(next as StatusTab)}
-          aside={chips}
+          aside={
+            <div className="sl-aside">
+              {chips}
+              <a className="sl-upcoming" href={formatRoute({ screen: "upcoming" })}>
+                {upcoming === null ? t("upcoming.title") : t("upcoming.button", { count: upcoming })}
+              </a>
+              <Changes rows={rows} model={model} {...lastVisit} />
+            </div>
+          }
           tabs={TABS.map((id) => ({
             id,
             label: (

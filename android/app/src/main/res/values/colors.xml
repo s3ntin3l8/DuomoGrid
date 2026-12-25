@@ -13,4 +13,8 @@
     <color name="on_solid">#faf7f1</color>
     <color name="track">#e4ddd0</color>
     <color name="warn_soft">#f6ead9</color>
+    <!-- `ink` for MainActivity's header, whose background follows the desk's theme rather than the phone's. No night
+         variant on purpose. -->
+    <color name="ink_on_light">#1c1712</color>
+    <color name="ink_on_dark">#f1ebdf</color>
 </resources>

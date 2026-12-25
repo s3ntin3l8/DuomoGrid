@@ -1,0 +1,37 @@
+/* The full-screen viewer. Dark in either theme: the band and the text on it. Tokens only. */
+
+.viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--band); color: var(--on-band); padding-bottom: env(safe-area-inset-bottom); }
+.viewer .ui-tabs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-3); }
+.viewer .ui-tabs-list { flex: 1; min-width: 0; gap: var(--space-2); border: 0; }
+.viewer .ui-tabs-tab, .viewer-button { border: 1px solid color-mix(in srgb, var(--on-band) 45%, transparent); border-radius: var(--radius-control); background: transparent; color: var(--on-band); }
+.viewer .ui-tabs-tab[data-state="active"] { background: var(--on-band); border-color: var(--on-band); color: var(--band); }
+.viewer-position { font-variant-numeric: tabular-nums; }
+.viewer-button { flex: none; width: var(--control-min); height: var(--control-min); padding: 0; font: inherit; font-size: 22px; cursor: pointer; }
+.viewer-step { border-radius: 50%; }
+.viewer-button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.viewer button:focus-visible, .viewer a:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
+.viewer .ui-tabs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: 0; }
+
+.viewer-row { flex: 1; min-height: 0; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4); }
+.viewer-stage { flex: 1; min-width: 0; align-self: stretch; position: relative; touch-action: pan-y pinch-zoom; }
+.viewer-stage:focus { outline: none; }
+/* The neighbours are there to be loaded already, not to be seen. */
+.viewer-slide { position: absolute; inset: 0; visibility: hidden; }
+.viewer-slide[data-current="true"] { visibility: visible; }
+.viewer-slide img, .viewer-slide .image-box { width: 100%; height: 100%; object-fit: contain; }
+.viewer-slide .image-box { display: grid; place-items: center; background: transparent; }
+
+.viewer-caption { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin: 0; padding: 0 var(--space-4); font-size: var(--text-secondary); }
+.viewer-caption a { color: var(--on-band); }
+.viewer-strip { flex: none; display: flex; gap: var(--space-2); overflow-x: auto; list-style: none; margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); }
+.viewer-thumb { display: grid; place-items: center; width: 92px; height: 64px; flex: none; padding: 0; overflow: hidden; border: 0; border-radius: var(--space-1); background: color-mix(in srgb, var(--on-band) 12%, transparent); color: var(--on-band); font: inherit; opacity: 0.7; cursor: pointer; }
+.viewer-thumb[aria-current="true"] { opacity: 1; outline: 3px solid var(--on-band); outline-offset: -3px; }
+.viewer-thumb img, .viewer-thumb .image-box { width: 100%; height: 100%; object-fit: cover; }
+
+/* On a phone the arrows lie over the picture, which keeps the full width. */
+@media (max-width: 759px) {
+  .viewer-row { position: relative; padding: 0; }
+  .viewer-step { position: absolute; z-index: 1; top: calc(50% - var(--control-min) / 2); background: var(--band); }
+  .viewer-step:first-child { left: var(--space-2); }
+  .viewer-step:last-child { right: var(--space-2); }
+}

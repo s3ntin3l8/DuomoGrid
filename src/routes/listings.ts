@@ -43,8 +43,9 @@ import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } f
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { attachments, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
+import { attachments, checklistItems, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
+import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 import { readAttachments, type AttachmentView } from "./attachments.js";
@@ -467,6 +468,7 @@ export function createListingPresenter(db: DbInstance) {
       notes: row.notes,
       offer: offerView(row),
       passReason: row.passReason,
+      createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       listing: full
         ? { ...input, images: input.images.map((image) => ({ ...image, copyPath: copyPath(image.url) })) }
@@ -474,9 +476,13 @@ export function createListingPresenter(db: DbInstance) {
       // The list shows a thumbnail, so the first photo travels with every row. The rest stays on the detail route.
       coverUrl: coverUrl ?? null,
       coverCopyPath: copyPath(coverUrl),
+      // The remove dialog names these, also when only the list's row is there.
+      photoCount: input.images.filter((image) => image.kind === "photo").length,
+      floorPlanCount: input.images.filter((image) => image.kind === "floorplan").length,
       descriptionFindings: full ? findings : null,
       events: full ? (dated.get(row.id) ?? []) : null,
       nextEvent: nextEvent(dated.get(row.id) ?? [], today()),
+      eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
       analysis,
@@ -515,6 +521,8 @@ export function createListingPresenter(db: DbInstance) {
       bodenrichtwert,
       bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,
+      // Filled by the detail and PATCH routes, which own the lookup.
+      nearby: null as NearbyView | null,
     };
   }
 
@@ -559,6 +567,7 @@ export async function listingsRoute(app: FastifyInstance) {
   const presenter = createListingPresenter(app.db);
   const { pricesSeen, prices, present, context } = presenter;
 
+  const nearby = createNearbyLookup(app);
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
 
@@ -609,7 +618,8 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    return { ...detail, nearby: nearby.ensure(stored) };
   });
 
   app.patch<{
@@ -714,7 +724,9 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
+    return { ...detail, nearby: nearby.view(stored) };
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.
@@ -743,6 +755,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
       tx.delete(attachments).where(eq(attachments.listingId, row.id)).run();
+      tx.delete(checklistItems).where(eq(checklistItems.listingId, row.id)).run();
       tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();
       tx.delete(listingImages).where(eq(listingImages.listingId, row.id)).run();
       tx.delete(observations).where(eq(observations.listingId, row.id)).run();

@@ -121,3 +121,14 @@
     --shadow-float: 0 12px 32px rgb(0 0 0 / 22%);
   }
 }
+
+/* Motion. A component names one of these and never writes a duration of its own. */
+:root {
+  --motion-shimmer: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-shimmer: none;
+  }
+}

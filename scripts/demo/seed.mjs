@@ -1,4 +1,5 @@
 // Saves the demo's listings through the server's own routes, so the demo shows exactly what a real save produces.
+import { Buffer } from "node:buffer";
 import { DEMO_ASSUMPTIONS, DEMO_LISTINGS } from "./listings.mjs";
 import { DEMO_NOW, DEMO_TOKEN } from "./setup.mjs";
 
@@ -8,6 +9,35 @@ async function call(app, method, url, payload) {
   const response = await app.inject({ method, url, headers, payload });
   if (response.statusCode >= 300) throw new Error(`Demo ${method} ${url} failed: ${response.statusCode} ${response.body}`);
   return response.json();
+}
+
+/** A one-colour picture stands in for a viewing photo, and a stub for a document. */
+const DEMO_FILES = [
+  {
+    name: "kitchen.png",
+    type: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8+L/+PwAHEgL/EkeqlAAAAABJRU5ErkJggg==", "base64"),
+  },
+  { name: "declaration-of-division.pdf", type: "application/pdf", body: Buffer.from("%PDF-1.4\n%%EOF\n") },
+];
+const FILES_OF = "Detached house with garden";
+
+async function addFiles(app, id) {
+  for (const file of DEMO_FILES) {
+    const url = `/listings/${id}/attachments?name=${encodeURIComponent(file.name)}`;
+    const response = await app.inject({ method: "POST", url, headers: { ...headers, "content-type": file.type }, payload: file.body });
+    if (response.statusCode !== 201) throw new Error(`Demo POST ${url} failed: ${response.statusCode} ${response.body}`);
+  }
+}
+
+/** The visual check seeds the merge base with this file too, and an older server has no checklist. */
+async function addChecklist(app, id, entries) {
+  const url = `/listings/${id}/checklist`;
+  if (entries.length === 0 || (await app.inject({ method: "GET", url, headers })).statusCode === 404) return;
+  for (const { key, text, ...answer } of entries) {
+    if (key) await call(app, "PUT", `${url}/${key}`, answer);
+    else await call(app, "POST", url, { text, ...answer });
+  }
 }
 
 /** Ids are random on a real server. Here a counter makes a second start produce the same ones. */
@@ -31,7 +61,14 @@ export async function seedDemo(app) {
         process.env.DEMO_NOW = at;
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
-      if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes });
+      if (listing.body.title === FILES_OF) {
+        await addFiles(app, id);
+        // Looked up in the background, so the Location tab shows the places when it is first opened.
+        await call(app, "GET", `/listings/${id}`);
+      }
+      for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
+      await addChecklist(app, id, listing.checklist ?? []);
+      if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes, ...listing.offer });
     }
   } finally {
     process.env.DEMO_NOW = DEMO_NOW;

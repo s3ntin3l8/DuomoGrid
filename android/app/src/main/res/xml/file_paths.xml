@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only files another app can be handed, each with a temporary grant. The names are those in SharedCache. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+    <cache-path name="pdf" path="pdf/" />
+</paths>

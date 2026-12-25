@@ -8,6 +8,10 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
   only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
   in the browser; redirects and pages on a sign-in site stay in the app.
+- **Your files:** the desk's file input opens the system picker (one or several files) together with the camera app,
+  which writes into the app's cache; the app has no camera permission. A WebView cannot show a PDF, so **Open** on a
+  document downloads it from the paired server with the token and hands it to a PDF app on the phone. Both work only
+  for pages of the paired server. Cached files older than a day are deleted when the app starts.
 - **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome (also on a baupilot.com plot page), tap **Share → DuomoGrid**. The app takes the
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
@@ -77,6 +81,15 @@ CI starts no device, and the fixture test below only covers the reading. On a ph
    DuomoGrid; they are sent.
 5. Share again, tap **Save N plots** and press home before it finishes. Open DuomoGrid: every available plot is there.
 6. Share one plot page and one exposé from another portal: each is saved without a press, as before.
+
+## Check photos and PDFs (manual)
+
+CI starts no device. On a paired phone, open a listing, go to its **Visit** tab and then:
+
+1. Tap the file input of **Add photos or PDFs**, choose two photos in the picker: both upload.
+2. Tap it again, take one photo with the camera and confirm it: it uploads. Android asks for no camera permission.
+3. Tap it again and go back without choosing. Tap it once more: the picker opens again.
+4. Add a PDF, then tap **Open** on it: a PDF app shows it. On a phone without one, a message says so.
 
 ## Behind a sign-in proxy
 

@@ -12,26 +12,52 @@ struct DeskScreen: View {
     @State private var failure: String?
     @State private var pairNotice: String?
     @State private var reload = 0
+    /// The desk's `theme-color`, nil while the page has none or is not the paired server's.
+    @State private var themeColor: UIColor?
 
+    /// The header is a navigation bar because `toolbarColorScheme` is what turns the status bar light or dark without
+    /// overriding the web view's own scheme, which the desk's "System" choice reads.
     var body: some View {
+        NavigationStack {
+            desk
+                .background(background)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text(URL(string: pairing.server)?.host() ?? pairing.server)
+                            .font(.footnote)
+                            .lineLimit(1)
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Pairing", action: editPairing)
+                            .font(.footnote)
+                    }
+                }
+                .toolbarBackground(background, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarColorScheme(scheme, for: .navigationBar)
+        }
+    }
+
+    private var background: Color {
+        themeColor.map { Color(uiColor: $0) } ?? Theme.sheet
+    }
+
+    /// Nil follows the phone.
+    private var scheme: ColorScheme? {
+        themeColor.map { DeskTheme.needsDarkContent(on: $0) ? .light : .dark }
+    }
+
+    private var desk: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(URL(string: pairing.server)?.host() ?? pairing.server)
-                    .font(.footnote)
-                    .lineLimit(1)
-                Spacer()
-                Button("Pairing", action: editPairing)
-                    .font(.footnote)
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 6)
             if let pairNotice {
                 Text(pairNotice)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
-                    .padding(.bottom, 6)
+                    .padding(.vertical, 6)
+                    .transformEnvironment(\.colorScheme) { current in current = scheme ?? current }
             }
             ZStack {
                 DeskView(
@@ -39,7 +65,8 @@ struct DeskScreen: View {
                     listingId: $listingId,
                     failure: $failure,
                     pairNotice: $pairNotice,
-                    onPaired: onPaired
+                    onPaired: onPaired,
+                    onThemeColor: { themeColor = $0 }
                 )
                 .id(reload)
                 if let failure {
@@ -68,6 +95,7 @@ private struct DeskView: UIViewRepresentable {
     @Binding var failure: String?
     @Binding var pairNotice: String?
     let onPaired: (Pairing) -> Void
+    let onThemeColor: (UIColor?) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -75,6 +103,7 @@ private struct DeskView: UIViewRepresentable {
             needsToken: pairing.token.isEmpty,
             onPaired: onPaired,
             onPairNotice: { pairNotice = $0 },
+            onThemeColor: onThemeColor,
             failed: { failure = $0 }
         )
     }
@@ -90,6 +119,7 @@ private struct DeskView: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        context.coordinator.watchTheme(of: view)
         if let url = URL(string: pairing.server + "/") { view.load(URLRequest(url: url)) }
         return view
     }
@@ -108,6 +138,8 @@ private struct DeskView: UIViewRepresentable {
         private let needsToken: Bool
         private let onPaired: (Pairing) -> Void
         private let onPairNotice: (String) -> Void
+        private let onThemeColor: (UIColor?) -> Void
+        private var themeObservations: [NSKeyValueObservation] = []
         private let failed: (String) -> Void
         private var pairInFlight = false
         private var pairStopped = false
@@ -117,13 +149,30 @@ private struct DeskView: UIViewRepresentable {
             needsToken: Bool,
             onPaired: @escaping (Pairing) -> Void,
             onPairNotice: @escaping (String) -> Void,
+            onThemeColor: @escaping (UIColor?) -> Void,
             failed: @escaping (String) -> Void
         ) {
             self.server = server
             self.needsToken = needsToken
             self.onPaired = onPaired
             self.onPairNotice = onPairNotice
+            self.onThemeColor = onThemeColor
             self.failed = failed
+        }
+
+        /// Follows the page's `theme-color`, for the paired origin only. The address is watched too, so leaving the
+        /// desk drops its colour.
+        func watchTheme(of webView: WKWebView) {
+            let report: (WKWebView) -> Void = { [weak self] view in
+                guard let self else { return }
+                let color = DeskTheme.color(view.themeColor, pageURL: view.url, server: self.server)
+                // Not during a view update, where SwiftUI ignores a change of state.
+                DispatchQueue.main.async { self.onThemeColor(color) }
+            }
+            themeObservations = [
+                webView.observe(\.themeColor, options: [.initial]) { view, _ in report(view) },
+                webView.observe(\.url) { view, _ in report(view) },
+            ]
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

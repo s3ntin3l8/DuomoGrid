@@ -5,8 +5,8 @@ import { act } from "react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
-import { Detail } from "../../web/src/Detail";
+import { describe, expect, it } from "vitest";
+import { EveryTab } from "./listing-mount";
 import type { DeskListing } from "../../web/src/api";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
@@ -34,7 +34,7 @@ function renderBand(kind: "house" | "apartment", group: Band["group"] = kind ===
   const root = createRoot(host);
   act(() =>
     root.render(
-      <Detail row={row} states={[]} onBack={vi.fn()} onStatus={vi.fn()} onNotes={vi.fn()} onCorrect={vi.fn()} onRemove={vi.fn()} onClearPoint={vi.fn()} landPending={false} landMiss={false} />,
+      <EveryTab row={row} />,
     ),
   );
   const text = host.textContent ?? "";

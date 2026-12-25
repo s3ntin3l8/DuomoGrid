@@ -1,11 +1,12 @@
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { eur, perM2Text } from "./format";
 import { t, useLanguage } from "./i18n";
-import { clustersOf, pinLook, shownScore, splitByPoint, spreadOffsets } from "./mapModel";
+import { clustersOf, pinLook, shownScore, splitByPoint, spreadOffsets, type MapView } from "./mapModel";
+import { PlacingBar } from "./PlacingBar";
 import { useTheme, type Theme } from "./theme";
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -17,6 +18,19 @@ export const MAP_STYLES: Record<Theme, string> = {
 };
 /** About how much of the map's lower edge the card of a chosen listing covers. */
 const CARD_HEIGHT = 220;
+
+/** How far one arrow key moves the map while a point is placed, in screen pixels. Shift makes it ten times that. */
+const PLACE_STEP = 10;
+
+/** The listing whose point is being placed by hand. */
+export type Placing = {
+  id: string;
+  title: string;
+  /** Street and town, as published. */
+  where: string;
+  /** Where the map starts, or `null` to keep its view. */
+  view: MapView | null;
+};
 
 /**
  * A DOM node, not HTML: the title is listing text as published.
@@ -77,15 +91,26 @@ export function ListingMap({
   selectedId,
   onSelect,
   onMove,
+  placing = null,
+  onPlace,
+  onCancelPlacing,
   children,
+  single = false,
 }: {
   rows: DeskListing[];
   /** The listing chosen in the list or on the map. Its pin is highlighted. */
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onMove: (id: string, latitude: number, longitude: number) => void;
+  /** Set while a point is placed: the person moves the map under a crosshair, and the pins only show where they are. */
+  placing?: Placing | null;
+  /** Saves the point under the crosshair. It rejects when the save failed. */
+  onPlace?: (latitude: number, longitude: number) => Promise<void>;
+  onCancelPlacing?: () => void;
   /** Floats over the map: the chosen listing's card. */
   children?: ReactNode;
+  /** One listing's own small map: a fixed height, and no score in the legend. */
+  single?: boolean;
 }) {
   const language = useLanguage();
   const theme = useTheme();
@@ -105,14 +130,23 @@ export function ListingMap({
   const onMoveRef = useRef(onMove);
   const rowsRef = useRef(rows);
   const selectedRef = useRef(selectedId);
+  const placingRef = useRef(placing);
+  /** A listing just placed: its new pin must not move the view the person chose. */
+  const placed = useRef<string | null>(null);
   const [unavailable, setUnavailable] = useState("");
+  /** There is no map at all, unlike one that only failed to load a part. */
+  const [noMap, setNoMap] = useState(false);
   onSelectRef.current = onSelect;
   onMoveRef.current = onMove;
   rowsRef.current = rows;
   selectedRef.current = selectedId;
+  placingRef.current = placing;
+  const placingId = placing?.id ?? null;
 
   /** A second choice of the same pin closes its card. */
-  const toggle = useCallback((id: string) => onSelectRef.current(id === selectedRef.current ? null : id), []);
+  const toggle = useCallback((id: string) => {
+    if (!placingRef.current) onSelectRef.current(id === selectedRef.current ? null : id);
+  }, []);
 
   /**
    * Pins that sit on top of each other hide their scores. This pushes the ones that
@@ -167,6 +201,7 @@ export function ListingMap({
     } catch (error: unknown) {
       // No WebGL, for one. The list beside the map has to stay usable.
       setUnavailable(error instanceof Error ? error.message : t("map.loadFailed"));
+      setNoMap(true);
       return;
     }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -178,18 +213,24 @@ export function ListingMap({
     });
     // A click on a pin chooses it, one on the bare map lets go. MapLibre sends none after a drag.
     map.on("click", (event) => {
+      if (placingRef.current) return;
       const target = event.originalEvent.target as Node;
       const hit = [...markers.current].find(([, marker]) => marker.getElement().contains(target));
       if (hit) toggle(hit[0]);
       else onSelectRef.current(null);
     });
+    // "load" fires once, and `loaded()` is false again while tiles arrive.
     map.once("load", () => {
       ready.current = true;
     });
     mapRef.current = map;
+    // MapLibre skips its observer's first report, so a box that gained its width after the map was made stays narrow.
+    const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => map.resize()) : null;
+    sized?.observe(container);
     return () => {
       gone = true;
       ready.current = false;
+      sized?.disconnect();
       markers.current.forEach((marker) => marker.remove());
       markers.current.clear();
       tooltips.current.forEach((tooltip) => tooltip.remove());
@@ -206,6 +247,15 @@ export function ListingMap({
     styled.current = theme;
     mapRef.current?.setStyle(MAP_STYLES[theme]);
   }, [theme]);
+
+  // Before the pins, so a fresh map is at the town when they arrive. The map takes the focus, so the arrow keys move it.
+  useEffect(() => {
+    const map = mapRef.current;
+    const target = placingRef.current;
+    if (!map || !target) return;
+    if (target.view) map.jumpTo({ center: [target.view.longitude, target.view.latitude], zoom: target.view.zoom });
+    map.getCanvas().focus({ preventScroll: true });
+  }, [placingId]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -231,7 +281,8 @@ export function ListingMap({
         const approximate = row.listing.locationPrecision === "approximate";
         const { className, label } = pinLook(row);
         // The pin's look and texts are baked into its element, so a pin whose score band or language moved is replaced.
-        const signature = `${className}:${label}:${approximate}:${language}`;
+        const locked = placingId !== null;
+        const signature = `${className}:${label}:${approximate}:${language}:${locked}`;
         let marker = markers.current.get(row.id);
         if (marker && signatures.current.get(row.id) !== signature) {
           tooltips.current.get(row.id)?.remove();
@@ -246,17 +297,18 @@ export function ListingMap({
           truth.current.set(id, next);
           // The tooltip reads the row as it is now, not as it was when the pin was made.
           const currentRow = () => rowsRef.current.find((item) => item.id === id) ?? row;
-          marker = new maplibregl.Marker({ draggable: true, element: markerElement(row), anchor: "bottom" })
+          marker = new maplibregl.Marker({ draggable: !locked, element: markerElement(row), anchor: "bottom" })
             .setLngLat(next)
             .addTo(map);
           const element = marker.getElement();
+          if (locked) element.tabIndex = -1;
           const hideTooltip = () => {
             tooltips.current.get(id)?.remove();
             tooltips.current.delete(id);
           };
           element.classList.toggle("on", id === selectedRef.current);
           element.addEventListener("mouseenter", () => {
-            if (selectedRef.current === id) return;
+            if (selectedRef.current === id || placingRef.current) return;
             hideTooltip();
             const at = marker?.getLngLat();
             if (!at) return;
@@ -284,6 +336,7 @@ export function ListingMap({
             onMoveRef.current(id, at.lat, at.lng);
           };
           element.addEventListener("keydown", (event) => {
+            if (placingRef.current) return;
             // A held key repeats. One press is one choice, or the card flickers.
             if ((event.key === "Enter" || event.key === " ") && event.repeat) {
               event.preventDefault();
@@ -340,7 +393,13 @@ export function ListingMap({
       spread(map);
       const key = pins.map((row) => row.id).sort().join(",");
       if (key !== fitted.current && pins.length > 0) {
+        const target = placingRef.current;
+        // While a point is placed the view is the person's: only a map that has none of its own yet is fitted.
+        const hold = target !== null && (target.view !== null || fitted.current !== "");
+        const justPlaced = placed.current !== null && ids.has(placed.current);
         fitted.current = key;
+        if (justPlaced) placed.current = null;
+        if (hold || justPlaced) return;
         if (pins.length === 1 && pins[0]?.listing.longitude != null && pins[0]?.listing.latitude != null) {
           map.jumpTo({ center: [pins[0].listing.longitude, pins[0].listing.latitude], zoom: 13 });
         } else {
@@ -364,7 +423,7 @@ export function ListingMap({
       map.off("load", sync);
       map.off("moveend", onMoveEnd);
     };
-  }, [rows, spread, language, toggle]);
+  }, [rows, spread, language, toggle, placingId]);
 
   useEffect(() => {
     for (const [id, marker] of markers.current) marker.getElement().classList.toggle("on", id === selectedId);
@@ -380,17 +439,63 @@ export function ListingMap({
     }
   }, [selectedId]);
 
+  async function setPoint() {
+    const map = mapRef.current;
+    if (!map || !placing || !onPlace) return;
+    const { lat, lng } = map.getCenter();
+    placed.current = placing.id;
+    try {
+      await onPlace(lat, lng);
+    } catch (reason: unknown) {
+      placed.current = null;
+      throw reason;
+    }
+  }
+
+  /**
+   * MapLibre pans 100 px on an arrow key, too coarse for a building. This runs first and takes smaller steps; + and -
+   * stay MapLibre's and zoom around the crosshair.
+   */
+  function panByKey(event: KeyboardEvent<HTMLDivElement>) {
+    const map = mapRef.current;
+    if (!placing || !map || event.target !== map.getCanvas()) return;
+    const step = event.shiftKey ? PLACE_STEP * 10 : PLACE_STEP;
+    const deltas: Record<string, [number, number]> = {
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+    };
+    const delta = deltas[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    event.stopPropagation();
+    map.panBy(delta, { duration: 0 });
+  }
+
   return (
-    <section className="map-panel">
+    <section className={single ? "map-panel single" : "map-panel"}>
       {unavailable ? <p className="error">{t("map.unavailable", { message: unavailable })}</p> : null}
-      <div className="map-stage">
+      {placing ? (
+        <PlacingBar
+          key={placing.id}
+          title={placing.title}
+          where={placing.where}
+          disabled={noMap}
+          onSet={setPoint}
+          onCancel={() => onCancelPlacing?.()}
+        />
+      ) : null}
+      <div className={placing ? "map-stage placing" : "map-stage"} onKeyDownCapture={panByKey}>
         <div ref={host} className="map-canvas" />
+        {placing ? <div className="map-crosshair" aria-hidden="true" /> : null}
         {children}
       </div>
       <p className="map-legend">
-        <span>{t("map.legendScore")}</span>
+        {/* One listing's own map has nothing to compare its pin with. */}
+        {single ? null : <span>{t("map.legendScore")}</span>}
         <span>{t("map.legendHollow")}</span>
-        <span>{t("map.legendDrag")}</span>
+        {placing ? null : <span>{t("map.legendDrag")}</span>}
         <span>{t("map.tiles")}</span>
       </p>
     </section>

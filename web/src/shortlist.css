@@ -20,6 +20,25 @@
 .sl-tabs .ui-tabs-tab[data-state="active"] { color: var(--ink); font-weight: 600; }
 .sl-count { color: var(--muted); font-size: var(--text-secondary); font-weight: 400; }
 .sl-offers { display: flex; gap: var(--space-2); padding: var(--space-2) 0; }
+.sl-aside { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.sl-upcoming { display: inline-flex; align-items: center; min-height: var(--control-min); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); color: var(--ink); text-decoration: none; }
+.sl-upcoming:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sl-changes { font-variant-numeric: tabular-nums; }
+.changes { display: grid; gap: var(--space-3); width: min(328px, calc(100vw - 48px)); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
+.changes-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.changes-head h2 { margin: 0; font-size: 19px; }
+.changes-head span, .changes small { color: var(--muted); font-size: var(--text-secondary); }
+.changes-head span { white-space: nowrap; }
+.changes ul { list-style: none; margin: 0; padding: 0; }
+.changes li { border-top: 1px solid var(--line); }
+.changes a { display: flex; gap: var(--space-3); min-height: var(--control-min); padding: var(--space-2) 0; color: var(--ink); text-decoration: none; }
+.changes a:hover strong { text-decoration: underline; }
+.changes a > span:last-child { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.changes-mark { flex: none; width: 10px; height: 10px; margin-top: 6px; }
+.changes-mark.drop { background: var(--good); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.changes-mark.rise { background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.changes-mark.saved { border: 2px solid var(--muted); box-sizing: border-box; }
+.changes-mark.market { background: var(--info); border-radius: 50%; }
 .sl-tabs > .ui-tabs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
 .sl-tabs > .ui-tabs-panel[hidden] { display: none; }
 
@@ -48,6 +67,13 @@
 .sl-title:hover { text-decoration: underline; }
 .sl-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .sl-price { font-variant-numeric: tabular-nums; }
+.sl-priceline { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); max-width: 100%; }
+.sl-trend { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--muted); }
+.sl-trend polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sl-trend.down { color: var(--good); }
+.sl-trend.up { color: var(--warn); }
+.sl-text .sl-trend small { color: inherit; }
+.sl-text .sl-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-style: italic; }
 .sl-text small.down { color: var(--good); }
 .sl-text small.up { color: var(--warn); }
 .sl-marks { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }

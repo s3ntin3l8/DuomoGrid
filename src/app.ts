@@ -20,6 +20,7 @@ import { assumptionsRoute } from "./routes/assumptions.js";
 import { rentIndexesRoute } from "./routes/rent-indexes.js";
 import { eventsRoute } from "./routes/events.js";
 import { attachmentsRoute } from "./routes/attachments.js";
+import { checklistRoute } from "./routes/checklist.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
@@ -86,6 +87,7 @@ export async function buildApp() {
   await app.register(listingsRoute);
   await app.register(eventsRoute);
   await app.register(attachmentsRoute);
+  await app.register(checklistRoute);
   await app.register(assumptionsRoute);
   await app.register(rentIndexesRoute);
   await app.register(authRoute);

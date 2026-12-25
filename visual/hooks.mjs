@@ -11,19 +11,51 @@ const BASEMAP = {
 
 const DARK_BASEMAP = { ...BASEMAP, layers: [{ id: "background", type: "background", paint: { "background-color": "#0c0c0c" } }] };
 
+/** A flat block in place of a photo. Nothing is loaded from a portal. */
+const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#cdbfa8"/></svg>';
+const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, scene }) {
-  if (scene.name !== "gate") {
+  if (scene.name !== "gate" && scene.name !== "gate-refused") {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
+  if (scene.name.startsWith("shortlist-changes")) {
+    // A last visit before the demo's later saves and price cuts.
+    await context.addInitScript(() => window.localStorage.setItem("duomo.lastVisit", JSON.stringify({ at: "2026-09-01T00:00:00.000Z", market: {} })));
+  }
   await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(route.request().url().endsWith("/styles/dark") ? DARK_BASEMAP : BASEMAP)));
 
+  if (scene.name === "gate-expired") {
+    await context.route("**/auth/session", (route) => route.fulfill(json({ mode: "proxy" })));
+    await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Invalid ingest token." }), status: 401 }));
+  }
+  if (scene.name === "gate-unset") {
+    await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Ingest token is not configured." }), status: 503 }));
+  }
+  // The read never answers, so the placeholders stay.
+  if (scene.name === "shortlist-loading" || scene.name === "listing-loading") {
+    await context.route("**/listings", () => {});
+  }
+  if (scene.name === "unreachable") {
+    await context.route(/\/listings\/[^/?]+$/, (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
+  }
   if (scene.name === "shortlist-empty") {
     await context.route("**/listings", (route) => route.fulfill(json([])));
+  }
+  if (scene.name === "listing-cover" || scene.name.startsWith("viewer-")) {
+    await context.route("https://pictures.immobilienscout24.de/**", (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: PHOTO }));
+    const images = [1, 2, 3].map((number) => ({ url: `${PHOTO_URL}?${number}`, caption: null, kind: number === 3 ? "floorplan" : "photo", copyPath: null }));
+    const withPhotos = (row) => ({ ...row, coverUrl: `${PHOTO_URL}?1`, coverCopyPath: null, listing: { ...row.listing, images: row.listing.images.length || !row.descriptionFindings ? row.listing.images : images } });
+    await context.route(/\/listings(\/[^/?]+)?$/, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const body = await (await route.fetch()).json();
+      return route.fulfill(json(Array.isArray(body) ? body.map(withPhotos) : withPhotos(body)));
+    });
   }
   if (scene.name === "assistant-configured") {
     // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.

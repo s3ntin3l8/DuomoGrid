@@ -2,9 +2,18 @@ import type { DeskListing } from "./api";
 import { eur } from "./format";
 import { t } from "./i18n";
 import { shownScore } from "./mapModel";
+import { Button } from "./ui/Button";
 
 /** The listings the map cannot draw. Kept apart from the map so it needs no WebGL. */
-export function UnplacedList({ rows, onOpen }: { rows: DeskListing[]; onOpen: (id: string) => void }) {
+export function UnplacedList({
+  rows,
+  onOpen,
+  onPlace,
+}: {
+  rows: DeskListing[];
+  onOpen: (id: string) => void;
+  onPlace: (id: string) => void;
+}) {
   if (rows.length === 0) return null;
   return (
     <ul className="unplaced" aria-label={t("map.unplacedLabel")}>
@@ -18,6 +27,9 @@ export function UnplacedList({ rows, onOpen }: { rows: DeskListing[]; onOpen: (i
               <small>{[row.listing.city, rent ? t("offer.rent") : t("offer.buy")].filter(Boolean).join(" · ")}</small>
               <small>{eur(row.listing.priceEur)}</small>
             </button>
+            <Button variant="quiet" aria-label={t("map.placeNamed", { title: row.listing.title })} onClick={() => onPlace(row.id)}>
+              {t("map.place")}
+            </Button>
           </li>
         );
       })}

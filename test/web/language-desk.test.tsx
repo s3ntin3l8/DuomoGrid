@@ -102,11 +102,11 @@ describe("an error already on screen", () => {
 
     unmount();
     localStorage.setItem("duomo.language", "en");
-    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => (path === "/listings" ? badGateway() : working(path, init)));
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => (path === "/listings" ? new Response("<html></html>", { status: 404 }) : working(path, init)));
     await mount();
-    expect(host.textContent).toContain("Request failed (502).");
+    expect(host.textContent).toContain("Request failed (404).");
     // The AI settings did not load either, so there is no control to press.
     await act(async () => saveLanguage("de"));
-    expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
+    expect(host.textContent).toContain("Anfrage fehlgeschlagen (404).");
   });
 });

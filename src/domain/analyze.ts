@@ -311,15 +311,17 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   let refinanceMonthlyPlus1Eur: number | null = null;
   let refinanceMonthlyPlus2Eur: number | null = null;
 
+  // Set without an asking price too: the desk tries other prices, and only the analysis holds a space the description named.
+  if (buy && listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
+    parkingUnitEur = roundEuro(listing.parkingPriceEur);
+    parkingSpaces = listing.parkingSpaces ?? 1;
+    parkingSpacesAssumed = listing.parkingSpaces == null;
+  }
+
   if (buy && price != null && price > 0) {
     // A parking space sold with the home is part of the same purchase, so taxes and fees are charged on it too.
     // Without a stated price nothing is added, and it is never counted as zero.
-    if (listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
-      parkingUnitEur = roundEuro(listing.parkingPriceEur);
-      parkingSpaces = listing.parkingSpaces ?? 1;
-      parkingSpacesAssumed = listing.parkingSpaces == null;
-      parkingEur = roundEuro(parkingUnitEur * parkingSpaces);
-    }
+    if (parkingUnitEur != null && parkingSpaces != null) parkingEur = roundEuro(parkingUnitEur * parkingSpaces);
     const purchaseBase = roundEuro(price) + (parkingEur ?? 0);
     if (stateInfo) {
       transferTaxPercent = stateInfo.tax;
@@ -393,7 +395,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const runningParts = [monthlyCondoFee, runningGroundRent, ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []), ...(ownsBuilding ? [monthlyPropertyTax] : [])];
   const monthlyRunning = buy && runningParts.every((part) => part != null) ? (runningParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const knownMonthly = monthlyParts.filter((part): part is number => part != null);
-  const monthlyPartial = knownMonthly.length ? knownMonthly.reduce((sum, part) => sum + part, 0) : null;
+  // Without a lease the ground rent is a 0 that says nothing about the home, so zeros alone are not a known amount.
+  const monthlyPartial = knownMonthly.some((part) => part > 0) ? knownMonthly.reduce((sum, part) => sum + part, 0) : null;
   const monthlyComplete = buy && monthlyParts.every((part) => part != null);
   const monthlyTotal = monthlyComplete ? (monthlyParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const grossYield = buy && price != null && price > 0 && listing.coldRentEur != null && listing.coldRentEur > 0 ? ((listing.coldRentEur * 12) / price) * 100 : null;

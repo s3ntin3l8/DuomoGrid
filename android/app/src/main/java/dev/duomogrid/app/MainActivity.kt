@@ -3,6 +3,7 @@ package dev.duomogrid.app
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +22,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.WindowCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.util.concurrent.Executors
@@ -33,6 +35,8 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var store: PairingStore
+    private val files = FileChooser(this)
+    private val pdfs = PdfOpener(this)
     private var web: WebView? = null
     private var pairFailureNotice: String? = null
 
@@ -42,6 +46,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = PairingStore(this)
+        val cache = cacheDir
+        io.execute { SharedCache.prune(cache) }
         listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID)
         val pairing = store.load()
         if (pairing == null) showPairing(null) else showDesk(pairing)
@@ -73,7 +79,16 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         dropWeb()
         io.shutdown()
+        pdfs.shutdown()
         super.onDestroy()
+    }
+
+    @Deprecated("startActivityForResult is fine for a plain Activity.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!files.onResult(requestCode, resultCode, data)) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     @Deprecated("Activity.onBackPressed is fine for a plain Activity on API 29+.")
@@ -85,6 +100,7 @@ class MainActivity : Activity() {
     /** WebView.destroy() must follow removal from the view hierarchy, or it leaks the renderer. */
     private fun dropWeb() {
         val view = web ?: return
+        files.cancel()
         (view.parent as? ViewGroup)?.removeView(view)
         view.destroy()
         web = null
@@ -99,6 +115,8 @@ class MainActivity : Activity() {
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
         frame.addView(root, LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        // The pairing screen is the app's own: it follows the phone.
+        paintBars(getColor(R.color.sheet))
         root.addView(TextView(this).apply {
             text = getString(R.string.pair_title)
             textSize = 22f
@@ -151,10 +169,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(12), 0, dp(4), 0)
         }
-        bar.addView(TextView(this).apply {
+        val host = TextView(this).apply {
             text = Uri.parse(pairing.server).host ?: pairing.server
             isSingleLine = true
-        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
+        }
+        bar.addView(host, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
         bar.addView(button(getString(R.string.pair_open)) { showPairing(pairing) })
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
@@ -166,6 +185,16 @@ class MainActivity : Activity() {
         }
         root.addView(notice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
+        // The area around the desk: its theme colour while it has one, the phone's sheet otherwise.
+        fun paintDesk(themeColor: Int?) {
+            val background = themeColor ?: getColor(R.color.sheet)
+            paintBars(background)
+            val ink = getColor(if (ThemeColor.needsDarkIcons(background)) R.color.ink_on_light else R.color.ink_on_dark)
+            host.setTextColor(ink)
+            notice.setTextColor(ink)
+        }
+        paintDesk(null)
+
         val documentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         val webMessageListener = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         var pairTriedThisPage = false
@@ -174,6 +203,7 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            webChromeClient = files.client(pairing.server)
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
@@ -197,9 +227,13 @@ class MainActivity : Activity() {
 
                 override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                     pairTriedThisPage = false
+                    if (!Origins.same(url, pairing.server)) paintDesk(null)
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
+                    if (webMessageListener && !documentStart && Origins.same(url, pairing.server)) {
+                        view.evaluateJavascript(DeskTheme.SCRIPT, null)
+                    }
                     if (pairing.isSignedIn) {
                         if (!documentStart && Origins.same(url, pairing.server)) {
                             view.evaluateJavascript(DeskToken.afterLoadScript(pairing.token), null)
@@ -253,12 +287,39 @@ class MainActivity : Activity() {
                 }
             }
         }
+        if (webMessageListener) {
+            pdfs.listen(view, pairing)
+            // Exposed only to the paired origin: no other page can colour the app's bars.
+            WebViewCompat.addWebMessageListener(view, DeskTheme.LISTENER_NAME, setOf(pairing.server)) {
+                    _, message, sourceOrigin, isMainFrame, _ ->
+                if (!isMainFrame || !Origins.same(sourceOrigin.toString(), pairing.server)) return@addWebMessageListener
+                if (isDestroyed || web !== view) return@addWebMessageListener
+                paintDesk(ThemeColor.parse(message.data))
+            }
+            if (documentStart) WebViewCompat.addDocumentStartJavaScript(view, DeskTheme.SCRIPT, setOf(pairing.server))
+        }
         dropWeb()
         web = view
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
         view.loadUrl(DeskLink.url(pairing.server, listingId))
         flushOutbox(pairing)
+    }
+
+    /**
+     * Colours the status and navigation bar areas and picks dark or light icons for them. From Android 15 the bars
+     * are transparent and the window's background is what shows; before that the bar colours do.
+     */
+    @Suppress("DEPRECATION")
+    private fun paintBars(color: Int) {
+        window.setBackgroundDrawable(ColorDrawable(color))
+        window.statusBarColor = color
+        window.navigationBarColor = color
+        val darkIcons = ThemeColor.needsDarkIcons(color)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = darkIcons
+            isAppearanceLightNavigationBars = darkIcons
+        }
     }
 
     private fun flushOutbox(pairing: Pairing) {

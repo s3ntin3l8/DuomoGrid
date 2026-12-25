@@ -1,3 +1,4 @@
+import { berlinInputs, daysUntil } from "./berlin";
 import { plural, t } from "./i18n";
 
 export function eur(value: number | null | undefined, digits = 0): string {
@@ -111,4 +112,23 @@ export function eventWhen(event: { startsAt: string; allDay: boolean }): string 
     month: "short",
     ...(event.allDay ? { timeZone: "UTC" } : { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }),
   }).format(date);
+}
+
+/**
+ * The next event in a list row: "Sat 14:30" within a week, with the date beyond that. A deadline counts the days
+ * left instead.
+ */
+export function eventSoon(event: { kind: string; startsAt: string; allDay: boolean }, now = Date.now()): string {
+  const days = daysUntil(event, now);
+  // Still running since an earlier day.
+  if (days < 0) return eventWhen(event);
+  if (event.kind === "deadline") {
+    if (days === 0) return t("row.today");
+    if (days === 1) return t("row.tomorrow");
+    return t("row.inDays", { count: days });
+  }
+  if (days > 6) return eventWhen(event);
+  const date = new Date(event.allDay ? `${event.startsAt}T12:00:00Z` : event.startsAt);
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Berlin" }).format(date);
+  return event.allDay ? weekday : `${weekday} ${berlinInputs(event.startsAt).time}`;
 }

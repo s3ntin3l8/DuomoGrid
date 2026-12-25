@@ -1,7 +1,8 @@
 import type { Ref } from "react";
 import type { DeskListing } from "./api";
-import { area, eur, eventWhen, historyText, historyTone, perM2Text, propertyLabel } from "./format";
+import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel } from "./format";
 import { t } from "./i18n";
+import { PriceTrend } from "./PriceTrend";
 import { formatRoute } from "./route";
 import { ScoreBadge } from "./ScoreBadge";
 import { StoredImage } from "./StoredImage";
@@ -71,7 +72,7 @@ function marks(row: DeskListing): string[] {
   const found: string[] = [];
   const event = row.nextEvent;
   if (event) {
-    const when = eventWhen(event);
+    const when = eventSoon(event);
     if (event.kind === "viewing") found.push(t("row.viewing", { when }));
     else if (event.kind === "deadline") found.push(t("row.deadline", { when }));
     else found.push(`${event.title || t("row.appointment")} ${when}`);
@@ -81,6 +82,8 @@ function marks(row: DeskListing): string[] {
     const made = t("row.offer", { amount: eur(offer.eur) });
     found.push(offer.answer ? `${made}, ${t(`row.answer.${offer.answer}`)}` : made);
   }
+  // The reason outlives the status on the server, but only means something while the listing is passed.
+  if (row.status === "pass" && row.passReason) found.push(t("row.passed", { reason: t(`row.reason.${row.passReason}`) }));
   return found;
 }
 
@@ -101,6 +104,7 @@ export function ShortlistRow({
   ref?: Ref<HTMLLIElement>;
 }) {
   const next = marks(row);
+  const note = row.notes.split("\n").map((line) => line.trim()).find(Boolean);
   return (
     <li
       ref={ref}
@@ -119,8 +123,12 @@ export function ShortlistRow({
           {row.listing.title}
         </a>
         <small>{facts(row)}</small>
-        <PriceLine row={row} />
+        <span className="sl-priceline">
+          <PriceLine row={row} />
+          <PriceTrend row={row} />
+        </span>
         <PriceMove row={row} />
+        {note ? <small className="sl-note">{t("row.note", { note })}</small> : null}
         {next.length > 0 ? (
           <span className="sl-marks">
             {next.map((mark) => (

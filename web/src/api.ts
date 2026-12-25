@@ -1,4 +1,5 @@
 import { CatalogError, type Language } from "./i18n";
+import { track } from "./reachability";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
 export type Provenance = {
   source: "user" | "market" | "builtin";
@@ -152,6 +153,20 @@ export type Subscore = {
   weight: number;
   note: string;
   applicable: boolean;
+};
+
+export type ChecklistState = "open" | "ok" | "problem";
+export type ChecklistGroup = "all" | "apartment" | "house" | "land" | "rental" | "missing" | "own";
+
+/** A line of the viewing checklist. `id` is null for an untouched question, `key` for an entry of one's own. */
+export type ChecklistItem = {
+  id: string | null;
+  key: string | null;
+  group: ChecklistGroup;
+  text: string;
+  state: ChecklistState;
+  note: string;
+  updatedAt: string | null;
 };
 
 export type EventKind = "viewing" | "deadline" | "other";
@@ -337,6 +352,8 @@ export type DeskListing = {
     counterEur: number | null;
   } | null;
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
+  /** When this desk first saved the listing. */
+  createdAt: string;
   updatedAt: string;
   listing: {
     title: string;
@@ -393,6 +410,9 @@ export type DeskListing = {
   /** The first photo, on the list as well, for the row thumbnail. */
   coverUrl: string | null;
   coverCopyPath: string | null;
+  /** On every row: the list leaves the images out. */
+  photoCount: number;
+  floorPlanCount: number;
   /** Null on the list. Present once the detail route has answered. */
   descriptionFindings: {
     items: { key: string; label: string; snippet: string; year?: number; amountEur?: number }[];
@@ -406,6 +426,8 @@ export type DeskListing = {
   events: ListingEvent[] | null;
   /** The earliest one not yet over, on every row. */
   nextEvent: ListingEvent | null;
+  /** On every row, past events included. */
+  eventCount: number;
   /** The household's own files, oldest first. Null on the list. */
   attachments: Attachment[] | null;
   attachmentCount: number;
@@ -504,6 +526,21 @@ export type DeskListing = {
     kind: "apartment" | "house" | "multi";
     group: "apartment" | "detached" | "terraced" | "smallMulti" | "largeMulti";
   } | null;
+  /** Places from OpenStreetMap. `null` without a point, on the list, and until the detail route was asked. */
+  nearby: Nearby | null;
+};
+
+/** Mirrors the server's category table; each key has a `nearby.<key>` text. */
+export const NEARBY_KEYS = ["supermarket", "bakery", "school", "kindergarten", "pharmacy", "doctor", "playground", "stop", "station"] as const;
+export type NearbyKey = (typeof NEARBY_KEYS)[number];
+
+export type NearbyPlace = { name: string | null; latitude: number; longitude: number; metres: number };
+
+export type Nearby = {
+  status: "off" | "pending" | "ready" | "failed";
+  fetchedAt: string | null;
+  /** `null` when this point has not been searched; an empty `places` means none within `radiusM`. */
+  categories: { key: NearbyKey; label: string; radiusM: number; places: NearbyPlace[] }[] | null;
 };
 
 export type AuthSession = { mode: "token" | "proxy" };
@@ -535,14 +572,22 @@ export class ApiError extends CatalogError {
 }
 
 async function request<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: {
-      ...authHeaders(token),
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-      ...init?.headers,
-    },
-  });
+  const sent = track(path);
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers: {
+        ...authHeaders(token),
+        ...(init?.body ? { "content-type": "application/json" } : {}),
+        ...init?.headers,
+      },
+    });
+  } catch (reason: unknown) {
+    sent.end();
+    throw reason;
+  }
+  sent.end(response.status);
   if (!response.ok) {
     let message: string | undefined;
     try {
@@ -588,6 +633,11 @@ export type ListingPatch = {
   yearBuilt?: number | null;
   energyClass?: string | null;
   priceEur?: number | null;
+  offerEur?: number | null;
+  offerMadeOn?: string | null;
+  offerAnswer?: NonNullable<DeskListing["offer"]>["answer"];
+  counterEur?: number | null;
+  passReason?: DeskListing["passReason"];
   valuation?: Partial<ValuationInputs> | null;
 };
 
@@ -614,6 +664,73 @@ export function saveEvent(token: string, listingId: string, eventId: string, bod
 
 export function removeEvent(token: string, listingId: string, eventId: string) {
   return request<{ deleted: boolean }>(token, `/listings/${listingId}/events/${eventId}`, { method: "DELETE" });
+}
+
+export function loadChecklist(token: string, listingId: string) {
+  return request<{ items: ChecklistItem[] }>(token, `/listings/${listingId}/checklist`);
+}
+
+export function putChecklistItem(token: string, listingId: string, key: string, body: { state: ChecklistState; note: string }) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist/${key}`, { method: "PUT", body: JSON.stringify(body) });
+}
+
+export function addChecklistItem(token: string, listingId: string, text: string) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist`, { method: "POST", body: JSON.stringify({ text }) });
+}
+
+export function patchChecklistItem(token: string, listingId: string, itemId: string, body: { state: ChecklistState; note: string }) {
+  return request<ChecklistItem>(token, `/listings/${listingId}/checklist/${itemId}`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function removeChecklistItem(token: string, listingId: string, itemId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/checklist/${itemId}`, { method: "DELETE" });
+}
+
+export function attachmentPath(listingId: string, attachmentId: string): string {
+  return `/listings/${listingId}/attachments/${attachmentId}`;
+}
+
+export function renameAttachment(token: string, listingId: string, attachmentId: string, name: string) {
+  return request<Attachment>(token, attachmentPath(listingId, attachmentId), { method: "PATCH", body: JSON.stringify({ name }) });
+}
+
+export function removeAttachment(token: string, listingId: string, attachmentId: string) {
+  return request<{ deleted: boolean }>(token, attachmentPath(listingId, attachmentId), { method: "DELETE" });
+}
+
+/** The raw file as the body. `XMLHttpRequest`, because `fetch` reports no upload progress. The path is the desk's own. */
+export function uploadAttachment(
+  token: string,
+  listingId: string,
+  file: { body: Blob; name: string; type: string },
+  onProgress: (fraction: number) => void,
+): Promise<Attachment> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/listings/${listingId}/attachments?name=${encodeURIComponent(file.name)}`);
+    for (const [header, value] of Object.entries(authHeaders(token))) xhr.setRequestHeader(header, value);
+    xhr.setRequestHeader("content-type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+    };
+    const sent = track(`/listings/${listingId}/attachments`);
+    xhr.onerror = () => {
+      sent.end();
+      reject(new CatalogError({ key: "files.uploadFailed" }));
+    };
+    xhr.onload = () => {
+      sent.end(xhr.status);
+      let body: (Partial<Attachment> & { error?: string }) | null = null;
+      try {
+        body = JSON.parse(xhr.responseText) as Partial<Attachment> & { error?: string };
+      } catch {
+        /* a proxy may answer with a page */
+      }
+      if (xhr.status === 201 && body?.id) resolve(body as Attachment);
+      else reject(new ApiError(xhr.status, body?.error));
+    };
+    xhr.send(file.body);
+  });
 }
 
 export function loadAssumptions(token: string) {

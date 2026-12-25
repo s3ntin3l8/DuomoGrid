@@ -25,21 +25,36 @@ import {
   type MarketSnapshot,
   type StateOption,
   type Suggestions,
+  addChecklistItem,
+  loadChecklist,
+  patchChecklistItem,
+  putChecklistItem,
+  removeChecklistItem,
 } from "./api";
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
+import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
-import { Detail } from "./Detail";
+import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
+import { ListingPage } from "./listing/ListingPage";
+import { withFiles, type FileChange } from "./fileChanges";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { formatRoute, useRoute } from "./route";
+import { isUnreachable, resetReachability, useUnreachable } from "./reachability";
 import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { Shortlist, type OfferFilter, type StatusTab } from "./Shortlist";
+import { ListingSkeleton } from "./Skeleton";
+import { Unreachable } from "./Unreachable";
+import { Upcoming } from "./Upcoming";
+import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
+import { useNearby } from "./useNearby";
+import { useWide } from "./useWide";
 
 /** Kept for the tab, so the picks and the open listing survive a reload. */
 const PICKS_KEY = "duomo.picks";
@@ -55,6 +70,9 @@ function storedPicks(): string[] {
 }
 
 type Session = "checking" | "token" | "proxy";
+
+/** The guard's answer on a server without `INGEST_TOKEN`. Any other 503 is a server that is not answering. */
+const UNSET_MESSAGE = "Ingest token is not configured.";
 
 export function App() {
   // Renders the whole desk again when the language changes.
@@ -76,15 +94,31 @@ export function App() {
   const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
   const [picked, setPicked] = useState<string[]>(storedPicks);
   const [loaded, setLoaded] = useState(false);
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
+  /** A typed token is being tried, so the gate stays until the server has answered. */
+  const [submitting, setSubmitting] = useState(false);
+  const [refused, setRefused] = useState(false);
+  /** What was typed at the gate, until the server takes it. The gate can unmount before it answers 401. */
+  const [typed, setTyped] = useState("");
+  const [blocked, setBlocked] = useState<"expired" | "unset" | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const unreachable = useUnreachable();
+  useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
   const { screen } = route;
+  // The listing whose point is being placed on the map.
+  const [placingId, setPlacingId] = useState<string | null>(null);
+  const wide = useWide();
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
+  const model = assumptions && suggestions ? { assumptions, suggestions } : null;
+  const lastVisit = useLastVisit(model, loaded && model != null);
   const toast = useSaveToast();
   // One saver a pin, so two pins never roll each other back.
   const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
   const listRead = useRef(0);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, setRows);
 
   async function refresh(nextToken: string) {
     const [list, model, aiModel] = await Promise.all([
@@ -95,7 +129,9 @@ export function App() {
     // The list is light again, so rows must ask for their detail again.
     asked.current.clear();
     setRows(list);
+    setTyped("");
     setLoaded(true);
+    setLoadedAt(new Date());
     // A pick whose listing is gone would still take one of the three places.
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
     setAssumptions(model.assumptions);
@@ -103,6 +139,7 @@ export function App() {
     setMarket(model.market);
     setSuggestions(model.suggestions);
     if (aiModel) setAiSettings(aiModel);
+    void loadUpcoming(nextToken);
     return list;
   }
 
@@ -113,7 +150,39 @@ export function App() {
     if (read !== listRead.current) return;
     asked.current.clear();
     setRows(list);
+    setLoadedAt(new Date());
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+  }
+
+  /** A read that failed. A server that is not answering is the banner's to say. */
+  function loadFailed(reason: unknown) {
+    if (!isUnreachable()) setError(failure(reason, "app.loadFailed"));
+  }
+
+  /** Reads the desk and decides which gate card a refusal belongs to. */
+  async function load(isCancelled: () => boolean = () => false) {
+    try {
+      await refresh(session === "proxy" ? "" : token);
+      if (isCancelled()) return;
+      setError(null);
+      setBlocked(null);
+    } catch (reason: unknown) {
+      if (isCancelled()) return;
+      const status = reason instanceof ApiError ? reason.status : null;
+      if (status === 503 && (reason as ApiError).message === UNSET_MESSAGE) setBlocked("unset");
+      else if (status === 401 && session === "proxy") setBlocked("expired");
+      else if (status === 401) {
+        rememberToken("");
+        setToken("");
+        setAuthed(false);
+        setRefused(true);
+        setBlocked(null);
+      } else {
+        setBlocked(null);
+        loadFailed(reason);
+      }
+    }
+    setSubmitting(false);
   }
 
   useEffect(() => {
@@ -145,21 +214,7 @@ export function App() {
     if (session === "checking") return;
     if (session === "token" && (!authed || !token)) return;
     let cancelled = false;
-    void refresh(session === "proxy" ? "" : token).catch((reason: unknown) => {
-      if (cancelled) return;
-      if (reason instanceof ApiError && (reason.status === 401 || reason.status === 503)) {
-        if (session === "proxy") {
-          setError(reason.status === 401 ? { key: "app.sessionExpired" } : failure(reason, "app.loadFailed"));
-          return;
-        }
-        rememberToken("");
-        setToken("");
-        setAuthed(false);
-        setError(failure(reason, "app.loadFailed"));
-        return;
-      }
-      setError(failure(reason, "app.loadFailed"));
-    });
+    void load(() => cancelled);
     return () => {
       cancelled = true;
     };
@@ -172,6 +227,11 @@ export function App() {
       .sort((left, right) => (shownScore(right) ?? -1) - (shownScore(left) ?? -1));
   }, [rows, offer]);
   const visible = useMemo(() => offered.filter((row) => status === "all" || row.status === status), [offered, status]);
+
+  // Read again on opening the screen: a viewing may have been added on another device.
+  useEffect(() => {
+    if (screen === "upcoming" && loaded) void loadUpcoming(token);
+  }, [screen]);
 
   useEffect(() => {
     // Only a listing that exists: an address can name one that does not.
@@ -192,11 +252,21 @@ export function App() {
     : lastId === ""
       ? null
       : (rows.find((row) => row.id === lastId) ?? visible[0] ?? null);
+  // Placing ends when the map goes out of view. It depends on the screen and width alone, so starting does not end it.
+  useEffect(() => {
+    if (screen !== "map" && !(wide && screen === "shortlist")) setPlacingId(null);
+  }, [screen, wide]);
+
+  const cancelPlacing = useCallback(() => setPlacingId(null), []);
+  const placing = rows.find((row) => row.id === placingId) ?? null;
+
   const compared = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
+  // File changes made while a detail read is on its way. Its answer may be older than they are.
+  const reading = useRef(new Map<string, Set<FileChange[]>>());
   const showsDetail = screen === "listing";
   const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
@@ -211,8 +281,12 @@ export function App() {
       setLandPendingId(shownId);
       setLandMissId((current) => (current === shownId ? null : current));
     }
+    const missed: FileChange[] = [];
+    const reads = reading.current.get(shownId) ?? new Set();
+    reading.current.set(shownId, reads.add(missed));
     void loadListing(token, shownId)
-      .then((fresh) => {
+      .then((answer) => {
+        const fresh = missed.reduce(withFiles, answer);
         setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
@@ -223,8 +297,11 @@ export function App() {
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
         setLandMissId(shownId);
-      });
+      })
+      .finally(() => reads.delete(missed));
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
+
+  useNearby(showsDetail && authed ? active : null, token, setRows);
 
   function open(id: string) {
     navigate({ screen: "listing", id });
@@ -243,6 +320,11 @@ export function App() {
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
+  function changeFiles(id: string, change: FileChange) {
+    reading.current.get(id)?.forEach((missed) => missed.push(change));
+    setRows((current) => current.map((row) => (row.id === id ? withFiles(row, change) : row)));
+  }
+
   function movePin(id: string, latitude: number, longitude: number) {
     const listing = rows.find((row) => row.id === id)?.listing;
     if (!listing || listing.latitude == null || listing.longitude == null) return;
@@ -258,64 +340,95 @@ export function App() {
     saver.change({ latitude, longitude, approximate: false });
   }
 
-  if (session === "checking") {
-    return (
-      <main className="gate">
-        <p className="mark">{t("app.name")}</p>
-        <p className="lede">{t("gate.opening")}</p>
-      </main>
-    );
+  function retry() {
+    setRetrying(true);
+    void load().finally(() => setRetrying(false));
   }
 
-  if (!authed) {
+  /** Widens the filters that would keep a listing off the map. */
+  function reveal(id: string) {
+    const row = rows.find((item) => item.id === id);
+    if (!row) return;
+    if (offer !== "all" && row.listing.offer !== offer) setOffer("all");
+    if (status !== "all" && row.status !== status) setStatus("all");
+  }
+
+  function place(id: string) {
+    reveal(id);
+    setPlacingId(id);
+    navigate({ screen: "map" });
+  }
+
+  async function setPoint(id: string, latitude: number, longitude: number) {
+    try {
+      await mutate(id, { latitude, longitude });
+    } catch (reason: unknown) {
+      toast.failed();
+      throw reason;
+    }
+    // Only this one: another listing may have been started while the save ran.
+    setPlacingId((current) => (current === id ? null : current));
+    reveal(id);
+    const undo = () => void mutate(id, { clearPoint: true }).then(() => toast.saved(), () => toast.failed({ retry: undo }));
+    toast.saved({ undo });
+  }
+
+  if (session === "checking") return <GateChecking />;
+  if (blocked === "expired") return <GateExpired />;
+  if (blocked === "unset") return <GateUnset busy={retrying} onCheck={retry} />;
+
+  if (!authed || submitting) {
     return (
-      <main className="gate">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            const next = String(data.get("token") ?? "").trim();
-            if (!next) return;
-            rememberToken(next);
-            setToken(next);
-            setError(null);
-            setAuthed(true);
-          }}
-        >
-          <p className="mark">{t("app.name")}</p>
-          <h1>{t("gate.title")}</h1>
-          <p className="lede">{t("gate.lede")}</p>
-          <label>
-            {t("gate.token")}
-            <input name="token" type="password" autoComplete="current-password" />
-          </label>
-          {failed ? <p className="error">{say(failed)}</p> : null}
-          <div className="row-actions" style={{ marginTop: 14 }}>
-            <button className="primary" type="submit">{t("gate.open")}</button>
-          </div>
-        </form>
-      </main>
+      <GateToken
+        error={refused ? { key: "gate.refused" } : null}
+        typed={typed}
+        busy={submitting}
+        onOpen={(next) => {
+          setTyped(next);
+          rememberToken(next);
+          setRefused(false);
+          setError(null);
+          setSubmitting(true);
+          setToken(next);
+          setAuthed(true);
+        }}
+      />
     );
   }
 
   function lock() {
     rememberToken("");
+    setTyped("");
     setToken("");
     setAuthed(false);
   }
 
+  const loading = !loaded && !failed && !unreachable;
+
   // The list and its map are one screen; on a phone the map has its own address.
   const listed = screen === "shortlist" || screen === "map";
+  const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
   const desk = (
-    <Shell screen={screen} bars={failed ? <p className="error desk-error">{say(failed)}</p> : null}>
+    <Shell
+      screen={screen}
+      bars={
+        <>
+          {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
+          {failed ? <p className="error desk-error">{say(failed)}</p> : null}
+        </>
+      }
+    >
       {listed ? (
         <Shortlist
           mapRoute={screen === "map"}
           loaded={loaded}
+          loading={loading}
           removed={lastId === ""}
           total={rows.length}
           rows={rows}
+          model={model}
+          lastVisit={lastVisit}
           offered={offered}
           visible={visible}
           offer={offer}
@@ -327,6 +440,11 @@ export function App() {
           onClearPicks={() => setPicked([])}
           onOpen={open}
           onMove={movePin}
+          upcoming={upcoming?.length ?? null}
+          placing={placing}
+          onPlace={place}
+          onCancelPlacing={cancelPlacing}
+          onSetPoint={setPoint}
         />
       ) : (
         <main className="main">
@@ -342,7 +460,7 @@ export function App() {
                 setMarket(saved.market);
                 setSuggestions(saved.suggestions);
                 // The save worked, so a list that cannot be read is not a failed save.
-                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                void reloadList().catch(loadFailed);
                 return saved.assumptions;
               }}
               onRefresh={async () => {
@@ -350,7 +468,7 @@ export function App() {
                 setAssumptions(refreshed.assumptions);
                 setMarket(refreshed.market);
                 setSuggestions(refreshed.suggestions);
-                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                void reloadList().catch(loadFailed);
               }}
             />
           ) : null}
@@ -369,7 +487,7 @@ export function App() {
                       const saved = await saveAiSettings(token, next);
                       setAiSettings(saved);
                       // The save worked, so a desk that cannot be read is not a failed save.
-                      void refresh(token).catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                      void refresh(token).catch(loadFailed);
                       return saved;
                     }}
                     onTest={(override) => testAiConnection(token, override)}
@@ -386,6 +504,7 @@ export function App() {
               onOpenAiSettings={() => navigate({ screen: "settings" })}
             />
           ) : null}
+          {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} /> : null}
           {screen === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
@@ -395,11 +514,18 @@ export function App() {
             </section>
           ) : null}
           {showsDetail && active ? (
-            <Detail
+            <ListingPage
               key={active.id}
               row={active}
               states={states}
+              tab={route.tab}
+              // Changing tabs replaces the address, so back still leaves the listing in one step.
+              onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
+              budgetEur={assumptions?.monthlyBudgetEur ?? null}
+              onAsk={() => navigate({ screen: "ask" })}
               onBack={() => navigate({ screen: "shortlist" })}
+              assumptions={assumptions}
+              onDetails={(body) => mutate(active.id, body)}
               onStatus={(next) => mutate(active.id, { status: next })}
               onNotes={(notes) => mutate(active.id, { notes })}
               onCorrect={(correction) => mutate(active.id, correction)}
@@ -410,6 +536,7 @@ export function App() {
                   setRows((current) => current.filter((row) => row.id !== id));
                   setPicked((current) => current.filter((item) => item !== id));
                   setLastId("");
+                  void loadUpcoming(token);
                   // Back must not return to the address of a removed listing.
                   navigate({ screen: "shortlist" }, { replace: true });
                   setError(null);
@@ -418,8 +545,17 @@ export function App() {
                   throw reason;
                 }
               }}
+              events={eventActions(active.id)}
+              checklist={{
+                load: async () => (await loadChecklist(token, active.id)).items,
+                put: (key, body) => putChecklistItem(token, active.id, key, body),
+                add: (text) => addChecklistItem(token, active.id, text),
+                patch: (itemId, body) => patchChecklistItem(token, active.id, itemId, body),
+                remove: (itemId) => removeChecklistItem(token, active.id, itemId),
+              }}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
+              onPlace={() => place(active.id)}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
               landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
               aiConfigured={Boolean(aiSettings?.configured)}
@@ -428,12 +564,15 @@ export function App() {
                 setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
               }}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
+              onFiles={(change) => changeFiles(active.id, change)}
             />
           ) : null}
+          {showsDetail && !active && loading ? <ListingSkeleton /> : null}
           {showsDetail && !active && loaded ? (
             <section className="empty">
               <h2 className="mark">{t("app.unknownTitle")}</h2>
               <p className="lede">{t("app.unknownText")}</p>
+              {backToList}
             </section>
           ) : null}
         </main>

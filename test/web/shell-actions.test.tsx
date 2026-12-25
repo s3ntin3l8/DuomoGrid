@@ -9,6 +9,9 @@ import { t } from "../../web/src/i18n";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
+// jsdom has no WebGL, and the real map throws if it loads before the test moves on.
+vi.mock("../../web/src/Map", () => ({ ListingMap: () => null }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> = {}) {
@@ -56,6 +59,12 @@ const click = (element: Element | null | undefined) =>
     await settle();
   });
 
+const goTo = (tab: string) =>
+  act(async () => {
+    window.location.hash = `#/listing/a/${tab}`;
+    await settle();
+  });
+
 const button = (label: string) => [...host.querySelectorAll("button")].find((found) => found.textContent === label);
 
 beforeEach(() => {
@@ -90,12 +99,7 @@ describe("the listing page inside the shell", () => {
   it("saves, asks the AI and goes back to the shortlist", async () => {
     await mount("#/listing/a");
 
-    const status = host.querySelector<HTMLSelectElement>(".detail select")!;
-    await act(async () => {
-      status.value = status.options[1]!.value;
-      status.dispatchEvent(new Event("change", { bubbles: true }));
-      await settle();
-    });
+    await click(button(t("status.visit")));
     const notes = host.querySelector<HTMLTextAreaElement>('textarea[name="notes"]')!;
     await act(async () => {
       notes.focus();
@@ -106,15 +110,18 @@ describe("the listing page inside the shell", () => {
       notes.blur();
       await settle();
     });
+    await goTo("location");
     await click(button(t("detail.clearPoint")));
     expect(calls.filter((call) => call === "PATCH /listings/a")).toHaveLength(3);
 
+    await goTo("text");
     await click(button(t("findings.extract")));
     expect(calls).toContain("POST /ai/extract/a");
+    await goTo("questions");
     await click(button(t("inquiry.draft")));
     expect(calls).toContain("POST /ai/inquiry/a");
 
-    await click(host.querySelector(".detail button.back"));
+    await click(host.querySelector(".detail button.lp-back"));
     expect(window.location.hash).toBe("#/");
   });
 

@@ -54,6 +54,8 @@ export function AssumptionsForm({
   const [asks] = useState(() => new WeakMap<Assumptions, SaveOptions>());
   const form = useAutoSave({
     value: initial,
+    // A typed figure stays in its field. Taking or pinning a market figure goes back.
+    keepOnFailure: (next) => !asks.has(next),
     isEqual: (left, right) => JSON.stringify(left) === JSON.stringify(right),
     save: async (next) => {
       const options = asks.get(next);

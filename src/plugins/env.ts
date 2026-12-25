@@ -71,6 +71,11 @@ const schema = {
       type: "string",
       default: "",
     },
+    // Where the places near a listing are read from. Empty turns that off.
+    OVERPASS_URL: {
+      type: "string",
+      default: "https://overpass-api.de/api/interpreter",
+    },
     AI_PROVIDER: {
       type: "string",
       default: "none",
@@ -199,6 +204,7 @@ declare module "fastify" {
       RATE_LIMIT_WINDOW: string;
       INGEST_TOKEN: string;
       TRUSTED_AUTH_HEADER: string;
+      OVERPASS_URL: string;
       AI_PROVIDER: "none" | "openai" | "anthropic";
       AI_BASE_URL: string;
       AI_API_KEY: string;

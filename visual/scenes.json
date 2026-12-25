@@ -97,6 +97,27 @@
       "settle": ".map-pin"
     },
     {
+      "name": "map-placing",
+      "path": "/#/map",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "button:text-is(\"Place on map\") >> visible=true"
+        }
+      ],
+      "settle": ".placing-bar"
+    },
+    {
       "name": "shortlist-everything",
       "path": "/",
       "viewports": [
@@ -113,6 +134,24 @@
         }
       ],
       "settle": ".sl-row"
+    },
+    {
+      "name": "shortlist-changes",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sl-changes"
+        }
+      ],
+      "settle": ".changes"
     },
     {
       "name": "shortlist-picks",
@@ -193,6 +232,27 @@
       "settle": ".detail h2"
     },
     {
+      "name": "listing-status-pass",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Top floor flat in need of work\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
       "name": "listing-house",
       "path": "/",
       "viewports": [
@@ -213,6 +273,27 @@
         }
       ],
       "settle": ".detail h2"
+    },
+    {
+      "name": "listing-cover",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        }
+      ],
+      "settle": ".lp-count"
     },
     {
       "name": "listing-rent",
@@ -276,6 +357,273 @@
         }
       ],
       "settle": ".detail h2"
+    },
+    {
+      "name": "viewer-photos",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-cover .shot"
+        }
+      ],
+      "settle": ".viewer-slide[data-current=\"true\"] img"
+    },
+    {
+      "name": "viewer-floorplans",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-cover .shot"
+        },
+        {
+          "click": ".viewer [role=\"tab\"]:has-text(\"Floor plans\")"
+        }
+      ],
+      "settle": ".viewer [role=\"tab\"][data-state=\"active\"]:has-text(\"Floor plans\")"
+    },
+    {
+      "name": "listing-tab-costs",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": "text=Each month >> nth=0"
+    },
+    {
+      "name": "listing-tab-property",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Property\")"
+        }
+      ],
+      "settle": "text=Save correction"
+    },
+    {
+      "name": "listing-tab-text",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Seller's text\")"
+        }
+      ],
+      "settle": "text=As published, in German."
+    },
+    {
+      "name": "listing-tab-questions",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Questions\")"
+        }
+      ],
+      "settle": "text=Draft questions >> nth=1"
+    },
+    {
+      "name": "listing-tab-visit",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Visit\")"
+        }
+      ],
+      "settle": "text=declaration-of-division.pdf"
+    },
+    {
+      "name": "listing-tab-location",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Location\")"
+        }
+      ],
+      "settle": ".map-pin"
+    },
+    {
+      "name": "listing-tab-value",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Value\")"
+        }
+      ],
+      "settle": "text=Similar saved listings"
+    },
+    {
+      "name": "listing-tab-history",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"History\")"
+        }
+      ],
+      "settle": "text=Saved observations"
+    },
+    {
+      "name": "listing-menu",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "button[aria-label=\"More actions\"]"
+        }
+      ],
+      "settle": ".ui-popover"
     },
     {
       "name": "listing-unknown",
@@ -347,7 +695,7 @@
     },
     {
       "name": "assistant",
-      "path": "/",
+      "path": "/#/ask",
       "viewports": [
         "phone",
         "medium",
@@ -355,20 +703,12 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/ask\"]"
-        }
       ],
       "settle": "text=Configure AI provider"
     },
     {
       "name": "assistant-configured",
-      "path": "/",
+      "path": "/#/ask",
       "viewports": [
         "phone",
         "medium",
@@ -377,19 +717,11 @@
       "schemes": [
         "light"
       ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/ask\"]"
-        }
-      ],
       "settle": "textarea, input[type=text]"
     },
     {
       "name": "settings",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -398,14 +730,6 @@
       "schemes": [
         "light",
         "dark"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        }
       ],
       "settle": ".settings-card form"
     },
@@ -441,7 +765,7 @@
           "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
-      "settle": "text=Fragen an den Makler"
+      "settle": "[role=tab]:text-is(\"Überblick\")"
     },
     {
       "name": "assumptions-german",
@@ -458,7 +782,7 @@
     },
     {
       "name": "settings-german",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -466,20 +790,12 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        }
       ],
       "settle": ".settings-card form"
     },
     {
       "name": "toast-saved",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -489,15 +805,6 @@
         "light"
       ],
       "steps": [
-        {
-          "click": "[role=\"tab\"]:has-text(\"Everything\")"
-        },
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        },
         {
           "click": "button:text-is(\"Deutsch\")"
         }
@@ -523,10 +830,77 @@
           "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".detail button:text-is(\"Remove\")"
+          "click": "button[aria-label=\"More actions\"]"
+        },
+        {
+          "click": ".ui-popover button:text-is(\"Remove\")"
         }
       ],
-      "settle": "[role=\"dialog\"]"
+      "settle": ".ui-dialog[role=\"dialog\"]"
+    },
+    {
+      "name": "upcoming",
+      "path": "/#/upcoming",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".up-item >> nth=0"
+    },
+    {
+      "name": "listing-tab-visit-events",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Visit\")"
+        }
+      ],
+      "settle": ".ev-item >> nth=0"
+    },
+    {
+      "name": "listing-tab-visit-checklist",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Visit\")"
+        },
+        {
+          "click": ".cl .ui-disclosure-head"
+        }
+      ],
+      "settle": ".cl-item >> nth=0"
     },
     {
       "name": "gate",
@@ -540,6 +914,104 @@
         "light"
       ],
       "settle": "text=Paste the ingest token"
+    },
+    {
+      "name": "gate-refused",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "fill": "input[name=token]",
+          "value": "not-the-token"
+        },
+        {
+          "click": "button[type=submit]"
+        }
+      ],
+      "settle": ".ui-field-error"
+    },
+    {
+      "name": "gate-expired",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Your session has ended"
+    },
+    {
+      "name": "gate-unset",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=The server is not set up yet"
+    },
+    {
+      "name": "shortlist-loading",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sk-row >> nth=0"
+    },
+    {
+      "name": "listing-loading",
+      "path": "/#/listing/any",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sk-verdict"
+    },
+    {
+      "name": "unreachable",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-status button:text-is(\"Visit\")"
+        }
+      ],
+      "settle": ".unreachable"
     }
   ]
 }

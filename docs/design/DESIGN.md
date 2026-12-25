@@ -228,7 +228,8 @@ A change is confirmed in one way everywhere (`States.html`).
   control goes back to the value the server holds and the toast says "Could not save" with
   **Retry**. The theme is the exception: the whole screen shows the change at once, so it has no
   toast. When saves overlap, their requests go out in order and only the newest one decides
-  what the control shows and which toast appears.
+  what the control shows and which toast appears. The viewing checklist is another exception: reception at
+  a viewing may be poor, so a failed answer stays on screen, marked "Not saved", with **Retry**.
 - **Saves on Enter or on leaving the field:** a text or number field of a setting or an assumption,
   and the shared note, only if it changed and is valid. Same toast.
 - **Keeps a button:** anything valid only as a whole or that sends something: the "Correct" form, a
@@ -377,7 +378,6 @@ What a feature's issue calls "Settings" is one of two pages now.
 Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
 the desk leaves the element out.
 
-- Offer amount, answer and counter-offer; the reason for passing (`Status`).
 - "Since your last visit" and "No longer on the portal" (`Changes`).
 - Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
