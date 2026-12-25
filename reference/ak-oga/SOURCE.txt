@@ -4,6 +4,10 @@ AK OGA, Immobilienmarktbericht Deutschland 2025, hrsg. vom Oberen Gutachteraussc
 
 The file is the published CSV from the 2025 report (download 224079). BERJ is the report year. The desk uses the latest year in the file. A band is the published range, not a midpoint and not a zero.
 
-Abb_4_55 is the sale price per living square metre for detached and semi-detached houses.
+Abb_4_55 is the sale price per living square metre for detached one- and two-family houses. Terraced and semi-detached houses are not in it.
 Abb_4_92 is the sale price per living square metre for used apartments.
-Other columns are not a sale band for the property types this desk knows.
+These columns are not used yet. The report's captions for them are all for 2024; the file also has 2023 rows.
+Abb_4_60 is the sale price per living square metre for terraced and semi-detached houses.
+Abb_4_115 is the sale price per living square metre for small multi-family houses (3 to 6 homes).
+Abb_4_121 is the sale price per living square metre for large multi-family houses (7 to 20 homes).
+Abb_4_199 is the price level of building plots for owner-occupied homes, average locations.
