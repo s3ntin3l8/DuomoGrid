@@ -5,6 +5,12 @@ import path from "node:path";
 /** Only the demo script knows this token. It is not a default anywhere in the server. */
 export const DEMO_TOKEN = "demo-token";
 
+/** The demo's household. */
+export const DEMO_PEOPLE = ["Alex", "Sam"];
+
+/** The id the first person gets from the seed's counted ids. */
+export const DEMO_PERSON_ID = "00000000-0000-4000-8000-000000000001";
+
 /** Not a real host. `blockOutgoingRequests` answers it itself with invented places. */
 export const DEMO_OVERPASS_URL = "http://overpass.demo.invalid/api/interpreter";
 

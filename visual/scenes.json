@@ -741,6 +741,32 @@
       "settle": ".settings-cards h2:text-is(\"This desk\")"
     },
     {
+      "name": "who-is-this",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".person-bar"
+    },
+    {
+      "name": "settings-people",
+      "path": "/#/settings/people",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".person-row"
+    },
+    {
       "name": "listing-german",
       "path": "/",
       "viewports": [

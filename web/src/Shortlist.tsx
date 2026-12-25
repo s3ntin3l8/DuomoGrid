@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
@@ -52,6 +52,7 @@ export function Shortlist({
   onPlace,
   onCancelPlacing,
   onSetPoint,
+  question,
 }: {
   mapRoute: boolean;
   loaded: boolean;
@@ -86,6 +87,8 @@ export function Shortlist({
   onCancelPlacing: () => void;
   /** Saves the point of the placed listing and ends placing it. It rejects when the save failed. */
   onSetPoint: (id: string, latitude: number, longitude: number) => Promise<void>;
+  /** Something the desk asks above the list, without blocking it. */
+  question?: ReactNode;
 }) {
   const wide = useWide();
   const [chosen, setChosen] = useState<string | null>(null);
@@ -214,6 +217,7 @@ export function Shortlist({
         <h1 className="mark">{t("nav.shortlist")}</h1>
         {loaded ? <p className="meta">{total === 0 ? t("app.noSaved") : t("app.savedCount", { count: total })}</p> : null}
       </header>
+      {showList ? question : null}
       {/* On a phone there is nothing to filter before the first save. */}
       {empty && !wide ? (
         body

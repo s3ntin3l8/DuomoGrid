@@ -23,7 +23,7 @@ make dev
 npm run dev:web
 ```
 
-The desk on port 5173 proxies `/listings`, `/assumptions`, `/events`, `/auth`, `/ai` and `/mcp` to port 3000. Paste the ingest token once; it stays in this browser. A deployed desk whose server reports proxy auth does not ask.
+The desk on port 5173 proxies `/listings`, `/assumptions`, `/events`, `/auth`, `/ai`, `/mcp` and `/people` to port 3000. Paste the ingest token once; it stays in this browser. A deployed desk whose server reports proxy auth does not ask.
 
 Without Docker:
 
@@ -33,6 +33,10 @@ make dev
 ```
 
 SQLite defaults to `file:./data/app.db`.
+
+## Who is who
+
+Name the people of the household under **Settings → People**, or in the question the desk asks on a device it does not know yet. The device remembers the choice; "Forget the token on this device" keeps it. Behind a sign-in proxy a person can be linked to the proxy's user name, which then wins over the device's choice. If two people share one proxy account, leave it unlinked. These names say who is who and nothing more: everyone with access can read and change everything.
 
 ## Backup and restore
 

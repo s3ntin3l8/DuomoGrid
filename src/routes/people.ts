@@ -1,0 +1,98 @@
+import { asc, eq } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+import { installIngestGuard, trustedIdentity } from "../auth/guard.js";
+import { currentPerson, type Person } from "../auth/person.js";
+import { people } from "../db/schema.js";
+import { now } from "../services/clock.js";
+
+/** The longest name a person may have, counted in characters rather than UTF-16 units. */
+const NAME_MAX = 40;
+
+type Parsed<T> = { value: T } | { error: string };
+
+function parseName(value: unknown): Parsed<string> {
+  const name = typeof value === "string" ? value.normalize("NFC").trim() : "";
+  const length = [...name].length;
+  if (length < 1 || length > NAME_MAX) return { error: `name: expected 1 to ${NAME_MAX} characters.` };
+  return { value: name };
+}
+
+/** A missing, empty or null login means none. */
+function parseLogin(value: unknown): Parsed<string | null> {
+  if (value === undefined || value === null) return { value: null };
+  if (typeof value !== "string") return { error: "login: expected text or null." };
+  return { value: value.trim() || null };
+}
+
+function bodyOf(body: unknown): Record<string, unknown> {
+  return body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+}
+
+/** Names for the people of the household. They attribute; they authorize nothing. */
+export async function peopleRoute(app: FastifyInstance) {
+  installIngestGuard(app, "/people");
+
+  function all(): Person[] {
+    return app.db
+      .select({ id: people.id, name: people.name, login: people.login })
+      .from(people)
+      .orderBy(asc(people.createdAt), asc(people.name))
+      .all();
+  }
+
+  /**
+   * Which of name and login another person already has. The handlers do not await between this
+   * check and their write, so two requests cannot both pass it.
+   */
+  function taken(name: string, login: string | null, exceptId?: string): string | null {
+    const others = all().filter((person) => person.id !== exceptId);
+    const folded = name.toLowerCase();
+    if (others.some((person) => person.name.toLowerCase() === folded)) return "Another person already has this name.";
+    if (login !== null && others.some((person) => person.login === login)) {
+      return "Another person already has this login.";
+    }
+    return null;
+  }
+
+  app.get("/people", async (request) => {
+    const me = currentPerson(app, request);
+    return {
+      people: all(),
+      me: me ? { id: me.person.id, basis: me.basis } : null,
+      proxyLogin: trustedIdentity(app, request),
+    };
+  });
+
+  app.post("/people", async (request, reply) => {
+    const body = bodyOf(request.body);
+    const name = parseName(body.name);
+    if ("error" in name) return reply.code(400).send(name);
+    const login = parseLogin(body.login);
+    if ("error" in login) return reply.code(400).send(login);
+    const conflict = taken(name.value, login.value);
+    if (conflict) return reply.code(409).send({ error: conflict });
+    const person: Person = { id: crypto.randomUUID(), name: name.value, login: login.value };
+    app.db.insert(people).values({ ...person, createdAt: now().toISOString() }).run();
+    return reply.code(201).send(person);
+  });
+
+  app.patch<{ Params: { id: string } }>("/people/:id", async (request, reply) => {
+    const current = all().find((person) => person.id === request.params.id);
+    if (!current) return reply.code(404).send({ error: "Person not found." });
+    const body = bodyOf(request.body);
+    const name = body.name === undefined ? { value: current.name } : parseName(body.name);
+    if ("error" in name) return reply.code(400).send(name);
+    const login = body.login === undefined ? { value: current.login } : parseLogin(body.login);
+    if ("error" in login) return reply.code(400).send(login);
+    const conflict = taken(name.value, login.value, current.id);
+    if (conflict) return reply.code(409).send({ error: conflict });
+    app.db.update(people).set({ name: name.value, login: login.value }).where(eq(people.id, current.id)).run();
+    return { id: current.id, name: name.value, login: login.value };
+  });
+
+  app.delete<{ Params: { id: string } }>("/people/:id", async (request, reply) => {
+    const result = app.db.delete(people).where(eq(people.id, request.params.id)).run();
+    if (result.changes === 0) return reply.code(404).send({ error: "Person not found." });
+    return { deleted: true };
+  });
+}

@@ -127,6 +127,13 @@
       "when": 1798231378321,
       "tag": "0017_puzzling_justin_hammer",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798233068989,
+      "tag": "0018_tan_stingray",
+      "breakpoints": true
     }
   ]
 }

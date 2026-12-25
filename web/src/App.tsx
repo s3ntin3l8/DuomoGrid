@@ -8,6 +8,7 @@ import {
   loadListing,
   loadListingInquiry,
   loadListings,
+  loadPeople,
   loadSession,
   rememberToken,
   removeListing,
@@ -23,6 +24,7 @@ import {
   type DeskListing,
   type ListingPatch,
   type MarketSnapshot,
+  type PeopleResponse,
   type StateOption,
   type Suggestions,
   addChecklistItem,
@@ -41,6 +43,7 @@ import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
+import { PeopleSettings, PersonBar } from "./People";
 import { formatRoute, useRoute } from "./route";
 import { isUnreachable, resetReachability, useUnreachable } from "./reachability";
 import { Settings } from "./Settings";
@@ -119,8 +122,25 @@ export function App() {
   const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
   const listRead = useRef(0);
   const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, setRows);
+  const [people, setPeople] = useState<PeopleResponse | null>(null);
+  // Closing the question lasts until the desk is loaded again.
+  const [personAsked, setPersonAsked] = useState(false);
+  const peopleRead = useRef(0);
+
+  /** The household, read on its own: without it the desk works as before. A later read wins. */
+  async function reloadPeople(nextToken: string) {
+    const read = ++peopleRead.current;
+    let next: PeopleResponse | null = null;
+    try {
+      next = await loadPeople(nextToken);
+    } catch {
+      /* The question and the settings card stay away until a later read works. */
+    }
+    if (read === peopleRead.current && next && Array.isArray(next.people)) setPeople(next);
+  }
 
   async function refresh(nextToken: string) {
+    void reloadPeople(nextToken);
     const [list, model, aiModel] = await Promise.all([
       loadListings(nextToken),
       loadAssumptions(nextToken),
@@ -445,6 +465,11 @@ export function App() {
           onPlace={place}
           onCancelPlacing={cancelPlacing}
           onSetPoint={setPoint}
+          question={
+            people && people.me === null && !personAsked ? (
+              <PersonBar token={token} people={people.people} onChanged={() => reloadPeople(token)} onDismiss={() => setPersonAsked(true)} />
+            ) : null
+          }
         />
       ) : (
         <main className="main">
@@ -477,6 +502,7 @@ export function App() {
               section={route.section}
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
+              people={people ? <PeopleSettings token={token} data={people} onChanged={() => reloadPeople(token)} /> : null}
               model={
                 aiSettings ? (
                   <AiSettingsForm

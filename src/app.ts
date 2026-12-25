@@ -24,6 +24,7 @@ import { checklistRoute } from "./routes/checklist.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
+import { peopleRoute } from "./routes/people.js";
 
 export async function buildApp() {
   // Fastify fixes trustProxy at construction, before the env plugin runs, so it
@@ -93,6 +94,7 @@ export async function buildApp() {
   await app.register(authRoute);
   await app.register(aiRoute);
   await app.register(mcpRoute);
+  await app.register(peopleRoute);
 
   return app;
 }

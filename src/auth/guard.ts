@@ -66,8 +66,18 @@ export function singleIdentityHeader(
   return parsed.trim().length > 0;
 }
 
-function identityPresent(request: FastifyRequest, name: string): boolean {
-  return singleIdentityHeader(request.raw.rawHeaders, request.headers[name], name);
+/**
+ * The proxy's user name, trimmed, only when the guard itself would accept it: a usable header name,
+ * a trusted socket peer, exactly one header, and no `Authorization` header. Otherwise null.
+ */
+export function trustedIdentity(app: FastifyInstance, request: FastifyRequest): string | null {
+  // Any Authorization header puts the request on the token path, where this header counts for nothing.
+  if (request.headers.authorization !== undefined) return null;
+  const name = identityHeaderName(app);
+  if (!name || !peerTrusted(app, request.socket.remoteAddress)) return null;
+  const value = request.headers[name];
+  if (!singleIdentityHeader(request.raw.rawHeaders, value, name)) return null;
+  return (value as string).trim();
 }
 
 /**
@@ -98,9 +108,7 @@ export function installIngestGuard(app: FastifyInstance, prefix: string) {
       }
       return;
     }
-    const name = identityHeaderName(app);
-    const remote = request.socket.remoteAddress;
-    if (name && peerTrusted(app, remote) && identityPresent(request, name)) return;
+    if (trustedIdentity(app, request) !== null) return;
     return reply.code(401).send({ error: "Invalid ingest token." });
   });
 }

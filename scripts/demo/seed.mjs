@@ -1,7 +1,7 @@
 // Saves the demo's listings through the server's own routes, so the demo shows exactly what a real save produces.
 import { Buffer } from "node:buffer";
 import { DEMO_ASSUMPTIONS, DEMO_LISTINGS } from "./listings.mjs";
-import { DEMO_NOW, DEMO_TOKEN } from "./setup.mjs";
+import { DEMO_NOW, DEMO_PEOPLE, DEMO_TOKEN } from "./setup.mjs";
 
 const headers = { authorization: `Bearer ${DEMO_TOKEN}` };
 
@@ -50,9 +50,19 @@ function useCountedIds() {
   };
 }
 
+/** The first one gets `DEMO_PERSON_ID`. The visual check's merge base may not know `/people` yet. */
+async function seedPeople(app) {
+  for (const name of DEMO_PEOPLE) {
+    const response = await app.inject({ method: "POST", url: "/people", headers, payload: { name } });
+    if (response.statusCode === 404) return;
+    if (response.statusCode >= 300) throw new Error(`Demo POST /people failed: ${response.statusCode} ${response.body}`);
+  }
+}
+
 export async function seedDemo(app) {
   const restore = useCountedIds();
   try {
+    await seedPeople(app);
     await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
     for (const listing of DEMO_LISTINGS) {
       let id = "";
