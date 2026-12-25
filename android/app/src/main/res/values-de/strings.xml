@@ -90,6 +90,10 @@
     <string name="pair_no_token">Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token unter „Kopplung“ eingeben.</string>
     <string name="pair_no_token_status">Angemeldet, aber der Server hat sein Token nicht herausgegeben (%1$d). Token unter „Kopplung“ eingeben.</string>
 
+    <string name="pdf_failed">Das PDF konnte nicht geladen werden.</string>
+    <string name="pdf_no_app">Keine App auf diesem Telefon kann PDFs öffnen.</string>
+    <string name="pdf_no_token">Die App hat kein Token für diesen Server. Token unter „Kopplung“ eingeben.</string>
+
     <string name="page_unreadable">Diese Seite kann nicht gelesen werden.</string>
     <string name="page_not_loaded">Das Exposé ist noch nicht geladen. Auf die Seite warten und dann erneut versuchen.</string>
     <string name="page_results_portal">Ein einzelnes Inserat auf ImmoScout24 oder Immowelt öffnen, keine Ergebnisliste.</string>

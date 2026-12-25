@@ -5,6 +5,7 @@ import { num, when } from "../format";
 import { Lightbox } from "../Gallery";
 import { say, t, type MessageKey } from "../i18n";
 import { fetchCopy } from "../images";
+import { openInApp } from "../nativeFiles";
 import { DeskToken, StoredImage } from "../StoredImage";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
@@ -137,6 +138,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
   const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
   function open(file: Attachment) {
+    if (file.mime === "application/pdf" && openInApp(attachmentPath(row.id, file.id))) return;
     void save(attachmentPath(row.id, file.id), file.name).then((ok) => {
       if (!ok) toast.failed({ message: { key: "files.openFailed" }, retry: () => open(file) });
     });

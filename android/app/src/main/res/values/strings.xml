@@ -90,6 +90,10 @@
     <string name="pair_no_token">Signed in, but the server did not hand out its token. Enter the token under Pairing.</string>
     <string name="pair_no_token_status">Signed in, but the server did not hand out its token (%1$d). Enter the token under Pairing.</string>
 
+    <string name="pdf_failed">The PDF could not be loaded.</string>
+    <string name="pdf_no_app">No app on this phone can open PDFs.</string>
+    <string name="pdf_no_token">The app has no token for this server. Enter it under Pairing.</string>
+
     <string name="page_unreadable">This page cannot be read.</string>
     <string name="page_not_loaded">The exposé has not loaded yet. Wait for the page, then try again.</string>
     <string name="page_results_portal">Open a single listing on ImmoScout24 or Immowelt, not a results page.</string>
