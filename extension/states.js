@@ -39,7 +39,10 @@ function found(listing) {
   const gaps = [];
   if (listing.priceEur == null) gaps.push("price");
   if ((isLand(listing) ? listing.plotAreaM2 : listing.livingAreaM2) == null) gaps.push("area");
-  if (!isLand(listing) && !listing.energyClass && listing.energyKwh == null) gaps.push("energy");
+  // A certificate can name its type and still carry no figure.
+  if (!isLand(listing) && !listing.energyClass && listing.energyKwh == null) {
+    gaps.push(listing.energyCert ? "energy class or consumption" : "energy");
+  }
   return [parts.length ? `Found ${sentence(parts)}.` : "", gaps.length ? `Not detected: ${gaps.join(", ")}.` : ""]
     .filter(Boolean)
     .join(" ");
@@ -77,6 +80,11 @@ export function element(tag, text, className = "") {
   return node;
 }
 
+/** What was found belongs to the ready state alone; `showCard` brings it back. */
+export function hideFound() {
+  document.querySelector("#found").hidden = true;
+}
+
 export function showNothing(reason) {
   showStatus([
     element("p", "Nothing to save on this page.", "headline"),
@@ -95,6 +103,7 @@ export function showSaved(created, listing, analysis, limitDeltaEur) {
   if (limitDeltaEur != null) {
     figures.push(`${money(Math.abs(limitDeltaEur))} ${limitDeltaEur < 0 ? "over" : "under"} your limit`);
   }
+  hideFound();
   showStatus([element("strong", created ? "✓ Saved." : "✓ Updated."), ` ${figures.join(" · ")}`], "good");
 }
 
@@ -106,6 +115,7 @@ function day(iso) {
 }
 
 export function showPriceChanged(stored, price) {
+  hideFound();
   const since = day(stored.priceHistory?.points?.find((point) => point.source === "saved")?.at);
   showStatus(
     [

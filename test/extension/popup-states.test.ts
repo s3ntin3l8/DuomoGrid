@@ -107,6 +107,7 @@ describe("the popup's states", () => {
     element("#send").click();
     await vi.waitFor(() => expect(text("#status")).toBe("✓ Saved. Score 72 · €1,623 a month · €27 under your limit"));
     expect(shown()).toEqual(["Open in the desk"]);
+    expect(element("#found").hidden).toBe(true);
     element("#open").click();
     await vi.waitFor(() => expect(created).toHaveBeenCalledWith({ url: "https://desk.example.home/#/listing/abc-1" }));
   });
@@ -125,6 +126,7 @@ describe("the popup's states", () => {
     await vi.waitFor(() => expect(text("#send")).toBe("Update it"));
     expect(text("#status")).toBe("In your shortlist since 7 November 2020. The price is now €289,000, it was €299,000.");
     expect(shown()).toEqual(["Update it", "Open in the desk"]);
+    expect(element("#found").hidden).toBe(true);
     expect(posted()).toEqual([]);
     element("#send").click();
     await vi.waitFor(() => expect(text("#status")).toContain("✓ Updated."));
@@ -152,6 +154,7 @@ describe("the popup's states", () => {
     element("#send").click();
     await vi.waitFor(() => expect(text("#status")).toBe("Could not reach your server. Nothing was saved."));
     expect(shown()).toEqual(["Try again", "Check address and token"]);
+    expect(element("#found").hidden).toBe(true);
     element("#check").click();
     expect(element<HTMLDetailsElement>("#manual").open).toBe(true);
     online = true;
@@ -239,12 +242,43 @@ describe("the popup's states", () => {
     expect(element("#thumb").hidden).toBe(true);
   });
 
+  it("names the missing figure when only the certificate's type was found", async () => {
+    await open({ ok: true, listing: { ...LISTING, energyClass: null, energyKwh: null, energyCert: "bedarf" } });
+    expect(text("#found")).toBe(
+      "Found 2 photos, 1 floor plan and the energy certificate. Not detected: energy class or consumption.",
+    );
+  });
+
+  // jsdom has no Tab traversal: a button is in the Tab order when it takes focus and nothing removes it.
+  const expectReachable = () => {
+    const buttons = [...doc.querySelectorAll<HTMLButtonElement>(".actions > button, #manual[open] > button")].filter(
+      (button) => !button.hidden && !button.disabled,
+    );
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      button.focus();
+      expect(doc.activeElement).toBe(button);
+      expect(button.tabIndex).toBe(0);
+      expect(button.closest("[hidden], [inert]")).toBeNull();
+    }
+  };
+
   it("keeps every button reachable with Tab, with a visible focus ring", async () => {
-    await open({ ok: true, listing: LISTING });
-    for (const button of doc.querySelectorAll("button")) expect(button.getAttribute("tabindex")).toBeNull();
+    let online = false;
+    await open({ ok: true, listing: LISTING }, { post: async () => (online ? reply(201, SAVED) : Promise.reject(new TypeError("offline"))) });
+    element<HTMLDetailsElement>("#manual").open = true;
+    expectReachable();
+    element("#send").click();
+    await vi.waitFor(() => expect(text("#send")).toBe("Try again"));
+    expectReachable();
+    online = true;
+    element("#send").click();
+    await vi.waitFor(() => expect(text("#status")).toContain("✓ Saved."));
+    expectReachable();
     const css = read("../../extension/popup.css");
     expect(css).toMatch(/:focus-visible\s*{\s*outline: 2px solid var\(--ink\);/);
     expect(css).not.toMatch(/outline:\s*(none|0)/);
+    expect(css).not.toMatch(/visibility:\s*hidden|pointer-events:\s*none/);
   });
 
   describe("the request body of a save, for every fixture", () => {

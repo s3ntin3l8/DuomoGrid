@@ -1,7 +1,7 @@
 import { isAreaPage, readArea, showArea } from "./area.js";
 import { pairFromPage } from "./pair.js";
 import { findSaved, limitDelta, postListing } from "./server.js";
-import { element, money, showCard, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
+import { element, hideFound, money, showCard, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
 import { isNewer, updateLink } from "./update.js";
 
 let current = null;
@@ -180,6 +180,7 @@ document.querySelector("#token").addEventListener("change", () => {
 
 function showFailure(result) {
   const headline = result.unreachable ? "Could not reach your server." : result.message;
+  hideFound();
   showStatus([element("strong", headline), " Nothing was saved."], "bad");
   // A 422 is about the listing itself, so the address and token are not the thing to check.
   showButtons({ send: "Try again", check: result.status !== 422, open: true, openQuiet: true });
