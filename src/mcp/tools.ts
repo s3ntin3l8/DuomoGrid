@@ -12,6 +12,7 @@ import { rentAgainstBuy } from "../domain/compare.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
 import { readValuationPatch } from "../domain/valuation/inputs.js";
+import { checkRentChoicePatch } from "../services/rent-index-store.js";
 import { priceHistoryOf } from "../domain/history.js";
 import {
   buildDueDiligenceInquiry,
@@ -274,6 +275,13 @@ const WRITE_TOOLS: AgentToolDef[] = [
             homes: { type: ["integer", "null"] },
             comparableEurPerM2: { type: ["number", "null"], description: "Sale price per m² of similar homes." },
             sourceNote: { type: ["string", "null"], description: "Where the figures come from, up to 200 chars." },
+            rentIndex: {
+              type: ["object", "null"],
+              description:
+                "The home's Mietspiegel features: the id of a stored rent index and the keys of the options that apply.",
+              properties: { id: { type: "string" }, options: { type: "array", items: { type: "string" } } },
+              required: ["id", "options"],
+            },
           },
         },
         priceEur: { type: "number" },
@@ -826,6 +834,13 @@ export async function executeAgentTool(
       return {
         result: { error: valued.error },
         summary: `Invalid listing update: ${valued.error}`,
+      };
+    }
+    const badChoice = checkRentChoicePatch(db, args, { ...row, ...facts });
+    if (badChoice) {
+      return {
+        result: { error: badChoice },
+        summary: `Invalid listing update: ${badChoice}`,
       };
     }
     const notes = typeof args.notes === "string" ? args.notes.slice(0, 4000) : row.notes;

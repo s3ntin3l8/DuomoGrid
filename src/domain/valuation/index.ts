@@ -10,11 +10,12 @@ import { comparisonValue, type ComparisonValue } from "./comparison.js";
 import { costValue, landValue, remainingLife, type CostInput, type CostResult } from "./cost.js";
 import { incomeValue, type IncomeMissing, type IncomeValue } from "./income.js";
 import { VALUATION_KEYS, type ValuationInputs } from "./inputs.js";
+import type { RentIndexEstimate } from "./rent-index.js";
 
 /** Fewer saved rentals than this give no median rent. */
 const MIN_RENTALS = 3;
 
-export type InputOrigin = "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "census2022" | "assumptions" | "default";
+export type InputOrigin = "owner" | "listing" | "bodenrichtwert" | "rentIndex" | "savedRentals" | "census2022" | "assumptions" | "default";
 
 export type ResolvedInput<T> = {
   value: T | null;
@@ -39,6 +40,8 @@ export type IncomeEstimate = Exclude<IncomeValue, { value: null }> | { value: nu
 
 export type Valuation = {
   inputs: ResolvedInputs;
+  /** The local comparative rent (Mietspiegel), also when the owner's own rent goes before it. */
+  rentIndex: RentIndexEstimate | null;
   /** Null for anything but a house, and for a leasehold. */
   cost: CostResult | null;
   income: IncomeEstimate | null;
@@ -72,6 +75,8 @@ export type ValuationContext = {
   /** The published Bodenrichtwert at the listing's point, when there is one. */
   published: { eurPerM2: number } | null;
   constructionCostIndex: number | null;
+  /** What the owner's rent index gives for this home, when one applies. */
+  rentIndex: RentIndexEstimate | null;
   /** The census rent of the listing's square kilometre. The last resort for the rent. */
   censusRent: CensusRent | null;
   saleBand: DistrictSaleBand | null;
@@ -98,6 +103,23 @@ function censusInput({ eurPerM2, basis }: CensusRent, approximate: boolean): Res
   return { ...known(eurPerM2, "census2022"), caveat: caveat.join(" ") };
 }
 
+function rentIndexInput(estimate: RentIndexEstimate & { value: number }): ResolvedInput<number> {
+  const { borrowed, city, validFrom, expired, rentLevel } = estimate;
+  const caveat = [`Local comparative rent (Mietspiegel) of ${city}, valid from ${validFrom}. An orientation, not legal advice on a rent increase.`];
+  if (expired) caveat.push(`It expired after ${estimate.validUntil}.`);
+  if (borrowed) {
+    caveat.push("Borrowed for a town without its own: rents there can differ.");
+    if (!rentLevel) caveat.push("The rent levels of the two places were not compared.");
+    else {
+      const { differencePercent } = rentLevel;
+      caveat.push(
+        `Census rents of May 2022 here are ${Math.abs(differencePercent)} percent ${differencePercent < 0 ? "below" : "above"} those there${rentLevel.warning ? ", so the borrowed rent may be far off" : ""}.`,
+      );
+    }
+  }
+  return { ...known(estimate.value, "rentIndex"), caveat: caveat.join(" ") };
+}
+
 function resolveInputs(subject: ValuationSubject, context: ValuationContext): ResolvedInputs {
   const { owner, published } = context;
   const inputs = Object.fromEntries(VALUATION_KEYS.map((key) => [key, known<unknown>(owner[key], "owner")])) as unknown as ResolvedInputs;
@@ -107,7 +129,9 @@ function resolveInputs(subject: ValuationSubject, context: ValuationContext): Re
     if (subject.approximate) inputs.landEurPerM2.caveat = "The listing's location is approximate, so this may be the land value of a neighbouring zone.";
   }
 
-  if (owner.rentEurPerM2 == null) {
+  if (owner.rentEurPerM2 == null && context.rentIndex?.value != null) {
+    inputs.rentEurPerM2 = rentIndexInput(context.rentIndex);
+  } else if (owner.rentEurPerM2 == null) {
     const rentals = cohortSummary(
       { offer: "rent", city: subject.city, propertyType: subject.propertyType, livingAreaM2: subject.livingAreaM2, priceEur: null, coldRentEur: null },
       context.rows,
@@ -196,7 +220,7 @@ function askingAgainst(asking: number, { low, high }: Range): number {
 export function valuationOf(subject: ValuationSubject, context: ValuationContext): Valuation | null {
   if (subject.offer !== "buy" || subject.propertyType === "land") return null;
   const inputs = resolveInputs(subject, context);
-  const none = { inputs, cost: null, income: null, comparison: null, lead: null, low: null, high: null, askingVsLeadPercent: null };
+  const none = { inputs, rentIndex: context.rentIndex, cost: null, income: null, comparison: null, lead: null, low: null, high: null, askingVsLeadPercent: null };
   if (subject.leasehold) return { ...none, reason: "leasehold" };
 
   const estimates = {
@@ -229,6 +253,7 @@ export function valuationOf(subject: ValuationSubject, context: ValuationContext
 
   return {
     inputs,
+    rentIndex: context.rentIndex,
     ...estimates,
     lead,
     low: span("low", Math.min),

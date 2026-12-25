@@ -22,7 +22,9 @@ import {
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
-import { censusRentFor } from "../services/census-rent-file.js";
+import { censusRentFor, loadCensusRents } from "../services/census-rent-file.js";
+import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-store.js";
+import { rentIndexEstimate } from "../domain/valuation/rent-index.js";
 import { valuationOf } from "../domain/valuation/index.js";
 import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
@@ -456,6 +458,7 @@ export function createListingPresenter(db: DbInstance) {
       .all()
       .map((item) => ({ id: item.id, ...toCohort(item, priceMap.get(item.id) ?? null) }));
     const subject = toCohort(row, priceEur);
+    const point = row.latitude != null && row.longitude != null ? { latitude: row.latitude, longitude: row.longitude } : null;
     return {
       id: row.id,
       status: row.status,
@@ -486,10 +489,16 @@ export function createListingPresenter(db: DbInstance) {
               published:
                 bodenrichtwert?.status === "published" ? { eurPerM2: bodenrichtwert.eurPerM2 } : null,
               constructionCostIndex: model.constructionCostIndex,
-              censusRent:
-                row.latitude != null && row.longitude != null
-                  ? censusRentFor({ ...analysed, latitude: row.latitude, longitude: row.longitude })
-                  : null,
+              censusRent: point ? censusRentFor({ ...analysed, ...point }) : null,
+              rentIndex: rentIndexEstimate({
+                indexes: readRentIndexes(db),
+                place: analysed,
+                home: analysed,
+                choice: owner.rentIndex,
+                point,
+                censusTable: point ? loadCensusRents() : null,
+                now: new Date(),
+              }),
               saleBand: districtSaleBand,
               rows: everyone,
               parkingEur: analysis.parkingEur,
@@ -637,6 +646,8 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!offered.ok) return reply.code(400).send({ error: offered.error });
     const valued = readValuationPatch(body, row);
     if (!valued.ok) return reply.code(400).send({ error: valued.error });
+    const badChoice = checkRentChoicePatch(app.db, body, { ...row, ...facts });
+    if (badChoice) return reply.code(400).send({ error: badChoice });
     const notes = typeof body.notes === "string" ? body.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof body.status === "string" && ["open", "visit", "offer", "pass"].includes(body.status) ? body.status : row.status;
