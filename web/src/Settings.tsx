@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { copyText } from "./copy";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
 import { formatRoute } from "./route";
+import { saveThemeChoice, useThemeChoice } from "./theme";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
 import { Chip } from "./ui/Chip";
@@ -13,6 +14,12 @@ const LANGUAGES = [
   { id: "en", name: "English" },
   { id: "de", name: "Deutsch" },
 ] as const;
+
+const THEMES = [
+  { id: "system", name: "theme.system" },
+  { id: "light", name: "theme.light" },
+  { id: "dark", name: "theme.dark" },
+] as const satisfies readonly { id: string; name: MessageKey }[];
 
 const SECTIONS = [
   { id: "model", title: "ai.title" },
@@ -127,6 +134,8 @@ function Snippet({ text, name }: { text: string; name: string }) {
 function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onForgetToken: () => void }) {
   // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
   const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
+  // It applies at once and the whole desk shows it, so it has no toast.
+  const theme = useThemeChoice();
   return (
     <>
       <h2>{t("desk.title")}</h2>
@@ -147,6 +156,19 @@ function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onFo
           {LANGUAGES.map((item) => (
             <Chip key={item.id} lang={item.id} pressed={language.value === item.id} onPressedChange={() => language.change(item.id)}>
               {item.name}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      <div className="settings-row">
+        <div>
+          <strong>{t("theme.title")}</strong>
+          <p className="meta">{t("theme.text")}</p>
+        </div>
+        <div className="row-actions" role="group" aria-label={t("theme.title")}>
+          {THEMES.map((item) => (
+            <Chip key={item.id} pressed={theme === item.id} onPressedChange={() => saveThemeChoice(item.id)}>
+              {t(item.name)}
             </Chip>
           ))}
         </div>

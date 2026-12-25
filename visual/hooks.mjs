@@ -9,6 +9,8 @@ const BASEMAP = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#e8e4da" } }],
 };
 
+const DARK_BASEMAP = { ...BASEMAP, layers: [{ id: "background", type: "background", paint: { "background-color": "#0c0c0c" } }] };
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, scene }) {
@@ -18,7 +20,7 @@ export async function beforeScene({ context, scene }) {
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
-  await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(BASEMAP)));
+  await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(route.request().url().endsWith("/styles/dark") ? DARK_BASEMAP : BASEMAP)));
 
   if (scene.name === "shortlist-empty") {
     await context.route("**/listings", (route) => route.fulfill(json([])));

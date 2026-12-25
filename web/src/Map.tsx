@@ -6,10 +6,15 @@ import type { DeskListing } from "./api";
 import { eur, perM2Text } from "./format";
 import { t, useLanguage } from "./i18n";
 import { clustersOf, pinLook, shownScore, splitByPoint, spreadOffsets } from "./mapModel";
+import { useTheme, type Theme } from "./theme";
 
 maplibregl.setWorkerUrl(workerUrl);
 
-const STYLE = "https://tiles.openfreemap.org/styles/liberty";
+/** The map style of each theme. Both come from the same tiles. */
+export const MAP_STYLES: Record<Theme, string> = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
 /** About how much of the map's lower edge the card of a chosen listing covers. */
 const CARD_HEIGHT = 220;
 
@@ -83,6 +88,11 @@ export function ListingMap({
   children?: ReactNode;
 }) {
   const language = useLanguage();
+  const theme = useTheme();
+  /** The theme whose style the map has. */
+  const styled = useRef(theme);
+  /** True once the map has loaded. `map.loaded()` is false again while a new style or tiles load. */
+  const ready = useRef(false);
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, maplibregl.Marker>());
@@ -141,7 +151,7 @@ export function ListingMap({
     try {
       map = new maplibregl.Map({
         container,
-        style: STYLE,
+        style: MAP_STYLES[styled.current],
         center: [11.4, 48.7],
         zoom: 6,
         // The controls' own tooltips. The language is chosen on another screen, so it cannot change under an open map.
@@ -173,9 +183,13 @@ export function ListingMap({
       if (hit) toggle(hit[0]);
       else onSelectRef.current(null);
     });
+    map.once("load", () => {
+      ready.current = true;
+    });
     mapRef.current = map;
     return () => {
       gone = true;
+      ready.current = false;
       markers.current.forEach((marker) => marker.remove());
       markers.current.clear();
       tooltips.current.forEach((tooltip) => tooltip.remove());
@@ -185,6 +199,13 @@ export function ListingMap({
       mapRef.current = null;
     };
   }, [toggle]);
+
+  // A new style keeps the camera, and the pins and cards are elements of their own, so they stay.
+  useEffect(() => {
+    if (styled.current === theme) return;
+    styled.current = theme;
+    mapRef.current?.setStyle(MAP_STYLES[theme]);
+  }, [theme]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -335,7 +356,7 @@ export function ListingMap({
         map.once("moveend", () => spread(map));
       }
     };
-    if (map.loaded()) sync();
+    if (ready.current || map.loaded()) sync();
     else map.once("load", sync);
     const onMoveEnd = () => spread(map);
     map.on("moveend", onMoveEnd);

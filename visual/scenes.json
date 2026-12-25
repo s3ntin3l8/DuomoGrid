@@ -43,7 +43,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "settle": ".sl-row"
     },
@@ -199,7 +200,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {
@@ -296,7 +298,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {
@@ -336,7 +339,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "settle": "text=Changed less often"
     },
@@ -391,7 +395,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {

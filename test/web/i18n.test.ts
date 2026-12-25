@@ -17,6 +17,7 @@ const SAME_IN_BOTH = [
   "ai.presetAnthropic",
   "field.gas",
   "summary.buyingIn",
+  "theme.system",
 ];
 
 beforeEach(() => localStorage.clear());

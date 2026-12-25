@@ -36,6 +36,11 @@ export const de: Record<keyof typeof en, string> = {
   "api.requestFailed": "Anfrage fehlgeschlagen ({status}).",
 
   "language.title": "Sprache",
+  "theme.title": "Darstellung",
+  "theme.text": "Hell oder dunkel auf diesem Gerät. „System“ folgt dem Gerät.",
+  "theme.system": "System",
+  "theme.light": "Hell",
+  "theme.dark": "Dunkel",
 
   "offer.buy": "Kauf",
   "offer.rent": "Miete",

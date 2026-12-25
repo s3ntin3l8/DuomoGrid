@@ -34,6 +34,11 @@ export const en = {
   "api.requestFailed": "Request failed ({status}).",
 
   "language.title": "Language",
+  "theme.title": "Appearance",
+  "theme.text": "Light or dark on this device. \"System\" follows the device.",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
 
   "offer.buy": "Buy",
   "offer.rent": "Rent",
