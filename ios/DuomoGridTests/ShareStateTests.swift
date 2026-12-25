@@ -53,7 +53,7 @@ final class ShareStateTests: XCTestCase {
         XCTAssertEqual(state, .queued(card(), reason: "The server cannot be reached.", waiting: 2))
         XCTAssertEqual(state.heading, "Kept on this phone")
         XCTAssertEqual(state.waitingText, "2 listings are waiting on this phone.")
-        XCTAssertTrue(state.message?.hasPrefix("The server cannot be reached. It is sent") == true)
+        XCTAssertTrue(state.message?.hasPrefix("The server cannot be reached. It is sent when the server answers") == true)
     }
 
     func testRefusedAndNotStored() {
@@ -67,7 +67,7 @@ final class ShareStateTests: XCTestCase {
     func testUnreadable() {
         let state = ShareState.unreadable(reason: "Open one home, not the list.")
         XCTAssertEqual(state.heading, "Could not read this page")
-        XCTAssertEqual(state.message, "This is not a single listing that can be read.\nOpen one home, not the list.")
+        XCTAssertEqual(state.message, "This page could not be read as a single listing.\nOpen one home, not the list.")
     }
 
     func testNoPairingAndNoToken() {

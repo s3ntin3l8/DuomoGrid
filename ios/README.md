@@ -16,7 +16,8 @@ App Store build.
 - **The share sheet:** follows `docs/design/mockups/PhoneShare.html` and `PhoneShareQueued.html`, in the phone's light
   or dark setting. A saved listing shows its photo, facts, score, monthly cost and distance to your limit, as far as
   the server's answer and `GET /assumptions` give them, and **Open the listing** opens the app on it
-  (`duomogrid://listing/<id>`, desk address `#/listing/<id>`). A queued one shows how many are waiting and
+  (`duomogrid://listing/<id>`, desk address `#/listing/<id>`). The desk has no such addresses yet (#172), so for now
+  it opens without selecting the listing. A queued one shows how many are waiting and
   **Try now**. The colours are in `Shared/Sources/DuomoShared/Colors.xcassets`.
 - **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the extension runs
   `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**

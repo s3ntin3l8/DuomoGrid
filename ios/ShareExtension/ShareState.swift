@@ -79,7 +79,8 @@ enum ShareState: Equatable {
         case .saved:
             return nil
         case .queued(_, let reason, _):
-            return "\(reason) It is sent the next time you open DuomoGrid or share; costs and score appear then."
+            let sent = "It is sent when the server answers, the next time you open DuomoGrid or share"
+            return "\(reason) \(sent); costs and score appear then."
         case .area(_, let available, let skipped):
             var lines: [String] = []
             switch available {
@@ -94,7 +95,7 @@ enum ShareState: Equatable {
         case .plotsDone(_, let report):
             return summary(of: report)
         case .unreadable(let reason):
-            return "This is not a single listing that can be read.\n\(reason)"
+            return "This page could not be read as a single listing.\n\(reason)"
         case .notSaved(_, let message):
             return message
         case .blocked(.notPaired):
