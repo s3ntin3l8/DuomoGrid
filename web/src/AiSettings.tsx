@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useSaveToast } from "./ui/Toast";
+import { useAutoSave } from "./ui/useAutoSave";
 import type { AiModel, AiProvider, AiSettingsPublic, AiSettingsUpdate } from "./api";
 import { failure, plural, rich, saveLanguage, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 
@@ -9,13 +11,14 @@ const LANGUAGES = [
 ] as const;
 
 function LanguageSetting() {
-  const language = useLanguage();
+  // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
+  const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
   return (
     <section className="block">
       <h3>{t("language.title")}</h3>
       <div className="filters" role="group" aria-label={t("language.title")}>
         {LANGUAGES.map((item) => (
-          <button key={item.id} type="button" className="chip" lang={item.id} aria-pressed={language === item.id} onClick={() => saveLanguage(item.id)}>
+          <button key={item.id} type="button" className="chip" lang={item.id} aria-pressed={language.value === item.id} onClick={() => language.change(item.id)}>
             {item.name}
           </button>
         ))}
@@ -76,6 +79,7 @@ export function AiSettingsForm({
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [status, setStatus] = useState<Message | null>(null);
+  const toast = useSaveToast();
   const [failed, setError] = useState<Message | null>(null);
 
   const [models, setModels] = useState<AiModel[]>([]);
@@ -113,6 +117,23 @@ export function AiSettingsForm({
     };
   }
 
+  function save(body: AiSettingsUpdate) {
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    void onSave(body)
+      .then((saved) => {
+        setApiKey("");
+        setClearApiKey(false);
+        toast.done(saved.configured ? { key: "ai.saved", params: { provider: saved.provider, model: saved.model } } : { key: "ai.savedDisabled" });
+      })
+      .catch((reason: unknown) => {
+        setError(failure(reason, "ai.saveFailed"));
+        toast.failed({ retry: () => save(body) });
+      })
+      .finally(() => setBusy(false));
+  }
+
   const statusMsg = say(status);
   const error = say(failed);
 
@@ -147,19 +168,7 @@ export function AiSettingsForm({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          setBusy(true);
-          setError(null);
-          setStatus(null);
-          void onSave(currentPayload())
-            .then((saved) => {
-              setApiKey("");
-              setClearApiKey(false);
-              setStatus(saved.configured ? { key: "ai.saved", params: { provider: saved.provider, model: saved.model } } : { key: "ai.savedDisabled" });
-            })
-            .catch((reason: unknown) => {
-              setError(failure(reason, "ai.saveFailed"));
-            })
-            .finally(() => setBusy(false));
+          save(currentPayload());
         }}
       >
         <div className="fields">

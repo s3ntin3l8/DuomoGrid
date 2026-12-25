@@ -115,26 +115,23 @@ describe("the desk's addresses", () => {
     expect(host.textContent).toContain("Listing not found.");
   });
 
-  it.each([
-    ["address", "#/listing/a"],
-    ["storage", "#/"],
-  ])("never returns to an unknown id from the %s after saving the assumptions", async (from, back) => {
+  it("stays on the assumptions after a change saves", async () => {
     const market = { rates: null, energy: null, oil: null, note: null };
     const suggestions = { interest: null, notary: null, register: null, commission: null };
     const fetched = window.fetch;
     vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
-      path === "/assumptions" ? new Response(JSON.stringify({ ...ASSUMPTIONS, market, suggestions }), { status: 200 }) : fetched(path, init),
+      path === "/assumptions"
+        ? new Response(JSON.stringify({ ...ASSUMPTIONS, assumptions: DEFAULT_ASSUMPTIONS, market, suggestions }), { status: 200 })
+        : fetched(path, init),
     );
-    if (from === "storage") sessionStorage.setItem("duomo.open", "gone");
-    window.history.replaceState(null, "", from === "address" ? "#/listing/gone" : "#/");
     await mount();
-
     await click(nav("assumptions"));
     await act(async () => {
-      host.querySelector("main form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      host.querySelector<HTMLInputElement>('input[name="equityMode"]:not(:checked)')?.click();
       await settle();
     });
-    expect(window.location.hash).toBe(back);
+    expect(host.textContent).toContain("Saved");
+    expect(window.location.hash).toBe("#/assumptions");
   });
 
   it("keeps the picks and the open listing over navigation and a reload", async () => {

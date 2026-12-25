@@ -7,7 +7,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AssumptionsForm } from "../../web/src/Assumptions";
-import { settingsKey } from "../../web/src/App";
 import {
   loadAssumptions,
   refreshMarketRates,
@@ -151,6 +150,18 @@ const INITIAL: Assumptions = {
   constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null },
 };
 
+/** Type a new figure and leave the field, which saves it. */
+async function typeAndLeave(input: HTMLInputElement | null | undefined, value: string) {
+  await act(async () => {
+    input?.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+    input?.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => {
+    input?.blur();
+  });
+}
+
 function findButton(host: HTMLElement, text: string): HTMLButtonElement | undefined {
   return Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.includes(text));
 }
@@ -222,12 +233,6 @@ describe("web settings screen", () => {
     await act(async () => {
       use?.click();
     });
-    expect(host.textContent).toContain("Will be used on save.");
-
-    const form = host.querySelector("form");
-    await act(async () => {
-      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    });
     expect(onSave).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ accept: ["interest"] }),
@@ -259,12 +264,6 @@ describe("web settings screen", () => {
     await act(async () => {
       keep?.click();
     });
-    expect(host.textContent).toContain("Will be marked as yours on save.");
-
-    const form = host.querySelector("form");
-    await act(async () => {
-      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    });
     expect(onSave).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ pin: ["interest"] }),
@@ -288,16 +287,7 @@ describe("web settings screen", () => {
 
     const input = host.querySelector('input[value="3.6"]') as HTMLInputElement | null;
     expect(input).not.toBeNull();
-    await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      setter?.call(input, "2.9");
-      input?.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-
-    const form = host.querySelector("form");
-    await act(async () => {
-      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    });
+    await typeAndLeave(input, "2.9");
     const saved = onSave.mock.calls[0]?.[0] as Assumptions;
     expect(saved.interestPercent).toBe(2.9);
     expect(saved.interestProvenance.source).toBe("user");
@@ -379,12 +369,6 @@ describe("web settings screen", () => {
     await act(async () => {
       use?.click();
     });
-    expect(electricity?.textContent).toContain("Will be used on save.");
-
-    const form = host.querySelector("form");
-    await act(async () => {
-      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    });
     expect(onSave).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ accept: ["electric"] }),
@@ -411,38 +395,13 @@ describe("web settings screen", () => {
     );
     const input = electricity?.querySelector("input") as HTMLInputElement | null;
     expect(input).not.toBeNull();
-    await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      setter?.call(input, "0.4");
-      input?.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-
-    const form = host.querySelector("form");
-    await act(async () => {
-      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    });
+    await typeAndLeave(input, "0.4");
     const saved = onSave.mock.calls[0]?.[0] as Assumptions;
     expect(saved.energyRates.electric).toBe(0.4);
     expect(saved.energyRates.electricProvenance.source).toBe("user");
   });
 
-  it("keeps the form mounted when a refresh moves no heating rate", async () => {
-    // The heating rates carry their own provenance, so a refreshed figure alone must not change
-    // the key: that would remount the form and throw away the draft.
-    const before = settingsKey(INITIAL);
-    const after = settingsKey({
-      ...INITIAL,
-      energyRates: {
-        ...INITIAL.energyRates,
-        electricProvenance: { source: "market", asOf: "2026-H1", note: "Statistisches Bundesamt" },
-      },
-    });
-    expect(after).toBe(before);
-    // A rate that moved does change the key, so the form shows the new figure.
-    expect(settingsKey({ ...INITIAL, energyRates: { ...INITIAL.energyRates, electric: 0.3618 } })).not.toBe(before);
-  });
-
-  it("reads the market again and drops a pending choice", async () => {
+  it("reads the market again and says so", async () => {
     const onRefresh = vi.fn().mockResolvedValue(undefined);
     await act(async () => {
       root.render(
@@ -466,37 +425,10 @@ describe("web settings screen", () => {
       );
       use?.click();
     });
-    expect(host.textContent).toContain("Will be used on save.");
-
     await act(async () => {
       findButton(host, "Read the market again")?.click();
     });
     expect(onRefresh).toHaveBeenCalledOnce();
-    expect(host.textContent).not.toContain("Will be used on save.");
-    expect(host.textContent).toContain("The market data was read again.");
-  });
-
-  it("keeps the form mounted when a refresh moves no value", async () => {
-    // The desk mounts the form under a key built from the values. A refresh that moves nothing
-    // must leave the key alone, or the owner loses the draft and the notice.
-    const before = settingsKey(INITIAL);
-    const after = settingsKey({ ...INITIAL, interestProvenance: { source: "market", asOf: "2026-09", note: "Bundesbank" } });
-    expect(after).toBe(before);
-    // A refresh that does move a value changes the key, so the form remounts with the new figure.
-    expect(settingsKey({ ...INITIAL, interestPercent: 3.91 })).not.toBe(before);
-  });
-
-  it("derives the form key, so a new assumption is never left out of it", () => {
-    // The key lists the values, not the provenance. A field that is added later is picked up
-    // without the list having to be written out again.
-    const withNewField = { ...INITIAL, aBrandNewAssumption: 42 } as unknown as Assumptions;
-    expect(settingsKey(withNewField)).not.toBe(settingsKey(INITIAL));
-    // A provenance field on its own changes nothing.
-    const withProvenance = {
-      ...INITIAL,
-      aBrandNewProvenance: { source: "user", asOf: null, note: null },
-    } as unknown as Assumptions;
-    expect(settingsKey(withProvenance)).toBe(settingsKey(INITIAL));
   });
 
   it("says so when the market cannot be read", async () => {

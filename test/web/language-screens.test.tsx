@@ -5,6 +5,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
+import { Toaster } from "../../web/src/ui/Toast";
 import { AssumptionsForm } from "../../web/src/Assumptions";
 import { Compare } from "../../web/src/Compare";
 import { Detail } from "../../web/src/Detail";
@@ -15,9 +16,11 @@ import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
 // The real map needs a canvas. This stands in for dragging a pin.
+let drags = 0;
 vi.mock("../../web/src/Map", () => ({
-  ListingMap: ({ onMove }: { onMove: (id: string, latitude: number, longitude: number) => Promise<void> }) => (
-    <button type="button" onClick={() => void onMove("a", 49.8, 8.6).catch(() => {})}>pin</button>
+  // Each press drags the pin a little further.
+  ListingMap: ({ onMove }: { onMove: (id: string, latitude: number, longitude: number) => void }) => (
+    <button type="button" onClick={() => onMove("a", 49.8 + ++drags / 100, 8.6)}>pin</button>
   ),
 }));
 
@@ -46,6 +49,12 @@ function row(id: string, over: Partial<ListingInput> = {}, extra: Partial<DeskLi
 
 let host: HTMLDivElement;
 let root: Root;
+
+/** The dialog is outside the desk's own element. */
+const confirm = (name: string) =>
+  act(async () => {
+    [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((item) => item.textContent === name)?.click();
+  });
 
 const render = (node: ReactNode) => act(async () => root.render(node));
 
@@ -215,41 +224,44 @@ describe("the listing page in German", () => {
 });
 
 describe("the assumptions in German", () => {
-  it("saves what was typed into every field", async () => {
+  it("saves what was typed into a field", async () => {
     const onSave = vi.fn(async () => {});
     await render(
-      <AssumptionsForm initial={DEFAULT_ASSUMPTIONS} states={[]} market={{} as never} suggestions={{} as never} onSave={onSave} onRefresh={vi.fn(async () => {})} />,
+      <>
+        <AssumptionsForm initial={DEFAULT_ASSUMPTIONS} states={[]} market={{} as never} suggestions={{} as never} onSave={onSave} onRefresh={vi.fn(async () => {})} />
+        <Toaster />
+      </>,
     );
-    const typeAll = async () => {
-      for (const input of host.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]')) await type(input, "7");
-    };
-    await typeAll();
-    const fixed = host.querySelectorAll<HTMLInputElement>('input[name="equityMode"]')[1];
+    const fields = () => host.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]');
+    for (let index = 0; index < fields().length; index++) {
+      await act(async () => fields()[index]!.focus());
+      await type(fields()[index]!, fields()[index]!.getAttribute("value") === "" ? "150" : "7");
+      await act(async () => fields()[index]!.blur());
+    }
+    const fixed = host.querySelectorAll<HTMLInputElement>('input[name="equityMode"]')[1]!;
     await act(async () => fixed.click());
-    await typeAll();
-    const percent = host.querySelectorAll<HTMLInputElement>('input[name="equityMode"]')[0];
-    await act(async () => percent.click());
-    await act(async () => fixed.click());
-    await submit(host.querySelector("form"));
-    expect(onSave).toHaveBeenCalledWith(
-      expect.objectContaining({ equityMode: "eur", equityEur: 7, fixedYears: 7, horizonYears: 7, rentGrowthPercent: 7, interestProvenance: expect.objectContaining({ source: "user" }) }),
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({ equityMode: "eur", termYears: 7, horizonYears: 7, rentGrowthPercent: 7, interestProvenance: expect.objectContaining({ source: "user" }) }),
       { accept: undefined, pin: undefined },
     );
     expect(host.textContent).toContain("Gespeichert");
   });
 
-  it("keeps the new figures and says so", async () => {
+  it("asks for a market figure at once and says when the market was read again", async () => {
     const suggestion = { value: 9.5, detail: "", source: "Bundesbank", asOf: null, preliminary: false };
     const onSave = vi.fn(async () => {});
     await render(
-      <AssumptionsForm
-        initial={DEFAULT_ASSUMPTIONS}
-        states={[]}
-        market={{} as never}
-        suggestions={{ interest: suggestion, notary: suggestion, register: suggestion, commission: suggestion, energy: { gas: suggestion } } as never}
-        onSave={onSave}
-        onRefresh={vi.fn(async () => {})}
-      />,
+      <>
+        <AssumptionsForm
+          initial={DEFAULT_ASSUMPTIONS}
+          states={[]}
+          market={{} as never}
+          suggestions={{ interest: suggestion, notary: suggestion, register: suggestion, commission: suggestion, energy: { gas: suggestion } } as never}
+          onSave={onSave}
+          onRefresh={vi.fn(async () => {})}
+        />
+        <Toaster />
+      </>,
     );
     for (const pin of [...host.querySelectorAll("button")].filter((item) => item.textContent === "Eigenen Wert behalten")) {
       await act(async () => pin.click());
@@ -257,11 +269,10 @@ describe("the assumptions in German", () => {
     for (const use of [...host.querySelectorAll("button")].filter((item) => item.textContent?.endsWith("verwenden"))) {
       await act(async () => use.click());
     }
-    await submit(host.querySelector("form"));
-    expect(onSave).toHaveBeenCalledWith(expect.anything(), {
-      accept: expect.arrayContaining(["interest", "notary", "register", "commission", "gas"]),
-      pin: expect.arrayContaining(["interest", "notary", "register", "commission", "gas"]),
-    });
+    for (const field of ["interest", "notary", "register", "commission", "gas"]) {
+      expect(onSave).toHaveBeenCalledWith(expect.anything(), { accept: undefined, pin: [field] });
+      expect(onSave).toHaveBeenCalledWith(expect.anything(), { accept: [field], pin: undefined });
+    }
     await press("Markt neu lesen");
     expect(host.textContent).toContain("Die Marktdaten wurden neu gelesen.");
   });
@@ -271,8 +282,7 @@ describe("the desk's messages in German", () => {
   const AI = { provider: "none", baseUrl: "", model: "", hasApiKey: false, autoExtractOnSave: false, configured: false };
   const ASSUMPTIONS = { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null };
 
-  function serve(mode: string, fail: (path: string, init?: RequestInit) => number | null) {
-    const rows = [row("a"), row("b")];
+  function serve(mode: string, fail: (path: string, init?: RequestInit) => number | null, rows = [row("a"), row("b")]) {
     vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
       const status = fail(path, init);
       if (status) return new Response("<html></html>", { status });
@@ -318,7 +328,13 @@ describe("the desk's messages in German", () => {
       if (select) select.value = "visit";
       select?.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    await submit(host.querySelector("textarea")?.closest("form") ?? null);
+    const notes = host.querySelector("textarea")!;
+    await act(async () => notes.focus());
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(notes, "Ruhig");
+      notes.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => notes.blur());
     expect(writes).toHaveLength(2);
 
     await follow("Einstellungen");
@@ -332,23 +348,24 @@ describe("the desk's messages in German", () => {
   it("moves a pin, corrects and removes a listing", async () => {
     localStorage.setItem("duomo.token", "test-token");
     let broken = false;
-    serve("token", (_path, init) => (broken && init?.method === "PATCH" ? 502 : null));
+    serve("token", (_path, init) => (broken && init?.method === "PATCH" ? 502 : null), [row("a", { latitude: 49.8, longitude: 8.6 } as never), row("b")]);
     await render(<App />);
     await submit(host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null);
     expect(host.textContent).not.toContain("Anfrage fehlgeschlagen");
 
     await follow("Karte");
     await press("pin");
+    expect(host.textContent).toContain("Gespeichert");
     broken = true;
     await press("pin");
-    expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
+    expect(host.textContent).toContain("Speichern nicht möglich");
 
     broken = false;
     await follow("Merkliste");
     const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));
     await act(async () => open?.click());
     await press("Entfernen");
-    await press("Angebot entfernen");
+    await confirm("Angebot entfernen");
     expect(host.textContent).toContain("Angebot entfernt.");
   });
 
@@ -424,7 +441,7 @@ describe("the desk's messages in German", () => {
     await submit(form);
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
     await press("Entfernen");
-    await press("Angebot entfernen");
+    await confirm("Angebot entfernen");
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
   });
 });

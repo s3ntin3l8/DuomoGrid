@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { t } from "./i18n";
 import { formatRoute, type Screen } from "./route";
 import "./shell.css";
+import { Toaster } from "./ui/Toast";
 
 const ICONS = {
   shortlist: <path d="M4 6h16M4 12h16M4 18h16" />,
@@ -70,6 +71,7 @@ export function Shell({ screen, bars, children }: { screen: Screen; bars?: React
         {bars}
         {children}
       </div>
+      <Toaster />
     </div>
   );
 }

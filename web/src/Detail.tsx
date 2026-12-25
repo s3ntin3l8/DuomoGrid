@@ -3,6 +3,11 @@ import type { DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from
 import { Gallery } from "./Gallery";
 import { PriceHistoryBlock } from "./PriceHistory";
 import { t } from "./i18n";
+import { restorable, samePoint, type Point } from "./points";
+import { Button } from "./ui/Button";
+import { Dialog } from "./ui/Dialog";
+import { useSaveToast } from "./ui/Toast";
+import { useAutoSave } from "./ui/useAutoSave";
 import { area, eur, num, perM2Text, propertyLabel, statusLabel, STATUSES, when } from "./format";
 
 export function Detail({
@@ -14,6 +19,7 @@ export function Detail({
   onCorrect,
   onRemove,
   onClearPoint,
+  onSetPoint,
   landPending,
   landMiss,
   aiConfigured = false,
@@ -23,11 +29,13 @@ export function Detail({
   row: DeskListing;
   states: StateOption[];
   onBack: () => void;
-  onStatus: (status: string) => void;
-  onNotes: (notes: string) => void;
+  onStatus: (status: string) => Promise<void> | void;
+  onNotes: (notes: string) => Promise<void> | void;
   onCorrect: (body: ListingPatch) => Promise<void>;
   onRemove: () => Promise<void>;
-  onClearPoint: () => void;
+  onClearPoint: () => Promise<void> | void;
+  /** Puts a cleared point back. Without it clearing has no Undo. */
+  onSetPoint?: (latitude: number, longitude: number) => Promise<void>;
   landPending: boolean;
   landMiss: boolean;
   aiConfigured?: boolean;
@@ -35,6 +43,21 @@ export function Detail({
   onLoadInquiry?: (useLlm?: boolean) => Promise<DueDiligenceInquiry>;
 }) {
   const { listing, analysis } = row;
+  const status = useAutoSave({ value: row.status, save: async (next) => void (await onStatus(next)) });
+  const notes = useAutoSave({ value: row.notes, save: async (next) => void (await onNotes(next)) });
+  const point = useAutoSave<Point | null>({
+    value:
+      listing.latitude != null && listing.longitude != null
+        ? { latitude: listing.latitude, longitude: listing.longitude, approximate: listing.locationPrecision === "approximate" }
+        : null,
+    isEqual: samePoint,
+    save: async (next) => {
+      if (!next) await onClearPoint();
+      else await onSetPoint?.(next.latitude, next.longitude);
+    },
+    canUndo: (previous) => Boolean(onSetPoint) && restorable(previous),
+  });
+  const at = point.value;
   const buy = listing.offer === "buy";
   const wholeBuilding = buy && listing.propertyType === "multi";
   const totalLabel = wholeBuilding
@@ -52,7 +75,7 @@ export function Detail({
           {t("detail.back")}
         </button>
         <div className="hero-actions">
-          <select aria-label={t("detail.status")} value={row.status} onChange={(event) => onStatus(event.target.value)}>
+          <select aria-label={t("detail.status")} value={status.value} onChange={(event) => status.change(event.target.value)}>
             {STATUSES.map((item) => (
               <option key={item} value={item}>
                 {statusLabel(item)}
@@ -67,20 +90,17 @@ export function Detail({
         </div>
       </div>
       <p className="kicker">
-        {buy ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)} · {statusLabel(row.status)}
+        {buy ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)} · {statusLabel(status.value)}
       </p>
       <h2>{listing.title}</h2>
       <p className="meta">{place || t("detail.noPlace")}</p>
-      {listing.street || (listing.latitude != null && listing.longitude != null) ? (
+      {listing.street || at ? (
         <p className="meta">
-          {[
-            listing.street,
-            listing.latitude != null && listing.longitude != null
-              ? `${listing.latitude.toFixed(5)}, ${listing.longitude.toFixed(5)}${listing.locationPrecision === "approximate" ? t("detail.approximate") : ""}`
-              : null,
-          ].filter(Boolean).join(" · ")}
-          {listing.latitude != null && listing.longitude != null ? (
-            <button className="text-button" type="button" onClick={onClearPoint}>
+          {[listing.street, at ? `${at.latitude.toFixed(5)}, ${at.longitude.toFixed(5)}${at.approximate ? t("detail.approximate") : ""}` : null]
+            .filter(Boolean)
+            .join(" · ")}
+          {at ? (
+            <button className="text-button" type="button" onClick={() => point.change(null)}>
               {t("detail.clearPoint")}
             </button>
           ) : null}
@@ -223,7 +243,7 @@ export function Detail({
       <PriceHistoryBlock row={row} />
       <section className="block">
         <h3>{t("detail.notes")}</h3>
-        <Notes initial={row.notes} onSave={onNotes} />
+        <Notes value={notes.value} onSave={notes.change} />
       </section>
       <section className="block">
         <h3>{t("detail.correct")}</h3>
@@ -233,7 +253,7 @@ export function Detail({
       <section className="block">
         <h3>{t("detail.remove")}</h3>
         <p className="meta">{t("detail.removeNote")}</p>
-        <RemoveListing key={row.id} onRemove={onRemove} />
+        <RemoveListing key={row.id} title={listing.title} onRemove={onRemove} />
       </section>
     </article>
   );
@@ -330,6 +350,7 @@ function Findings({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const toast = useSaveToast();
   const findings = row.descriptionFindings;
   const items = findings?.items ?? [];
   const filled = findings?.filledFields ?? [];
@@ -354,6 +375,7 @@ function Findings({
               setBusy(true);
               setError("");
               void onExtractAi()
+                .then(() => toast.done({ key: "toast.extracted" }))
                 .catch((reason: unknown) => {
                   setError(reason instanceof Error ? reason.message : t("findings.failed"));
                 })
@@ -663,20 +685,26 @@ function Cohort({ row }: { row: DeskListing }) {
   );
 }
 
-function Notes({ initial, onSave }: { initial: string; onSave: (notes: string) => void }) {
+/** The shared note saves on leaving the field, or on Ctrl or ⌘ with Enter; Enter alone is a new line. */
+function Notes({ value, onSave }: { value: string; onSave: (notes: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  function commit() {
+    if (draft == null) return;
+    setDraft(null);
+    onSave(draft);
+  }
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        onSave(String(data.get("notes") ?? ""));
+    <textarea
+      name="notes"
+      aria-label={t("detail.notes")}
+      maxLength={4000}
+      value={draft ?? value}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) commit();
       }}
-    >
-      <textarea key={initial} name="notes" defaultValue={initial} aria-label={t("detail.notes")} />
-      <div className="row-actions" style={{ marginTop: 8 }}>
-        <button className="primary" type="submit">{t("detail.saveNotes")}</button>
-      </div>
-    </form>
+    />
   );
 }
 
@@ -704,6 +732,18 @@ function CorrectForm({
   const listing = row.listing;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const toast = useSaveToast();
+  function send(body: ListingPatch) {
+    setBusy(true);
+    setError("");
+    void onCorrect(body)
+      .then(() => toast.done({ key: "toast.saved" }))
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : t("correct.failed"));
+        toast.failed({ retry: () => send(body) });
+      })
+      .finally(() => setBusy(false));
+  }
   return (
     <form
       key={`${row.id}:${row.updatedAt}`}
@@ -728,13 +768,7 @@ function CorrectForm({
           setError(reason instanceof Error ? reason.message : t("correct.failed"));
           return;
         }
-        setBusy(true);
-        setError("");
-        void onCorrect(body)
-          .catch((reason: unknown) => {
-            setError(reason instanceof Error ? reason.message : t("correct.failed"));
-          })
-          .finally(() => setBusy(false));
+        send(body);
       }}
     >
       <div className="facts">
@@ -809,32 +843,41 @@ function CorrectForm({
   );
 }
 
-function RemoveListing({ onRemove }: { onRemove: () => Promise<void> }) {
+function RemoveListing({ title, onRemove }: { title: string; onRemove: () => Promise<void> }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!confirming) {
-    return (
-      <button className="quiet" type="button" onClick={() => setConfirming(true)}>
-        {t("detail.remove")}
-      </button>
-    );
+  const toast = useSaveToast();
+  function remove() {
+    setBusy(true);
+    void onRemove()
+      .then(() => toast.done({ key: "toast.removed" }))
+      .catch(() => toast.failed({ retry: remove }))
+      .finally(() => {
+        setBusy(false);
+        setConfirming(false);
+      });
   }
   return (
-    <div className="row-actions">
-      <button className="quiet" type="button" disabled={busy} onClick={() => setConfirming(false)}>
-        {t("detail.keep")}
-      </button>
-      <button
-        className="primary"
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          setBusy(true);
-          void onRemove().catch(() => setBusy(false));
-        }}
-      >
-        {t("detail.removeListing")}
-      </button>
-    </div>
+    <Dialog
+      open={confirming}
+      onOpenChange={setConfirming}
+      trigger={
+        <button className="quiet" type="button">
+          {t("detail.remove")}
+        </button>
+      }
+      title={t("detail.removeConfirm", { title })}
+      description={t("detail.removeNote")}
+      actions={
+        <>
+          <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
+            {t("detail.keep")}
+          </Button>
+          <Button variant="danger" disabled={busy} onClick={remove}>
+            {t("detail.removeListing")}
+          </Button>
+        </>
+      }
+    />
   );
 }

@@ -56,13 +56,6 @@ const click = (element: Element | null | undefined) =>
     await settle();
   });
 
-const submit = (form: Element | null | undefined) =>
-  act(async () => {
-    if (!form) throw new Error("Nothing to submit");
-    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    await settle();
-  });
-
 const button = (label: string) => [...host.querySelectorAll("button")].find((found) => found.textContent === label);
 
 beforeEach(() => {
@@ -103,7 +96,16 @@ describe("the listing page inside the shell", () => {
       status.dispatchEvent(new Event("change", { bubbles: true }));
       await settle();
     });
-    await submit(host.querySelector('textarea[name="notes"]')?.closest("form"));
+    const notes = host.querySelector<HTMLTextAreaElement>('textarea[name="notes"]')!;
+    await act(async () => {
+      notes.focus();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(notes, "Quiet street");
+      notes.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      notes.blur();
+      await settle();
+    });
     await click(button(t("detail.clearPoint")));
     expect(calls.filter((call) => call === "PATCH /listings/a")).toHaveLength(3);
 

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Assumptions, EnergyRate, MarketSnapshot, Provenance, StateOption, Suggestion, Suggestions } from "./api";
-import { t } from "./i18n";
+import { say, t, type Message } from "./i18n";
+import { useSaveToast } from "./ui/Toast";
+import { useAutoSave } from "./ui/useAutoSave";
 
 /** The fields that can follow the market. */
 type MarketField = "interest" | "notary" | "register" | "commission" | EnergyRate;
@@ -16,6 +18,35 @@ const ENERGY_FIELDS: EnergyRate[] = ["electric", "gas", "district", "oil", "biom
 
 const SOURCE_KEYS = { user: "market.sourceUser", market: "market.sourceMarket", builtin: "market.sourceBuiltin" } as const;
 
+type SaveOptions = { accept?: MarketField[]; pin?: MarketField[] };
+
+/** The assumptions field each market-ish value and its origin are kept in. */
+const FIELD_KEYS = {
+  interest: ["interestPercent", "interestProvenance"],
+  notary: ["notaryPercent", "notaryProvenance"],
+  register: ["registerPercent", "registerProvenance"],
+  commission: ["fallbackCommissionPercent", "commissionProvenance"],
+} as const;
+
+function valueOf(values: Assumptions, field: MarketField): number {
+  if (field === "interest" || field === "notary" || field === "register" || field === "commission") return values[FIELD_KEYS[field][0]];
+  return values.energyRates[field];
+}
+
+/** Where a market-ish field's value came from. */
+function provenanceOf(values: Assumptions, field: MarketField): Provenance {
+  if (field === "interest" || field === "notary" || field === "register" || field === "commission") return values[FIELD_KEYS[field][1]];
+  return values.energyRates[`${field}Provenance`];
+}
+
+function withMarketValue(values: Assumptions, field: MarketField, value: number, provenance: Provenance): Assumptions {
+  if (field === "interest" || field === "notary" || field === "register" || field === "commission") {
+    const [key, origin] = FIELD_KEYS[field];
+    return { ...values, [key]: value, [origin]: provenance };
+  }
+  return { ...values, energyRates: { ...values.energyRates, [field]: value, [`${field}Provenance`]: provenance } as Assumptions["energyRates"] };
+}
+
 export function AssumptionsForm({
   initial,
   states,
@@ -28,18 +59,29 @@ export function AssumptionsForm({
   states: StateOption[];
   market: MarketSnapshot;
   suggestions: Suggestions;
-  onSave: (next: Assumptions, options?: { accept?: MarketField[]; pin?: MarketField[] }) => Promise<void>;
+  /** Resolves to what the server now holds, which may be a clamped figure. */
+  onSave: (next: Assumptions, options?: SaveOptions) => Promise<Assumptions | void>;
   onRefresh: () => Promise<void>;
 }) {
-  const [draft, setDraft] = useState(initial);
-  const [busy, setBusy] = useState(false);
+  // What a change asks of the server besides its values: to take, or to pin, a market figure.
+  const [asks] = useState(() => new WeakMap<Assumptions, SaveOptions>());
+  const form = useAutoSave({
+    value: initial,
+    isEqual: (left, right) => JSON.stringify(left) === JSON.stringify(right),
+    save: async (next) => {
+      const options = asks.get(next);
+      const held = await onSave(next, { accept: options?.accept, pin: options?.pin });
+      // Kept until it worked, for Retry. An Undo back to these values asks for nothing.
+      asks.delete(next);
+      return held;
+    },
+  });
+  const draft = form.value;
   const [refreshing, setRefreshing] = useState(false);
-  const [accepted, setAccepted] = useState<MarketField[]>([]);
-  const [pinned, setPinned] = useState<MarketField[]>([]);
-  const [notice, setNotice] = useState("");
+  const toast = useSaveToast();
 
   function set<K extends keyof Assumptions>(key: K, value: Assumptions[K]) {
-    setDraft((current) => ({ ...current, [key]: value }));
+    form.change({ ...draft, [key]: value });
   }
 
   /**
@@ -50,84 +92,44 @@ export function AssumptionsForm({
    * the owner just typed.
    */
   function setValueOf(field: MarketField, value: number) {
-    const own: Provenance = { source: "user", asOf: null, note: null };
-    if (field === "interest") {
-      set("interestPercent", value);
-      set("interestProvenance", own);
-    } else if (field === "notary") {
-      set("notaryPercent", value);
-      set("notaryProvenance", own);
-    } else if (field === "register") {
-      set("registerPercent", value);
-      set("registerProvenance", own);
-    } else if (field === "commission") {
-      set("fallbackCommissionPercent", value);
-      set("commissionProvenance", own);
-    } else {
-      set("energyRates", {
-        ...draft.energyRates,
-        [field]: value,
-        [`${field}Provenance`]: own,
-      } as Assumptions["energyRates"]);
-    }
+    form.change(withMarketValue(draft, field, value, { source: "user", asOf: null, note: null }));
   }
 
-  /** The value of a market-ish field, whatever kind it is. */
-  function valueOf(field: MarketField): number {
-    if (field === "interest") return draft.interestPercent;
-    if (field === "notary") return draft.notaryPercent;
-    if (field === "register") return draft.registerPercent;
-    if (field === "commission") return draft.fallbackCommissionPercent;
-    return draft.energyRates[field];
+  function accept(field: MarketField, suggestion: Suggestion) {
+    const provenance: Provenance = { source: "market", asOf: suggestion.asOf || null, note: suggestion.source };
+    const next = withMarketValue(draft, field, suggestion.value, provenance);
+    asks.set(next, { accept: [field] });
+    form.change(next);
   }
 
-  /** Where a market-ish field's value came from. */
-  function provenanceOf(field: MarketField): Provenance {
-    if (field === "interest") return draft.interestProvenance;
-    if (field === "notary") return draft.notaryProvenance;
-    if (field === "register") return draft.registerProvenance;
-    if (field === "commission") return draft.commissionProvenance;
-    return draft.energyRates[`${field}Provenance`];
+  function pin(field: MarketField) {
+    const next = withMarketValue(draft, field, valueOf(draft, field), { source: "user", asOf: null, note: null });
+    asks.set(next, { pin: [field] });
+    form.change(next);
   }
 
-  async function save() {
-    setBusy(true);
-    setNotice("");
-    try {
-      await onSave(draft, {
-        accept: accepted.length ? accepted : undefined,
-        pin: pinned.length ? pinned : undefined,
-      });
-      setAccepted([]);
-      setPinned([]);
-      setNotice(t("settings.savedNotice"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function refresh() {
+  function refresh() {
     setRefreshing(true);
-    setNotice("");
-    try {
-      await onRefresh();
-      // A pending "use this figure" was chosen against the old numbers, so it does not carry over.
-      setAccepted([]);
-      setPinned([]);
-      setNotice(t("settings.reread"));
-    } finally {
-      setRefreshing(false);
-    }
+    void onRefresh()
+      .then(() => toast.done({ key: "settings.reread" }))
+      .catch(() => toast.failed({ retry: refresh }))
+      .finally(() => setRefreshing(false));
+  }
+
+  /** What a row of a market-ish field needs. */
+  function marketRow(field: MarketField, suggestion: Suggestion | null | undefined) {
+    return {
+      value: valueOf(draft, field),
+      provenance: provenanceOf(draft, field),
+      suggestion: suggestion ?? null,
+      onCommit: (value: number) => setValueOf(field, value),
+      onAccept: () => suggestion && accept(field, suggestion),
+      onPin: () => pin(field),
+    };
   }
 
   return (
-    <form
-      className="panel"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
+    <div className="panel">
       <p className="kicker">{t("settings.kicker")}</p>
       <h2>{t("settings.title")}</h2>
       <p className="lede">{t("settings.lede")}</p>
@@ -140,9 +142,7 @@ export function AssumptionsForm({
             className="quiet"
             type="button"
             disabled={refreshing}
-            onClick={() => {
-              void refresh();
-            }}
+            onClick={refresh}
           >
             {refreshing ? t("settings.reading") : t("settings.readAgain")}
           </button>
@@ -157,15 +157,15 @@ export function AssumptionsForm({
             <label><input type="radio" name="equityMode" checked={draft.equityMode === "eur"} onChange={() => set("equityMode", "eur")} /> {t("settings.equityFixedMode")}</label>
           </div>
           {draft.equityMode === "percent" ? (
-            <Field label={t("settings.equityPercent")} value={draft.equityPercent} onChange={(value) => value != null && set("equityPercent", value)} />
+            <Field key="percent" label={t("settings.equityPercent")} value={draft.equityPercent} check={notNegative} onCommit={(value) => value != null && set("equityPercent", value)} />
           ) : (
-            <Field label={t("settings.equityEur")} value={draft.equityEur} onChange={(value) => value != null && set("equityEur", value)} />
+            <Field key="eur" label={t("settings.equityEur")} value={draft.equityEur} check={notNegative} onCommit={(value) => value != null && set("equityEur", value)} />
           )}
-          <Field label={t("settings.fixedYears")} value={draft.fixedYears} onChange={(value) => value != null && set("fixedYears", value)} />
+          <Field label={t("settings.fixedYears")} value={draft.fixedYears} check={between(0, draft.termYears, true)} onCommit={(value) => value != null && set("fixedYears", value)} />
           <div className="pair">
-            <Field label={t("settings.termYears")} value={draft.termYears} onChange={(value) => value != null && set("termYears", value)} />
-            <Field label={t("settings.budget")} value={draft.monthlyBudgetEur} optional onChange={(value) => set("monthlyBudgetEur", value)} />
-            <Field label={t("settings.target")} value={draft.targetEurPerM2} optional onChange={(value) => set("targetEurPerM2", value)} />
+            <Field label={t("settings.termYears")} value={draft.termYears} check={positive} onCommit={(value) => value != null && set("termYears", value)} />
+            <Field label={t("settings.budget")} value={draft.monthlyBudgetEur} optional onCommit={(value) => set("monthlyBudgetEur", value)} />
+            <Field label={t("settings.target")} value={draft.targetEurPerM2} optional onCommit={(value) => set("targetEurPerM2", value)} />
           </div>
         </div>
       </section>
@@ -174,56 +174,16 @@ export function AssumptionsForm({
         <h3>{t("settings.buyingCosts")}</h3>
         <p className="meta">{t("settings.buyingCostsNote")}</p>
         <div className="fields">
-          <MarketFieldRow
-            label={t("field.notary")}
-            value={draft.notaryPercent}
-            provenance={draft.notaryProvenance}
-            suggestion={suggestions.notary}
-            onChange={(value) => setValueOf("notary", value)}
-            onAccept={() => setAccepted((current) => (current.includes("notary") ? current : [...current, "notary"]))}
-            onPin={() => setPinned((current) => (current.includes("notary") ? current : [...current, "notary"]))}
-            accepted={accepted.includes("notary")}
-            pinned={pinned.includes("notary")}
-          />
-          <MarketFieldRow
-            label={t("field.register")}
-            value={draft.registerPercent}
-            provenance={draft.registerProvenance}
-            suggestion={suggestions.register}
-            onChange={(value) => setValueOf("register", value)}
-            onAccept={() => setAccepted((current) => (current.includes("register") ? current : [...current, "register"]))}
-            onPin={() => setPinned((current) => (current.includes("register") ? current : [...current, "register"]))}
-            accepted={accepted.includes("register")}
-            pinned={pinned.includes("register")}
-          />
-          <MarketFieldRow
-            label={t("field.commission")}
-            value={draft.fallbackCommissionPercent}
-            provenance={draft.commissionProvenance}
-            suggestion={suggestions.commission}
-            onChange={(value) => setValueOf("commission", value)}
-            onAccept={() => setAccepted((current) => (current.includes("commission") ? current : [...current, "commission"]))}
-            onPin={() => setPinned((current) => (current.includes("commission") ? current : [...current, "commission"]))}
-            accepted={accepted.includes("commission")}
-            pinned={pinned.includes("commission")}
-          />
+          <MarketFieldRow label={t("field.notary")} {...marketRow("notary", suggestions.notary)} />
+          <MarketFieldRow label={t("field.register")} {...marketRow("register", suggestions.register)} />
+          <MarketFieldRow label={t("field.commission")} {...marketRow("commission", suggestions.commission)} />
         </div>
       </section>
 
       <section className="block">
         <h3>{t("settings.financing")}</h3>
         <div className="fields">
-          <MarketFieldRow
-            label={t("field.interest")}
-            value={draft.interestPercent}
-            provenance={draft.interestProvenance}
-            suggestion={suggestions.interest}
-            onChange={(value) => setValueOf("interest", value)}
-            onAccept={() => setAccepted((current) => (current.includes("interest") ? current : [...current, "interest"]))}
-            onPin={() => setPinned((current) => (current.includes("interest") ? current : [...current, "interest"]))}
-            accepted={accepted.includes("interest")}
-            pinned={pinned.includes("interest")}
-          />
+          <MarketFieldRow label={t("field.interest")} {...marketRow("interest", suggestions.interest)} />
         </div>
       </section>
 
@@ -237,14 +197,8 @@ export function AssumptionsForm({
               label={t("fuel.perKwh", { fuel: t(`field.${field}`) })}
               hint={t(`fuel.${field}`)}
               unit="perKwh"
-              value={valueOf(field)}
-              provenance={provenanceOf(field)}
-              suggestion={suggestions.energy?.[field] ?? null}
-              onChange={(value) => setValueOf(field, value)}
-              onAccept={() => setAccepted((current) => (current.includes(field) ? current : [...current, field]))}
-              onPin={() => setPinned((current) => (current.includes(field) ? current : [...current, field]))}
-              accepted={accepted.includes(field)}
-              pinned={pinned.includes(field)}
+              check={positive}
+              {...marketRow(field, suggestions.energy?.[field])}
             />
           ))}
         </div>
@@ -254,13 +208,13 @@ export function AssumptionsForm({
         <h3>{t("settings.owning")}</h3>
         <div className="fields">
           <div className="pair">
-            <Field label={t("settings.maintenance")} value={draft.maintenanceEurPerM2Year} step="0.5" onChange={(value) => value != null && set("maintenanceEurPerM2Year", value)} />
-            <Field label={t("settings.propertyTax")} value={draft.propertyTaxEurYear} step="10" onChange={(value) => value != null && set("propertyTaxEurYear", value)} />
-            <Field label={t("settings.insurance")} value={draft.insuranceEurPerM2Year} step="0.1" onChange={(value) => value != null && set("insuranceEurPerM2Year", value)} />
-            <Field label={t("settings.horizon")} value={draft.horizonYears} onChange={(value) => value != null && set("horizonYears", value)} />
-            <Field label={t("settings.equityReturn")} value={draft.equityReturnPercent} step="0.1" onChange={(value) => value != null && set("equityReturnPercent", value)} />
-            <Field label={t("settings.appreciation")} value={draft.appreciationPercent} step="0.1" onChange={(value) => value != null && set("appreciationPercent", value)} />
-            <Field label={t("settings.rentGrowth")} value={draft.rentGrowthPercent} step="0.1" onChange={(value) => value != null && set("rentGrowthPercent", value)} />
+            <Field label={t("settings.maintenance")} value={draft.maintenanceEurPerM2Year} check={notNegative} onCommit={(value) => value != null && set("maintenanceEurPerM2Year", value)} />
+            <Field label={t("settings.propertyTax")} value={draft.propertyTaxEurYear} check={notNegative} onCommit={(value) => value != null && set("propertyTaxEurYear", value)} />
+            <Field label={t("settings.insurance")} value={draft.insuranceEurPerM2Year} check={notNegative} onCommit={(value) => value != null && set("insuranceEurPerM2Year", value)} />
+            <Field label={t("settings.horizon")} value={draft.horizonYears} check={between(0, 50, true)} onCommit={(value) => value != null && set("horizonYears", value)} />
+            <Field label={t("settings.equityReturn")} value={draft.equityReturnPercent} check={yearly} onCommit={(value) => value != null && set("equityReturnPercent", value)} />
+            <Field label={t("settings.appreciation")} value={draft.appreciationPercent} check={yearly} onCommit={(value) => value != null && set("appreciationPercent", value)} />
+            <Field label={t("settings.rentGrowth")} value={draft.rentGrowthPercent} check={yearly} onCommit={(value) => value != null && set("rentGrowthPercent", value)} />
           </div>
         </div>
       </section>
@@ -272,12 +226,13 @@ export function AssumptionsForm({
             label={t("settings.costIndex")}
             value={draft.constructionCostIndex}
             optional
-            onChange={(value) =>
-              setDraft((current) => ({
-                ...current,
+            check={between(50, 500)}
+            onCommit={(value) =>
+              form.change({
+                ...draft,
                 constructionCostIndex: value,
                 constructionCostIndexProvenance: { source: value == null ? "builtin" : "user", asOf: null, note: null },
-              }))
+              })
             }
           />
         </div>
@@ -300,12 +255,7 @@ export function AssumptionsForm({
         </div>
       </section>
 
-      {notice ? <p className="note">{notice}</p> : null}
-
-      <div className="row-actions" style={{ marginTop: 16 }}>
-        <button className="primary" type="submit" disabled={busy}>{busy ? t("common.saving") : t("settings.save")}</button>
-      </div>
-    </form>
+    </div>
   );
 }
 
@@ -397,11 +347,10 @@ function MarketFieldRow({
   provenance,
   suggestion,
   unit = "percent",
-  onChange,
+  check = notNegative,
+  onCommit,
   onAccept,
   onPin,
-  accepted,
-  pinned,
 }: {
   label: string;
   /** A line that says what the field is for, shown under it. */
@@ -411,11 +360,10 @@ function MarketFieldRow({
   suggestion: Suggestion | null;
   /** How the value reads: a percentage or a price per kWh. */
   unit?: "percent" | "perKwh";
-  onChange: (value: number) => void;
+  check?: Check;
+  onCommit: (value: number) => void;
   onAccept: () => void;
   onPin: () => void;
-  accepted: boolean;
-  pinned: boolean;
 }) {
   const source = provenance.source;
   // The fields carry different scales: a rate in percent and a price per kWh. A relative
@@ -424,18 +372,7 @@ function MarketFieldRow({
   return (
     <div className="market-field">
       <div className="market-field-head">
-        <label>
-          {label}
-          <input
-            inputMode="decimal"
-            step={unit === "perKwh" ? "0.0001" : "0.01"}
-            value={value}
-            onChange={(event) => {
-              const parsed = Number(event.target.value);
-              if (Number.isFinite(parsed)) onChange(parsed);
-            }}
-          />
-        </label>
+        <Field label={label} value={value} check={check} onCommit={(next) => next != null && onCommit(next)} />
         <span className={`badge ${source}`}>{t(SOURCE_KEYS[source])}</span>
       </div>
       {hint ? <p className="meta">{hint}</p> : null}
@@ -463,8 +400,6 @@ function MarketFieldRow({
               </button>
             ) : null}
           </div>
-          {accepted ? <p className="note">{t("market.willUse")}</p> : null}
-          {pinned ? <p className="note">{t("market.willPin")}</p> : null}
         </div>
       ) : null}
       {provenance.source === "market" && !differs ? <p className="note">{t("market.following")}</p> : null}
@@ -472,35 +407,70 @@ function MarketFieldRow({
   );
 }
 
+/** Why a typed number is not taken, or null when it is. The server would replace such a figure with a default. */
+type Check = (value: number) => Message | null;
+
+const notNegative: Check = (value) => (value >= 0 ? null : { key: "settings.notNegative" });
+const positive: Check = (value) => (value > 0 ? null : { key: "settings.positive" });
+
+/** From `min` to `max`; `open` leaves `min` itself out. */
+function between(min: number, max: number, open = false): Check {
+  return (value) => ((open ? value > min : value >= min) && value <= max ? null : { key: "settings.between", params: { min: open ? 1 : min, max } });
+}
+
+const yearly: Check = (value) => (value > -100 && value <= 1000 ? null : { key: "settings.between", params: { min: -99, max: 1000 } });
+
+/** A number that saves on Enter or on leaving the field, when it changed and is valid. */
 function Field({
   label,
   value,
-  onChange,
-  step = "0.1",
+  onCommit,
+  check,
   optional = false,
 }: {
   label: string;
   value: number | null;
-  onChange: (value: number | null) => void;
-  step?: string;
+  onCommit: (value: number | null) => void;
+  check?: Check;
   optional?: boolean;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<Message | null>(null);
+  const errorId = useId();
+
+  function commit() {
+    if (draft == null) return;
+    const text = draft.trim();
+    const parsed = text === "" ? null : Number(text);
+    const problem: Message | null =
+      parsed == null ? (optional ? null : { key: "settings.notNumber" }) : !Number.isFinite(parsed) ? { key: "settings.notNumber" } : (check?.(parsed) ?? null);
+    setError(problem);
+    if (problem) return;
+    setDraft(null);
+    if (parsed !== value) onCommit(parsed);
+  }
+
   return (
-    <label>
-      {label}
-      <input
-        inputMode="decimal"
-        step={step}
-        value={value ?? ""}
-        onChange={(event) => {
-          if (event.target.value === "") {
-            onChange(optional ? null : value);
-            return;
-          }
-          const parsed = Number(event.target.value);
-          if (Number.isFinite(parsed)) onChange(parsed);
-        }}
-      />
-    </label>
+    <div>
+      <label>
+        {label}
+        <input
+          inputMode="decimal"
+          value={draft ?? value ?? ""}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commit();
+          }}
+        />
+      </label>
+      {error ? (
+        <p className="error" id={errorId}>
+          {say(error)}
+        </p>
+      ) : null}
+    </div>
   );
 }

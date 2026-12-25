@@ -140,7 +140,8 @@ request showed or named in its marker.
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
   in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
-  at `/fonts/`. Every visible text is in
+  at `/fonts/`. Every write reports through
+  one toast (`ui/Toast.tsx`, mounted in the shell); controls that save by themselves use `ui/useAutoSave.ts`. Every visible text is in
   the catalog `web/src/i18n/` (`en.ts`, `de.ts`), shown with `t()`.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
