@@ -80,9 +80,10 @@ export async function peopleRoute(app: FastifyInstance) {
     const current = all().find((person) => person.id === request.params.id);
     if (!current) return reply.code(404).send({ error: "Person not found." });
     const body = bodyOf(request.body);
-    const name = body.name === undefined ? { value: current.name } : parseName(body.name);
+    // A field that is not sent keeps its stored value, which the parsers accept unchanged.
+    const name = parseName(body.name === undefined ? current.name : body.name);
     if ("error" in name) return reply.code(400).send(name);
-    const login = body.login === undefined ? { value: current.login } : parseLogin(body.login);
+    const login = parseLogin(body.login === undefined ? current.login : body.login);
     if ("error" in login) return reply.code(400).send(login);
     const conflict = taken(name.value, login.value, current.id);
     if (conflict) return reply.code(409).send({ error: conflict });
