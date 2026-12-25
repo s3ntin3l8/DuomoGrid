@@ -136,6 +136,7 @@ export function App() {
     setSuggestions(model.suggestions);
     if (aiModel) setAiSettings(aiModel);
     setLastId((current) => current ?? list[0]?.id ?? null);
+    return list;
   }
 
   useEffect(() => {
@@ -196,8 +197,9 @@ export function App() {
   }, [rows, offer, status]);
 
   useEffect(() => {
-    if (routeId) setLastId(routeId);
-  }, [routeId]);
+    // Only a listing that exists: an address can name one that does not.
+    if (routeId && rows.some((row) => row.id === routeId)) setLastId(routeId);
+  }, [routeId, rows]);
   useEffect(() => {
     // After a removal nothing is kept, so a reload opens the first listing again.
     if (lastId) sessionStorage.setItem(OPEN_KEY, lastId);
@@ -380,8 +382,9 @@ export function App() {
                 setAssumptions(saved.assumptions);
                 setMarket(saved.market);
                 setSuggestions(saved.suggestions);
-                await refresh(token);
-                navigate(lastId ? { screen: "listing", id: lastId } : { screen: "shortlist" });
+                const list = await refresh(token);
+                // The last one opened may be gone by now, removed here or on another device.
+                navigate(lastId && list.some((row) => row.id === lastId) ? { screen: "listing", id: lastId } : { screen: "shortlist" });
               }}
               onRefresh={async () => {
                 const refreshed = await refreshMarketRates(token);
@@ -492,7 +495,7 @@ export function App() {
             />
           ) : null}
           {showsDetail && !active && (loaded || !routeId) ? (
-            rows.length === 0 ? (
+            !routeId && rows.length === 0 ? (
               <section className="empty">
                 <h2 className="mark">{t("app.emptyTitle")}</h2>
                 <p className="lede">{t("app.emptyText")}</p>

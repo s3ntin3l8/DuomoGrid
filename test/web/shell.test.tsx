@@ -27,6 +27,7 @@ function row(id: string) {
 }
 
 const ROWS = [row("a"), row("b")];
+const ASSUMPTIONS = { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null };
 
 let host: HTMLDivElement;
 let root: Root;
@@ -64,7 +65,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", "#/");
   vi.stubGlobal("fetch", async (path: string) => {
     const one = ROWS.find((found) => path === `/listings/${found.id}`);
-    const body = one ?? (path === "/listings" ? ROWS : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null } : path === "/ai/settings" ? null : { mode: "token" });
+    const body = one ?? (path === "/listings" ? ROWS : path === "/assumptions" ? ASSUMPTIONS : path === "/ai/settings" ? null : { mode: "token" });
     return new Response(JSON.stringify(body), { status: 200 });
   });
 });
@@ -102,6 +103,38 @@ describe("the desk's addresses", () => {
     await mount();
     expect(host.querySelector(".detail")).toBeNull();
     expect(host.textContent).toContain("Listing not found.");
+  });
+
+  it("says an address is unknown when nothing is saved", async () => {
+    vi.stubGlobal("fetch", async (path: string) => {
+      const body = path === "/listings" ? [] : path === "/assumptions" ? ASSUMPTIONS : path === "/ai/settings" ? null : { mode: "token" };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    window.history.replaceState(null, "", "#/listing/gone");
+    await mount();
+    expect(host.textContent).toContain("Listing not found.");
+  });
+
+  it.each([
+    ["address", "#/listing/a"],
+    ["storage", "#/"],
+  ])("never returns to an unknown id from the %s after saving the assumptions", async (from, back) => {
+    const market = { rates: null, energy: null, oil: null, note: null };
+    const suggestions = { interest: null, notary: null, register: null, commission: null };
+    const fetched = window.fetch;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      path === "/assumptions" ? new Response(JSON.stringify({ ...ASSUMPTIONS, market, suggestions }), { status: 200 }) : fetched(path, init),
+    );
+    if (from === "storage") sessionStorage.setItem("duomo.open", "gone");
+    window.history.replaceState(null, "", from === "address" ? "#/listing/gone" : "#/");
+    await mount();
+
+    await click(nav("assumptions"));
+    await act(async () => {
+      host.querySelector("main form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+    });
+    expect(window.location.hash).toBe(back);
   });
 
   it("keeps the picks and the open listing over navigation and a reload", async () => {
