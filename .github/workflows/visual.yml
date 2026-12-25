@@ -1,7 +1,8 @@
 name: Visual check
 
 # Advisory: renders the desk on the merge base and on the pull request in visual-kit's pinned image and comments what
-# changed. It never blocks a merge. The report is the `visual-check-report` artifact.
+# changed. It never blocks a merge. The report is the `visual-check-report` artifact and a page on GitHub Pages, which
+# visual-report-deploy.yml deploys after this workflow (it finds it by its name).
 # Locally: `make visual-check ROUTES=shortlist`.
 on:
   pull_request:
@@ -25,8 +26,8 @@ permissions:
 
 jobs:
   visual-check:
-    # A called workflow cannot be granted less than its jobs declare, or the run fails at startup. Its publish and
-    # deploy jobs ask for these even while `pages` is off; the job that runs the pull request's code stays read-only.
+    # A called workflow cannot be granted less than its jobs declare, or the run fails at startup. Its publish
+    # job needs these to keep the report pages; the job that runs the pull request's code stays read-only.
     permissions:
       contents: write
       pages: write
@@ -35,6 +36,10 @@ jobs:
     uses: s3ntin3l8/.github/.github/workflows/visual-check.yml@main
     with:
       node-version: "26"
+      # Report pages: https://s3ntin3l8.github.io/DuomoGrid/. Deployed by visual-report-deploy.yml, so that a deploy
+      # replaced by a newer one is not a cancelled check on the pull request.
+      pages: true
+      pages-deploy: false
       # A pull request renders the scenes its `visual-expect` marker names, plus these. Without a marker, or when it
       # changes the render harness, it renders every scene.
       narrow-prs: true
