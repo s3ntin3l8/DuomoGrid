@@ -1,3 +1,4 @@
+import CoreGraphics
 import DuomoShared
 import Foundation
 import WebKit
@@ -5,18 +6,27 @@ import WebKit
 /// One run of the share sheet: read the payload, capture the listing, save it.
 @MainActor
 final class ShareModel: NSObject, ObservableObject {
-    @Published private(set) var status = "Reading…"
-    /// Messages about listings that were waiting in the outbox.
-    @Published private(set) var outboxNote: String?
+    @Published private(set) var state = ShareState.working(saving: false)
+    /// What happened to the listings that were waiting in the outbox.
+    @Published private var outboxReport: Outbox.Report?
     /// Set when a shared link has to be loaded. The view shows it: a portal may want a consent or a check.
     @Published private(set) var webView: WKWebView?
     @Published private(set) var canCapture = false
+    /// The shared exposé's address without its scheme, for the bar above the page.
+    @Published private(set) var address = ""
+    @Published private(set) var thumbnail: CGImage?
+    @Published private(set) var isRetrying = false
     /// A development area waiting for the press on Save.
-    @Published private(set) var areaOffer: Area?
+    private(set) var areaOffer: Area?
+    /// The captured listing, from the moment it is read.
+    private var captured: Listing?
 
     private let keychain: KeychainStore
     private let outbox: Outbox
     private let sinkFactory: (Pairing) -> ListingSink
+    /// For the photo and the budget of the saved sheet.
+    private let fetchSession: URLSession
+    private let openApp: (URL, @escaping (Bool) -> Void) -> Void
     private let completeRequest: () -> Void
     private var closed = false
     private var pairing: Pairing?
@@ -30,12 +40,36 @@ final class ShareModel: NSObject, ObservableObject {
         keychain: KeychainStore = AppGroup.keychain,
         outbox: Outbox = AppGroup.outbox,
         sinkFactory: @escaping (Pairing) -> ListingSink = { ServerSink(pairing: $0) },
+        fetchSession: URLSession = ServerSink.defaultSession,
+        openApp: @escaping (URL, @escaping (Bool) -> Void) -> Void = { _, opened in opened(false) },
         completeRequest: @escaping () -> Void
     ) {
         self.keychain = keychain
         self.outbox = outbox
         self.sinkFactory = sinkFactory
+        self.fetchSession = fetchSession
+        self.openApp = openApp
         self.completeRequest = completeRequest
+    }
+
+    /// Whether the sheet shows Save N plots.
+    var offersPlots: Bool { areaOffer != nil }
+
+    /// The line about the outbox. A listing kept for later has its own count of what waits.
+    var outboxNote: String? {
+        guard var report = outboxReport else { return nil }
+        if state.waitingText != nil { report.waiting = 0 }
+        return report.summary
+    }
+
+    /// Set when the app could not be opened from the sheet.
+    @Published private(set) var openFailed = false
+
+    func openListing(_ id: String) {
+        guard let url = DeskLink.appURL(listingId: id) else { return }
+        openApp(url) { [weak self] opened in
+            if opened { self?.done() } else { self?.openFailed = true }
+        }
     }
 
     func done() {
@@ -53,18 +87,12 @@ final class ShareModel: NSObject, ObservableObject {
 
     func start(_ providers: [NSItemProvider]) {
         pairing = keychain.load()
-        guard let pairing else {
-            status = "DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again."
+        if let blocked = ShareState.forPairing(pairing) {
+            state = blocked
             return
         }
-        guard !pairing.token.isEmpty else {
-            status = "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again."
-            return
-        }
-        Task {
-            let report = await outbox.flush(through: sinkFactory(pairing))
-            outboxNote = report.summary
-        }
+        guard let pairing else { return }
+        Task { outboxReport = await outbox.flush(through: sinkFactory(pairing)) }
         Task {
             switch await SharedPayload.read(providers) {
             case .page(.listing(let listing)):
@@ -72,11 +100,11 @@ final class ShareModel: NSObject, ObservableObject {
             case .page(.area(let area)):
                 offer(area)
             case .page(.refused(let reason)):
-                status = reason
+                state = .unreadable(reason: reason)
             case .link(let url):
                 load(url)
             case .unusable(let message):
-                status = message
+                state = .blocked(.noLink(message))
             }
         }
     }
@@ -86,12 +114,14 @@ final class ShareModel: NSObject, ObservableObject {
         view.navigationDelegate = self
         webView = view
         canCapture = true
-        status = "Loading the exposé…"
+        show(address: url)
+        state = .working(saving: false)
         view.load(URLRequest(url: url))
     }
 
     func capture() {
         guard session.beginEvaluation() else { return }
+        state = .working(saving: false)
         Task { await evaluate(manual: true) }
     }
 
@@ -125,11 +155,12 @@ final class ShareModel: NSObject, ObservableObject {
             canCapture = false
             offer(area)
         case .retry:
-            status = "Waiting for the exposé… If the page asks, decline cookies or solve the check."
+            state = .working(saving: false)
         case .gaveUp(let reason):
-            status = "Not saved: \(reason)\nDeal with anything on the page, then tap Capture."
+            state = .unreadable(reason: reason)
         case .refused(let reason):
-            status = "Not saved: \(reason)"
+            // While the loop still reads the page, one miss of Read now says nothing yet.
+            if !session.isLooping { state = .unreadable(reason: reason) }
         case .ignore:
             break
         }
@@ -137,76 +168,83 @@ final class ShareModel: NSObject, ObservableObject {
 
     private func save(_ listing: Listing) async {
         guard let pairing, !pairing.token.isEmpty else { return }
-        let summary = "\(listing.title)\n\(listing.priceText)"
-        status = "Saving…\n\(summary)"
-        switch await outbox.submit(listing, through: sinkFactory(pairing)) {
-        case .saved(let created):
-            status = "\(created ? "Saved" : "Updated")\n\(summary)"
-        case .retry(let reason):
-            status = "Queued: \(reason) It is sent the next time you open DuomoGrid or share.\n\(summary)"
-        case .rejected(_, let message):
-            offerCapture()
-            status = "Not saved: \(message)"
-        case .notStored(let reason):
-            offerCapture()
-            let lost = "It could not be stored on this iPhone either. Share it again later."
-            status = "Not saved: \(reason) \(lost)\n\(summary)"
+        let card = ListingCard(listing: listing)
+        captured = listing
+        if let url = card.pageURL, address.isEmpty { show(address: url) }
+        state = .working(saving: true)
+        loadThumbnail(card)
+        let result = await outbox.submit(listing, through: sinkFactory(pairing))
+        await finish(result, card: card, pairing: pairing)
+    }
+
+    /// The press on Try now: send this listing again, then whatever else waits.
+    func tryNow() async {
+        guard case .queued(let card, _, _) = state, let listing = captured, let pairing, !isRetrying else { return }
+        isRetrying = true
+        defer { isRetrying = false }
+        let sink = sinkFactory(pairing)
+        let result = await outbox.submit(listing, through: sink)
+        if case .saved = result { outboxReport = await outbox.flush(through: sink) }
+        await finish(result, card: card, pairing: pairing)
+    }
+
+    private func finish(_ result: SaveResult, card: ListingCard, pairing: Pairing) async {
+        if case .rejected = result { offerCapture() }
+        if case .notStored = result { offerCapture() }
+        let waiting = await outbox.pending().count
+        state = .forResult(result, card: card, waiting: waiting)
+        if case .saved(_, let figures?) = result { loadLimit(card, figures: figures, pairing: pairing) }
+    }
+
+    private func loadThumbnail(_ card: ListingCard) {
+        guard let url = card.photoURL else { return }
+        Task {
+            thumbnail = await ShareFetch.thumbnail(url, pixels: Int(Theme.thumbnail) * 3, session: fetchSession)
         }
+    }
+
+    /// The answer to a save does not carry the budget, so it is read afterwards and fills the third column.
+    private func loadLimit(_ card: ListingCard, figures: ServerFigures, pairing: Pairing) {
+        guard let monthly = figures.monthlyTotalEur else { return }
+        Task {
+            let budget = await ShareFetch.budget(pairing, session: fetchSession)
+            guard let delta = ShareState.limitDelta(budgetEur: budget, monthlyTotalEur: monthly),
+                  case .saved(card, let created, figures, nil) = state
+            else { return }
+            state = .saved(card, created: created, figures: figures, limitDeltaEur: delta)
+        }
+    }
+
+    private func show(address url: URL) {
+        let host = url.host() ?? ""
+        address = (host.hasPrefix("www.") ? String(host.dropFirst(4)) : host) + url.path()
     }
 
     /// Show the area and wait: nothing is saved before the press. An area without available plots offers nothing.
     private func offer(_ area: Area) {
-        var lines = [name(of: area)]
-        switch area.listings.count {
-        case 0: lines.append("No plots are available on this page.")
-        case 1: lines.append("1 plot is available.")
-        default: lines.append("\(area.listings.count) plots are available.")
-        }
-        if area.skipped > 0 { lines.append("\(area.skipped) reserved, sold or otherwise unavailable.") }
-        status = lines.joined(separator: "\n")
         areaOffer = area.listings.isEmpty ? nil : area
+        state = .area(title: area.title, available: area.listings.count, skipped: area.skipped)
     }
 
     /// The press on Save N plots.
     func savePlots() async {
         guard let area = areaOffer, let pairing, !pairing.token.isEmpty else { return }
         areaOffer = nil
-        let heading = name(of: area)
         let total = area.listings.count
-        status = "\(heading)\nSaving…"
+        state = .savingPlots(title: area.title, current: 1, total: total)
         let report = await outbox.submitAll(
             area.listings,
             through: sinkFactory(pairing),
             leaving: { [weak self] in await self?.closed ?? true },
-            progress: { [weak self] current in await self?.show("\(heading)\nSaving \(current) of \(total)…") }
+            progress: { [weak self] current in
+                await self?.show(.savingPlots(title: area.title, current: current, total: total))
+            }
         )
-        status = "\(heading)\n\(summary(of: report))"
+        state = .plotsDone(title: area.title, report: report)
     }
 
-    private func show(_ text: String) {
-        status = text
-    }
-
-    /// The area's name is published text and can be empty.
-    private func name(of area: Area) -> String {
-        area.title.isEmpty ? "Development area" : area.title
-    }
-
-    private func summary(of report: Outbox.RunReport) -> String {
-        var lines = [
-            "\(report.saved) saved, \(report.updated) updated, \(report.waiting) waiting, \(report.refused) refused."
-        ]
-        if report.waiting > 0 { lines.append("Waiting plots are sent the next time you open DuomoGrid or share.") }
-        if report.notStored > 0 {
-            let plots = report.notStored == 1 ? "1 plot" : "\(report.notStored) plots"
-            lines.append("Not saved: \(plots) could not be sent or stored on this iPhone. Share this page again.")
-        }
-        if report.notSent > 0 {
-            let plots = report.notSent == 1 ? "1 plot was" : "\(report.notSent) plots were"
-            lines.append("\(plots) not sent. Share this page again after pairing.")
-        }
-        if let message = report.message { lines.append(message) }
-        return lines.joined(separator: "\n")
+    private func show(_ next: ShareState) {
+        state = next
     }
 
     /// Nothing was saved, so a loaded page may be captured again.
@@ -239,6 +277,6 @@ extension ShareModel: WKNavigationDelegate {
         if (error as NSError).code == NSURLErrorCancelled { return }
         // A later navigation must not replace what the sheet says about a capture already handed on.
         if !canCapture { return }
-        status = "The page did not load: \(error.localizedDescription)"
+        state = .unreadable(reason: "The page did not load: \(error.localizedDescription)")
     }
 }

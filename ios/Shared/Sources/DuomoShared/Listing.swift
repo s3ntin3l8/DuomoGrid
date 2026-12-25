@@ -26,12 +26,20 @@ public struct Listing: Equatable, Sendable {
 
     public var priceText: String {
         guard let priceEur else { return "price on request" }
+        return isRent ? "\(Listing.euros(priceEur)) cold rent" : Listing.euros(priceEur)
+    }
+
+    /// Whole euros, grouped as the mockups write them.
+    public static func euros(_ value: Double) -> String {
+        "\(number(value, decimals: 0)) €"
+    }
+
+    static func number(_ value: Double, decimals: Int) -> String {
         let format = NumberFormatter()
         format.locale = Locale(identifier: "de_DE")
         format.numberStyle = .decimal
-        format.maximumFractionDigits = 0
-        let number = format.string(from: NSNumber(value: priceEur)) ?? "\(Int(priceEur))"
-        return isRent ? "\(number) € cold rent" : "\(number) €"
+        format.maximumFractionDigits = decimals
+        return format.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 }
 

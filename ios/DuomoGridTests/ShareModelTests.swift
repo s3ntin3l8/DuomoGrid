@@ -38,8 +38,9 @@ final class ShareModelTests: XCTestCase {
         // Yield briefly so any spawned Task would have a chance to run if it had been started.
         try await Task.sleep(for: .milliseconds(50))
 
+        XCTAssertEqual(model.state, .blocked(.notSignedIn))
         XCTAssertEqual(
-            model.status,
+            model.state.message,
             "DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again."
         )
         XCTAssertTrue(StubServer.requests.isEmpty)

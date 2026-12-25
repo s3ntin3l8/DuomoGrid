@@ -109,7 +109,7 @@ public actor Outbox {
                 }
                 await progress(index + 1)
                 switch await sink.save(item.entry.body) {
-                case .saved(let created):
+                case .saved(let created, _):
                     if created { report.saved += 1 } else { report.updated += 1 }
                     if let file = item.file, let held = item.stored ? item.entry : item.older {
                         self.remove(file, holding: held)

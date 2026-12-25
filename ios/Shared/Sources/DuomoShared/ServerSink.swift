@@ -52,7 +52,7 @@ public struct ServerSink: ListingSink {
         let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
         switch status {
         case 200..<300:
-            return .saved(created: json?["created"] as? Bool ?? false)
+            return .saved(created: json?["created"] as? Bool ?? false, figures: ServerFigures(json: json))
         case 400..<500:
             return .rejected(status: status, message: rejection(status: status, json: json))
         default:
@@ -77,7 +77,7 @@ public struct ServerSink: ListingSink {
 }
 
 /// A redirect is not followed, so the bearer header never travels to another address.
-private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+final class NoRedirects: NSObject, URLSessionTaskDelegate {
     func urlSession(
         _ session: URLSession,
         task: URLSessionTask,

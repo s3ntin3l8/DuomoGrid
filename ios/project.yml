@@ -64,6 +64,7 @@ targets:
     sources:
       - DuomoGridTests
       - ShareExtension/ShareModel.swift
+      - ShareExtension/ShareState.swift
       # The Vitest suite's saved exposés.
       - path: ../test/extension/fixtures
         type: folder

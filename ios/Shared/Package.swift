@@ -8,6 +8,6 @@ let package = Package(
         .library(name: "DuomoShared", targets: ["DuomoShared"])
     ],
     targets: [
-        .target(name: "DuomoShared")
+        .target(name: "DuomoShared", resources: [.process("Colors.xcassets")])
     ]
 )

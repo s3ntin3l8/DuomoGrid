@@ -14,12 +14,15 @@ struct RootView: View {
     @State private var pairing = AppGroup.keychain.load()
     @State private var editingPairing = false
     @State private var outboxMessage: String?
+    /// The listing the share sheet asked to open, until the desk has it.
+    @State private var listingId: String?
 
     var body: some View {
         Group {
             if let pairing, !editingPairing {
                 DeskScreen(
                     pairing: pairing,
+                    listingId: $listingId,
                     onPaired: { self.pairing = $0 },
                     editPairing: { editingPairing = true }
                 )
@@ -34,6 +37,7 @@ struct RootView: View {
             if scenePhase == .active { flushOutbox() }
         }
         .onChange(of: pairing) { flushOutbox() }
+        .onOpenURL { listingId = DeskLink.listingId(from: $0) }
         .alert("Outbox", isPresented: Binding(get: { outboxMessage != nil }, set: { if !$0 { outboxMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
