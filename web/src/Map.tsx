@@ -7,10 +7,15 @@ import { eur, perM2Text } from "./format";
 import { t, useLanguage } from "./i18n";
 import { clustersOf, pinLook, shownScore, splitByPoint, spreadOffsets, type MapView } from "./mapModel";
 import { PlacingBar } from "./PlacingBar";
+import { useTheme, type Theme } from "./theme";
 
 maplibregl.setWorkerUrl(workerUrl);
 
-const STYLE = "https://tiles.openfreemap.org/styles/liberty";
+/** The map style of each theme. Both come from the same tiles. */
+export const MAP_STYLES: Record<Theme, string> = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
 /** About how much of the map's lower edge the card of a chosen listing covers. */
 const CARD_HEIGHT = 220;
 
@@ -108,6 +113,11 @@ export function ListingMap({
   single?: boolean;
 }) {
   const language = useLanguage();
+  const theme = useTheme();
+  /** The theme whose style the map has. */
+  const styled = useRef(theme);
+  /** True once the map has loaded. `map.loaded()` is false again while a new style or tiles load. */
+  const ready = useRef(false);
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, maplibregl.Marker>());
@@ -121,7 +131,6 @@ export function ListingMap({
   const rowsRef = useRef(rows);
   const selectedRef = useRef(selectedId);
   const placingRef = useRef(placing);
-  const ready = useRef(false);
   /** A listing just placed: its new pin must not move the view the person chose. */
   const placed = useRef<string | null>(null);
   const [unavailable, setUnavailable] = useState("");
@@ -176,7 +185,7 @@ export function ListingMap({
     try {
       map = new maplibregl.Map({
         container,
-        style: STYLE,
+        style: MAP_STYLES[styled.current],
         center: [11.4, 48.7],
         zoom: 6,
         // The controls' own tooltips. The language is chosen on another screen, so it cannot change under an open map.
@@ -220,6 +229,7 @@ export function ListingMap({
     sized?.observe(container);
     return () => {
       gone = true;
+      ready.current = false;
       sized?.disconnect();
       markers.current.forEach((marker) => marker.remove());
       markers.current.clear();
@@ -228,9 +238,15 @@ export function ListingMap({
       signatures.current.clear();
       map.remove();
       mapRef.current = null;
-      ready.current = false;
     };
   }, [toggle]);
+
+  // A new style keeps the camera, and the pins and cards are elements of their own, so they stay.
+  useEffect(() => {
+    if (styled.current === theme) return;
+    styled.current = theme;
+    mapRef.current?.setStyle(MAP_STYLES[theme]);
+  }, [theme]);
 
   // Before the pins, so a fresh map is at the town when they arrive. The map takes the focus, so the arrow keys move it.
   useEffect(() => {

@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The --sheet of each theme (src/tokens.css). -->
+    <meta name="theme-color" content="#faf7f1" />
+    <script>
+      // The theme before the first paint, so a dark device never flashes light. Same rules as src/theme.ts.
+      // src/plugins/security.ts allows this script by its hash.
+      (function () {
+        var choice;
+        try {
+          choice = localStorage.getItem("duomo.theme");
+        } catch (error) {
+          choice = null;
+        }
+        var dark = choice === "dark" || (choice !== "light" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+        root.style.colorScheme = dark ? "dark" : "light";
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1f1b16");
+      })();
+    </script>
     <title>DuomoGrid</title>
     <link rel="icon" href="/favicon.svg" />
   </head>

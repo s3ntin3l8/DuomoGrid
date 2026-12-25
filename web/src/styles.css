@@ -67,7 +67,7 @@ textarea { min-height: 96px; resize: vertical; }
 .primary, .quiet, .chip {
   border: 1px solid var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-solid);
   padding: 9px 14px;
 }
 .quiet, .chip { background: transparent; color: var(--ink); }
@@ -164,6 +164,28 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .map-crosshair::after { top: 50%; left: 0; height: 2px; width: 100%; translate: 0 -50%; }
 .text-button { border: 0; background: none; color: var(--cedar); padding: 0 0 0 8px; }
 
+/* MapLibre's own popup and controls are white boxes with black icons. */
+.map-canvas .maplibregl-popup-content { background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-float); }
+.map-canvas .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.map-canvas .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.map-canvas .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--sheet); }
+.map-canvas .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.map-canvas .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.map-canvas .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--sheet); }
+.map-canvas .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--sheet); }
+.map-canvas .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--sheet); }
+.map-canvas .maplibregl-ctrl-group { background: var(--sheet); border: 1px solid var(--line-strong); box-shadow: none; }
+.map-canvas .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+/* The zoom and attribution icons are black pictures; text takes the theme's colour instead. */
+.map-canvas .maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon,
+.map-canvas .maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { background-image: none; color: var(--ink); font-size: 20px; line-height: 29px; }
+.map-canvas .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before { content: "+"; }
+.map-canvas .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before { content: "−"; }
+.map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix(in srgb, var(--sheet) 75%, transparent); color: var(--ink); }
+.map-canvas .maplibregl-ctrl-attrib a { color: var(--ink); }
+.map-canvas .maplibregl-ctrl-attrib-button { background-image: none; background-color: var(--sheet); color: var(--ink); line-height: 24px; }
+.map-canvas .maplibregl-ctrl-attrib-button::before { content: "i"; }
+
 /* The pin: a badge with the score, coloured by the server's own verdict band. */
 .map-pin {
   width: 30px; height: 30px;
@@ -226,7 +248,7 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .plans .shot { width: 100%; text-align: left; }
 .plans .shot img { width: 100%; height: 160px; object-fit: contain; display: block; background: var(--sheet); }
 .plans .shot span:not(.image-box) { display: block; padding: 4px 6px; font-size: 13px; color: var(--muted); }
-.lightbox { position: fixed; inset: 0; background: color-mix(in srgb, var(--band) 82%, transparent); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.lightbox { position: fixed; inset: 0; background: color-mix(in srgb, var(--scrim) 82%, transparent); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .lightbox figure { margin: 0; max-width: min(1100px, 100%); display: grid; gap: 8px; justify-items: center; }
 .lightbox img { max-width: 100%; max-height: 74vh; background: var(--sheet); }
 .lightbox figcaption { color: var(--on-band); font-size: 14px; }

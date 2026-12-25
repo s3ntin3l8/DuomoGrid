@@ -5,6 +5,9 @@ import rateLimit from "@fastify/rate-limit";
 import cors from "@fastify/cors";
 import { IMAGE_HOSTS } from "../domain/types.js";
 
+/** The inline script of web/index.html, which sets the theme before the first paint. A test recomputes it. */
+const THEME_SCRIPT_HASH = "'sha256-3JZkTv4xyMSuwofUbSjM5GKDSDPn9/EYXJGaVNPE2Mw='"; // pragma: allowlist secret
+
 export const securityPlugin = fp(async (app: FastifyInstance) => {
   // The desk map loads its basemap from OpenFreeMap. Helmet's default-src
   // 'self' would block the style, sprites and tiles, and the MapLibre worker
@@ -12,6 +15,7 @@ export const securityPlugin = fp(async (app: FastifyInstance) => {
   await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {
+        "script-src": ["'self'", THEME_SCRIPT_HASH],
         "connect-src": ["'self'", "https://tiles.openfreemap.org"],
         "img-src": ["'self'", "data:", "blob:", "https://tiles.openfreemap.org", ...IMAGE_HOSTS.map((host) => `https://${host}`)],
         "worker-src": ["'self'", "blob:"],

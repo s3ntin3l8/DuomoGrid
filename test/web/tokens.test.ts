@@ -64,3 +64,16 @@ describe("design tokens", () => {
     });
   });
 });
+
+describe("print", () => {
+  /** What is inside `@media print`, up to its closing brace. */
+  const print = /@media print\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1] ?? "";
+
+  it("sets the light values whatever data-theme says", () => {
+    const [, selector, body] = /^\s*([^{}]+)\{([^}]*)\}\s*$/.exec(print)!;
+    expect(selector!.split(",").map((part) => part.trim())).toEqual([":root", ':root[data-theme="dark"]']);
+    const values = new Map([...body!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name!, value!.trim()]));
+    expect(values).toEqual(new Map([...light].filter(([name]) => dark.has(name))));
+    expect(body).toContain("color-scheme: light !important;");
+  });
+});

@@ -144,7 +144,9 @@ request showed or named in its marker.
   The viewing checklist (`listing/Checklist.tsx`, state in `checklist.ts`) and the household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. The portal's photos and floor plans open full screen in `listing/Viewer.tsx`. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
   navigation around them (`#/upcoming`, `web/src/Upcoming.tsx`, is reached from the shortlist's bar; viewings and deadlines are written in `web/src/listing/Events.tsx`, and event times are Berlin time through `web/src/berlin.ts`) (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
-  contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
+  contrast in both themes); no colour value is written anywhere else. `web/src/theme.ts` sets `data-theme` (System,
+  Light or Dark, kept in `duomo.theme`); an inline script in `web/index.html` does the same before the first paint, and
+  `src/plugins/security.ts` allows it by its hash. The shared primitives are in `web/src/ui/` (styled
   in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
   at `/fonts/`. Every write reports through
   one toast (`ui/Toast.tsx`, mounted in the shell); controls that save by themselves use `ui/useAutoSave.ts`. Every visible text is in

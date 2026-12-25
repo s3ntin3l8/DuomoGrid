@@ -9,6 +9,8 @@ const BASEMAP = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#e8e4da" } }],
 };
 
+const DARK_BASEMAP = { ...BASEMAP, layers: [{ id: "background", type: "background", paint: { "background-color": "#0c0c0c" } }] };
+
 /** A flat block in place of a photo. Nothing is loaded from a portal. */
 const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#cdbfa8"/></svg>';
 const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
@@ -30,7 +32,7 @@ export async function beforeScene({ context, scene }) {
     // A last visit before the demo's later saves and price cuts.
     await context.addInitScript(() => window.localStorage.setItem("duomo.lastVisit", JSON.stringify({ at: "2026-09-01T00:00:00.000Z", market: {} })));
   }
-  await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(BASEMAP)));
+  await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(route.request().url().endsWith("/styles/dark") ? DARK_BASEMAP : BASEMAP)));
 
   if (scene.name === "gate-expired") {
     await context.route("**/auth/session", (route) => route.fulfill(json({ mode: "proxy" })));

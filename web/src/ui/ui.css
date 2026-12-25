@@ -69,7 +69,7 @@
 .ui-tabs-panel { padding-top: var(--space-4); }
 .ui-tabs-bar > .ui-tabs-list { min-width: 0; }
 
-.ui-scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--band) 60%, transparent); }
+.ui-scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--scrim) 60%, transparent); }
 .ui-dialog {
   position: fixed;
   z-index: 51;

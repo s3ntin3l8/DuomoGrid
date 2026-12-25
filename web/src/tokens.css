@@ -52,11 +52,13 @@
   --warn-soft: #f6ead9;
   --bad-soft: #f6e4e1;
   --info-soft: #e8edf1;
+  /* What covers a screen behind a dialog or the photo viewer, thinned where it is used. */
+  --scrim: #1c1712;
   /* Only for what floats without a scrim: popover, menu, toast. */
   --shadow-float: 0 12px 32px rgb(0 0 0 / 22%);
 }
 
-/* The dark theme. Nothing sets data-theme yet. */
+/* The dark theme. web/src/theme.ts sets data-theme. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #16130f;
@@ -82,7 +84,42 @@
   --warn-soft: #33290f;
   --bad-soft: #3a1e1c;
   --info-soft: #1e2731;
+  --scrim: #000000;
   --shadow-float: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+/* Print is always light, whatever data-theme says. The same values as the light theme above. */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    /* theme.ts sets color-scheme inline on <html>. */
+    color-scheme: light !important;
+    --paper: #f3efe6;
+    --sheet: #faf7f1;
+    --sunk: #efe9dc;
+    --band: #1c1712;
+    --on-band: #faf7f1;
+    --ink: #1c1712;
+    --muted: #5f574f;
+    --cedar: #9c4228;
+    --good: #21543a;
+    --warn: #7a4f0e;
+    --bad: #8c2f2f;
+    --info: #3d4c5c;
+    --line: #d9d2c5;
+    --line-strong: #cfc7b9;
+    --line-field: #8c8375;
+    --line-soft: #e3dccf;
+    --on-solid: #faf7f1;
+    --track: #e4ddd0;
+    --bar-second: #b9a98f;
+    --good-soft: #e3ede6;
+    --warn-soft: #f6ead9;
+    --bad-soft: #f6e4e1;
+    --info-soft: #e8edf1;
+    --scrim: #1c1712;
+    --shadow-float: 0 12px 32px rgb(0 0 0 / 22%);
+  }
 }
 
 /* Motion. A component names one of these and never writes a duration of its own. */

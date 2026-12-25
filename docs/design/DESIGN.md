@@ -30,7 +30,7 @@ desk and never show `0` for an unknown one.
 
 The values live as CSS custom properties in `web/src/tokens.css`. Components use the tokens, never
 the raw values. The shared primitives that are built from them are in `web/src/ui/`. The dark values
-apply under `data-theme="dark"`, which nothing sets yet.
+apply under `data-theme="dark"`, which `web/src/theme.ts` sets. Print is always light.
 
 There are two themes, light and dark, and neither is the main one. The device chooses under
 Settings ("Appearance": System, Light, Dark; System is the default and follows
@@ -62,6 +62,7 @@ value in both; a component never names a theme.
 | `--warn-soft` | `#f6ead9` | `#33290f` | background of a warn tag or notice |
 | `--bad-soft` | `#f6e4e1` | `#3a1e1c` | background of an error notice |
 | `--info-soft` | `#e8edf1` | `#1e2731` | background of an info tag or notice |
+| `--scrim` | `#1c1712` | `#000000` | what covers a screen behind a dialog or the photo viewer, thinned where used |
 
 In the dark theme a filled button is light with dark text, so `--on-solid` turns dark. The summary
 band does not turn light; it has its own pair. Every text colour is at least 4.5:1 on `--paper`,
@@ -222,11 +223,12 @@ Where you look are collapsed and show their key figure in the closed header.
 A change is confirmed in one way everywhere (`States.html`).
 
 - **Saves at once:** a control that is valid by itself: the status, a rating, a checklist answer, a
-  switch, a segmented choice, the language, the theme. The control shows the new value
+  switch, a segmented choice, the language. The control shows the new value
   immediately, the request runs, and a toast says "Saved" with **Undo**. If the request fails the
   control goes back to the value the server holds and the toast says "Could not save" with
-  **Retry**. When saves overlap, their requests go out in order and only the newest one decides
-  what the control shows and which toast appears. The viewing checklist is the exception: reception at
+  **Retry**. The theme is the exception: the whole screen shows the change at once, so it has no
+  toast. When saves overlap, their requests go out in order and only the newest one decides
+  what the control shows and which toast appears. The viewing checklist is another exception: reception at
   a viewing may be poor, so a failed answer stays on screen, marked "Not saved", with **Retry**.
 - **Saves on Enter or on leaving the field:** a text or number field of a setting or an assumption,
   and the shared note, only if it changed and is valid. Same toast.
@@ -307,8 +309,8 @@ the size of a card: a result that arrives later fills space that was already the
 - **A visual check:** `visual/scenes.json` names every screen and state. `make visual-check ROUTES=<scenes>`
   renders them on the merge base and the working tree at 390, 880 and 1360 px, against a synthetic demo
   (`make demo`), and `.github/workflows/visual.yml` comments the differences on a pull request without
-  blocking it. The scenes are light and English for now; the issues that add German and the dark theme add
-  theirs. German is longer and the dark theme hides different mistakes, so from then on a screen is not done
+  blocking it. A few scenes also render dark, and a few in German.
+  German is longer and the dark theme hides different mistakes, so a screen is not done
   until it has been looked at in both themes and both languages.
 - A screen is checked with the keyboard alone and at 200 % zoom before it is called done.
 
