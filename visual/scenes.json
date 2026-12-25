@@ -735,7 +735,7 @@
       "settle": ".up-item >> nth=0"
     },
     {
-      "name": "listing-tab-visit",
+      "name": "listing-tab-visit-events",
       "path": "/",
       "viewports": [
         "phone",
