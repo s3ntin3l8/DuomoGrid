@@ -231,12 +231,18 @@ class ShareActivity : Activity() {
                 }
             }
             main.post {
+                val gone = isDestroyed || load != session.load
                 // The screen may be gone by now, so what was not sent is said in a toast.
-                if (report.left && report.waiting > 0) {
-                    val text = app.resources.getQuantityString(R.plurals.share_waiting, report.waiting, report.waiting)
-                    Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+                if (gone || report.left) {
+                    val text = listOfNotNull(
+                        report.waiting.takeIf { it > 0 }
+                            ?.let { app.resources.getQuantityString(R.plurals.share_waiting, it, it) },
+                        report.notSent.takeIf { it > 0 }
+                            ?.let { app.resources.getQuantityString(R.plurals.share_plots_not_sent, it, it) },
+                    ).joinToString("\n")
+                    if (text.isNotEmpty()) Toast.makeText(app, text, Toast.LENGTH_LONG).show()
                 }
-                if (isDestroyed || load != session.load) return@post
+                if (gone) return@post
                 show(SheetState.PlotsDone(found.title, report))
                 if (report.saved + report.updated > 0) vibrate()
             }

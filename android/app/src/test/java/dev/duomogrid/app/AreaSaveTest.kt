@@ -155,6 +155,15 @@ class AreaSaveTest {
     }
 
     @Test
+    fun `a 401 answered after the screen was left keeps the plots never sent`() {
+        val sink = Scripted(created, unauthorized)
+        val report = outbox.submitAll(bodies, sink, leaving = { sink.sent.size == 2 })
+        assertEquals(Outbox.RunReport(saved = 1, waiting = 2, notSent = 1, left = true), report)
+        assertEquals(2, sink.sent.size)
+        assertEquals(listOf("GR3", "GR4"), queuedIds())
+    }
+
+    @Test
     fun `a run keeps other queued listings, and a rejection keeps an older capture of the plot`() {
         val other = plot("GR9").toString()
         val older = plot("GR2", "older capture").toString()

@@ -57,7 +57,8 @@ class Outbox(private val file: File) {
      * Send [bodies] one after another through [sink]. All of them are queued before the first request, so none is
      * lost when the run is cut short or the process dies; each answer then takes its entry out again, except a
      * [SaveResult.Retry]. Once [leaving] is true nothing more is sent. A 401 ends the run and takes the unsent bodies
-     * out, since a rejected token is never queued. [progress] gets the number of the body about to be sent, from 1.
+     * out, since a rejected token is never queued; if the screen was left while that request was in flight, only the
+     * rejected body is taken out and the ones never sent stay queued, as nobody may see why they are gone. [progress] gets the number of the body about to be sent, from 1.
      * The lock is held for the whole run, so no flush sends the same bodies alongside it.
      */
     @Synchronized
@@ -92,6 +93,11 @@ class Outbox(private val file: File) {
                 is SaveResult.Retry -> report.copy(waiting = report.waiting + 1)
                 is SaveResult.Rejected -> {
                     if (result.status == 401) {
+                        if (leaving()) {
+                            drop(listOf(entry), restore = true)
+                            val unsent = queued.size - index - 1
+                            return report.copy(waiting = report.waiting + unsent, notSent = 1, left = true)
+                        }
                         drop(queued.drop(index), restore = true)
                         return report.copy(notSent = queued.size - index)
                     }
