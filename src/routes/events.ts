@@ -4,6 +4,7 @@ import { installIngestGuard } from "../auth/guard.js";
 import { berlinDate, berlinDayStart, isOver, parseInstant, readEvent, sortEvents, type ListingEvent } from "../domain/events.js";
 import type { getDb } from "../db/client.js";
 import { listingEvents, listings } from "../db/schema.js";
+import { now as today } from "../services/clock.js";
 
 type DbInstance = ReturnType<typeof getDb>;
 
@@ -31,7 +32,7 @@ export async function eventsRoute(app: FastifyInstance) {
     if (!listingExists(request.params.id)) return reply.code(404).send({ error: "Listing not found." });
     const parsed = readEvent(request.body);
     if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
-    const now = new Date().toISOString();
+    const now = today().toISOString();
     const event: ListingEvent = {
       id: crypto.randomUUID(),
       listingId: request.params.id,
@@ -48,7 +49,7 @@ export async function eventsRoute(app: FastifyInstance) {
     if (!current) return reply.code(404).send({ error: "Event not found." });
     const parsed = readEvent(request.body, current);
     if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
-    const event: ListingEvent = { ...current, ...parsed.fields, updatedAt: new Date().toISOString() };
+    const event: ListingEvent = { ...current, ...parsed.fields, updatedAt: today().toISOString() };
     app.db.update(listingEvents).set(event).where(eq(listingEvents.id, current.id)).run();
     return event;
   });
@@ -62,7 +63,7 @@ export async function eventsRoute(app: FastifyInstance) {
 
   app.get<{ Querystring: { from?: unknown } }>("/events", async (request, reply) => {
     const raw = request.query.from;
-    const from = raw === undefined ? berlinDayStart(berlinDate(new Date())).toISOString() : parseInstant(raw);
+    const from = raw === undefined ? berlinDayStart(berlinDate(today())).toISOString() : parseInstant(raw);
     if (!from) return reply.code(400).send({ error: "from must be a date and time with a time zone." });
     const since = new Date(from);
     const byId = new Map(app.db.select().from(listings).all().map((row) => [row.id, row]));

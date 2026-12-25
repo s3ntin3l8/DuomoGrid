@@ -24,6 +24,7 @@ import {
   createListingPresenter,
   loadCurrentAiSettings,
 } from "./listings.js";
+import { now as today } from "../services/clock.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 
 function sanitizeChatMessages(raw: unknown): ChatMessage[] | null {
@@ -121,7 +122,7 @@ export async function aiRoute(app: FastifyInstance) {
         input.details,
         row.descriptionJson,
       );
-      const now = new Date().toISOString();
+      const now = today().toISOString();
       app.db
         .update(listings)
         .set({

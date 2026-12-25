@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync ios-sync
+.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync ios-sync demo visual-check
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -39,3 +39,18 @@ android-sync: ## Copy extension/extract.js into the Android app's assets
 
 ios-sync: ## Copy extension/extract.js into the iOS app's resources
 	ios/scripts/sync-extract.sh
+
+demo: ## Seeded throwaway desk on 127.0.0.1 (DEMO_PORT picks the port)
+	node scripts/demo/instance.mjs
+
+# The visual check (s3ntin3l8/visual-kit, see its CONTRACT.md). The image is pinned in visual/Dockerfile, and
+# visual/.kit/run.sh is extracted from it. Needs Docker.
+VISUAL_IMAGE := visual-kit-local/duomogrid
+VISUAL_RUN := VISUAL_KIT_IMAGE=$(VISUAL_IMAGE) visual/.kit/run.sh
+
+visual/.kit/run.sh: visual/Dockerfile
+	docker build -q -t $(VISUAL_IMAGE) - < visual/Dockerfile
+	mkdir -p visual/.kit && docker run --rm $(VISUAL_IMAGE) host-files | tar -x -C visual/.kit
+
+visual-check: visual/.kit/run.sh ## Before/after of ROUTES (scene names or paths) against BASE (default: merge base)
+	$(VISUAL_RUN) check $(if $(ROUTES),--routes "$(ROUTES)") $(if $(BASE),--base "$(BASE)") $(if $(FORCE),--force)

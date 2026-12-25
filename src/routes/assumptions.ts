@@ -6,6 +6,7 @@ import { normalizeAssumptions } from "../domain/assumptions.js";
 import { applySuggestion, pinField, readMarketSnapshot, refreshAssumptions, suggestionsFor, type MarketField, type MarketSnapshot } from "../domain/suggestions.js";
 import { DEFAULT_ASSUMPTIONS, STATES, type Assumptions } from "../domain/types.js";
 import { assumptionSets, settings } from "../db/schema.js";
+import { now as today } from "../services/clock.js";
 
 /** How long a market snapshot is reused before it is fetched again. */
 const SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -150,7 +151,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
     // would push the next attempt six hours out instead of five minutes.
     const stale: MarketSnapshot = fallback
       ? { ...fallback, note: "The market data could not be read. The last known values are still in use." }
-      : { rates: null, energy: null, oil: null, fetchedAt: new Date().toISOString(), note: "The market data could not be read." };
+      : { rates: null, energy: null, oil: null, fetchedAt: today().toISOString(), note: "The market data could not be read." };
     failed = { snapshot: stale, until: Date.now() + FAILED_RETRY_MS };
     return stale;
   }
@@ -344,7 +345,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
     const name = setName(body.name);
     if (!name) return reply.code(400).send({ error: NAME_ERROR });
     if (nameTaken(name)) return reply.code(409).send({ error: TAKEN_ERROR });
-    const now = new Date().toISOString();
+    const now = today().toISOString();
     const row = { id: crypto.randomUUID(), name, body: JSON.stringify(current()), createdAt: now, updatedAt: now };
     app.db.insert(assumptionSets).values(row).run();
     return reply.code(201).send(presentSet(row));
@@ -367,7 +368,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
       ...row,
       name,
       body: body.fromCurrent === true ? JSON.stringify(current()) : row.body,
-      updatedAt: new Date().toISOString(),
+      updatedAt: today().toISOString(),
     };
     app.db.update(assumptionSets).set(next).where(eq(assumptionSets.id, row.id)).run();
     return presentSet(next);

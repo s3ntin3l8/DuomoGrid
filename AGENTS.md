@@ -70,6 +70,16 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 | `make clean` | Remove `node_modules`, `dist`, and caches. |
 | `make android-sync` | Copy `extension/extract.js` into the Android app's assets. |
 | `make ios-sync` | Copy `extension/extract.js` into `ios/Resources/` (and build Safari's `Preprocess.js`). |
+| `make demo` | Build, then run a seeded throwaway desk on 127.0.0.1 (token `demo-token`, `DEMO_PORT` picks the port). |
+| `make visual-check ROUTES=<scene names or paths>` | Render the desk on the merge base and the working tree and report the differences under `visual/.out/` (needs Docker). |
+
+Look at every desk change with `make visual-check` before calling it done: the scenes are in `visual/scenes.json`, each at
+phone (390), medium (880) and desktop (1360) width. A pull request or issue that can change the desk names the scenes it
+should change in a `## Visual expectations` section (with visual-kit's `<!-- visual-expect: shortlist,map -->` marker,
+which also narrows the CI check to those scenes plus its smoke set). A new screen or state adds its scenes. The data is
+synthetic (`scripts/demo/`), the demo has no outgoing requests and only ever opens its own temporary database, and
+`DEMO_NOW` pins the server's "today" (read only in `src/services/clock.ts`). `.github/workflows/visual.yml` runs the
+check on pull requests and pushes to `main`; it is advisory and never blocks a merge.
 
 ## Architecture / Layout
 
@@ -117,6 +127,8 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **Reference data** (`reference/`): published tables the server reads once, on first use, through a loader in `src/services/`
   (`ak-oga` district sale bands; `zensus-2022` census rents, built by hand with `scripts/build-census-rents.mjs`). Each
   directory has its own `COPY` in the `Dockerfile`.
+- **Clock** (`src/services/clock.ts`): the server's "today" for stored dates and the analysis. Use it, not `new Date()`, so
+  the demo stays repeatable.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.

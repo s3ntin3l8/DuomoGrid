@@ -39,3 +39,8 @@ ios/Shared/.build/
 ios/Shared/.swiftpm/
 DerivedData/
 xcuserdata/
+
+# Visual check (make visual-check): the report and the launcher extracted from the pinned image
+visual/.out/
+visual/.kit/
+*.staging

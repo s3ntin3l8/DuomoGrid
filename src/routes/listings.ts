@@ -27,6 +27,7 @@ import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-st
 import { rentIndexEstimate } from "../domain/valuation/rent-index.js";
 import { valuationOf } from "../domain/valuation/index.js";
 import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
+import { now as today } from "../services/clock.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -432,7 +433,7 @@ export function createListingPresenter(db: DbInstance) {
       portalPreviousPriceEur: row.portalPreviousPriceEur,
       listedAt: row.listedAt,
       createdAt: row.createdAt,
-      now: new Date(),
+      now: today(),
     });
     const bodenrichtwert = bodenrichtwertView(row, model);
     const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
@@ -445,6 +446,7 @@ export function createListingPresenter(db: DbInstance) {
       energySourceFromDescription: filledFields.includes("energySource"),
       leaseholdFromDescription: filledFields.includes("leasehold"),
       history: priceHistory,
+      nowYear: today().getFullYear(),
     };
     const analysis = analyze(analysed, model, market);
     const copyPath = (url: string | undefined) => {
@@ -474,7 +476,7 @@ export function createListingPresenter(db: DbInstance) {
       coverCopyPath: copyPath(coverUrl),
       descriptionFindings: full ? findings : null,
       events: full ? (dated.get(row.id) ?? []) : null,
-      nextEvent: nextEvent(dated.get(row.id) ?? [], new Date()),
+      nextEvent: nextEvent(dated.get(row.id) ?? [], today()),
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
       analysis,
@@ -497,12 +499,12 @@ export function createListingPresenter(db: DbInstance) {
                 choice: owner.rentIndex,
                 point,
                 censusTable: point ? loadCensusRents() : null,
-                now: new Date(),
+                now: today(),
               }),
               saleBand: districtSaleBand,
               rows: everyone,
               parkingEur: analysis.parkingEur,
-              now: new Date(),
+              now: today(),
             },
           )
         : null,
@@ -671,7 +673,7 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const pointMoved = !samePoint(row.latitude, row.longitude, latitude, longitude);
     const brw = pointMoved ? clearedBrw() : keptBrw(row);
-    const now = new Date().toISOString();
+    const now = today().toISOString();
     const priceTouched = facts.priceEur !== undefined;
     const nextPrice = facts.priceEur ?? null;
     const previousPrice = priceTouched ? (prices().get(row.id) ?? null) : null;
@@ -756,7 +758,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
     const updateOnly = request.query.updateOnly === "1" || request.query.updateOnly === "true";
     const listing = parsed.listing;
-    const now = new Date().toISOString();
+    const now = today().toISOString();
     const existing = findExisting(app.db.select().from(listings).all(), listing);
     const merged = mergeIngest(existing, listing, parsed.provided, {
       updateOnly,
