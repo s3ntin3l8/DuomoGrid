@@ -304,6 +304,66 @@
       "settle": "form"
     },
     {
+      "name": "listing-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        }
+      ],
+      "settle": "text=Fragen an den Makler"
+    },
+    {
+      "name": "assumptions-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"Einstellungen\")"
+        }
+      ],
+      "settle": "text=Einstellungen speichern"
+    },
+    {
+      "name": "settings-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"KI\")"
+        }
+      ],
+      "settle": "form"
+    },
+    {
       "name": "gate",
       "path": "/",
       "viewports": [

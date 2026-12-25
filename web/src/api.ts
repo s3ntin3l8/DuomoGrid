@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
 export type Provenance = {
   source: "user" | "market" | "builtin";
@@ -542,7 +543,7 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
     },
   });
   if (!response.ok) {
-    let message = `Request failed (${response.status}).`;
+    let message = t("api.requestFailed", { status: response.status });
     try {
       const body = (await response.json()) as { error?: string };
       if (body.error) message = body.error;

@@ -1,24 +1,59 @@
 import { useEffect, useState } from "react";
 import type { AiModel, AiProvider, AiSettingsPublic, AiSettingsUpdate } from "./api";
+import { plural, rich, saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
 
-const PRESETS: { label: string; provider: AiProvider; baseUrl: string }[] = [
+/** Each language is named in itself, so it can be found from either one. */
+const LANGUAGES = [
+  { id: "en", name: "English" },
+  { id: "de", name: "Deutsch" },
+] as const;
+
+function LanguageSetting() {
+  const language = useLanguage();
+  return (
+    <section className="block">
+      <h3>{t("language.title")}</h3>
+      <div className="filters" role="group" aria-label={t("language.title")}>
+        {LANGUAGES.map((item) => (
+          <button key={item.id} type="button" className="chip" lang={item.id} aria-pressed={language === item.id} onClick={() => saveLanguage(item.id)}>
+            {item.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** A status line kept as its key, so it follows the language. `text` is what the server or the browser said. */
+type Message = { key: MessageKey; params?: Record<string, string | number> } | { text: string };
+
+function say(message: Message | null): string {
+  if (!message) return "";
+  return "text" in message ? message.text : t(message.key, message.params);
+}
+
+function failure(reason: unknown, key: MessageKey): Message {
+  return reason instanceof Error ? { text: reason.message } : { key };
+}
+
+const PRESETS: { label: MessageKey; provider: AiProvider; baseUrl: string }[] = [
   {
-    label: "Ollama (local)",
+    label: "ai.presetOllama",
     provider: "openai",
     baseUrl: "http://127.0.0.1:11434/v1",
   },
   {
-    label: "LM Studio (local)",
+    label: "ai.presetLmStudio",
     provider: "openai",
     baseUrl: "http://127.0.0.1:1234/v1",
   },
   {
-    label: "OpenAI API",
+    label: "ai.presetOpenAi",
     provider: "openai",
     baseUrl: "https://api.openai.com/v1",
   },
   {
-    label: "Anthropic (Claude)",
+    label: "ai.presetAnthropic",
     provider: "anthropic",
     baseUrl: "https://api.anthropic.com",
   },
@@ -52,19 +87,19 @@ export function AiSettingsForm({
   const [autoExtractOnSave, setAutoExtractOnSave] = useState(initial.autoExtractOnSave);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("");
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState<Message | null>(null);
+  const [failed, setError] = useState<Message | null>(null);
 
   const [models, setModels] = useState<AiModel[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
-  const [modelError, setModelError] = useState("");
+  const [modelError, setModelError] = useState<Message | null>(null);
   const [reloadModels, setReloadModels] = useState(0);
   const [manualModel, setManualModel] = useState(false);
 
   useEffect(() => {
     let active = true;
     setModels([]);
-    setModelError("");
+    setModelError(null);
     setLoadingModels(provider !== "none" && Boolean(onLoadModels));
     if (provider === "none" || !onLoadModels) return;
     const timer = window.setTimeout(() => {
@@ -73,7 +108,7 @@ export function AiSettingsForm({
           if (active) setModels(result.models);
         })
         .catch((reason: unknown) => {
-          if (active) setModelError(reason instanceof Error ? reason.message : "Could not load models.");
+          if (active) setModelError(failure(reason, "ai.loadModelsFailed"));
         })
         .finally(() => { if (active) setLoadingModels(false); });
     }, 350);
@@ -90,13 +125,14 @@ export function AiSettingsForm({
     };
   }
 
+  const statusMsg = say(status);
+  const error = say(failed);
+
   return (
     <div className="panel">
-      <p className="kicker">Agent-native extraction, chat & MCP</p>
-      <h2>AI & Agents</h2>
-      <p className="lede">
-        Connect a local model (Ollama, LM Studio) or a cloud API (OpenAI, Anthropic) to extract facts from German descriptions, draft Makler inquiries, and chat with DuomoGrid&apos;s calculator. When disabled, deterministic regex extraction runs on its own.
-      </p>
+      <p className="kicker">{t("ai.kicker")}</p>
+      <h2>{t("ai.title")}</h2>
+      <p className="lede">{t("ai.lede")}</p>
 
       <div className="filters" style={{ marginBottom: 12 }}>
         {PRESETS.map((preset) => (
@@ -111,11 +147,11 @@ export function AiSettingsForm({
                 setModel("");
                 setManualModel(false);
               }
-              setStatusMsg("");
-              setError("");
+              setStatus(null);
+              setError(null);
             }}
           >
-            {preset.label}
+            {t(preset.label)}
           </button>
         ))}
       </div>
@@ -124,23 +160,23 @@ export function AiSettingsForm({
         onSubmit={(event) => {
           event.preventDefault();
           setBusy(true);
-          setError("");
-          setStatusMsg("");
+          setError(null);
+          setStatus(null);
           void onSave(currentPayload())
             .then((saved) => {
               setApiKey("");
               setClearApiKey(false);
-              setStatusMsg(saved.configured ? `Saved (${saved.provider} · ${saved.model}).` : "Saved (AI disabled or incomplete).");
+              setStatus(saved.configured ? { key: "ai.saved", params: { provider: saved.provider, model: saved.model } } : { key: "ai.savedDisabled" });
             })
             .catch((reason: unknown) => {
-              setError(reason instanceof Error ? reason.message : "Could not save AI settings.");
+              setError(failure(reason, "ai.saveFailed"));
             })
             .finally(() => setBusy(false));
         }}
       >
         <div className="fields">
           <label>
-            Provider
+            {t("ai.provider")}
             <select
               value={provider}
               onChange={(event) => {
@@ -156,9 +192,9 @@ export function AiSettingsForm({
                 }
               }}
             >
-              <option value="none">Disabled (Regex only)</option>
-              <option value="openai">OpenAI-compatible (Ollama, LM Studio, OpenAI)</option>
-              <option value="anthropic">Anthropic (Claude Console API)</option>
+              <option value="none">{t("ai.providerNone")}</option>
+              <option value="openai">{t("ai.providerOpenAi")}</option>
+              <option value="anthropic">{t("ai.providerAnthropic")}</option>
             </select>
           </label>
 
@@ -166,20 +202,26 @@ export function AiSettingsForm({
             <>
               <div className="pair">
                 <label>
-                  Base URL
+                  {t("ai.baseUrl")}
                   <input
                     value={baseUrl}
                     onChange={(event) => setBaseUrl(event.target.value)}
                     placeholder={provider === "anthropic" ? "https://api.anthropic.com" : "http://127.0.0.1:11434/v1"}
                   />
                   <small className="meta">
-                    Allowed hosts: <code>127.0.0.1</code>, <code>localhost</code> (use for IPv6 loopback), <code>host.docker.internal</code>, <code>api.openai.com</code>, <code>api.anthropic.com</code>.
+                    {rich("ai.allowedHosts", {
+                      ipv4: <code>127.0.0.1</code>,
+                      localhost: <code>{"localhost"}</code>,
+                      docker: <code>{"host.docker.internal"}</code>,
+                      openai: <code>{"api.openai.com"}</code>,
+                      anthropic: <code>{"api.anthropic.com"}</code>,
+                    })}
                   </small>
                 </label>
                 <label>
-                  Model name
+                  {t("ai.modelName")}
                   <select
-                    aria-label="Model name"
+                    aria-label={t("ai.modelName")}
                     value={manualModel ? "__manual__" : model}
                     onChange={(event) => {
                       if (event.target.value === "__manual__") setManualModel(true);
@@ -187,21 +229,21 @@ export function AiSettingsForm({
                     }}
                     aria-busy={loadingModels}
                   >
-                    <option value="">{loadingModels ? "Loading models…" : "Select a model"}</option>
-                    {model && !models.some((item) => item.id === model) ? <option value={model}>{model} (current)</option> : null}
+                    <option value="">{loadingModels ? t("ai.loadingModels") : t("ai.selectModel")}</option>
+                    {model && !models.some((item) => item.id === model) ? <option value={model}>{t("ai.currentModel", { model })}</option> : null}
                     {models.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                    <option value="__manual__">Enter model manually…</option>
+                    <option value="__manual__">{t("ai.manualOption")}</option>
                   </select>
                 </label>
               </div>
-              {manualModel ? <label>Custom model name<input value={model} onChange={(event) => setModel(event.target.value)} /></label> : null}
+              {manualModel ? <label>{t("ai.customModel")}<input value={model} onChange={(event) => setModel(event.target.value)} /></label> : null}
               <div className="row-actions">
-                <button type="button" className="text-button" disabled={loadingModels} onClick={() => setReloadModels((value) => value + 1)}>Refresh models</button>
-                <span className="meta" role="status">{loadingModels ? "Loading models…" : modelError || (models.length ? `${models.length} models available.` : "No models loaded. You can enter a model manually.")}</span>
+                <button type="button" className="text-button" disabled={loadingModels} onClick={() => setReloadModels((value) => value + 1)}>{t("ai.refreshModels")}</button>
+                <span className="meta" role="status">{loadingModels ? t("ai.loadingModels") : say(modelError) || (models.length ? plural(models.length, "ai.modelsAvailable.one", "ai.modelsAvailable.other") : t("ai.noModels"))}</span>
               </div>
 
               <label>
-                API key {provider === "openai" ? "(optional for local Ollama / LM Studio)" : "(required for Anthropic)"}
+                {provider === "openai" ? t("ai.apiKeyOptional") : t("ai.apiKeyRequired")}
                 <input
                   type="password"
                   autoComplete="off"
@@ -212,31 +254,31 @@ export function AiSettingsForm({
                   }}
                   placeholder={
                     clearApiKey
-                      ? "Key will be cleared on save"
+                      ? t("ai.keyCleared")
                       : initial.apiKeyPreview
                         ? initial.apiKeySource === "env" // pragma: allowlist secret
-                          ? `From .env: ${initial.apiKeyPreview} (leave blank to keep)`
-                          : `Stored: ${initial.apiKeyPreview} (leave blank to keep)`
-                        : "Paste API key"
+                          ? t("ai.keyFromEnv", { preview: initial.apiKeyPreview })
+                          : t("ai.keyStored", { preview: initial.apiKeyPreview })
+                        : t("ai.keyPaste")
                   }
                 />
               </label>
 
               {initial.encryptionEnabled === false ? (
                 <p className="meta">
-                  Note: <code>DB_ENCRYPTION_KEY</code> is not configured on the server, so saving an API key in the database is disabled until encryption at rest is turned on (local keyless providers like Ollama work without one).
+                  {rich("ai.noEncryption", { variable: <code>{"DB_ENCRYPTION_KEY"}</code> })}
                 </p>
               ) : null}
 
               {initial.hasApiKey && initial.apiKeySource === "env" ? ( // pragma: allowlist secret
                 <p className="meta">
-                  Using <code>AI_API_KEY</code> from <code>.env</code> ({initial.apiKeyPreview}).
+                  {rich("ai.usingEnv", { variable: <code>{"AI_API_KEY"}</code>, file: <code>{".env"}</code>, preview: initial.apiKeyPreview })}
                 </p>
               ) : null}
 
               {initial.hasApiKey && initial.apiKeySource !== "env" && !clearApiKey ? ( // pragma: allowlist secret
                 <div className="row-actions">
-                  <span className="meta">Stored key: {initial.apiKeyPreview}</span>
+                  <span className="meta">{t("ai.storedKey", { preview: initial.apiKeyPreview ?? "" })}</span>
                   <button
                     type="button"
                     className="text-button"
@@ -245,7 +287,7 @@ export function AiSettingsForm({
                       setApiKey("");
                     }}
                   >
-                    Clear stored key
+                    {t("ai.clearKey")}
                   </button>
                 </div>
               ) : null}
@@ -257,7 +299,7 @@ export function AiSettingsForm({
                     checked={autoExtractOnSave}
                     onChange={(event) => setAutoExtractOnSave(event.target.checked)}
                   />
-                  Automatically extract description findings with AI when saving a new listing
+                  {t("ai.autoExtract")}
                 </label>
               </div>
             </>
@@ -269,7 +311,7 @@ export function AiSettingsForm({
 
         <div className="row-actions" style={{ marginTop: 14 }}>
           <button className="primary" type="submit" disabled={busy}>
-            {busy ? "Saving…" : "Save AI settings"}
+            {busy ? t("common.saving") : t("ai.save")}
           </button>
           {provider !== "none" ? (
             <button
@@ -278,35 +320,35 @@ export function AiSettingsForm({
               disabled={testing}
               onClick={() => {
                 setTesting(true);
-                setError("");
-                setStatusMsg("");
+                setError(null);
+                setStatus(null);
                 void onTest(currentPayload())
                   .then((res) => {
                     if (res.ok) {
-                      setStatusMsg(`Connected to ${res.model} (${res.latencyMs} ms).`);
+                      setStatus({ key: "ai.connected", params: { model: res.model, latency: res.latencyMs } });
                     } else {
-                      setError(res.error ?? "Connection test failed.");
+                      setError(res.error ? { text: res.error } : { key: "ai.testFailed" });
                     }
                   })
                   .catch((reason: unknown) => {
-                    setError(reason instanceof Error ? reason.message : "Connection test failed.");
+                    setError(failure(reason, "ai.testFailed"));
                   })
                   .finally(() => setTesting(false));
               }}
             >
-              {testing ? "Testing…" : "Test connection"}
+              {testing ? t("ai.testing") : t("ai.test")}
             </button>
           ) : null}
         </div>
       </form>
 
+      <LanguageSetting />
+
       <section className="block" style={{ marginTop: 22 }}>
-        <h3>Model Context Protocol (MCP)</h3>
-        <p className="meta">
-          External agents (Claude Desktop, Claude Code, Cursor, OpenCode) can query your saved listings, run what-if financing simulations, and generate Makler inquiries via MCP.
-        </p>
+        <h3>{t("ai.mcpTitle")}</h3>
+        <p className="meta">{t("ai.mcpIntro")}</p>
         <p className="note">
-          <strong>1. Local stdio server</strong> (reads SQLite directly):
+          <strong>{t("ai.mcpStdio")}</strong> {t("ai.mcpStdioNote")}
         </p>
         <pre className="code-box">{`{
   "mcpServers": {
@@ -317,7 +359,7 @@ export function AiSettingsForm({
   }
 }`}</pre>
         <p className="note">
-          <strong>2. Streamable HTTP endpoint</strong> (guarded by your bearer ingest token):
+          <strong>{t("ai.mcpHttp")}</strong> {t("ai.mcpHttpNote")}
         </p>
         <pre className="code-box">{`POST /mcp
 Authorization: Bearer <INGEST_TOKEN>

@@ -4,19 +4,11 @@ import {
   type ChatMessage,
   type DeskListing,
 } from "./api";
+import { t } from "./i18n";
 
-const LISTING_PROMPTS = [
-  "What if I negotiate 10% off the asking price?",
-  "Summarize the main risks and missing facts for this listing.",
-  "What happens to the monthly payment if interest rates are 4.2%?",
-  "Draft polite German questions for the Makler covering the gaps.",
-];
+const LISTING_PROMPTS = ["chat.prompt.negotiate", "chat.prompt.risks", "chat.prompt.rates", "chat.prompt.questions"] as const;
 
-const PORTFOLIO_PROMPTS = [
-  "Compare my top saved buy listings on monthly cost and score.",
-  "Which saved listing has the best 10-year buy-vs-rent net wealth?",
-  "Which open listings are missing an energy certificate or condo fee?",
-];
+const PORTFOLIO_PROMPTS = ["chat.prompt.topBuys", "chat.prompt.wealth", "chat.prompt.gaps"] as const;
 
 export function ChatPanel({
   token,
@@ -37,7 +29,7 @@ export function ChatPanel({
   const [error, setError] = useState("");
 
   const targetListingId = scope === "listing" && active ? active.id : null;
-  const prompts = targetListingId ? LISTING_PROMPTS : PORTFOLIO_PROMPTS;
+  const prompts = (targetListingId ? LISTING_PROMPTS : PORTFOLIO_PROMPTS).map((key) => t(key));
 
   async function submitPrompt(text: string) {
     const trimmed = text.trim();
@@ -61,7 +53,7 @@ export function ChatPanel({
         }));
       }
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : "Chat request failed.");
+      setError(reason instanceof Error ? reason.message : t("chat.failed"));
     } finally {
       setBusy(false);
     }
@@ -70,13 +62,11 @@ export function ChatPanel({
   if (!aiConfigured) {
     return (
       <section className="panel">
-        <p className="kicker">Agent assistant</p>
-        <h2>Ask AI</h2>
-        <p className="lede">
-          Configure a local model (Ollama, LM Studio) or an API key (Anthropic, OpenAI) to run interactive what-if simulations and portfolio Q&amp;A.
-        </p>
+        <p className="kicker">{t("chat.kickerSetup")}</p>
+        <h2>{t("chat.title")}</h2>
+        <p className="lede">{t("chat.setupText")}</p>
         <button className="primary" type="button" onClick={onOpenAiSettings}>
-          Configure AI provider
+          {t("chat.configure")}
         </button>
       </section>
     );
@@ -84,21 +74,19 @@ export function ChatPanel({
 
   return (
     <section className="panel">
-      <p className="kicker">Backed by DuomoGrid&apos;s deterministic calculator</p>
-      <h2>Ask AI</h2>
-      <p className="lede">
-        The assistant calls DuomoGrid&apos;s analysis and comparison tools for every number instead of guessing transfer taxes, annuity payments, or scores.
-      </p>
+      <p className="kicker">{t("chat.kicker")}</p>
+      <h2>{t("chat.title")}</h2>
+      <p className="lede">{t("chat.lede")}</p>
 
       {active ? (
-        <div className="filters" role="group" aria-label="Chat scope" style={{ marginBottom: 10 }}>
+        <div className="filters" role="group" aria-label={t("chat.scope")} style={{ marginBottom: 10 }}>
           <button
             type="button"
             className="chip"
             aria-pressed={scope === "listing"}
             onClick={() => setScope("listing")}
           >
-            This listing: {active.listing.title.slice(0, 36)}
+            {t("chat.thisListing", { title: active.listing.title.slice(0, 36) })}
           </button>
           <button
             type="button"
@@ -106,7 +94,7 @@ export function ChatPanel({
             aria-pressed={scope === "portfolio"}
             onClick={() => setScope("portfolio")}
           >
-            All saved listings
+            {t("chat.allListings")}
           </button>
         </div>
       ) : null}
@@ -130,7 +118,7 @@ export function ChatPanel({
           {messages.map((msg, idx) => (
             <div key={idx} className={`chat-bubble ${msg.role}`}>
               <p className="kicker" style={{ marginBottom: 4 }}>
-                {msg.role === "user" ? "You" : "DuomoGrid AI"}
+                {msg.role === "user" ? t("chat.you") : t("chat.assistant")}
               </p>
               {toolHistory[idx]?.length ? (
                 <div className="chat-tools">
@@ -156,20 +144,20 @@ export function ChatPanel({
         }}
       >
         <label>
-          Question
+          {t("chat.question")}
           <textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder={
               targetListingId
-                ? `Ask about "${active?.listing.title}" (e.g. "What if I offer 420,000 € and interest is 3.9%?")`
-                : "Ask across your saved listings…"
+                ? t("chat.askAbout", { title: active?.listing.title ?? "" })
+                : t("chat.askPortfolio")
             }
           />
         </label>
         <div className="row-actions" style={{ marginTop: 8 }}>
           <button className="primary" type="submit" disabled={busy || !input.trim()}>
-            {busy ? "Thinking…" : "Ask"}
+            {busy ? t("chat.thinking") : t("chat.ask")}
           </button>
           {messages.length > 0 ? (
             <button
@@ -182,7 +170,7 @@ export function ChatPanel({
                 setError("");
               }}
             >
-              Clear chat
+              {t("chat.clear")}
             </button>
           ) : null}
         </div>

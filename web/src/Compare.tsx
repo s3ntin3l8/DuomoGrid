@@ -1,5 +1,6 @@
 import type { DeskListing } from "./api";
 import { eur, num } from "./format";
+import { t } from "./i18n";
 
 export function Compare({ rows }: { rows: DeskListing[] }) {
   const max = Math.max(
@@ -8,8 +9,8 @@ export function Compare({ rows }: { rows: DeskListing[] }) {
   );
   return (
     <section className="compare">
-      <p className="kicker">Side by side</p>
-      <h2>Compare</h2>
+      <p className="kicker">{t("compare.kicker")}</p>
+      <h2>{t("compare.title")}</h2>
       <div className="bars" style={{ margin: "16px 0 20px" }}>
         {rows.map((row) => {
           const value = row.listing.offer === "buy" ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2;
@@ -33,15 +34,15 @@ export function Compare({ rows }: { rows: DeskListing[] }) {
           </tr>
         </thead>
         <tbody>
-          <Metric label="Offer" rows={rows} cell={(row) => (row.listing.offer === "buy" ? "Buy" : "Rent")} />
-          <Metric label="Price" rows={rows} cell={(row) => eur(row.listing.priceEur)} />
-          <Metric label="Per m²" rows={rows} cell={(row) => eur(row.listing.offer === "buy" ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2)} />
-          <Metric label="Score" rows={rows} cell={(row) => (row.analysis.score == null ? "—" : String(row.analysis.score))} />
-          <Metric label="Cash to close" rows={rows} cell={(row) => eur(row.analysis.cashToCloseEur)} />
-          <Metric label="Monthly" rows={rows} cell={(row) => eur(row.analysis.monthlyTotal ?? row.analysis.monthlyPartial)} />
-          <Metric label="Energy" rows={rows} cell={(row) => row.listing.energyClass ?? "—"} />
-          <Metric label="Condo fee" rows={rows} cell={(row) => eur(row.listing.condoFeeEur)} />
-          <Metric label="Yield" rows={rows} cell={(row) => (row.analysis.grossYield == null ? "—" : `${num(row.analysis.grossYield, 1)}%`)} />
+          <Metric label={t("compare.offer")} rows={rows} cell={(row) => (row.listing.offer === "buy" ? t("offer.buy") : t("offer.rent"))} />
+          <Metric label={t("compare.price")} rows={rows} cell={(row) => eur(row.listing.priceEur)} />
+          <Metric label={t("compare.perM2")} rows={rows} cell={(row) => eur(row.listing.offer === "buy" ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2)} />
+          <Metric label={t("compare.score")} rows={rows} cell={(row) => (row.analysis.score == null ? "—" : String(row.analysis.score))} />
+          <Metric label={t("compare.cashToClose")} rows={rows} cell={(row) => eur(row.analysis.cashToCloseEur)} />
+          <Metric label={t("compare.monthly")} rows={rows} cell={(row) => eur(row.analysis.monthlyTotal ?? row.analysis.monthlyPartial)} />
+          <Metric label={t("compare.energy")} rows={rows} cell={(row) => row.listing.energyClass ?? "—"} />
+          <Metric label={t("compare.condoFee")} rows={rows} cell={(row) => eur(row.listing.condoFeeEur)} />
+          <Metric label={t("compare.yield")} rows={rows} cell={(row) => (row.analysis.grossYield == null ? "—" : `${num(row.analysis.grossYield, 1)}%`)} />
         </tbody>
       </table>
     </section>

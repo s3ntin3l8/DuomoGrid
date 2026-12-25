@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { DeskListing } from "./api";
 import { eur, num, perM2Text } from "./format";
+import { plural, t, useLanguage } from "./i18n";
 import { imageNode } from "./images";
 import { clustersOf, pinLook, splitByPoint, spreadOffsets } from "./mapModel";
 import { DeskToken } from "./StoredImage";
@@ -41,7 +42,7 @@ function pinSummary(row: DeskListing): string {
   const buy = row.listing.offer === "buy";
   const price = eur(row.listing.priceEur);
   const perM2 = perM2Text(buy, buy ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2);
-  const score = row.analysis.score == null ? (buy ? "not scored" : "rent") : `score ${row.analysis.score}`;
+  const score = row.analysis.score == null ? (buy ? t("map.pinNotScored") : t("map.pinRent")) : t("map.pinScore", { score: row.analysis.score });
   return [price, perM2, score].filter(Boolean).join(" · ");
 }
 
@@ -53,7 +54,7 @@ function tooltipNode(row: DeskListing): HTMLElement {
   const buy = row.listing.offer === "buy";
   const perM2 = perM2Text(buy, buy ? row.analysis.pricePerLivingM2 : row.analysis.rentPerM2);
   node.append(text([eur(row.listing.priceEur), perM2].filter(Boolean).join(" · "), "map-tooltip-meta"));
-  const score = row.analysis.score == null ? null : `Score ${row.analysis.score}`;
+  const score = row.analysis.score == null ? null : t("map.tooltipScore", { score: row.analysis.score });
   if (score) node.append(text(score, "map-tooltip-score"));
   return node;
 }
@@ -78,13 +79,13 @@ function overlayNode(
   const title = text(listing.title, "map-card-title");
   heading.append(title);
   const place = [listing.district, listing.city].filter(Boolean).join(", ");
-  heading.append(text([place, buy ? "Buy" : "Rent"].filter(Boolean).join(" · "), "map-card-meta"));
+  heading.append(text([place, buy ? t("offer.buy") : t("offer.rent")].filter(Boolean).join(" · "), "map-card-meta"));
   // The close button sits on the title's line, so the card stays compact.
   const close = document.createElement("button");
   close.type = "button";
   close.className = "map-card-close";
   close.textContent = "×";
-  close.setAttribute("aria-label", "Close");
+  close.setAttribute("aria-label", t("map.close"));
   close.addEventListener("click", (event) => {
     event.stopPropagation();
     onClose();
@@ -109,7 +110,7 @@ function overlayNode(
   const score = document.createElement("div");
   score.className = "map-card-score";
   if (analysis.score == null) {
-    score.append(text(buy ? "Not scored" : "Rent", "map-card-verdict"));
+    score.append(text(buy ? t("map.notScored") : t("offer.rent"), "map-card-verdict"));
   } else {
     const { className, label } = pinLook(row);
     const badge = document.createElement("span");
@@ -121,7 +122,7 @@ function overlayNode(
   node.append(score);
 
   if (listing.locationPrecision === "approximate") {
-    node.append(text("Approximate location. Drag the pin to the building.", "map-card-note"));
+    node.append(text(t("map.approximate"), "map-card-note"));
   }
 
   const actions = document.createElement("div");
@@ -129,7 +130,7 @@ function overlayNode(
   const open = document.createElement("button");
   open.type = "button";
   open.className = "primary";
-  open.textContent = "Open the listing";
+  open.textContent = t("map.openListing");
   open.addEventListener("click", (event) => {
     event.stopPropagation();
     onOpen(row.id);
@@ -163,6 +164,7 @@ export function ListingMap({
   onOpen: (id: string) => void;
   onMove: (id: string, latitude: number, longitude: number) => Promise<void>;
 }) {
+  const language = useLanguage();
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, maplibregl.Marker>());
@@ -223,12 +225,21 @@ export function ListingMap({
       style: STYLE,
       center: [11.4, 48.7],
       zoom: 6,
+      // The controls' own tooltips. The language is chosen on another screen, so it cannot change under an open map.
+      locale: {
+        "NavigationControl.ZoomIn": t("map.zoomIn"),
+        "NavigationControl.ZoomOut": t("map.zoomOut"),
+        "Map.Title": t("map.title"),
+        "Marker.Title": t("map.marker"),
+        "Popup.Close": t("map.popupClose"),
+        "AttributionControl.ToggleAttribution": t("map.attribution"),
+      },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     let gone = false;
     map.on("error", (event) => {
       if (gone || ("sourceId" in event && event.sourceId)) return;
-      const message = event.error instanceof Error ? event.error.message : "The map could not load.";
+      const message = event.error instanceof Error ? event.error.message : t("map.loadFailed");
       setUnavailable(message);
     });
     mapRef.current = map;
@@ -271,8 +282,8 @@ export function ListingMap({
         const next: [number, number] = [longitude, latitude];
         const approximate = row.listing.locationPrecision === "approximate";
         const { className, label } = pinLook(row);
-        // The pin's look is baked into its element, so a pin whose score band moved is replaced.
-        const signature = `${className}:${label}:${approximate}`;
+        // The pin's look and texts are baked into its element, so a pin whose score band or language moved is replaced.
+        const signature = `${className}:${label}:${approximate}:${language}`;
         let marker = markers.current.get(row.id);
         if (marker && signatures.current.get(row.id) !== signature) {
           tooltips.current.get(row.id)?.remove();
@@ -469,23 +480,18 @@ export function ListingMap({
       map.off("load", sync);
       map.off("moveend", onMoveEnd);
     };
-  }, [rows, spread]);
+  }, [rows, spread, language]);
 
   const { unplaced } = splitByPoint(rows);
   const missing = unplaced.length;
   return (
     <section className="map-panel">
-      <p className="meta">
-        Click a pin for the price, the area and the score, then open the listing from there. Drag a pin to correct the building.
-        A hollow pin is approximate: the portal does not publish the address. Only stored points are shown.
-      </p>
-      <p className="meta">Basemap tiles are requested from OpenFreeMap for the area in view. The listings themselves stay on this machine.</p>
-      {unavailable ? <p className="error">Map unavailable. {unavailable}</p> : null}
+      <p className="meta">{t("map.intro")}</p>
+      <p className="meta">{t("map.tiles")}</p>
+      {unavailable ? <p className="error">{t("map.unavailable", { message: unavailable })}</p> : null}
       <div ref={host} className="map-canvas" />
       {missing > 0 ? (
-        <p className="meta">
-          {missing} in this filter {missing === 1 ? "has" : "have"} no point, so {missing === 1 ? "it is" : "they are"} not on the map.
-        </p>
+        <p className="meta">{plural(missing, "map.missing.one", "map.missing.other")}</p>
       ) : null}
       <UnplacedList rows={unplaced} onOpen={onOpen} />
     </section>
