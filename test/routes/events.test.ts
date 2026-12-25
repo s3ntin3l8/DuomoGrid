@@ -72,6 +72,20 @@ describe("listing events", () => {
     await app.close();
   });
 
+  it("counts a past event on the list row, where nextEvent is null", async () => {
+    const { app, id, add } = await setup();
+    const eventId = (await add({ ...viewing, startsAt: "2020-05-01T16:00:00+02:00" })).json().id as string;
+    const row = async () => {
+      const rows = (await app.inject({ method: "GET", url: "/listings", headers })).json() as { id: string }[];
+      return rows.find((item) => item.id === id);
+    };
+
+    expect(await row()).toMatchObject({ events: null, eventCount: 1, nextEvent: null });
+    await app.inject({ method: "DELETE", url: `/listings/${id}/events/${eventId}`, headers });
+    expect(await row()).toMatchObject({ eventCount: 0, nextEvent: null });
+    await app.close();
+  });
+
   it("answers 400 for a bad kind, date or duration and stores nothing", async () => {
     const { app, id, add } = await setup();
     const timed = { kind: "viewing", startsAt: "2030-05-01T10:00:00Z" };
