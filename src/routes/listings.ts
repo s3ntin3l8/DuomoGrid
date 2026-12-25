@@ -19,6 +19,7 @@ import {
   type StoredLlmExtraction,
 } from "../domain/describe.js";
 import { priceHistoryOf } from "../domain/history.js";
+import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -33,10 +34,11 @@ import { fetchBodenrichtwert, type Bodenrichtwert } from "../domain/bodenrichtwe
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { listingImages, listings, observations, settings } from "../db/schema.js";
+import { listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
+import { readEvents } from "./events.js";
 
 export type ListingRow = typeof listings.$inferSelect;
 type DbInstance = ReturnType<typeof getDb>;
@@ -362,6 +364,17 @@ export function createListingPresenter(db: DbInstance) {
     return map;
   }
 
+  /** Every viewing and deadline, read once per response. Each listing's list is in order. */
+  function events(): Map<string, ListingEvent[]> {
+    const map = new Map<string, ListingEvent[]>();
+    for (const event of readEvents(db)) {
+      const list = map.get(event.listingId) ?? [];
+      list.push(event);
+      map.set(event.listingId, list);
+    }
+    return map;
+  }
+
   /**
    * `full` adds the long description, the detail pairs and the findings read from the description.
    * The list leaves them out, but analysis sees the same input either way, so a score never depends on which route asked.
@@ -372,6 +385,7 @@ export function createListingPresenter(db: DbInstance) {
     past: Map<string, { seenAt: string; priceEur: number | null }[]>,
     model: Assumptions,
     copied: CopyMap,
+    dated: Map<string, ListingEvent[]>,
     full = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
@@ -432,6 +446,8 @@ export function createListingPresenter(db: DbInstance) {
       coverUrl: coverUrl ?? null,
       coverCopyPath: copyPath(coverUrl),
       descriptionFindings: full ? findings : null,
+      events: full ? (dated.get(row.id) ?? []) : null,
+      nextEvent: nextEvent(dated.get(row.id) ?? [], new Date()),
       analysis,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
       maxOffer: full ? maxOffer(analysed, model, market) : null,
@@ -445,7 +461,7 @@ export function createListingPresenter(db: DbInstance) {
   }
 
   function context() {
-    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies() };
+    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events() };
   }
 
   return {
@@ -524,7 +540,7 @@ export async function listingsRoute(app: FastifyInstance) {
       .select()
       .from(listings)
       .all()
-      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies));
+      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events));
   });
 
   app.get<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
@@ -532,7 +548,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
+    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true);
   });
 
   app.patch<{
@@ -623,7 +639,7 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
+    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true);
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.
@@ -651,6 +667,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
+      tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();
       tx.delete(listingImages).where(eq(listingImages.listingId, row.id)).run();
       tx.delete(observations).where(eq(observations.listingId, row.id)).run();
       tx.delete(listings).where(eq(listings.id, row.id)).run();
@@ -702,7 +719,7 @@ export async function listingsRoute(app: FastifyInstance) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const fresh = context();
       reply.code(200);
-      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies) };
+      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events) };
     }
     // Only another non-empty list retires copies. A save without images, or with all of them refused, removes nothing.
     if (listing.images.length > 0) app.images.prune(id, listing.images.map((image) => image.url));
@@ -738,7 +755,7 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const ctx = context();
     reply.code(created ? 201 : 200);
-    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies) };
+    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events) };
     // Not awaited: the save answers before any image is downloaded.
     app.images.sync(id);
     return response;

@@ -111,3 +111,20 @@ export const listingImages = sqliteTable(
   },
   (table) => [uniqueIndex("listing_images_listing_url").on(table.listingId, table.url)],
 );
+
+/** Viewings and deadlines the household entered. A re-save of the listing never touches them. */
+export const listingEvents = sqliteTable("listing_events", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id")
+    .notNull()
+    .references(() => listings.id),
+  kind: text("kind").notNull(),
+  title: text("title"),
+  /** A UTC ISO string, or `YYYY-MM-DD` when `allDay`. */
+  startsAt: text("starts_at").notNull(),
+  allDay: integer("all_day", { mode: "boolean" }).notNull().default(false),
+  durationMinutes: integer("duration_minutes"),
+  note: text("note").notNull().default(""),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

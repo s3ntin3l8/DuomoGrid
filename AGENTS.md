@@ -38,7 +38,7 @@ This repo's correctness invariants live in `.claude/skills/duomogrid/SKILL.md`. 
 - **File size:** no tracked source file (`.ts`, `.js`, `.kt`, `.swift`, `.sql`, ...; tests included) may exceed 1200 code lines (blank and comment-only lines excluded). The shared [`filelength`](https://github.com/s3ntin3l8/filelength) tool enforces it as a ratchet: files already over are recorded in `.filelength-baseline.json` at their current size and may only shrink, so **new code goes in a sibling file** (a new test file per feature rather than another `describe` in `test/routes/listings.test.ts`). A baseline entry is never raised; after a split run `filelength -update` (`go run github.com/s3ntin3l8/filelength/cmd/filelength@v0.4.0 -update`) to lower or drop it. It runs as the pre-commit hook `filelength` and as the `File length` CI job. `drizzle/` is not measured.
 - **Hooks:** `make install-hooks` needs `pre-commit` on PATH. pre-commit runs detect-secrets, whitespace/YAML/JSON checks and ESLint. pre-push runs typecheck and the tests.
 - **Fresh worktree:** `make install` (`npm ci`), then `make build`. The build compiles the server to `dist/` and the desk to `web/dist/`.
-- **Local UI work:** run `make dev` (API on :3000) and `npm run dev:web` (desk on :5173, which proxies `/listings`, `/assumptions`, `/auth`, `/ai` and `/mcp`). Locally the desk pastes `INGEST_TOKEN` and sends `Authorization: Bearer`. A deployed desk omits that header when `TRUSTED_AUTH_HEADER` is set and `TRUST_PROXY` is an address list; the proxy's identity header is then enough. Without `INGEST_TOKEN` set, those routes return 503 either way.
+- **Local UI work:** run `make dev` (API on :3000) and `npm run dev:web` (desk on :5173, which proxies `/listings`, `/assumptions`, `/events`, `/auth`, `/ai` and `/mcp`). Locally the desk pastes `INGEST_TOKEN` and sends `Authorization: Bearer`. A deployed desk omits that header when `TRUSTED_AUTH_HEADER` is set and `TRUST_PROXY` is an address list; the proxy's identity header is then enough. Without `INGEST_TOKEN` set, those routes return 503 either way.
 - **npm-only scripts:** `npm run db:generate` (after `src/db/schema.ts` edits), `npm run db:seed`, `npm run dev:web`, `npm run mcp` (local stdio MCP server), `npm run backup` (needs `npm run build`; it runs `dist/backup.js` so it works in the production image).
 - **Releases:** Release Please cuts versions and `CHANGELOG.md` from Conventional Commit titles on `main`. Don't hand-edit `CHANGELOG.md` or `.release-please-manifest.json`.
 - **CI:** `ci-cd.yml` runs `ci-node` (`npm ci`, lint, `test:coverage` with `strict-checks`, Codecov upload) and then `build-docker`, which publishes `s3ntin3l8/duomogrid`. `build-docker` is skipped on release-please pull requests. `ci-cd.yml`, `android.yml`, `ios.yml` and `compose.yml` cancel a pull request's outdated run; other runs are never cancelled. `hermes.yml` is the AI PR reviewer, running on a self-hosted runner. When `release-please.yml` creates a release, its `android-apk` job attaches a signed APK to it (secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
@@ -85,12 +85,14 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status), `assumptions`
+  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status), `events` (viewings and deadlines:
+  `/listings/:id/events` and `GET /events`), `assumptions`
   (GET/PUT financing assumptions), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), and `mcp` (Streamable HTTP Model Context Protocol endpoint).
-  All four are guarded by `src/auth/guard.ts`. `root` serves the built desk.
+  All five are guarded by `src/auth/guard.ts`. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
-  upsert identity, carried extras, point precedence, price observations), `analyze` (costs, financing,
+  upsert identity, carried extras, point precedence, price observations), `events` (viewing and
+  deadline input, order and when one is over), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),

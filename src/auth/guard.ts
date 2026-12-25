@@ -81,7 +81,8 @@ export function proxyAuthEnabled(app: FastifyInstance): boolean {
 
 export function installIngestGuard(app: FastifyInstance, prefix: string) {
   app.addHook("preHandler", async (request, reply) => {
-    const url = request.url.split("?")[0] ?? "";
+    // The matched route, not the request line: the router decodes `/%6Cistings` to `/listings`.
+    const url = request.routeOptions.url ?? "";
     if (!url.startsWith(prefix)) return;
     const expected = app.config.INGEST_TOKEN;
     // Proxy auth does not waive this. The extension still needs a configured token.

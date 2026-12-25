@@ -333,7 +333,7 @@ export async function executeAgentTool(
       .select()
       .from(listings)
       .all()
-      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies));
+      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events));
 
     const offerFilter = typeof args.offer === "string" ? args.offer : null;
     const statusFilter = typeof args.status === "string" ? args.status : null;
@@ -389,7 +389,7 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
+    const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true);
     return {
       result: detail,
       summary: `Loaded detail for "${detail.listing.title}"`,
@@ -623,7 +623,7 @@ export async function executeAgentTool(
       .select()
       .from(listings)
       .all()
-      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true));
+      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true));
 
     const selected =
       requestedIds.length > 0
@@ -671,7 +671,7 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
+    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true);
     const aiSettings = loadCurrentAiSettings(db, envConfig, encryption);
     const inquiry =
       args.useLlm === true && isAiConfigured(aiSettings)
@@ -802,7 +802,7 @@ export async function executeAgentTool(
 
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const freshCtx = presenter.context();
-    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, true);
+    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, freshCtx.events, true);
     return {
       result: detail,
       summary: `Updated listing "${detail.listing.title}"`,
@@ -837,7 +837,7 @@ export async function executeAgentTool(
       .where(eq(listings.id, row.id))
       .run();
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
-    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, true);
+    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, true);
     return {
       result: {
         id: detail.id,

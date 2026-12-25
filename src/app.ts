@@ -16,6 +16,7 @@ import { healthRoute } from "./routes/health.js";
 import { usersRoute } from "./routes/users.js";
 import { listingsRoute } from "./routes/listings.js";
 import { assumptionsRoute } from "./routes/assumptions.js";
+import { eventsRoute } from "./routes/events.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
@@ -70,6 +71,7 @@ export async function buildApp() {
   await app.register(healthRoute);
   await app.register(usersRoute);
   await app.register(listingsRoute);
+  await app.register(eventsRoute);
   await app.register(assumptionsRoute);
   await app.register(authRoute);
   await app.register(aiRoute);
