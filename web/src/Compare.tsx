@@ -1,5 +1,5 @@
 import type { DeskListing } from "./api";
-import { eur, num } from "./format";
+import { eur, num, withPercent } from "./format";
 import { t } from "./i18n";
 
 export function Compare({ rows }: { rows: DeskListing[] }) {
@@ -42,7 +42,7 @@ export function Compare({ rows }: { rows: DeskListing[] }) {
           <Metric label={t("compare.monthly")} rows={rows} cell={(row) => eur(row.analysis.monthlyTotal ?? row.analysis.monthlyPartial)} />
           <Metric label={t("compare.energy")} rows={rows} cell={(row) => row.listing.energyClass ?? "—"} />
           <Metric label={t("compare.condoFee")} rows={rows} cell={(row) => eur(row.listing.condoFeeEur)} />
-          <Metric label={t("compare.yield")} rows={rows} cell={(row) => (row.analysis.grossYield == null ? "—" : `${num(row.analysis.grossYield, 1)}%`)} />
+          <Metric label={t("compare.yield")} rows={rows} cell={(row) => (row.analysis.grossYield == null ? "—" : withPercent(num(row.analysis.grossYield, 1)))} />
         </tbody>
       </table>
     </section>

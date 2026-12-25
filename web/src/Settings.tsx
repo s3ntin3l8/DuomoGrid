@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { copyText } from "./copy";
+import { NUMBER_SAMPLES, saveNumberStyle, useNumberStyle } from "./format";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
 import { formatRoute } from "./route";
 import { saveThemeChoice, useThemeChoice } from "./theme";
@@ -20,6 +21,8 @@ const THEMES = [
   { id: "light", name: "theme.light" },
   { id: "dark", name: "theme.dark" },
 ] as const satisfies readonly { id: string; name: MessageKey }[];
+
+const NUMBER_STYLES = ["en", "de"] as const;
 
 const SECTIONS = [
   { id: "model", title: "ai.title" },
@@ -141,6 +144,7 @@ function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onFo
   const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
   // It applies at once and the whole desk shows it, so it has no toast.
   const theme = useThemeChoice();
+  const numbers = useAutoSave({ value: useNumberStyle(), save: async (next) => saveNumberStyle(next) });
   return (
     <>
       <h2>{t("desk.title")}</h2>
@@ -174,6 +178,19 @@ function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onFo
           {THEMES.map((item) => (
             <Chip key={item.id} pressed={theme === item.id} onPressedChange={() => saveThemeChoice(item.id)}>
               {t(item.name)}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      <div className="settings-row">
+        <div>
+          <strong>{t("numbers.title")}</strong>
+          <p className="meta">{t("numbers.text")}</p>
+        </div>
+        <div className="row-actions" role="group" aria-label={t("numbers.title")}>
+          {NUMBER_STYLES.map((id) => (
+            <Chip key={id} pressed={numbers.value === id} onPressedChange={() => numbers.change(id)}>
+              {NUMBER_SAMPLES[id]}
             </Chip>
           ))}
         </div>

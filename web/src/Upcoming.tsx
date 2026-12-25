@@ -1,5 +1,6 @@
 import type { UpcomingEvent } from "./api";
 import { berlinInputs, daysUntil, eventDay } from "./berlin";
+import { longDay } from "./format";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
 import "./upcoming.css";
@@ -8,9 +9,7 @@ function dayTitle(event: UpcomingEvent, now: number): string {
   const days = daysUntil(event, now);
   if (days === 0) return t("upcoming.today");
   if (days === 1) return t("upcoming.tomorrow");
-  // The day is already Berlin's, so no zone may move it.
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(`${eventDay(event)}T00:00:00Z`));
+  return longDay(eventDay(event));
 }
 
 /** Every coming viewing and deadline, by day. */

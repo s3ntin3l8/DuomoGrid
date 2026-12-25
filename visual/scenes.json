@@ -820,6 +820,27 @@
       "settle": ".settings-card form"
     },
     {
+      "name": "shortlist-german-numbers",
+      "path": "/#/settings",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "button:has-text(\"14.12.2026\")"
+        },
+        {
+          "click": "a[href=\"#/\"]:visible"
+        }
+      ],
+      "settle": ".sl-row"
+    },
+    {
       "name": "toast-saved",
       "path": "/#/settings",
       "viewports": [

@@ -1,11 +1,11 @@
-import { eur, num } from "../format";
+import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import type { Assumptions } from "../api";
 import { notNegative, type Draft } from "./draft";
 import { Field } from "./fields";
 
 export function moneySummary(draft: Assumptions): string {
-  const equity = draft.equityMode === "eur" ? eur(draft.equityEur) : `${num(draft.equityPercent, draft.equityPercent % 1 ? 1 : 0)} %`;
+  const equity = draft.equityMode === "eur" ? eur(draft.equityEur) : withPercent(num(draft.equityPercent, draft.equityPercent % 1 ? 1 : 0), true);
   return [equity, draft.monthlyBudgetEur == null ? null : t("summary.aMonth", { amount: eur(draft.monthlyBudgetEur) })]
     .filter(Boolean)
     .join(" · ");

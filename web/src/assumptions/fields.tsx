@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { fixed, parseNumber, plain } from "../format";
 import { say, t, type Message } from "../i18n";
 import { Button } from "../ui/Button";
 import { Tag } from "../ui/Tag";
@@ -54,7 +55,7 @@ export function MarketFieldRow({
           <div className="row-actions">
             {moved ? (
               <Button variant="quiet" onClick={() => form.accept(field, suggestion)}>
-                {t("market.use", { value: suggestion.value.toFixed(unit === "perKwh" ? 4 : 2), unit: unit === "perKwh" ? "€/kWh" : "%" })}
+                {t("market.use", { value: fixed(suggestion.value, unit === "perKwh" ? 4 : 2), unit: unit === "perKwh" ? "€/kWh" : "%" })}
               </Button>
             ) : null}
             {source !== "user" ? (
@@ -91,11 +92,11 @@ export function Field({
   function commit() {
     if (draft == null) return;
     const text = draft.trim();
-    const parsed = text === "" ? null : Number(text);
-    const problem: Message | null =
-      parsed == null ? (optional ? null : { key: "settings.notNumber" }) : !Number.isFinite(parsed) ? { key: "settings.notNumber" } : (check?.(parsed) ?? null);
+    const parsed = parseNumber(text);
+    const unreadable = parsed === undefined || (parsed === null && !optional);
+    const problem: Message | null = unreadable ? { key: "settings.notNumber" } : parsed == null ? null : (check?.(parsed) ?? null);
     setError(problem);
-    if (problem) return;
+    if (problem || parsed === undefined) return;
     setDraft(null);
     if (parsed !== value) onCommit(parsed);
   }
@@ -106,7 +107,7 @@ export function Field({
         {label}
         <input
           inputMode="decimal"
-          value={draft ?? value ?? ""}
+          value={draft ?? (value == null ? "" : plain(value))}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => setDraft(event.target.value)}

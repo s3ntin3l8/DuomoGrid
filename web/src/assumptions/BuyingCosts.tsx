@@ -1,9 +1,10 @@
+import { upTo, withPercent } from "../format";
 import { t } from "../i18n";
 import type { Assumptions, StateOption } from "../api";
 import type { MarketDraft } from "./draft";
 import { MarketFieldRow } from "./fields";
 
-const percent = (value: number) => value.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+const percent = (value: number) => withPercent(upTo(value, 2), true);
 
 /** The share of the price the fees take. The transfer tax is the state's, so without a state it is named, not counted. */
 export function buyingSummary(draft: Assumptions, states: StateOption[]): string {

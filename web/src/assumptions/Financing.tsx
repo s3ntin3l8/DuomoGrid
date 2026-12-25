@@ -1,10 +1,11 @@
+import { fixed, plain, withPercent } from "../format";
 import { plural, t } from "../i18n";
 import type { Assumptions } from "../api";
 import { between, positive, type MarketDraft } from "./draft";
 import { Field, MarketFieldRow } from "./fields";
 
 export function financingSummary(draft: Assumptions): string {
-  return `${draft.interestPercent.toFixed(2)} % · ${plural(draft.termYears, "summary.years.one", "summary.years.other")}`;
+  return `${withPercent(fixed(draft.interestPercent, 2), true)} · ${plural(draft.termYears, "summary.years.one", "summary.years.other", { count: plain(draft.termYears) })}`;
 }
 
 export function Financing(form: MarketDraft) {

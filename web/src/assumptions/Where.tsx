@@ -1,4 +1,5 @@
 import type { Assumptions, StateOption } from "../api";
+import { plain, withPercent } from "../format";
 import { t } from "../i18n";
 import type { Draft } from "./draft";
 
@@ -15,7 +16,7 @@ export function Where({ draft, set, states }: Draft & { states: StateOption[] })
           <option value="">{t("settings.none")}</option>
           {states.map((state) => (
             <option key={state.id} value={state.id}>
-              {state.name} · {state.tax}%
+              {state.name} · {withPercent(plain(state.tax))}
             </option>
           ))}
         </select>
