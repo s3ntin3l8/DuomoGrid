@@ -38,6 +38,13 @@ final class ShareStateTests: XCTestCase {
         XCTAssertNil(ShareFigures(card: card(), figures: bare, limitDeltaEur: nil))
     }
 
+    func testTheServersVerdictsAreShownAndAnUnknownOneAsItCame() {
+        for verdict in ["workable", "worth a look", "mixed", "careful", "new word"] {
+            let figures = ServerFigures(id: "a1", score: 60, verdict: verdict)
+            XCTAssertEqual(ShareFigures(card: card(), figures: figures, limitDeltaEur: nil)?.verdict, verdict)
+        }
+    }
+
     func testRentalsAndPlotsAreNotScored() {
         let figures = ServerFigures(id: "a1", score: 50, verdict: "x", monthlyTotalEur: 900)
         for json in [#"{"listingKind":"rent","coldRentEur":700}"#, #"{"propertyType":"land"}"#] {

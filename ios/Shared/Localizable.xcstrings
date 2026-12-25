@@ -1521,6 +1521,7 @@
       }
     },
     "careful" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1553,6 +1554,7 @@
       }
     },
     "mixed" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1585,6 +1587,7 @@
       }
     },
     "workable" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1601,6 +1604,7 @@
       }
     },
     "worth a look" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {

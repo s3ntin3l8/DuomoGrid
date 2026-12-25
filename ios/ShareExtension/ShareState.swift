@@ -161,14 +161,11 @@ struct ShareFigures: Equatable {
         if score == nil && month == nil { return nil }
     }
 
-    /// The server's verdict words are fixed (`analyze.ts`); one the app does not know is shown as it came.
+    /// The verdict words of `analyze.ts`, which are also their keys in the String Catalog.
+    static let verdicts: Set = ["workable", "worth a look", "mixed", "careful"]
+
+    /// A verdict the app does not know is shown as it came.
     private static func localized(verdict: String) -> String {
-        switch verdict {
-        case "workable": return String(localized: "workable")
-        case "worth a look": return String(localized: "worth a look")
-        case "mixed": return String(localized: "mixed")
-        case "careful": return String(localized: "careful")
-        default: return verdict
-        }
+        verdicts.contains(verdict) ? String(localized: String.LocalizationValue(verdict)) : verdict
     }
 }
