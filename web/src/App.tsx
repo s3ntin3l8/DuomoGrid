@@ -20,7 +20,6 @@ import {
   type AiSettingsPublic,
   type AiSettingsUpdate,
   type Assumptions,
-  type Attachment,
   type DeskListing,
   type ListingPatch,
   type MarketSnapshot,
@@ -32,6 +31,7 @@ import { AssumptionsForm } from "./Assumptions";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { ListingPage } from "./listing/ListingPage";
+import { withFiles, type FileChange } from "./fileChanges";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { formatRoute, useRoute } from "./route";
@@ -198,6 +198,8 @@ export function App() {
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
+  // File changes made while a detail read is on its way. Its answer may be older than they are.
+  const reading = useRef(new Map<string, Set<FileChange[]>>());
   const showsDetail = screen === "listing";
   const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
@@ -212,8 +214,12 @@ export function App() {
       setLandPendingId(shownId);
       setLandMissId((current) => (current === shownId ? null : current));
     }
+    const missed: FileChange[] = [];
+    const reads = reading.current.get(shownId) ?? new Set();
+    reading.current.set(shownId, reads.add(missed));
     void loadListing(token, shownId)
-      .then((fresh) => {
+      .then((answer) => {
+        const fresh = missed.reduce(withFiles, answer);
         setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
@@ -224,7 +230,8 @@ export function App() {
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
         setLandMissId(shownId);
-      });
+      })
+      .finally(() => reads.delete(missed));
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
 
   function open(id: string) {
@@ -244,15 +251,9 @@ export function App() {
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
-  /** A row without its detail has no file list yet; the detail request brings it. */
-  function changeFiles(id: string, change: (files: Attachment[]) => Attachment[]) {
-    setRows((current) =>
-      current.map((row) => {
-        if (row.id !== id || !row.attachments) return row;
-        const attachments = change(row.attachments);
-        return { ...row, attachments, attachmentCount: attachments.length };
-      }),
-    );
+  function changeFiles(id: string, change: FileChange) {
+    reading.current.get(id)?.forEach((missed) => missed.push(change));
+    setRows((current) => current.map((row) => (row.id === id ? withFiles(row, change) : row)));
   }
 
   function movePin(id: string, latitude: number, longitude: number) {

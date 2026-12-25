@@ -32,8 +32,8 @@ const api = {
   saved({ undo }: { undo?: () => void } = {}) {
     publish({ id: ++count, failure: false, message: { key: "toast.saved" }, action: undo && { label: "toast.undo", run: undo } });
   },
-  failed({ retry }: { retry?: () => void } = {}) {
-    publish({ id: ++count, failure: true, message: { key: "toast.failed" }, action: retry && { label: "toast.retry", run: retry } });
+  failed({ retry, message = { key: "toast.failed" } }: { retry?: () => void; message?: Message } = {}) {
+    publish({ id: ++count, failure: true, message, action: retry && { label: "toast.retry", run: retry } });
   },
   done(message: Message) {
     publish({ id: ++count, failure: false, message });

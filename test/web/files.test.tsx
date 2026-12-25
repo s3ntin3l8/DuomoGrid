@@ -63,6 +63,8 @@ let host: HTMLDivElement;
 let root: Root;
 let made = 0;
 let run = 0;
+// Set by a test to keep a detail read waiting, or to make it fail.
+let detail: ((found: unknown) => Promise<Response>) | null = null;
 const revoke = vi.fn();
 // The upload queue lives outside React, so each test needs listing ids of its own.
 let ids: [string, string];
@@ -73,6 +75,7 @@ beforeEach(() => {
   FakeXhr.sent = [];
   calls.length = 0;
   made = 0;
+  detail = null;
   revoke.mockReset();
   localStorage.setItem("duomo.token", "secret");
   sessionStorage.clear();
@@ -89,8 +92,11 @@ beforeEach(() => {
       return new Response("bytes");
     }
     const found = rows.find((item) => path === `/listings/${item.id}`);
+    if (found && detail) return detail(found);
+    // Like the server, the list carries no file lists and no description findings.
+    const light = rows.map((item) => ({ ...item, attachments: null, descriptionFindings: null }));
     return Response.json(
-      found ?? (path === "/listings" ? rows
+      found ?? (path === "/listings" ? light
         : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null }
         : path === "/ai/settings" ? null
         : { mode: "token" }),
@@ -191,6 +197,37 @@ describe("our photos and documents", () => {
     expect(documents()).toBe("");
     await go(ids[0]);
     expect(documents()).toContain("plan.pdf");
+  });
+
+  it("keeps a file uploaded before the detail arrived, also when that answer is older", async () => {
+    let arrive = () => {};
+    detail = (found) => {
+      const stale = Response.json(found);
+      return new Promise((resolve) => (arrive = () => resolve(stale)));
+    };
+    await mount(ids[0]);
+    await pick("plan.pdf");
+    await FakeXhr.sent[0].answer(201, file("n1", "plan.pdf", "application/pdf"));
+    expect(documents()).toContain("plan.pdf");
+    await act(async () => arrive());
+    await settle();
+    expect(documents()).toContain("minutes.pdf");
+    expect(documents()).toContain("plan.pdf");
+  });
+
+  it("shows an uploaded file when the detail could not be read", async () => {
+    detail = async () => Response.json({ error: "Broken" }, { status: 500 });
+    await mount(ids[0]);
+    await pick("plan.pdf");
+    await FakeXhr.sent[0].answer(201, file("n1", "plan.pdf", "application/pdf"));
+    expect(documents()).toContain("plan.pdf");
+  });
+
+  it("reports a file that cannot be opened as a failure", async () => {
+    await mount(ids[0]);
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    await press(named("files.open", "minutes.pdf"));
+    expect(host.querySelector("[role=alert] .ui-toast")?.textContent).toContain(t("files.openFailed"));
   });
 
   it("releases its object URLs on unmount", async () => {

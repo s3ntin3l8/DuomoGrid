@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { ApiError, attachmentPath, removeAttachment, renameAttachment, type Attachment, type DeskListing } from "../api";
+import type { FileChange } from "../fileChanges";
 import { num, when } from "../format";
 import { Lightbox } from "../Gallery";
 import { say, t, type MessageKey } from "../i18n";
@@ -11,7 +12,7 @@ import { Field } from "../ui/Field";
 import { useSaveToast } from "../ui/Toast";
 import { addUploads, dismissUpload, retryUpload, useUploads, type Upload } from "../uploads";
 
-export type ChangeFiles = (change: (files: Attachment[]) => Attachment[]) => void;
+export type ChangeFiles = (change: FileChange) => void;
 
 const ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 /** How long a saved file's object URL lives, so the browser can finish taking it. */
@@ -137,7 +138,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
 
   function open(file: Attachment) {
     void save(attachmentPath(row.id, file.id), file.name).then((ok) => {
-      if (!ok) toast.done({ key: "files.openFailed" });
+      if (!ok) toast.failed({ message: { key: "files.openFailed" }, retry: () => open(file) });
     });
   }
 
@@ -219,7 +220,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
           ))}
         </ul>
       ) : null}
-      {row.attachments && !files.length && !uploads.length ? <p className="meta">{t("files.empty")}</p> : null}
+      {row.attachments && !row.attachmentCount && !uploads.length ? <p className="meta">{t("files.empty")}</p> : null}
       {photos.length ? (
         <ul className="lp-photos" aria-label={t("files.photos")}>
           {photos.map((file, index) => (
