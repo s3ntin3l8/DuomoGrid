@@ -85,6 +85,7 @@ const SHOWS: Record<string, MessageKey> = {
   property: "detail.correct",
   text: "description.title",
   questions: "inquiry.title",
+  visit: "events.title",
   location: "listing.tab.location",
   value: "value.similar",
   history: "history.title",

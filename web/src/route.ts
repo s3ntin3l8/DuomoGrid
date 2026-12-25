@@ -9,6 +9,7 @@ const ROUTES = {
   map: "map",
   listing: "listing/:id/:tab?",
   compare: "compare",
+  upcoming: "upcoming",
   assumptions: "assumptions",
   ask: "ask",
   settings: "settings/:section?",

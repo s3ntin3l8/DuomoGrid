@@ -52,6 +52,7 @@ export async function seedDemo(app) {
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
       if (listing.body.title === FILES_OF) await addFiles(app, id);
+      for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes });
     }
   } finally {

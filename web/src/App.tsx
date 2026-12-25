@@ -39,6 +39,8 @@ import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { Shortlist, type OfferFilter, type StatusTab } from "./Shortlist";
+import { Upcoming } from "./Upcoming";
+import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
 
@@ -86,6 +88,7 @@ export function App() {
   // One saver a pin, so two pins never roll each other back.
   const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
   const listRead = useRef(0);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, setRows);
 
   async function refresh(nextToken: string) {
     const [list, model, aiModel] = await Promise.all([
@@ -104,6 +107,7 @@ export function App() {
     setMarket(model.market);
     setSuggestions(model.suggestions);
     if (aiModel) setAiSettings(aiModel);
+    void loadUpcoming(nextToken);
     return list;
   }
 
@@ -173,6 +177,11 @@ export function App() {
       .sort((left, right) => (shownScore(right) ?? -1) - (shownScore(left) ?? -1));
   }, [rows, offer]);
   const visible = useMemo(() => offered.filter((row) => status === "all" || row.status === status), [offered, status]);
+
+  // Read again on opening the screen: a viewing may have been added on another device.
+  useEffect(() => {
+    if (screen === "upcoming" && loaded) void loadUpcoming(token);
+  }, [screen]);
 
   useEffect(() => {
     // Only a listing that exists: an address can name one that does not.
@@ -341,6 +350,7 @@ export function App() {
           onClearPicks={() => setPicked([])}
           onOpen={open}
           onMove={movePin}
+          upcoming={upcoming?.length ?? null}
         />
       ) : (
         <main className="main">
@@ -400,6 +410,7 @@ export function App() {
               onOpenAiSettings={() => navigate({ screen: "settings" })}
             />
           ) : null}
+          {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} /> : null}
           {screen === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
@@ -429,6 +440,7 @@ export function App() {
                   setRows((current) => current.filter((row) => row.id !== id));
                   setPicked((current) => current.filter((item) => item !== id));
                   setLastId("");
+                  void loadUpcoming(token);
                   // Back must not return to the address of a removed listing.
                   navigate({ screen: "shortlist" }, { replace: true });
                   setError(null);
@@ -437,6 +449,7 @@ export function App() {
                   throw reason;
                 }
               }}
+              events={eventActions(active.id)}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}

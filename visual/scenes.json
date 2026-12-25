@@ -722,6 +722,43 @@
       "settle": ".ui-dialog[role=\"dialog\"]"
     },
     {
+      "name": "upcoming",
+      "path": "/#/upcoming",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".up-item >> nth=0"
+    },
+    {
+      "name": "listing-tab-visit-events",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Visit\")"
+        }
+      ],
+      "settle": ".ev-item >> nth=0"
+    },
+    {
       "name": "gate",
       "path": "/",
       "viewports": [

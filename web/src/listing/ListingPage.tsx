@@ -7,6 +7,7 @@ import { restorable, samePoint, type Point } from "../points";
 import { Tabs, type Tab } from "../ui/Tabs";
 import { useAutoSave } from "../ui/useAutoSave";
 import { Costs } from "./Costs";
+import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
 import { Overview } from "./Overview";
@@ -35,6 +36,8 @@ export type ListingPageProps = {
   /** Sets the point: a placed or dragged pin, and a cleared point put back. */
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
   onAsk: () => void;
+  /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
+  events?: EventActions;
   landPending: boolean;
   landMiss: boolean;
   aiConfigured?: boolean;
@@ -72,7 +75,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     listing.yearBuilt ? t("detail.built", { year: listing.yearBuilt }) : null,
   ].filter(Boolean);
 
-  const visit = visitTab(row, props.onFiles);
+  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"));
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
     ["costs", <Costs row={row} />],
