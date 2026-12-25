@@ -46,7 +46,7 @@ describe("buildCalendar", () => {
       expect(Buffer.from(line).toString()).toBe(line);
       expect(line).not.toMatch(/\p{Surrogate}/u);
     }
-    expect(unfold(text)).toContain(`DESCRIPTION:${note.replace(/,/g, "\\,")}`);
+    expect(unfold(text)).toContain(`DESCRIPTION:${note.replace(/[\\;,]/g, "\\$&")}`);
   });
 
   it("escapes backslashes, semicolons, commas and line breaks", () => {
