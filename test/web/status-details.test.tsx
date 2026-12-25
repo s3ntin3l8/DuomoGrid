@@ -294,4 +294,9 @@ describe("the monthly cost at another price", () => {
     const analysed = { ...input("buy", 300000), parkingPriceEur: 20000 };
     expect(at(analysed, input("buy", 300000))).toEqual({ eur: total(analysed), complete: true });
   });
+
+  it("keeps a parking space from the description when there is no asking price", () => {
+    const analysed = { ...input("buy", null), parkingPriceEur: 20000 };
+    expect(at(analysed, input("buy", null))).toEqual({ eur: total({ ...analysed, priceEur: 300000 }), complete: true });
+  });
 });
