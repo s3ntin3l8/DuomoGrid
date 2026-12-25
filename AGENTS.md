@@ -131,7 +131,11 @@ check on pull requests and pushes to `main`; it is advisory and never blocks a m
   the demo stays repeatable.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
-- **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
+- **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand. Colours, type, radii,
+  spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
+  contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled
+  in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
+  at `/fonts/`.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that

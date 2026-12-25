@@ -28,9 +28,9 @@ desk and never show `0` for an unknown one.
 
 ## Tokens
 
-The target values. They will live as CSS custom properties in `web/src/tokens.css`, a file the
-redesign adds; until then the desk's colours are in `web/src/styles.css`, some with other values
-(`--muted`, `--warn`, `--line`). Components use the tokens, never the raw values.
+The values live as CSS custom properties in `web/src/tokens.css`. Components use the tokens, never
+the raw values. The shared primitives that are built from them are in `web/src/ui/`. The dark values
+apply under `data-theme="dark"`, which nothing sets yet.
 
 There are two themes, light and dark, and neither is the main one. The device chooses under
 Settings ("Appearance": System, Light, Dark; System is the default and follows

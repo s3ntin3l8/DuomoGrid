@@ -1,0 +1,86 @@
+/* The values of the "Tokens" section of docs/design/DESIGN.md. Components use these, never raw values. */
+
+/* The same in both themes. */
+:root {
+  --font-text: "Inter", system-ui, sans-serif;
+  --font-title: "Source Serif 4", Georgia, serif;
+
+  --text-body: 15px;
+  --text-secondary: 13px;
+  --text-label: 12px;
+  --text-title: 32px;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* The smallest height and width of a control. */
+  --control-min: 44px;
+}
+
+/* The light theme. */
+:root {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --sheet: #faf7f1;
+  --sunk: #efe9dc;
+  --band: #1c1712;
+  --on-band: #faf7f1;
+  --ink: #1c1712;
+  --muted: #5f574f;
+  --cedar: #9c4228;
+  --good: #21543a;
+  --warn: #7a4f0e;
+  --bad: #8c2f2f;
+  --info: #3d4c5c;
+  --line: #d9d2c5;
+  --line-strong: #cfc7b9;
+  --line-field: #8c8375;
+  --line-soft: #e3dccf;
+  --on-solid: #faf7f1;
+  --track: #e4ddd0;
+  --bar-second: #b9a98f;
+  --good-soft: #e3ede6;
+  --warn-soft: #f6ead9;
+  --bad-soft: #f6e4e1;
+  --info-soft: #e8edf1;
+  /* Only for what floats without a scrim: popover, menu, toast. */
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 22%);
+}
+
+/* The dark theme. Nothing sets data-theme yet. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #16130f;
+  --sheet: #1f1b16;
+  --sunk: #110f0c;
+  --band: #2a251f;
+  --on-band: #f1ebdf;
+  --ink: #f1ebdf;
+  --muted: #a89e90;
+  --cedar: #e08a6c;
+  --good: #6cc494;
+  --warn: #e0b25c;
+  --bad: #ef8a80;
+  --info: #9fb4cc;
+  --line: #3a342b;
+  --line-strong: #51493e;
+  --line-field: #857b6d;
+  --line-soft: #2a251f;
+  --on-solid: #16130f;
+  --track: #2e2922;
+  --bar-second: #7d705c;
+  --good-soft: #1c2e24;
+  --warn-soft: #33290f;
+  --bad-soft: #3a1e1c;
+  --info-soft: #1e2731;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 50%);
+}

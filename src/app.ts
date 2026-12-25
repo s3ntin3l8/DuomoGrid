@@ -64,6 +64,15 @@ export async function buildApp() {
       decorateReply: false,
     });
   }
+  // The desk's own fonts, copied from web/public/fonts.
+  const fontsPath = path.resolve("web/dist/fonts");
+  if (fs.existsSync(fontsPath)) {
+    await app.register(fastifyStatic, {
+      root: fontsPath,
+      prefix: "/fonts/",
+      decorateReply: false,
+    });
+  }
   const favicon = path.resolve("web/dist/favicon.svg");
   if (fs.existsSync(favicon)) {
     app.get("/favicon.svg", async (_request, reply) => {
