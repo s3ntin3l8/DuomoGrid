@@ -34,38 +34,12 @@ import { Detail } from "./Detail";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { formatRoute, useRoute } from "./route";
 import { Shell } from "./Shell";
+import { createPinSaver, type Point } from "./points";
+import { useSaveToast } from "./ui/Toast";
 import { DeskToken, StoredImage } from "./StoredImage";
 import { eur, historyText, historyTone, perM2Text, statusLabel, STATUSES } from "./format";
 
 const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
-
-/**
- * The key the settings form is mounted under.
- *
- * Only the values count, not the provenance: a market refresh that moves no value must not
- * remount the form, or the owner loses the draft and the notice they just earned. A refresh that
- * does move a value remounts, which is right: the form then shows the new figure.
- *
- * The list is derived rather than written out, so a new assumption cannot be left out of it and
- * silently stop remounting the form.
- */
-export function settingsKey(assumptions: Assumptions): string {
-  // The values only, never the provenance. The heating rates carry their own, nested.
-  const values = Object.entries(assumptions)
-    .filter(([key]) => !key.endsWith("Provenance"))
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, value]) => [key, key === "energyRates" ? valueOnly(value) : value]);
-  return JSON.stringify(values);
-}
-
-/** The heating rates without their origins, so a refreshed figure alone does not remount the form. */
-function valueOnly(rates: unknown): unknown {
-  if (!rates || typeof rates !== "object") return rates;
-  const entries = Object.entries(rates as Record<string, unknown>)
-    .filter(([key]) => !key.endsWith("Provenance"))
-    .sort(([left], [right]) => left.localeCompare(right));
-  return Object.fromEntries(entries);
-}
 
 function PriceMove({ row }: { row: DeskListing }) {
   const buy = row.listing.offer === "buy";
@@ -117,6 +91,10 @@ export function App() {
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
+  const toast = useSaveToast();
+  // One saver a pin, so two pins never roll each other back.
+  const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
+  const listRead = useRef(0);
 
   async function refresh(nextToken: string) {
     const [list, model, aiModel] = await Promise.all([
@@ -137,6 +115,16 @@ export function App() {
     if (aiModel) setAiSettings(aiModel);
     setLastId((current) => current ?? list[0]?.id ?? null);
     return list;
+  }
+
+  /** The list again after the assumptions changed, so every score is current. A later read wins. */
+  async function reloadList() {
+    const read = ++listRead.current;
+    const list = await loadListings(token);
+    if (read !== listRead.current) return;
+    asked.current.clear();
+    setRows(list);
+    setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
   }
 
   useEffect(() => {
@@ -266,6 +254,21 @@ export function App() {
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
+  function movePin(id: string, latitude: number, longitude: number) {
+    const listing = rows.find((row) => row.id === id)?.listing;
+    if (!listing || listing.latitude == null || listing.longitude == null) return;
+    const from: Point = { latitude: listing.latitude, longitude: listing.longitude, approximate: listing.locationPrecision === "approximate" };
+    let saver = pins.current.get(id);
+    if (!saver) {
+      saver = createPinSaver(from, (point) => mutate(id, point), (point) => {
+        setRows((current) => current.map((row) => (row.id === id ? { ...row, listing: { ...row.listing, ...point } } : row)));
+      }, toast);
+      pins.current.set(id, saver);
+    }
+    saver.reset(from);
+    saver.change({ latitude, longitude, approximate: false });
+  }
+
   if (session === "checking") {
     return (
       <main className="gate">
@@ -369,10 +372,6 @@ export function App() {
         <main className="main">
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm
-              // Keyed on the values, not on the whole row: a market refresh that moves no value
-              // must not remount the form, or the owner loses the draft and the notice they just
-              // earned.
-              key={settingsKey(assumptions)}
               initial={assumptions}
               states={states}
               market={market}
@@ -382,15 +381,16 @@ export function App() {
                 setAssumptions(saved.assumptions);
                 setMarket(saved.market);
                 setSuggestions(saved.suggestions);
-                const list = await refresh(token);
-                // The last one opened may be gone by now, removed here or on another device.
-                navigate(lastId && list.some((row) => row.id === lastId) ? { screen: "listing", id: lastId } : { screen: "shortlist" });
+                // The save worked, so a list that cannot be read is not a failed save.
+                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
+                return saved.assumptions;
               }}
               onRefresh={async () => {
                 const refreshed = await refreshMarketRates(token);
                 setAssumptions(refreshed.assumptions);
                 setMarket(refreshed.market);
                 setSuggestions(refreshed.suggestions);
+                void reloadList().catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
               }}
             />
           ) : null}
@@ -413,7 +413,8 @@ export function App() {
               onSave={async (next) => {
                 const saved = await saveAiSettings(token, next);
                 setAiSettings(saved);
-                await refresh(token);
+                // The save worked, so a desk that cannot be read is not a failed save.
+                void refresh(token).catch((reason: unknown) => setError(failure(reason, "app.loadFailed")));
                 return saved;
               }}
               onTest={(override) => testAiConnection(token, override)}
@@ -440,14 +441,7 @@ export function App() {
               <ListingMap
                 rows={visible}
                 onOpen={open}
-                onMove={async (id, latitude, longitude) => {
-                  try {
-                    await mutate(id, { latitude, longitude });
-                  } catch (reason: unknown) {
-                    setError(failure(reason, "app.movePinFailed"));
-                    throw reason;
-                  }
-                }}
+                onMove={movePin}
               />
             </Suspense>
           ) : null}
@@ -457,17 +451,9 @@ export function App() {
               row={active}
               states={states}
               onBack={() => navigate({ screen: "shortlist" })}
-              onStatus={(next) => void mutate(active.id, { status: next })}
-              onNotes={(notes) => void mutate(active.id, { notes })}
-              onCorrect={async (correction) => {
-                try {
-                  await mutate(active.id, correction);
-                  setError(null);
-                } catch (reason: unknown) {
-                  setError(failure(reason, "app.correctionFailed"));
-                  throw reason;
-                }
-              }}
+              onStatus={(next) => mutate(active.id, { status: next })}
+              onNotes={(notes) => mutate(active.id, { notes })}
+              onCorrect={(correction) => mutate(active.id, correction)}
               onRemove={async () => {
                 const id = active.id;
                 try {
@@ -483,7 +469,8 @@ export function App() {
                   throw reason;
                 }
               }}
-              onClearPoint={() => void mutate(active.id, { clearPoint: true })}
+              onClearPoint={() => mutate(active.id, { clearPoint: true })}
+              onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
               landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
               aiConfigured={Boolean(aiSettings?.configured)}

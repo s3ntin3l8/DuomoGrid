@@ -7,6 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AiSettingsForm } from "../../web/src/AiSettings";
+import { Toaster } from "../../web/src/ui/Toast";
 import { ChatPanel } from "../../web/src/Chat";
 import { Detail } from "../../web/src/Detail";
 import {
@@ -98,7 +99,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
     });
 
     await act(async () => {
-      root.render(<AiSettingsForm initial={initial} onSave={onSave} onTest={onTest} />);
+      root.render(<><AiSettingsForm initial={initial} onSave={onSave} onTest={onTest} /><Toaster /></>);
     });
 
     expect(host.textContent).toContain("DB_ENCRYPTION_KEY");

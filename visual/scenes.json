@@ -248,7 +248,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "button:text-is(\"Save settings\")"
+      "settle": "text=Value estimate"
     },
     {
       "name": "assistant",
@@ -342,7 +342,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "text=Einstellungen speichern"
+      "settle": "text=Wertschätzung"
     },
     {
       "name": "settings-german",
@@ -364,6 +364,51 @@
         }
       ],
       "settle": "form"
+    },
+    {
+      "name": "toast-saved",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "nav a[href=\"#/settings\"]"
+        },
+        {
+          "click": "button:text-is(\"Deutsch\")"
+        }
+      ],
+      "settle": ".ui-toast"
+    },
+    {
+      "name": "listing-remove-confirm",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".detail button:text-is(\"Remove\")"
+        }
+      ],
+      "settle": "[role=\"dialog\"]"
     },
     {
       "name": "gate",

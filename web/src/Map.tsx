@@ -162,7 +162,7 @@ export function ListingMap({
 }: {
   rows: DeskListing[];
   onOpen: (id: string) => void;
-  onMove: (id: string, latitude: number, longitude: number) => Promise<void>;
+  onMove: (id: string, latitude: number, longitude: number) => void;
 }) {
   const language = useLanguage();
   const host = useRef<HTMLDivElement>(null);
@@ -357,11 +357,7 @@ export function ListingMap({
             if (!at) return;
             const previous = previousPoint(rowsRef.current, id);
             if (previous && Math.abs(previous[0] - at.lng) < 1e-8 && Math.abs(previous[1] - at.lat) < 1e-8) return;
-            void onMoveRef.current(id, at.lat, at.lng).catch(() => {
-              if (!previous) return;
-              marker?.setLngLat(previous);
-              truth.current.set(id, previous);
-            });
+            onMoveRef.current(id, at.lat, at.lng);
           };
           element.addEventListener("keydown", (event) => {
             // Enter and Space: preventDefault stops the button's synthetic click and the
@@ -424,12 +420,7 @@ export function ListingMap({
           marker.on("dragend", () => {
             const at = marker?.getLngLat();
             if (!at) return;
-            const previous = previousPoint(rowsRef.current, id);
-            void onMoveRef.current(id, at.lat, at.lng).catch(() => {
-              if (!previous) return;
-              marker?.setLngLat(previous);
-              truth.current.set(id, previous);
-            });
+            onMoveRef.current(id, at.lat, at.lng);
           });
           markers.current.set(row.id, marker);
         } else {

@@ -1,0 +1,87 @@
+import { useReducer, useRef, useState } from "react";
+import { useSaveToast, type SaveToast } from "./Toast";
+
+export type AutoSaveOptions<T> = {
+  /** Writes `next`. It may resolve to what the server now holds, when that can differ from `next`. */
+  save: (next: T) => Promise<T | void>;
+  isEqual?: (left: T, right: T) => boolean;
+  onSaved?: (saved: T) => void;
+  /** False for a change that cannot be taken back, which then toasts without Undo. */
+  canUndo?: (previous: T) => boolean;
+};
+
+/**
+ * The saving of one value, apart from React, for what has no component of its own (a map pin).
+ * Saves go out one after another, and only the newest decides what is shown and toasted.
+ */
+export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>, show: (value: T) => void, toast: SaveToast) {
+  let seen = initial;
+  let known = initial;
+  let shown = initial;
+  let newest = 0;
+  let pending = 0;
+  let chain: Promise<void> = Promise.resolve();
+  const equal = (left: T, right: T) => (options().isEqual ?? Object.is)(left, right);
+
+  async function send(next: T, order: number) {
+    const previous = known;
+    let failed = false;
+    try {
+      const held = await options().save(next);
+      known = held === undefined ? next : held;
+    } catch {
+      failed = true;
+    }
+    pending -= 1;
+    const last = order === newest;
+    if (last) {
+      shown = known;
+      if (failed) toast.failed({ retry: () => change(next) });
+      else toast.saved({ undo: (options().canUndo?.(previous) ?? true) ? () => change(previous) : undefined });
+    }
+    show(shown);
+    if (!failed) options().onSaved?.(next);
+  }
+
+  function change(next: T) {
+    if (equal(next, shown)) return;
+    shown = next;
+    const order = ++newest;
+    pending += 1;
+    show(shown);
+    // A throwing callback must not stop the saves behind it.
+    chain = chain.then(() => send(next, order)).catch((reason: unknown) => console.error(reason));
+  }
+
+  return {
+    change,
+    /** Take in the value the desk holds now. A change to it is what the server holds. */
+    sync(value: T) {
+      if (equal(value, seen)) return;
+      seen = value;
+      known = value;
+      if (pending === 0) shown = value;
+    },
+    /** Start over from `value`, unless a save is under way. */
+    reset(value: T) {
+      if (pending > 0) return;
+      seen = value;
+      known = value;
+      shown = value;
+    },
+    get shown() {
+      return shown;
+    },
+  };
+}
+
+/** A control that saves by itself: `value` is what to show, `change` saves a new one and says how it went. */
+export function useAutoSave<T>(options: { value: T } & AutoSaveOptions<T>): { value: T; change: (next: T) => void } {
+  const [, render] = useReducer((count: number) => count + 1, 0);
+  const latest = useRef<AutoSaveOptions<T>>(options);
+  latest.current = options;
+  const toast = useSaveToast();
+  const [saver] = useState(() => createAutoSaver(options.value, () => latest.current, render, toast));
+  saver.sync(options.value);
+  return { value: saver.shown, change: saver.change };
+}

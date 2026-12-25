@@ -178,3 +178,47 @@
   }
   .ui-dialog-actions { display: grid; }
 }
+
+.ui-toaster {
+  position: fixed;
+  /* Under a dialog's scrim, so it never covers the dialog's buttons. */
+  z-index: 45;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(22rem, calc(100% - var(--space-6)));
+}
+.ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-min);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-float);
+}
+.ui-toast-icon { font-weight: 600; }
+.ui-toast-text { flex: 1; min-width: 0; padding: var(--space-2) 0; }
+.ui-toast-action {
+  min-height: var(--control-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.ui-toast-action:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* Above the bottom bar, and the full width. */
+@media (max-width: 759px) {
+  .ui-toaster {
+    bottom: calc(72px + var(--space-2) + env(safe-area-inset-bottom));
+    width: calc(100% - var(--space-6));
+  }
+}

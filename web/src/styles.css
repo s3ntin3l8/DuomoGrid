@@ -337,6 +337,6 @@ td:first-child { color: var(--muted); white-space: nowrap; }
 .readout strong { font-size: 15px; font-variant-numeric: tabular-nums; }
 .market-field { display: grid; gap: 6px; border: 1px solid var(--line); padding: 12px; background: var(--sheet); }
 .market-field-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-.market-field-head label { flex: 1; }
+.market-field-head > div { flex: 1; }
 .market-field-market { display: grid; gap: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .market-field-market .meta { margin: 0; line-height: 1.45; }
