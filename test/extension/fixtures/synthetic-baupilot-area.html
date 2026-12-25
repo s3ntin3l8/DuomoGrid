@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Baugebiet Am Musterhang</title></head>
+<body>
+<h1>Baugebiet '„Am Musterhang“' <span class="desc">89999 Beispieldorf</span></h1>
+<div class="breadcrumb hidden-xs"><small>
+  <a href="/region/testkreis">Testkreis</a> ›
+  <a href="/beispieldorf">89999 Beispieldorf</a> ›
+  <a href="/beispieldorf/am-musterhang">Am Musterhang</a></small></div>
+<div class="plottooltip" id="plottooltip-99001">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Testweg Haus-Nr. 07</td></tr>
+    <tr><td>Status: </td><td>verfügbar</td></tr>
+    <tr><td>Größe: </td><td>499 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>102.315,00 €</td></tr>
+  </table>
+  <a href="https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-07">Details</a>
+</div>
+<div class="plottooltip" id="plottooltip-99002">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Testweg Haus-Nr. 08</td></tr>
+    <tr><td>Status: </td><td>reserviert</td></tr>
+    <tr><td>Größe: </td><td>510 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>104.550,00 €</td></tr>
+  </table>
+  <a href="https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-08">Details</a>
+</div>
+<div class="plottooltip" id="plottooltip-99003">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Testweg Haus-Nr. 09</td></tr>
+    <tr><td>Status: </td><td>verkauft</td></tr>
+    <tr><td>Größe: </td><td>520 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>106.600,00 €</td></tr>
+  </table>
+  <a href="https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-09">Details</a>
+</div>
+<div class="plottooltip" id="plottooltip-99004">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Testweg Haus-Nr. 10</td></tr>
+    <tr><td>Status: </td><td>verfügbar</td></tr>
+    <tr><td>Größe: </td><td>1.052 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>215.660,00 €</td></tr>
+  </table>
+  <a href="https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-10">Details</a>
+</div>
+<div class="plottooltip" id="plottooltip-99005">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Testweg Haus-Nr. 11</td></tr>
+    <tr><td>Status: </td><td>verfügbar</td></tr>
+    <tr><td>Größe: </td><td>452 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>93.620,00 €</td></tr>
+  </table>
+  <a href="https://www.baupilot.com/beispieldorf/am-musterhang/bauplatz-testweg-haus-nr-11">Details</a>
+</div>
+<div class="plottooltip" id="plottooltip-99006">
+  <table class="table table-condensed">
+    <tr><td>Grundstück: </td><td>Bauplatz Anderswo</td></tr>
+    <tr><td>Status: </td><td>verfügbar</td></tr>
+    <tr><td>Größe: </td><td>400 m<sup>2</sup></td></tr>
+    <tr><td>Preis: </td><td>80.000,00 €</td></tr>
+  </table>
+  <a href="https://www.anderswo.example/beispieldorf/am-musterhang/bauplatz-anderswo">Details</a>
+</div>
+<h3>Fakten</h3>
+<table class="table">
+  <tr><td>Ansprechpartner</td><td>Herr Max Muster</td></tr>
+  <tr><td>Anbieter</td><td>Gemeinde Beispieldorf</td></tr>
+</table>
+<ul class="menu-cities">
+  <li data-state="Baden-Württemberg"><a href="/region/testkreis">Testkreis</a></li>
+</ul>
+<script>
+var map = L.map('map').setView([convertToCoordinate('48,1111111111111'), convertToCoordinate('10,1111111111111')], 16);
+L.marker([convertToCoordinate('48,5470000000001'), convertToCoordinate('10,0270000000001')], {icon: pin}).addTo(map)
+  .on('click', function (e) { location.href = '/beispieldorf/am-musterhang/x'; })
+  .on('mouseover', function (e) { showTooltip('99004'); });
+L.marker([convertToCoordinate('48,5460000000001'), convertToCoordinate('10,0250000000001')], {icon: pin}).addTo(map)
+  .on('click', function (e) { location.href = '/beispieldorf/am-musterhang/x'; })
+  .on('mouseover', function (e) { showTooltip('99002'); });
+L.marker([convertToCoordinate('48,5465503820564'), convertToCoordinate('10,026077546340524')], {icon: pin}).addTo(map)
+  .on('click', function (e) { location.href = '/beispieldorf/am-musterhang/x'; })
+  .on('mouseover', function (e) { showTooltip('99001'); });
+</script>
+</body>
+</html>

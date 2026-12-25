@@ -136,3 +136,10 @@ label.check input { width: auto; }
 details { margin-bottom: 8px; }
 summary { cursor: pointer; color: #5c564e; font-size: 13px; margin-bottom: 8px; }
 #update { display: block; color: #8f3d24; }
+
+#plots { margin-bottom: 12px; padding-top: 8px; border-top: 1px solid #e3d9cb; }
+#plots-list { max-height: 260px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+#plots-list label { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 6px 0; color: #1c1915; }
+#plots-list input { flex: none; width: auto; height: auto; margin: 2px 0 0; }
+#plots-list small { display: block; color: #5c564e; font-variant-numeric: tabular-nums; }
+#plots-list small.error { color: #8c2f2f; }

@@ -1,7 +1,9 @@
+import { isAreaPage, readArea, showArea } from "./area.js";
 import { pairFromPage } from "./pair.js";
 import { isNewer, updateLink } from "./update.js";
 
 let current = null;
+let area = null;
 const RELEASES = "https://api.github.com/repos/s3ntin3l8/DuomoGrid/releases/latest";
 const UPDATE_TTL_MS = 60 * 60 * 1000;
 
@@ -77,7 +79,22 @@ async function init() {
     showStatus("No active tab.");
     return;
   }
-  // Every baupilot.com page counts, so an area page shows why it cannot be saved.
+  // A development area is read only here, after the popup was opened.
+  if (isAreaPage(tab.url)) {
+    try {
+      const found = await readArea(tab.id);
+      if (!found?.ok) {
+        showStatus(found?.reason || "This page cannot be read.");
+        return;
+      }
+      area = showArea(found, money);
+      showStatus("");
+    } catch {
+      showStatus("This page cannot be read. Reload it, then open the popup again.");
+    }
+    return;
+  }
+  // Every baupilot.com page counts, so a town or search page shows why it cannot be saved.
   const expose = /immobilienscout24\.de\/expose\/|immowelt\.de\/expose\/|^https:\/\/(www\.)?baupilot\.com\//.test(tab.url ?? "");
   try {
     const response = await readTab(tab.id);
@@ -137,22 +154,13 @@ document.querySelector("#token").addEventListener("change", () => {
   void remember();
 });
 
-document.querySelector("#send").addEventListener("click", async () => {
-  if (!current) return;
-  const { apiUrl, ingestToken } = await remember();
-  if (!/^https?:\/\//.test(apiUrl)) {
-    showStatus("Enter the server URL, including http:// or https://.");
-    return;
-  }
-  if (!ingestToken) {
-    showStatus("Enter the ingest token from the server.");
-    return;
-  }
+/** One POST to the paired server, for a single save and for each plot of an area. */
+async function postListing({ apiUrl, ingestToken }, listing) {
   try {
     const response = await fetch(`${apiUrl}/listings`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${ingestToken}` },
-      body: JSON.stringify(current),
+      body: JSON.stringify(listing),
     });
     if (!response.ok) {
       let message = `The server rejected the listing (${response.status}).`;
@@ -164,14 +172,33 @@ document.querySelector("#send").addEventListener("click", async () => {
           /* non-JSON body */
         }
       }
-      showStatus(message);
-      return;
+      // A wrong or missing token fails every listing alike.
+      return { ok: false, message, stop: response.status === 401 || response.status === 503 };
     }
     const body = await response.json();
-    showStatus(body.created ? "Saved." : "Updated the existing listing.");
+    return { ok: true, created: Boolean(body.created) };
   } catch {
-    showStatus("Could not reach the server.");
+    return { ok: false, message: "Could not reach the server.", stop: true };
   }
+}
+
+document.querySelector("#send").addEventListener("click", async () => {
+  if (!current && !area) return;
+  const connection = await remember();
+  if (!/^https?:\/\//.test(connection.apiUrl)) {
+    showStatus("Enter the server URL, including http:// or https://.");
+    return;
+  }
+  if (!connection.ingestToken) {
+    showStatus("Enter the ingest token from the server.");
+    return;
+  }
+  if (area) {
+    await area.save((listing) => postListing(connection, listing), showStatus);
+    return;
+  }
+  const result = await postListing(connection, current);
+  showStatus(!result.ok ? result.message : result.created ? "Saved." : "Updated the existing listing.");
 });
 
 document.querySelector("#copy").addEventListener("click", async () => {

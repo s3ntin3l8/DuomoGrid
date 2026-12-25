@@ -20,6 +20,13 @@ export const EXTRA_KEYS = [
   "description",
   "details",
   "images",
+  // Not added later, but a baupilot.com area save cannot read them and must not blank what a plot page stored.
+  "snippet",
+  "leasehold",
+  "monument",
+  "tenantOccupied",
+  "commissionPercent",
+  "commissionText",
 ] as const;
 export type ExtraKey = (typeof EXTRA_KEYS)[number];
 
@@ -304,6 +311,10 @@ export function parseIngest(input: unknown): IngestResult {
   const coldRent = looseNumber(body.coldRentEur);
   const title = String(body.title ?? "").replace(/\s+/g, " ").trim() || "Listing";
   const provided = new Set<ExtraKey>(EXTRA_KEYS.filter((key) => Object.prototype.hasOwnProperty.call(body, key)));
+  // These arrive under the extension's names as well.
+  for (const [alias, key] of [["rentedOut", "tenantOccupied"], ["provisionPercent", "commissionPercent"], ["provisionText", "commissionText"]] as const) {
+    if (Object.prototype.hasOwnProperty.call(body, alias)) provided.add(key);
+  }
   const images = imagesOf(body.images);
   // A list in which every URL was refused (a changed CDN host, one stray entry) must not blank stored images.
   // Only an explicit empty list says "there are none".
