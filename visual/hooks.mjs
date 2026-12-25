@@ -1,6 +1,6 @@
 // visual-kit hooks (CONTRACT.md). Every scene opens the desk with the demo token, except the sign-in gate, and the
 // browser never leaves the demo.
-import { DEMO_TOKEN } from "../scripts/demo/setup.mjs";
+import { DEMO_PERSON_ID, DEMO_TOKEN } from "../scripts/demo/setup.mjs";
 
 /** A blank basemap. Real tiles would reach the network and change under the pictures. */
 const BASEMAP = {
@@ -18,6 +18,10 @@ const json = (body) => ({ status: 200, contentType: "application/json", body: JS
 export async function beforeScene({ context, scene }) {
   if (scene.name !== "gate" && scene.name !== "gate-refused") {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
+  }
+  // The device knows its person, except where the desk is meant to ask.
+  if (scene.name !== "who-is-this") {
+    await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
   }
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));

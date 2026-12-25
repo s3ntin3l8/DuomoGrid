@@ -17,6 +17,7 @@ const LANGUAGES = [
 const SECTIONS = [
   { id: "model", title: "ai.title" },
   { id: "tools", title: "ai.mcpTitle" },
+  { id: "people", title: "people.title" },
   { id: "desk", title: "desk.title" },
 ] as const satisfies readonly { id: string; title: MessageKey }[];
 
@@ -40,6 +41,7 @@ export function Settings({
   session,
   onForgetToken,
   model,
+  people,
 }: {
   /** The card the address names. */
   section?: string;
@@ -47,8 +49,10 @@ export function Settings({
   onForgetToken: () => void;
   /** The language model's form, once its settings have loaded. */
   model: ReactNode;
+  /** The household's names, once they have loaded. */
+  people?: ReactNode;
 }) {
-  const shown = SECTIONS.filter((item) => item.id !== "model" || model);
+  const shown = SECTIONS.filter((item) => (item.id !== "model" || model) && (item.id !== "people" || people));
   const present = shown.some((item) => item.id === section);
 
   useEffect(() => {
@@ -84,6 +88,7 @@ export function Settings({
         </div>
         {model ? card("model", model) : null}
         {card("tools", <OtherTools />)}
+        {people ? card("people", people) : null}
         {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
       </div>
     </div>

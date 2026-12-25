@@ -12,6 +12,21 @@ export const users = sqliteTable("users", {
     .$defaultFn(() => new Date()),
 });
 
+/** The people of the household: names for attribution, not accounts. `login` is the sign-in proxy's user name. */
+export const people = sqliteTable(
+  "people",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    login: text("login"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("people_name").on(sql`lower(${table.name})`),
+    uniqueIndex("people_login").on(table.login),
+  ],
+);
+
 export const listings = sqliteTable("listings", {
   id: text("id").primaryKey(),
   source: text("source").notNull(),

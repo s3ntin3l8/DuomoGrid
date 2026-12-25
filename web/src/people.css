@@ -1,0 +1,17 @@
+/* The question above the list and the names in the settings. Tokens only. */
+
+.person-bar {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+/* At the top of the list's column. */
+.sl-list > .person-bar { margin-bottom: var(--space-3); }
+.person-bar-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.person-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.settings-card .person-add { display: flex; }
+.person-add .ui-field { flex: 1; min-width: 160px; }
+.person-row { display: grid; gap: var(--space-2); border-top: 1px solid var(--line-soft); padding-top: var(--space-3); }

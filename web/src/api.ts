@@ -562,6 +562,23 @@ export function rememberToken(token: string) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+const PERSON_KEY = "duomo.person";
+
+/** Who uses this device. It names an author and grants nothing, so "Lock" keeps it. */
+export function storedPerson(): string {
+  // Every request reads it, so a browser that refuses storage must not fail them all.
+  try {
+    return localStorage.getItem(PERSON_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function rememberPerson(id: string) {
+  if (id) localStorage.setItem(PERSON_KEY, id);
+  else localStorage.removeItem(PERSON_KEY);
+}
+
 export class ApiError extends CatalogError {
   status: number;
   /** Without the server's own text the error says which status came back. */
@@ -572,6 +589,7 @@ export class ApiError extends CatalogError {
 }
 
 async function request<T>(token: string, path: string, init?: RequestInit): Promise<T> {
+  const person = storedPerson();
   const sent = track(path);
   let response: Response;
   try {
@@ -579,6 +597,7 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
       ...init,
       headers: {
         ...authHeaders(token),
+        ...(person ? { "x-duomo-person": person } : {}),
         ...(init?.body ? { "content-type": "application/json" } : {}),
         ...init?.headers,
       },
@@ -607,6 +626,31 @@ export function loadSession() {
   // A stalling proxy must not pin the desk on "Opening the desk…". The catch
   // falls back to the token gate.
   return request<AuthSession>("", "/auth/session", { signal: AbortSignal.timeout(3000) });
+}
+
+export type Person = { id: string; name: string; login: string | null };
+
+export type PeopleResponse = {
+  people: Person[];
+  /** Who this request counts as. `login` comes from the sign-in proxy and beats the device's choice. */
+  me: { id: string; basis: "login" | "device" } | null;
+  proxyLogin: string | null;
+};
+
+export function loadPeople(token: string) {
+  return request<PeopleResponse>(token, "/people");
+}
+
+export function addPerson(token: string, name: string) {
+  return request<Person>(token, "/people", { method: "POST", body: JSON.stringify({ name }) });
+}
+
+export function savePerson(token: string, id: string, body: { name?: string; login?: string | null }) {
+  return request<Person>(token, `/people/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function removePerson(token: string, id: string) {
+  return request<{ deleted: boolean }>(token, `/people/${id}`, { method: "DELETE" });
 }
 
 export function loadListings(token: string) {
