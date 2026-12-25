@@ -25,9 +25,17 @@ public struct ListingCard: Equatable, Sendable {
         func number(_ key: String) -> Double? { (object[key] as? NSNumber)?.doubleValue }
         let area = number(plot ? "plotAreaM2" : "livingAreaM2")
         let rooms = number("rooms")
-        var facts = [kind == .rent ? "Rent" : kind == .plot ? "Plot" : "Buy", listing.priceText]
+        let label = switch kind {
+        case .buy: String(localized: "Buy")
+        case .rent: String(localized: "Rent")
+        case .plot: String(localized: "Plot")
+        }
+        var facts = [label, listing.priceText]
         if let area { facts.append("\(Listing.number(area, decimals: 2)) m²") }
-        if let rooms { facts.append("\(Listing.number(rooms, decimals: 1)) \(rooms == 1 ? "room" : "rooms")") }
+        if let rooms {
+            let count = Listing.number(rooms, decimals: 1)
+            facts.append(rooms == 1 ? String(localized: "\(count) room") : String(localized: "\(count) rooms"))
+        }
         self.facts = facts.joined(separator: " · ")
 
         let images = object["images"] as? [[String: Any]] ?? []

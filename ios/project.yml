@@ -3,6 +3,8 @@ name: DuomoGrid
 options:
   deploymentTarget:
     iOS: "17.0"
+  # German is known through DuomoGrid/de.lproj: XcodeGen has no setting for a project's known regions.
+  developmentLanguage: en
 configFiles:
   Debug: Config.xcconfig
   Release: Config.xcconfig
@@ -29,6 +31,9 @@ targets:
     sources:
       - path: DuomoGrid
         excludes: [Info.plist, DuomoGrid.entitlements]
+      # One catalog for the app and the share extension; code in ios/Shared reads it from either bundle.
+      - Shared/Localizable.xcstrings
+      - Shared/InfoPlist.xcstrings
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DUOMO_BUNDLE_ID)
@@ -44,6 +49,9 @@ targets:
     sources:
       - path: ShareExtension
         excludes: [Info.plist, ShareExtension.entitlements, preprocess-wrapper.js]
+      # One catalog for the app and the share extension; code in ios/Shared reads it from either bundle.
+      - Shared/Localizable.xcstrings
+      - Shared/InfoPlist.xcstrings
       - path: Resources/extract.js
         buildPhase: resources
         optional: true
@@ -58,6 +66,17 @@ targets:
     dependencies:
       - target: SyncExtract
       - package: DuomoShared
+  DuomoGridUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - DuomoGridUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DUOMO_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: DuomoGrid
   DuomoGridTests:
     type: bundle.unit-test
     platform: iOS
@@ -82,5 +101,8 @@ schemes:
       targets:
         DuomoGrid: all
         DuomoGridTests: [test]
+        DuomoGridUITests: [test]
     test:
-      targets: [DuomoGridTests]
+      # The tests expect the English texts whatever language the Simulator is set to.
+      language: en
+      targets: [DuomoGridTests, DuomoGridUITests]

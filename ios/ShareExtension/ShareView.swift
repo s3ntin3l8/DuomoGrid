@@ -101,7 +101,7 @@ struct ShareView: View {
             }
             if let message = state.message { notice(message) }
             buttons
-            if model.openFailed { footnote("Open the DuomoGrid app to see the listing.") }
+            if model.openFailed { footnote(String(localized: "Open the DuomoGrid app to see the listing.")) }
             if let waiting = state.waitingText { footnote(waiting).frame(maxWidth: .infinity) }
             if let note = model.outboxNote { footnote(note) }
         }
@@ -164,7 +164,7 @@ struct ShareView: View {
             backButton
         case .area(_, let available, _):
             if available > 0 {
-                Button("Save \(available) \(available == 1 ? "plot" : "plots")") {
+                Button("Save \(available) plots") {
                     Task { await model.savePlots() }
                 }
                 .buttonStyle(DuomoButtonStyle(solid: true))
@@ -188,7 +188,7 @@ struct ShareView: View {
             .buttonStyle(DuomoButtonStyle())
     }
 
-    private func readButton(_ label: String) -> some View {
+    private func readButton(_ label: LocalizedStringKey) -> some View {
         Button(label) { model.capture() }
             .buttonStyle(DuomoButtonStyle())
     }
@@ -273,7 +273,7 @@ private struct FigureRow: View {
 
     /// An unknown figure keeps its place empty, so the columns do not move when the limit arrives later.
     private func column(
-        _ label: String, _ value: String?, note: String? = nil, color: Color = Theme.ink
+        _ label: LocalizedStringKey, _ value: String?, note: String? = nil, color: Color = Theme.ink
     ) -> some View {
         let shown = value != nil
         return VStack(alignment: .leading, spacing: 2) {

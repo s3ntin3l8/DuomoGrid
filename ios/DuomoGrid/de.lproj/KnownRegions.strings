@@ -1,0 +1,2 @@
+/* XcodeGen takes a project's known regions from the .lproj folders among the sources, not from the String Catalogs.
+   This empty table is what puts "de" there; the German texts are in ios/Shared/*.xcstrings. */

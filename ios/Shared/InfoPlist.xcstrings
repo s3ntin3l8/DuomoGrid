@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DuomoGrid speichert Inserate auf dem eigenen Server, der sich im Heimnetz befinden kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DuomoGrid saves listings to your own server, which may be on your home network."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

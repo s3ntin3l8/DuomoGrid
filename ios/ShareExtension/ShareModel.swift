@@ -277,6 +277,6 @@ extension ShareModel: WKNavigationDelegate {
         if (error as NSError).code == NSURLErrorCancelled { return }
         // A later navigation must not replace what the sheet says about a capture already handed on.
         if !canCapture { return }
-        state = .unreadable(reason: "The page did not load: \(error.localizedDescription)")
+        state = .unreadable(reason: String(localized: "The page did not load: \(error.localizedDescription)"))
     }
 }

@@ -148,20 +148,20 @@ private struct DeskView: UIViewRepresentable {
                         self.onPaired(updated)
                     } catch {
                         self.pairStopped = true
-                        self.onPairNotice(
-                            "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
-                        )
+                        self.onPairNotice(String(
+                            localized: "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
+                        ))
                     }
                 case .failed(let status):
                     self.pairStopped = true
                     if let status {
-                        self.onPairNotice(
-                            "Signed in, but the server did not hand out its token (\(status)). Enter the token under Pairing."
-                        )
+                        self.onPairNotice(String(
+                            localized: "Signed in, but the server did not hand out its token (\(status)). Enter the token under Pairing."
+                        ))
                     } else {
-                        self.onPairNotice(
-                            "Signed in, but the server did not hand out its token. Enter the token under Pairing."
-                        )
+                        self.onPairNotice(String(
+                            localized: "Signed in, but the server did not hand out its token. Enter the token under Pairing."
+                        ))
                     }
                 }
             }
@@ -204,7 +204,8 @@ private struct DeskView: UIViewRepresentable {
             withError error: Error
         ) {
             if (error as NSError).code == NSURLErrorCancelled { return }
-            failed("The server cannot be reached.\n\(error.localizedDescription)")
+            let lead = String(localized: "The server cannot be reached.")
+            failed("\(lead)\n\(error.localizedDescription)")
         }
     }
 }

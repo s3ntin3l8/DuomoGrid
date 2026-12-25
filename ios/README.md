@@ -30,6 +30,15 @@ App Store build.
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
   be written to the outbox either, the sheet says it was not saved.
 
+## Language
+
+The app and the share sheet are in English or German and follow the phone's language; there is no setting. The desk in
+the web view keeps its own. The texts are in `Shared/Localizable.xcstrings`, which both targets bundle, and the local
+network permission prompt in `Shared/InfoPlist.xcstrings`. A new text goes into the catalog with its German;
+`LocalizationTests` fails for a key without it, and `DuomoGridUITests` launches the app in German. The page-reading
+refusals of `extract.js` stay English there and are translated by their sentence (`Refusal`). The server's own detail
+after a rejected save is shown as sent.
+
 ## Build
 
 Needs a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).

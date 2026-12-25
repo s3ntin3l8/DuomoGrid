@@ -21,9 +21,9 @@ public actor Outbox {
         /// One line per thing worth saying, or nil when there is nothing.
         public var summary: String? {
             var lines: [String] = []
-            if sent > 0 { lines.append("Sent \(sent) saved listing\(sent == 1 ? "" : "s") from the outbox.") }
-            if waiting > 0 { lines.append("\(waiting) listing\(waiting == 1 ? "" : "s") still waiting to be sent.") }
-            lines += rejected.map { "Not saved: \($0.title). \($0.message)" }
+            if sent > 0 { lines.append(String(localized: "Sent \(sent) saved listings from the outbox.")) }
+            if waiting > 0 { lines.append(String(localized: "\(waiting) listings still waiting to be sent.")) }
+            lines += rejected.map { String(localized: "Not saved: \($0.title). \($0.message)") }
             return lines.isEmpty ? nil : lines.joined(separator: "\n")
         }
     }
@@ -154,7 +154,7 @@ public actor Outbox {
                     report.sent += 1
                     self.remove(item.file, holding: item.entry)
                 case .rejected(_, let message):
-                    let title = Listing(body: item.entry.body)?.title ?? "Listing"
+                    let title = Listing(body: item.entry.body)?.title ?? String(localized: "Listing")
                     report.rejected.append(Rejection(title: title, message: message))
                     self.remove(item.file, holding: item.entry)
                 case .retry, .notStored:

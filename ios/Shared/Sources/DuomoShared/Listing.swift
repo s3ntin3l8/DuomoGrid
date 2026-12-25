@@ -14,7 +14,7 @@ public struct Listing: Equatable, Sendable {
         guard let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else { return nil }
         self.body = body
         let title = object["title"] as? String ?? ""
-        self.title = title.isEmpty ? "Listing" : title
+        self.title = title.isEmpty ? String(localized: "Listing") : title
         isRent = object["listingKind"] as? String == "rent"
         priceEur = (object[isRent ? "coldRentEur" : "priceEur"] as? NSNumber)?.doubleValue
         if let id = object["externalId"] as? String, !id.isEmpty {
@@ -25,8 +25,8 @@ public struct Listing: Equatable, Sendable {
     }
 
     public var priceText: String {
-        guard let priceEur else { return "price on request" }
-        return isRent ? "\(Listing.euros(priceEur)) cold rent" : Listing.euros(priceEur)
+        guard let priceEur else { return String(localized: "price on request") }
+        return isRent ? String(localized: "\(Listing.euros(priceEur)) cold rent") : Listing.euros(priceEur)
     }
 
     /// Whole euros, grouped as the mockups write them.
