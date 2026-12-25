@@ -48,6 +48,9 @@ export type Assumptions = {
   monthlyBudgetEur: number | null;
   targetEurPerM2: number | null;
   defaultState: string | null;
+  /** Construction price index for residential buildings, 2010 = 100. */
+  constructionCostIndex: number | null;
+  constructionCostIndexProvenance: Provenance;
 };
 
 /** What the desk can offer for a value, and why. */
@@ -167,6 +170,100 @@ export type EventInput = {
 
 /** One of the household's own files. */
 export type Attachment = { id: string; name: string; mime: string; bytes: number; createdAt: string };
+
+/** What the owner knows for the value estimate and the exposé does not say. */
+export type ValuationInputs = {
+  landEurPerM2: number | null;
+  ownershipShare: number | null;
+  grossFloorAreaM2: number | null;
+  outdoorWorksEur: number | null;
+  kind: "detached" | "end" | "middle" | null;
+  storeys: 1 | 2 | null;
+  cellar: boolean | null;
+  attic: "converted" | "unconverted" | "flat" | null;
+  standardLevel: number | null;
+  modernisationPoints: number | null;
+  costMarketFactor: number | null;
+  yieldPercent: number | null;
+  rentEurPerM2: number | null;
+  parkingRentEur: number | null;
+  homes: number | null;
+  comparableEurPerM2: number | null;
+  sourceNote: string | null;
+};
+
+export type ResolvedInput<T> = {
+  value: T | null;
+  origin: "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "assumptions" | "default" | null;
+  caveat?: string;
+  count?: number;
+};
+
+export type ValuationMethod = "cost" | "comparison" | "income";
+
+type ValueRange = { low: number | null; high: number | null };
+type ComparisonSteps = { livingAreaM2: number; parkingEur: number | null };
+
+export type Valuation = {
+  inputs: { [K in keyof ValuationInputs]: ResolvedInput<NonNullable<ValuationInputs[K]>> } & {
+    plotAreaM2: ResolvedInput<number>;
+    livingAreaM2: ResolvedInput<number>;
+    age: ResolvedInput<number>;
+    constructionCostIndex: ResolvedInput<number>;
+  };
+  cost:
+    | {
+        value: number;
+        landEur: number;
+        costFigureEurPerM2: number;
+        newBuildCostEur: number;
+        remainingLifeYears: number;
+        ageFactor: number;
+        buildingEur: number;
+        outdoorWorksEur: number;
+        outdoorWorksGiven: boolean;
+        preliminaryEur: number;
+        marketFactor: number;
+        marketFactorSource: "owner" | "taxTable";
+      }
+    | { value: null; missing: string[] }
+    | null;
+  income:
+    | {
+        value: number;
+        grossRentEur: number;
+        costs: { year: number; administrationEur: number; upkeepEur: number; rentLossEur: number; totalEur: number };
+        netRentEur: number;
+        yieldPercent: number;
+        yieldBasis: "owner" | "bewg";
+        landValueEur: number;
+        landReturnEur: number;
+        buildingNetRentEur: number;
+        remainingLifeYears: number;
+        annuityFactor: number;
+        buildingValueEur: number;
+        landReturnNotCovered: boolean;
+      }
+    | { value: null; missing: string[] }
+    | null;
+  comparison:
+    | (ComparisonSteps & { basis: "owner"; value: number; eurPerM2: number; homeEur: number })
+    | (ComparisonSteps & {
+        basis: "salePrices";
+        value: ValueRange;
+        eurPerM2: ValueRange;
+        homeEur: ValueRange;
+        band: NonNullable<DeskListing["districtSaleBand"]>;
+      })
+    | (ComparisonSteps & { basis: "askingPrices"; value: number; eurPerM2: number; homeEur: number; count: number })
+    | { value: null; missing: string[] }
+    | null;
+  lead: ValuationMethod | null;
+  low: number | null;
+  high: number | null;
+  askingVsLeadPercent: number | null;
+  reason: "leasehold" | "standIn" | null;
+};
 
 export type DeskListing = {
   id: string;
@@ -313,6 +410,8 @@ export type DeskListing = {
   };
   /** Null on the list. The detail route fills it for a buy listing. */
   maxOffer: { budgetPriceEur: number | null; scorePriceEur: number | null; scoreTarget: number } | null;
+  /** An estimate, never part of the score. Null on the list, for rentals and for plots. */
+  valuation: Valuation | null;
   cohort: { count: number; medianEurPerM2: number | null; deltaPct: number | null };
   rentComparison: {
     rentCount: number;
@@ -425,6 +524,7 @@ export type ListingPatch = {
   yearBuilt?: number | null;
   energyClass?: string | null;
   priceEur?: number | null;
+  valuation?: Partial<ValuationInputs> | null;
 };
 
 export function saveListing(token: string, id: string, body: ListingPatch) {

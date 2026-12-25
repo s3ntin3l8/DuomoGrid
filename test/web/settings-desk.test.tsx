@@ -147,6 +147,8 @@ const INITIAL: Assumptions = {
   monthlyBudgetEur: null,
   targetEurPerM2: null,
   defaultState: null,
+  constructionCostIndex: null,
+  constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null },
 };
 
 function findButton(host: HTMLElement, text: string): HTMLButtonElement | undefined {

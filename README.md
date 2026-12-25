@@ -138,6 +138,12 @@ curl -X POST "http://localhost:3000/listings/<id>/attachments?name=minutes.pdf" 
 
 These are published statistics, not quotes and not a valuation. The desk names the publisher and the period next to every figure it shows.
 
+## Value estimate
+
+The detail of a home you might buy carries an estimate of what it is worth, calculated three ways after the German valuation regulation (ImmoWertV): cost (houses only), income and comparison. One leads by the kind of home (cost for a house, comparison for an apartment, income for a multi-family house); they are never averaged. It is an estimate, not a Verkehrswert or an appraisal, and it changes no score, flag or maximum offer. Rentals, plots and leaseholds have none.
+
+It needs figures the exposé does not state, such as the gross floor area, the standard of the building, and for an apartment your co-ownership share. You send them as `valuation` on `PATCH /listings/:id` (or with the MCP `update_listing` tool); the construction price index (2010 = 100) is in **Settings**. A method that lacks an input says which. Your own land value and rent win over the Bodenrichtwert and the median of at least three saved rentals. The desk does not show the estimate yet.
+
 ## Agent & LLM integration
 
 - **Provider setup.** Open **AI** in the desk toolbar (or set `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` in `.env`) to connect a local OpenAI-compatible server (`http://127.0.0.1:11434/v1` for Ollama, `http://127.0.0.1:1234/v1` for LM Studio) or Anthropic (`https://api.anthropic.com` with a Claude Console API key). Allowed base-URL hosts are `127.0.0.1`, `localhost` (use `localhost` when a local server binds to IPv6 loopback), `host.docker.internal`, `api.openai.com`, and `api.anthropic.com`. API keys saved in the desk require `DB_ENCRYPTION_KEY` and are encrypted at rest; keys set via `AI_API_KEY` in `.env` are kept only in memory and never copied into the database.

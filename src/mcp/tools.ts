@@ -11,6 +11,7 @@ import { normalizeAssumptions } from "../domain/assumptions.js";
 import { rentAgainstBuy } from "../domain/compare.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
+import { readValuationPatch } from "../domain/valuation/inputs.js";
 import { priceHistoryOf } from "../domain/history.js";
 import {
   buildDueDiligenceInquiry,
@@ -79,7 +80,7 @@ const READ_TOOLS: AgentToolDef[] = [
   {
     name: "get_listing",
     description:
-      "Get the full detail, deterministic financial analysis, description findings, price history, cohort comparison, Bodenrichtwert, and max-offer thresholds for one saved listing by ID.",
+      "Get the full detail, deterministic financial analysis, description findings, price history, cohort comparison, Bodenrichtwert, max-offer thresholds, and the value estimate (`valuation`, purchases of a home only) for one saved listing by ID.",
     inputSchema: {
       type: "object",
       properties: {
@@ -215,7 +216,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
+      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), the owner's figures for the value estimate (valuation), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
     inputSchema: {
       type: "object",
       properties: {
@@ -250,6 +251,30 @@ const WRITE_TOOLS: AgentToolDef[] = [
         passReason: {
           type: ["string", "null"],
           enum: [...PASS_REASONS, null],
+        },
+        valuation: {
+          type: ["object", "null"],
+          description:
+            "What the owner knows for the value estimate, for purchases only. Merged key by key: null clears a key, and valuation: null clears all.",
+          properties: {
+            landEurPerM2: { type: ["number", "null"], description: "Land value in EUR per m² of land." },
+            ownershipShare: { type: ["number", "null"], description: "Co-ownership share, above 0 and at most 1." },
+            grossFloorAreaM2: { type: ["number", "null"] },
+            outdoorWorksEur: { type: ["number", "null"] },
+            kind: { type: ["string", "null"], enum: ["detached", "end", "middle", null] },
+            storeys: { type: ["integer", "null"], enum: [1, 2, null] },
+            cellar: { type: ["boolean", "null"] },
+            attic: { type: ["string", "null"], enum: ["converted", "unconverted", "flat", null] },
+            standardLevel: { type: ["number", "null"], description: "1 to 5, decimals allowed." },
+            modernisationPoints: { type: ["integer", "null"], description: "0 to 20." },
+            costMarketFactor: { type: ["number", "null"], description: "0.1 to 5." },
+            yieldPercent: { type: ["number", "null"], description: "Above 0, at most 15." },
+            rentEurPerM2: { type: ["number", "null"], description: "Monthly cold rent per m²." },
+            parkingRentEur: { type: ["number", "null"], description: "Monthly rent of all parking spaces." },
+            homes: { type: ["integer", "null"] },
+            comparableEurPerM2: { type: ["number", "null"], description: "Sale price per m² of similar homes." },
+            sourceNote: { type: ["string", "null"], description: "Where the figures come from, up to 200 chars." },
+          },
         },
         priceEur: { type: "number" },
         livingAreaM2: { type: "number" },
@@ -290,6 +315,10 @@ const WRITE_TOOLS: AgentToolDef[] = [
         monthlyBudgetEur: { type: ["number", "null"] },
         targetEurPerM2: { type: ["number", "null"] },
         defaultState: { type: ["string", "null"] },
+        constructionCostIndex: {
+          type: ["number", "null"],
+          description: "Construction price index for residential buildings, 2010 = 100, from 50 to 500. null clears it.",
+        },
         horizonYears: { type: "number" },
         equityReturnPercent: { type: "number" },
         appreciationPercent: { type: "number" },
@@ -731,6 +760,13 @@ export async function executeAgentTool(
       input.energyRates = { ...ctx.model.energyRates };
     }
     const merged = normalizeAssumptions(input);
+    // Normalizing would turn an impossible index into none and lose the stored one.
+    if (args.constructionCostIndex != null && merged.constructionCostIndex == null) {
+      return {
+        result: { error: "The construction price index must be from 50 to 500 (2010 = 100), or null." },
+        summary: "Invalid construction price index",
+      };
+    }
     // A value the caller set is the caller's own, so a market refresh never overwrites it. A value
     // that was following the market keeps following it only when the caller left it alone.
     const own: Provenance = { source: "user", asOf: null, note: null };
@@ -738,6 +774,7 @@ export async function executeAgentTool(
     if (args.notaryPercent !== undefined) merged.notaryProvenance = own;
     if (args.registerPercent !== undefined) merged.registerProvenance = own;
     if (args.fallbackCommissionPercent !== undefined) merged.commissionProvenance = own;
+    if (args.constructionCostIndex != null) merged.constructionCostIndexProvenance = own;
     // Only the rates the caller named become theirs. The ones they left out keep their value and origin.
     if (rates && typeof rates === "object" && !Array.isArray(rates)) {
       const body = rates as Record<string, unknown>;
@@ -784,6 +821,13 @@ export async function executeAgentTool(
         summary: `Invalid listing update: ${offered.error}`,
       };
     }
+    const valued = readValuationPatch(args, row);
+    if (!valued.ok) {
+      return {
+        result: { error: valued.error },
+        summary: `Invalid listing update: ${valued.error}`,
+      };
+    }
     const notes = typeof args.notes === "string" ? args.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof args.status === "string" && ["open", "visit", "offer", "pass"].includes(args.status)
@@ -801,6 +845,7 @@ export async function executeAgentTool(
           notes,
           status: nextStatus,
           ...offered.changes,
+          ...valued.changes,
           livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
           plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
           rooms: facts.rooms !== undefined ? facts.rooms : row.rooms,

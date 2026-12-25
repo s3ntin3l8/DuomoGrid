@@ -79,6 +79,8 @@ export const listings = sqliteTable("listings", {
   offerAnswer: text("offer_answer"),
   counterEur: integer("counter_eur"),
   passReason: text("pass_reason"),
+  // What the owner knows for the value estimate and the exposé does not say. Only PATCH writes it.
+  valuationJson: text("valuation_json"),
   notes: text("notes").notNull().default(""),
   status: text("status").notNull().default("open"),
   createdAt: text("created_at").notNull(),

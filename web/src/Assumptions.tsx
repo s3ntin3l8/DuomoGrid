@@ -290,6 +290,24 @@ export function AssumptionsForm({
       </section>
 
       <section className="block">
+        <h3>Value estimate</h3>
+        <div className="fields">
+          <Field
+            label="Construction price index, 2010 = 100 (50 to 500)"
+            value={draft.constructionCostIndex}
+            optional
+            onChange={(value) =>
+              setDraft((current) => ({
+                ...current,
+                constructionCostIndex: value,
+                constructionCostIndexProvenance: { source: value == null ? "builtin" : "user", asOf: null, note: null },
+              }))
+            }
+          />
+        </div>
+      </section>
+
+      <section className="block">
         <h3>Your context</h3>
         <div className="fields">
           <label>

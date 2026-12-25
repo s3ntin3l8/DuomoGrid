@@ -221,6 +221,10 @@ export type Assumptions = {
   monthlyBudgetEur: number | null;
   targetEurPerM2: number | null;
   defaultState: StateId | null;
+  /** Construction price index for residential buildings, 2010 = 100. Only the value estimate reads it. */
+  constructionCostIndex: number | null;
+  /** Where `constructionCostIndex` came from. */
+  constructionCostIndexProvenance: Provenance;
 };
 
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
@@ -248,6 +252,8 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   monthlyBudgetEur: null,
   targetEurPerM2: null,
   defaultState: null,
+  constructionCostIndex: null,
+  constructionCostIndexProvenance: BUILTIN_PROVENANCE,
 };
 
 export type Flag = {
