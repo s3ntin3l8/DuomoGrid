@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AiModel, AiProvider, AiSettingsPublic, AiSettingsUpdate } from "./api";
-import { plural, rich, saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
+import { failure, plural, rich, saveLanguage, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 
 /** Each language is named in itself, so it can be found from either one. */
 const LANGUAGES = [
@@ -22,18 +22,6 @@ function LanguageSetting() {
       </div>
     </section>
   );
-}
-
-/** A status line kept as its key, so it follows the language. `text` is what the server or the browser said. */
-type Message = { key: MessageKey; params?: Record<string, string | number> } | { text: string };
-
-function say(message: Message | null): string {
-  if (!message) return "";
-  return "text" in message ? message.text : t(message.key, message.params);
-}
-
-function failure(reason: unknown, key: MessageKey): Message {
-  return reason instanceof Error ? { text: reason.message } : { key };
 }
 
 const PRESETS: { label: MessageKey; provider: AiProvider; baseUrl: string }[] = [

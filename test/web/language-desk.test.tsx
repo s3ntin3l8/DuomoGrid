@@ -5,6 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
+import { saveLanguage } from "../../web/src/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -69,5 +70,30 @@ describe("the desk's language", () => {
 
     await press("English");
     expect(host.querySelector("h2")?.textContent).toBe("AI & Agents");
+  });
+});
+
+describe("an error already on screen", () => {
+  const badGateway = () => new Response("<html></html>", { status: 502 });
+
+  it("follows the language, both on the AI screen and in the desk's banner", async () => {
+    await press("AI");
+    const working = globalThis.fetch;
+    vi.stubGlobal("fetch", async () => badGateway());
+    await press("Save AI settings");
+    expect(host.textContent).toContain("Request failed (502).");
+
+    await press("Deutsch");
+    expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
+    expect(host.textContent).not.toContain("Request failed (502).");
+
+    unmount();
+    localStorage.setItem("duomo.language", "en");
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => (path === "/listings" ? badGateway() : working(path, init)));
+    await mount();
+    expect(host.textContent).toContain("Request failed (502).");
+    // The AI settings did not load either, so there is no control to press.
+    await act(async () => saveLanguage("de"));
+    expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
   });
 });

@@ -31,7 +31,7 @@ import { AssumptionsForm } from "./Assumptions";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
 import { Detail } from "./Detail";
-import { t, useLanguage } from "./i18n";
+import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { DeskToken, StoredImage } from "./StoredImage";
 import { eur, historyText, historyTone, perM2Text, statusLabel, STATUSES } from "./format";
 
@@ -92,7 +92,7 @@ export function App() {
   const discoverModels = useCallback((body: AiSettingsUpdate) => loadAiModels(token, body), [token]);
   const [aiSettings, setAiSettings] = useState<AiSettingsPublic | null>(null);
   const [states, setStates] = useState<StateOption[]>([]);
-  const [error, setError] = useState("");
+  const [failed, setError] = useState<Message | null>(null);
   const [offer, setOffer] = useState<OfferFilter>("all");
   const [status, setStatus] = useState("all");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -152,20 +152,16 @@ export function App() {
       if (cancelled) return;
       if (reason instanceof ApiError && (reason.status === 401 || reason.status === 503)) {
         if (session === "proxy") {
-          setError(
-            reason.status === 401
-              ? t("app.sessionExpired")
-              : reason.message,
-          );
+          setError(reason.status === 401 ? { key: "app.sessionExpired" } : failure(reason, "app.loadFailed"));
           return;
         }
         rememberToken("");
         setToken("");
         setAuthed(false);
-        setError(reason.message);
+        setError(failure(reason, "app.loadFailed"));
         return;
       }
-      setError(reason instanceof Error ? reason.message : t("app.loadFailed"));
+      setError(failure(reason, "app.loadFailed"));
     });
     return () => {
       cancelled = true;
@@ -253,7 +249,7 @@ export function App() {
             if (!next) return;
             rememberToken(next);
             setToken(next);
-            setError("");
+            setError(null);
             setAuthed(true);
           }}
         >
@@ -264,7 +260,7 @@ export function App() {
             {t("gate.token")}
             <input name="token" type="password" autoComplete="current-password" />
           </label>
-          {error ? <p className="error">{error}</p> : null}
+          {failed ? <p className="error">{say(failed)}</p> : null}
           <div className="row-actions" style={{ marginTop: 14 }}>
             <button className="primary" type="submit">{t("gate.open")}</button>
           </div>
@@ -355,7 +351,7 @@ export function App() {
             </button>
           </div>
         </div>
-        {error ? <p className="error">{error}</p> : null}
+        {failed ? <p className="error">{say(failed)}</p> : null}
         {mode === "assumptions" && assumptions && market && suggestions ? (
           <AssumptionsForm
             // Keyed on the values, not on the whole row: a market refresh that moves no value
@@ -414,7 +410,7 @@ export function App() {
                 try {
                   await mutate(id, { latitude, longitude });
                 } catch (reason: unknown) {
-                  setError(reason instanceof Error ? reason.message : t("app.movePinFailed"));
+                  setError(failure(reason, "app.movePinFailed"));
                   throw reason;
                 }
               }}
@@ -432,9 +428,9 @@ export function App() {
             onCorrect={async (correction) => {
               try {
                 await mutate(active.id, correction);
-                setError("");
+                setError(null);
               } catch (reason: unknown) {
-                setError(reason instanceof Error ? reason.message : t("app.correctionFailed"));
+                setError(failure(reason, "app.correctionFailed"));
                 throw reason;
               }
             }}
@@ -446,9 +442,9 @@ export function App() {
                 setPicked((current) => current.filter((item) => item !== id));
                 setActiveId("");
                 setReading(false);
-                setError("");
+                setError(null);
               } catch (reason: unknown) {
-                setError(reason instanceof Error ? reason.message : t("app.removeFailed"));
+                setError(failure(reason, "app.removeFailed"));
                 throw reason;
               }
             }}

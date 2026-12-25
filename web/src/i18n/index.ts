@@ -45,6 +45,29 @@ export function t(key: MessageKey, params: Params = {}): string {
   return fill(CATALOGS[loadLanguage()][key], params);
 }
 
+/** A message kept as its key, so it follows the language. `text` is what the server or the browser said. */
+export type Message = { key: MessageKey; params?: Params } | { text: string };
+
+export function say(message: Message | null): string {
+  if (!message) return "";
+  return "text" in message ? message.text : t(message.key, message.params);
+}
+
+/** An error whose text is in the catalog. Show `said` through `say()`; `message` is fixed in the language it was thrown in. */
+export class CatalogError extends Error {
+  said: Message;
+  constructor(said: Message) {
+    super(say(said));
+    this.said = said;
+  }
+}
+
+/** What to show for a caught value. `key` is for one that is no `Error`. */
+export function failure(reason: unknown, key: MessageKey): Message {
+  if (reason instanceof CatalogError) return reason.said;
+  return reason instanceof Error ? { text: reason.message } : { key };
+}
+
 /** English and German both use the first form for exactly one. The count is available as `{count}`. */
 export function plural(count: number, oneKey: MessageKey, otherKey: MessageKey, params: Params = {}): string {
   return t(count === 1 ? oneKey : otherKey, { count, ...params });

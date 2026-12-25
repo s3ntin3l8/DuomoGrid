@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { CatalogError } from "./i18n";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
 export type Provenance = {
   source: "user" | "market" | "builtin";
@@ -525,10 +525,11 @@ export function rememberToken(token: string) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
-export class ApiError extends Error {
+export class ApiError extends CatalogError {
   status: number;
-  constructor(status: number, message: string) {
-    super(message);
+  /** Without the server's own text the error says which status came back. */
+  constructor(status: number, serverMessage?: string) {
+    super(serverMessage ? { text: serverMessage } : { key: "api.requestFailed", params: { status } });
     this.status = status;
   }
 }
@@ -543,7 +544,7 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
     },
   });
   if (!response.ok) {
-    let message = t("api.requestFailed", { status: response.status });
+    let message: string | undefined;
     try {
       const body = (await response.json()) as { error?: string };
       if (body.error) message = body.error;
