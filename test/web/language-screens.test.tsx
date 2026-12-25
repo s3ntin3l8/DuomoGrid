@@ -100,7 +100,7 @@ const remove = async () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
   });
   await inBody("Entfernen");
-  await inBody("Angebot entfernen");
+  await inBody("Entfernen");
 };
 
 const submit = (form: HTMLFormElement | null) =>

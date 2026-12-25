@@ -106,7 +106,12 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         <button className="quiet lp-back" type="button" onClick={props.onBack}>
           {t("listing.back", { status: statusLabel(status.value) })}
         </button>
-        <RemoveMenu key={row.id} title={listing.title} onRemove={props.onRemove} />
+        <RemoveMenu
+          key={row.id}
+          row={shownRow}
+          onPass={() => status.change("pass")}
+          onRemove={props.onRemove}
+        />
       </div>
       <header className="lp-header">
         <p className="kicker">

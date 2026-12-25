@@ -196,12 +196,12 @@ describe("the gallery", () => {
     expect(cover?.getAttribute("aria-label")).toContain(count);
   });
 
-  it("shares the strip's copy with the lightbox and keeps the link to the original", async () => {
+  it("shares the cover's copy with the viewer and keeps the link to the original", async () => {
     await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }])} part="cover" />);
     await act(async () => host.querySelector<HTMLButtonElement>(".shot")?.click());
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(host.querySelector(".lightbox img")?.getAttribute("src")).toBe("blob:copy-1");
-    expect(host.querySelector(".lightbox a")?.getAttribute("href")).toBe(`${PORTAL}?0`);
-    expect(host.querySelectorAll(`[src^="${PORTAL}"]`)).toHaveLength(0);
+    expect(document.querySelector(".viewer img")?.getAttribute("src")).toBe("blob:copy-1");
+    expect(document.querySelector(".viewer a")?.getAttribute("href")).toBe(`${PORTAL}?0`);
+    expect(document.querySelectorAll(`[src^="${PORTAL}"]`)).toHaveLength(0);
   });
 });

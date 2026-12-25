@@ -1,29 +1,29 @@
-import { useState } from "react";
-import { t } from "../i18n";
+import { useRef, useState } from "react";
+import type { DeskListing } from "../api";
+import { plural, t } from "../i18n";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Popover } from "../ui/Popover";
 import { useSaveToast } from "../ui/Toast";
 
-/** The header's menu. Removing still asks before it does it. */
-export function RemoveMenu({ title, onRemove }: { title: string; onRemove: () => Promise<void> }) {
-  return (
-    <Popover
-      label={t("listing.more")}
-      trigger={
-        <button className="quiet lp-more" type="button" aria-label={t("listing.more")}>
-          ⋯
-        </button>
-      }
-    >
-      <RemoveListing title={title} onRemove={onRemove} />
-    </Popover>
-  );
+/** What removing takes with it, as one phrase. */
+function goesWith(row: DeskListing): string {
+  const photos = row.listing.images.filter((image) => image.kind === "photo").length;
+  const parts = [
+    photos ? plural(photos, "detail.goes.photos.one", "detail.goes.photos.other") : null,
+    t("detail.goes.notes"),
+    row.attachmentCount ? t("detail.goes.files") : null,
+  ].filter(Boolean);
+  return t("detail.goes.and", { first: parts.join(", "), last: t("detail.goes.history") });
 }
 
-function RemoveListing({ title, onRemove }: { title: string; onRemove: () => Promise<void> }) {
+/** The header's menu. Removing asks in a dialog first, which also offers to pass instead. */
+export function RemoveMenu({ row, onPass, onRemove }: { row: DeskListing; onPass: () => void; onRemove: () => Promise<void> }) {
+  const [menu, setMenu] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const more = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
   const toast = useSaveToast();
   function remove() {
     setBusy(true);
@@ -36,26 +36,59 @@ function RemoveListing({ title, onRemove }: { title: string; onRemove: () => Pro
       });
   }
   return (
-    <Dialog
-      open={confirming}
-      onOpenChange={setConfirming}
-      trigger={
-        <button className="quiet" type="button">
+    <>
+      <Popover
+        label={t("listing.more")}
+        open={menu}
+        onOpenChange={setMenu}
+        trigger={
+          <button ref={more} className="quiet lp-more" type="button" aria-label={t("listing.more")}>
+            ⋯
+          </button>
+        }
+      >
+        <button
+          className="quiet"
+          type="button"
+          onClick={() => {
+            setMenu(false);
+            setConfirming(true);
+          }}
+        >
           {t("detail.remove")}
         </button>
-      }
-      title={t("detail.removeConfirm", { title })}
-      description={t("detail.removeNote")}
-      actions={
-        <>
-          <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
-            {t("detail.keep")}
-          </Button>
-          <Button variant="danger" disabled={busy} onClick={remove}>
-            {t("detail.removeListing")}
-          </Button>
-        </>
-      }
-    />
+      </Popover>
+      <Dialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        closable={false}
+        initialFocus={keep}
+        returnFocus={more}
+        title={t("detail.removeConfirm")}
+        description={t("detail.removeNote", { title: row.listing.title, items: goesWith(row) })}
+        actions={
+          <>
+            <Button ref={keep} variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
+              {t("detail.keep")}
+            </Button>
+            {row.status === "pass" ? null : (
+              <Button
+                variant="quiet"
+                disabled={busy}
+                onClick={() => {
+                  setConfirming(false);
+                  onPass();
+                }}
+              >
+                {t("detail.toPassed")}
+              </Button>
+            )}
+            <Button variant="danger" disabled={busy} onClick={remove}>
+              {t("detail.removeListing")}
+            </Button>
+          </>
+        }
+      />
+    </>
   );
 }

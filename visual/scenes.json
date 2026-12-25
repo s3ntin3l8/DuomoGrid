@@ -296,6 +296,57 @@
       "settle": ".detail h2"
     },
     {
+      "name": "viewer-photos",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-cover .shot"
+        }
+      ],
+      "settle": ".viewer-slide[data-current=\"true\"] img"
+    },
+    {
+      "name": "viewer-floorplans",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-cover .shot"
+        },
+        {
+          "click": ".viewer [role=\"tab\"]:has-text(\"Floor plans\")"
+        }
+      ],
+      "settle": ".viewer [role=\"tab\"][data-state=\"active\"]:has-text(\"Floor plans\")"
+    },
+    {
       "name": "listing-tab-costs",
       "path": "/",
       "viewports": [
