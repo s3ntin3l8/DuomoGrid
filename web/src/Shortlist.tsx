@@ -131,6 +131,7 @@ export function Shortlist({
     <div className={showList && showMap ? "sl-body sl-split" : "sl-body"}>
       {showList ? (
         <div className="sl-list">
+          {question}
           {removed ? <p className="meta" role="status">{t("app.removedTitle")}</p> : null}
           {empty ? (
             <ShortlistEmpty wide={wide} />
@@ -217,7 +218,6 @@ export function Shortlist({
         <h1 className="mark">{t("nav.shortlist")}</h1>
         {loaded ? <p className="meta">{total === 0 ? t("app.noSaved") : t("app.savedCount", { count: total })}</p> : null}
       </header>
-      {showList ? question : null}
       {/* On a phone there is nothing to filter before the first save. */}
       {empty && !wide ? (
         body
