@@ -86,6 +86,10 @@ describe("viewing checklist routes", () => {
     expect((await put("all.noise", { note: "x".repeat(501) })).statusCode).toBe(400);
     expect((await app.inject({ method: "POST", url: base, headers, payload: { note: "no text" } })).statusCode).toBe(400);
     expect((await app.inject({ method: "PATCH", url: `${base}/nothing`, headers, payload: { state: "ok" } })).statusCode).toBe(404);
+    const own = (await app.inject({ method: "POST", url: base, headers, payload: { text: "Hall" } })).json();
+    expect((await app.inject({ method: "PATCH", url: `${base}/${own.id}`, headers, payload: { state: "maybe" } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "POST", url: base, headers, payload: { text: 5 } })).statusCode).toBe(400);
+    await app.inject({ method: "DELETE", url: `${base}/${own.id}`, headers });
     const gone = "/listings/nothing/checklist";
     for (const [method, url] of [["GET", gone], ["PUT", `${gone}/all.noise`], ["POST", gone]] as const) {
       const response = await app.inject({ method, url, headers, ...(method === "GET" ? {} : { payload: { state: "ok" } }) });

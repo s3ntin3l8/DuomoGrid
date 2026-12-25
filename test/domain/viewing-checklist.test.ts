@@ -79,12 +79,20 @@ describe("merged checklist", () => {
   });
 });
 
+describe("stored rows", () => {
+  it("still shows one with an unknown key, state or no text", () => {
+    const [unknown, own] = mergeChecklist([], [answer("old.question", { state: "maybe", note: "Kept" }), answer(null)]);
+    expect(unknown).toMatchObject({ group: "missing", text: "old.question", state: "open", note: "Kept" });
+    expect(own).toMatchObject({ group: "own", text: "" });
+  });
+});
+
 describe("request body", () => {
   it("knows its keys and refuses what it cannot store", () => {
     expect(isChecklistKey("house.roof")).toBe(true);
     expect(isChecklistKey("missing.energy_certificate")).toBe(true);
     expect(isChecklistKey("house.pool")).toBe(false);
-    for (const body of [null, [], {}, { state: "maybe" }, { note: 5 }, { note: "x".repeat(501) }, { text: "New" }]) {
+    for (const body of [null, [], {}, { state: "maybe" }, { note: 5 }, { text: 5 }, { note: "x".repeat(501) }, { text: "New" }]) {
       expect(readChecklistChange(body, false).ok, JSON.stringify(body)).toBe(false);
     }
     expect(readChecklistChange({ text: "  " }, true).ok).toBe(false);
