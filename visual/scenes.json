@@ -484,7 +484,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": "nav a[href=\"#/settings\"]"
@@ -508,7 +511,10 @@
       ],
       "steps": [
         {
-          "click": ".item:has-text(\"Detached house with garden\")"
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
           "click": ".detail button:text-is(\"Remove\")"
