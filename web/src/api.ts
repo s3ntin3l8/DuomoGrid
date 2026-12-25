@@ -165,6 +165,9 @@ export type EventInput = {
   note?: string;
 };
 
+/** One of the household's own files. */
+export type Attachment = { id: string; name: string; mime: string; bytes: number; createdAt: string };
+
 export type DeskListing = {
   id: string;
   status: string;
@@ -238,6 +241,9 @@ export type DeskListing = {
   events: ListingEvent[] | null;
   /** The earliest one not yet over, on every row. */
   nextEvent: ListingEvent | null;
+  /** The household's own files, oldest first. Null on the list. */
+  attachments: Attachment[] | null;
+  attachmentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
     rentPerM2: number | null;

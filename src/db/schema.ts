@@ -113,6 +113,18 @@ export const listingImages = sqliteTable(
   (table) => [uniqueIndex("listing_images_listing_url").on(table.listingId, table.url)],
 );
 
+/** The household's own files. The file is `<ATTACHMENT_DIR>/<listing_id>/<id>`; `name` is never part of a path. */
+export const attachments = sqliteTable("attachments", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id")
+    .notNull()
+    .references(() => listings.id),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  bytes: integer("bytes").notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
 /** Viewings and deadlines the household entered. A re-save of the listing never touches them. */
 export const listingEvents = sqliteTable("listing_events", {
   id: text("id").primaryKey(),
