@@ -79,7 +79,8 @@ should change in a `## Visual expectations` section (with visual-kit's `<!-- vis
 which also narrows the CI check to those scenes plus its smoke set). A new screen or state adds its scenes. The data is
 synthetic (`scripts/demo/`), the demo has no outgoing requests and only ever opens its own temporary database, and
 `DEMO_NOW` pins the server's "today" (read only in `src/services/clock.ts`). `.github/workflows/visual.yml` runs the
-check on pull requests and pushes to `main`; it is advisory and never blocks a merge.
+check on pull requests and pushes to `main`; it is advisory and never blocks a merge. `visual-report-deploy.yml` then puts the
+reports on <https://s3ntin3l8.github.io/DuomoGrid/> (`pr-<n>/`, and `main/` for the latest push).
 
 ## Architecture / Layout
 
