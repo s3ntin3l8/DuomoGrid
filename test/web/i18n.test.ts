@@ -8,6 +8,7 @@ import { loadLanguage, plural, saveLanguage, t } from "../../web/src/i18n";
 
 /** Messages that read the same in German: names, and German words or plain figures already used in English. */
 const SAME_IN_BOTH = [
+  "checklist.state.ok", "checklist.state.problem",
   "app.name", "app.monogram",
   "detail.status",
   "facts.perM2",

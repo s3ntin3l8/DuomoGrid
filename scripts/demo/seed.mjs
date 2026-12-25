@@ -30,6 +30,16 @@ async function addFiles(app, id) {
   }
 }
 
+/** The visual check seeds the merge base with this file too, and an older server has no checklist. */
+async function addChecklist(app, id, entries) {
+  const url = `/listings/${id}/checklist`;
+  if (entries.length === 0 || (await app.inject({ method: "GET", url, headers })).statusCode === 404) return;
+  for (const { key, text, ...answer } of entries) {
+    if (key) await call(app, "PUT", `${url}/${key}`, answer);
+    else await call(app, "POST", url, { text, ...answer });
+  }
+}
+
 /** Ids are random on a real server. Here a counter makes a second start produce the same ones. */
 function useCountedIds() {
   const original = globalThis.crypto.randomUUID;
@@ -53,6 +63,7 @@ export async function seedDemo(app) {
       }
       if (listing.body.title === FILES_OF) await addFiles(app, id);
       for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
+      await addChecklist(app, id, listing.checklist ?? []);
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes });
     }
   } finally {

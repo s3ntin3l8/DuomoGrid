@@ -100,15 +100,15 @@ request showed or named in its marker.
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
   Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason), `events` (viewings and deadlines:
-  `/listings/:id/events` and `GET /events`), `attachments` (the household's own files under
+  `/listings/:id/events` and `GET /events`), `checklist` (the viewing checklist under `/listings/:id/checklist`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
   (GET/PUT/DELETE the owner's Mietspiegel tables).
-  All seven are guarded by `src/auth/guard.ts`. `root` serves the built desk.
+  All eight are guarded by `src/auth/guard.ts`. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
-  deadline input, order and when one is over), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
+  deadline input, order and when one is over), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
@@ -135,7 +135,7 @@ request showed or named in its marker.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
-  The household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
+  The viewing checklist (`listing/Checklist.tsx`, state in `checklist.ts`) and the household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. Every screen has a hash address (`web/src/route.ts`, one table, no router library), and `web/src/Shell.tsx` is the
   navigation around them (`#/upcoming`, `web/src/Upcoming.tsx`, is reached from the shortlist's bar; viewings and deadlines are written in `web/src/listing/Events.tsx`, and event times are Berlin time through `web/src/berlin.ts`) (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,
   spacing and the one shadow are custom properties in `web/src/tokens.css` (`test/web/tokens.test.ts` checks the
   contrast in both themes); no colour value is written anywhere else. The shared primitives are in `web/src/ui/` (styled

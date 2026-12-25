@@ -25,6 +25,11 @@ import {
   type MarketSnapshot,
   type StateOption,
   type Suggestions,
+  addChecklistItem,
+  loadChecklist,
+  patchChecklistItem,
+  putChecklistItem,
+  removeChecklistItem,
 } from "./api";
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
@@ -450,6 +455,13 @@ export function App() {
                 }
               }}
               events={eventActions(active.id)}
+              checklist={{
+                load: async () => (await loadChecklist(token, active.id)).items,
+                put: (key, body) => putChecklistItem(token, active.id, key, body),
+                add: (text) => addChecklistItem(token, active.id, text),
+                patch: (itemId, body) => patchChecklistItem(token, active.id, itemId, body),
+                remove: (itemId) => removeChecklistItem(token, active.id, itemId),
+              }}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}

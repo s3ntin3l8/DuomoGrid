@@ -14,6 +14,12 @@ export const DEMO_LISTINGS = [
     saves: [{ at: "2026-09-02T08:00:00.000Z" }],
     status: "visit",
     notes: "Viewing on Friday. Ask about the roof and the reserve fund.",
+    checklist: [
+      { key: "all.noise", state: "ok" },
+      { key: "all.light", state: "ok", note: "Balcony faces south-west." },
+      { key: "apartment.reserve", state: "problem", note: "Reserve looks low for a roof due soon." },
+      { text: "Measure the hall for the wardrobe" },
+    ],
     events: [
       { kind: "viewing", startsAt: "2026-10-02T12:30:00.000Z", durationMinutes: 45, note: "With the agent. Ring at the property management." },
       { kind: "viewing", startsAt: "2026-09-19T08:00:00.000Z", durationMinutes: 30, note: "First look from outside." },

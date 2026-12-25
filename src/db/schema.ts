@@ -164,3 +164,22 @@ export const listingEvents = sqliteTable("listing_events", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/** The answers at a viewing. A standard question has a row only once it was touched. */
+export const checklistItems = sqliteTable(
+  "checklist_items",
+  {
+    id: text("id").primaryKey(),
+    listingId: text("listing_id")
+      .notNull()
+      .references(() => listings.id),
+    /** The question's key; `null` for an entry of one's own. */
+    key: text("key"),
+    /** Only for an entry of one's own. */
+    text: text("text"),
+    state: text("state").notNull().default("open"),
+    note: text("note").notNull().default(""),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [uniqueIndex("checklist_items_listing_key").on(table.listingId, table.key)],
+);
