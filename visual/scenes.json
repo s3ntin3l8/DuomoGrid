@@ -429,7 +429,7 @@
       ],
       "steps": [
         {
-          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
         },
         {
           "click": ".sl-title:has-text(\"Detached house with garden\")"

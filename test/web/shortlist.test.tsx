@@ -198,6 +198,16 @@ describe("the list and the map", () => {
     expect(window.location.hash).toBe("#/listing/r");
   });
 
+  it("highlights the pin of a row whose title takes the focus", async () => {
+    await mount();
+    await act(async () => {
+      item("Home a").querySelector<HTMLAnchorElement>(".sl-title")?.focus();
+      await settle();
+    });
+    expect(host.querySelector('.pin[data-id="a"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(window.location.hash).toBe("#/");
+  });
+
   it("scrolls the row of a chosen pin into view", async () => {
     const scrolled: Element[] = [];
     // jsdom has no scrollIntoView of its own.
@@ -234,6 +244,35 @@ describe("comparing", () => {
     const compared = host.querySelector(".compare")?.textContent;
     expect(compared).toContain("Home a");
     expect(compared).toContain("Home r");
+  });
+
+  it("clears the picks", async () => {
+    await mount();
+    await click(item("Home a").querySelector("input"));
+    await click(item("Home r").querySelector("input"));
+    await click(host.querySelector(".sl-picks-clear"));
+    expect(host.querySelector(".sl-picks")).toBeNull();
+    expect(item("Home a").querySelector("input")?.checked).toBe(false);
+  });
+});
+
+describe("the card of a chosen pin", () => {
+  it("closes from its button and with Escape", async () => {
+    await mount();
+    await click(host.querySelector('.pin[data-id="a"]'));
+    await click(host.querySelector(".pin-card .ui-close"));
+    expect(host.querySelector(".pin-card")).toBeNull();
+
+    await click(host.querySelector('.pin[data-id="a"]'));
+    const press = (key: string) =>
+      act(async () => {
+        host.querySelector(".pin-card")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+        await settle();
+      });
+    await press("Tab");
+    expect(host.querySelector(".pin-card")).not.toBeNull();
+    await press("Escape");
+    expect(host.querySelector(".pin-card")).toBeNull();
   });
 });
 
