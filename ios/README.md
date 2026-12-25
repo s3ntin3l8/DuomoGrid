@@ -30,6 +30,14 @@ App Store build.
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
   be written to the outbox either, the sheet says it was not saved.
 
+## Photos and PDFs
+
+On a listing's Visit tab the desk's file field opens the iOS menu: choose photos from the library, choose a file, or
+take a photo. The camera asks for permission the first time (`NSCameraUsageDescription`); no photo library permission
+is needed. **Open** on a PDF hands its path to the app (the `duomoPdf` message handler, heard only from the main frame
+of the paired origin), which downloads it with the token, follows no redirect and shows it with Quick Look, where it
+can also be shared. The downloaded file is deleted when the preview closes, and any left over at the next start.
+
 ## Language
 
 The app and the share sheet are in English or German and follow the phone's language; there is no setting. The desk in
@@ -78,6 +86,16 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
    read, or that the listing is **Kept on this phone**.
 
 To pair again (a new token or server), tap **Pairing** above the desk.
+
+## Check photos and PDFs (manual)
+
+On a paired phone, open a listing in the app and go to its Visit tab:
+
+1. Tap the file field, choose **Photo Library** and pick two photos: both are uploaded and appear.
+2. Tap it again, choose **Take Photo**, allow the camera (the text names your own server) and take one: it is uploaded.
+3. Tap it once more and cancel, from the menu and then from inside the camera and the library: nothing is added, and
+   the field still opens afterwards.
+4. Add a PDF and tap **Open** on it: it is shown in a preview with a share button. **Done** returns to the desk.
 
 ## Check a development area (manual)
 

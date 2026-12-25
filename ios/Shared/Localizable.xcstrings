@@ -1214,6 +1214,22 @@
         }
       }
     },
+    "The PDF could not be opened." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF konnte nicht geöffnet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PDF could not be opened."
+          }
+        }
+      }
+    },
     "The exposé has not loaded yet. Wait for the page, then try again." : {
       "extractionState" : "manual",
       "localizations" : {

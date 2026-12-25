@@ -17,6 +17,12 @@ public enum Origins {
         return "\(scheme)://\(host):\(port)"
     }
 
+    /// The same for the parts of a `WKSecurityOrigin`, where port 0 stands for the default.
+    public static func origin(scheme: String, host: String, port: Int) -> String? {
+        let name = host.contains(":") && !host.hasPrefix("[") ? "[\(host)]" : host
+        return origin(of: URL(string: port == 0 ? "\(scheme)://\(name)" : "\(scheme)://\(name):\(port)"))
+    }
+
     /// The server URL a user typed, as the origin to pair with, or nil when it cannot be paired. The desk calls the
     /// API at absolute paths, so the server sits at the root of its origin: no path, query, fragment or credentials.
     /// It must be https (the token travels as a header), except for a server on this device, for testing.

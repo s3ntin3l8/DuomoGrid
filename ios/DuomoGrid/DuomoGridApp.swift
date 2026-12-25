@@ -3,6 +3,10 @@ import SwiftUI
 
 @main
 struct DuomoGridApp: App {
+    init() {
+        PdfFiles().removeAll()
+    }
+
     var body: some Scene {
         WindowGroup { RootView() }
     }

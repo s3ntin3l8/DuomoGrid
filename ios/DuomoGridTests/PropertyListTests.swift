@@ -18,6 +18,11 @@ final class PropertyListTests: XCTestCase {
         XCTAssertEqual(attributes["NSExtensionJavaScriptPreprocessingFile"] as? String, "Preprocess")
     }
 
+    func testTheCameraTextIsInTheBuiltApp() throws {
+        let text = try XCTUnwrap(Bundle.main.infoDictionary?["NSCameraUsageDescription"] as? String)
+        XCTAssertEqual(text, "Photos you take for a listing are sent to your household's own DuomoGrid server.")
+    }
+
     func testTheNameIsDuomoGrid() throws {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "DuomoGrid")
         XCTAssertEqual(try shareExtension().object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "DuomoGrid")

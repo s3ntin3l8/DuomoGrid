@@ -1,4 +1,5 @@
 import DuomoShared
+import QuickLook
 import SwiftUI
 import UIKit
 import WebKit
@@ -14,6 +15,9 @@ struct DeskScreen: View {
     @State private var reload = 0
     /// The desk's `theme-color`, nil while the page has none or is not the paired server's.
     @State private var themeColor: UIColor?
+    /// The PDF that Quick Look shows. It sets this back to nil when it closes.
+    @State private var preview: URL?
+    @State private var pdfFailure: String?
 
     /// The header is a navigation bar because `toolbarColorScheme` is what turns the status bar light or dark without
     /// overriding the web view's own scheme, which the desk's "System" choice reads.
@@ -65,6 +69,8 @@ struct DeskScreen: View {
                     listingId: $listingId,
                     failure: $failure,
                     pairNotice: $pairNotice,
+                    preview: $preview,
+                    pdfFailure: $pdfFailure,
                     onPaired: onPaired,
                     onThemeColor: { themeColor = $0 }
                 )
@@ -84,6 +90,16 @@ struct DeskScreen: View {
                 }
             }
         }
+        .quickLookPreview($preview)
+        .onChange(of: preview) { closed, _ in
+            if let closed { PdfFiles().remove(closed) }
+        }
+        .alert(
+            pdfFailure ?? "",
+            isPresented: Binding(get: { pdfFailure != nil }, set: { if !$0 { pdfFailure = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        }
         .id(pairing.server + pairing.token)
     }
 }
@@ -94,13 +110,16 @@ private struct DeskView: UIViewRepresentable {
     @Binding var listingId: String?
     @Binding var failure: String?
     @Binding var pairNotice: String?
+    @Binding var preview: URL?
+    @Binding var pdfFailure: String?
     let onPaired: (Pairing) -> Void
     let onThemeColor: (UIColor?) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
-            server: pairing.server,
-            needsToken: pairing.token.isEmpty,
+            pairing: pairing,
+            showPdf: { preview = $0 },
+            pdfFailed: { pdfFailure = $0 },
             onPaired: onPaired,
             onPairNotice: { pairNotice = $0 },
             onThemeColor: onThemeColor,
@@ -115,7 +134,13 @@ private struct DeskView: UIViewRepresentable {
                 source: DeskToken.script(for: pairing), injectionTime: .atDocumentStart, forMainFrameOnly: true
             ))
         }
+        // The handler holds the coordinator weakly and the coordinator does not hold the view, so nothing leaks.
+        let pdf = PdfMessageHandler(server: pairing.server) { [weak coordinator = context.coordinator] path, id in
+            coordinator?.openPdf(path: path, attachmentId: id)
+        }
+        configuration.userContentController.add(pdf, name: PdfRequest.handlerName)
         let view = WKWebView(frame: .zero, configuration: configuration)
+        context.coordinator.view = view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
@@ -134,8 +159,14 @@ private struct DeskView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        private let server: String
-        private let needsToken: Bool
+        weak var view: WKWebView?
+        private let pairing: Pairing
+        private var server: String { pairing.server }
+        private var needsToken: Bool { pairing.token.isEmpty }
+        private let showPdf: (URL) -> Void
+        private let pdfFailed: (String) -> Void
+        /// Paths being downloaded, so that a second tap does not open the file twice.
+        private var loadingPdfs: Set<String> = []
         private let onPaired: (Pairing) -> Void
         private let onPairNotice: (String) -> Void
         private let onThemeColor: (UIColor?) -> Void
@@ -145,15 +176,17 @@ private struct DeskView: UIViewRepresentable {
         private var pairStopped = false
 
         init(
-            server: String,
-            needsToken: Bool,
+            pairing: Pairing,
+            showPdf: @escaping (URL) -> Void,
+            pdfFailed: @escaping (String) -> Void,
             onPaired: @escaping (Pairing) -> Void,
             onPairNotice: @escaping (String) -> Void,
             onThemeColor: @escaping (UIColor?) -> Void,
             failed: @escaping (String) -> Void
         ) {
-            self.server = server
-            self.needsToken = needsToken
+            self.pairing = pairing
+            self.showPdf = showPdf
+            self.pdfFailed = pdfFailed
             self.onPaired = onPaired
             self.onPairNotice = onPairNotice
             self.onThemeColor = onThemeColor
@@ -173,6 +206,29 @@ private struct DeskView: UIViewRepresentable {
                 webView.observe(\.themeColor, options: [.initial]) { view, _ in report(view) },
                 webView.observe(\.url) { view, _ in report(view) },
             ]
+        }
+
+        @MainActor
+        func openPdf(path: String, attachmentId: String) {
+            guard !pairing.token.isEmpty else {
+                pdfFailed(String(localized: "DuomoGrid is not signed in yet."))
+                return
+            }
+            guard loadingPdfs.insert(path).inserted else { return }
+            Task { @MainActor [weak self, pairing] in
+                let file = await PdfDownload(pairing: pairing).fetch(path: path, attachmentId: attachmentId)
+                self?.loadingPdfs.remove(path)
+                // Left or paired anew while it was loading.
+                guard let self, self.view?.window != nil else {
+                    if let file { PdfFiles().remove(file) }
+                    return
+                }
+                if let file {
+                    self.showPdf(file)
+                } else {
+                    self.pdfFailed(String(localized: "The PDF could not be opened."))
+                }
+            }
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
