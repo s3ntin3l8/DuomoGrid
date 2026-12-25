@@ -190,11 +190,12 @@ export type ValuationInputs = {
   homes: number | null;
   comparableEurPerM2: number | null;
   sourceNote: string | null;
+  rentIndex: { id: string; options: string[] } | null;
 };
 
 export type ResolvedInput<T> = {
   value: T | null;
-  origin: "owner" | "listing" | "bodenrichtwert" | "savedRentals" | "census2022" | "assumptions" | "default" | null;
+  origin: "owner" | "listing" | "bodenrichtwert" | "rentIndex" | "savedRentals" | "census2022" | "assumptions" | "default" | null;
   caveat?: string;
   count?: number;
 };
@@ -204,6 +205,50 @@ export type ValuationMethod = "cost" | "comparison" | "income";
 type ValueRange = { low: number | null; high: number | null };
 type ComparisonSteps = { livingAreaM2: number; parkingEur: number | null };
 
+/** The owner's copy of a city's Mietspiegel, as `GET /rent-indexes` returns it (`docs/rent-index.md`). */
+export type RentIndex = {
+  id: string;
+  name: string;
+  state: string;
+  municipalities: string[];
+  validFrom: string;
+  validUntil: string;
+  source: string;
+  area: { min: number; max: number };
+  base: { areaFrom: number; areaTo: number; yearFrom?: number; yearTo?: number; eurPerM2: number }[];
+  groups: {
+    key: string;
+    label: string;
+    choose: "one" | "any";
+    options: { key: string; label: string; percent: number; yearFrom?: number; yearTo?: number; propertyTypes?: string[] }[];
+  }[];
+  spread?: { lowPercent: number; highPercent: number };
+  centre?: { latitude: number; longitude: number };
+};
+
+export type RentIndexEstimate = {
+  id: string;
+  name: string;
+  city: string;
+  source: string;
+  validFrom: string;
+  validUntil: string;
+  borrowed: boolean;
+  rentLevel: { herePerM2: number; therePerM2: number; differencePercent: number; warning: boolean } | null;
+  ignored: string[];
+  expired: boolean;
+} & (
+  | {
+      value: number;
+      baseEurPerM2: number;
+      percentages: { group: string; groupLabel: string; key: string; label: string; percent: number }[];
+      totalPercent: number;
+      spread: { lowEurPerM2: number; highEurPerM2: number; lowPercent: number; highPercent: number } | null;
+      assumed: { key: string; label: string }[];
+    }
+  | { value: null; reason: string }
+);
+
 export type Valuation = {
   inputs: { [K in keyof ValuationInputs]: ResolvedInput<NonNullable<ValuationInputs[K]>> } & {
     plotAreaM2: ResolvedInput<number>;
@@ -211,6 +256,7 @@ export type Valuation = {
     age: ResolvedInput<number>;
     constructionCostIndex: ResolvedInput<number>;
   };
+  rentIndex: RentIndexEstimate | null;
   cost:
     | {
         value: number;

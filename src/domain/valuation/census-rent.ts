@@ -17,6 +17,8 @@ export type CensusRent = {
 /** The table's rows by cell, keyed by the whole kilometres of the cell's south-west corner. */
 export type CensusRentTable = ReadonlyMap<string, string>;
 
+export type Point = { latitude: number; longitude: number };
+
 export type CensusRentHome = {
   latitude: number;
   longitude: number;
@@ -92,4 +94,20 @@ export function censusRent(table: CensusRentTable, home: CensusRentHome): Census
     if (rent) return { eurPerM2: Number(rent), basis: "class", flats, cells: Number(cells) };
   }
   return { eurPerM2: Number(columns[2]), basis: "all", flats, cells: null };
+}
+
+/** The rents of the 3 × 3 cells around a point, weighted by their rented flats. Null when none has a row. */
+export function areaRent(table: CensusRentTable, { latitude, longitude }: Point): { eurPerM2: number; flats: number } | null {
+  const { x, y } = toLaea(latitude, longitude);
+  let flats = 0;
+  let total = 0;
+  for (const east of [-1000, 0, 1000]) {
+    for (const north of [-1000, 0, 1000]) {
+      const columns = table.get(cellKey(x + east, y + north))?.split(";");
+      if (!columns) continue;
+      flats += Number(columns[3]);
+      total += Number(columns[2]) * Number(columns[3]);
+    }
+  }
+  return flats > 0 ? { eurPerM2: total / flats, flats } : null;
 }

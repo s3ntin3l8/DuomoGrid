@@ -2,6 +2,7 @@
  * What the owner knows about a home and the exposé does not say, stored as `listings.valuation_json`.
  * One rule per key, used both to read the stored JSON and to check a PATCH.
  */
+import { isRentIndexChoice, type RentIndexChoice } from "./rent-index.js";
 import type { Attic, HouseKind, Storeys } from "./tables.js";
 
 export type ValuationInputs = {
@@ -23,6 +24,8 @@ export type ValuationInputs = {
   homes: number | null;
   comparableEurPerM2: number | null;
   sourceNote: string | null;
+  /** The Mietspiegel features of this home. Checked against the stored index where it is written. */
+  rentIndex: RentIndexChoice | null;
 };
 
 export type ValuationKey = keyof ValuationInputs;
@@ -63,6 +66,7 @@ const RULES: { [K in ValuationKey]: Rule<NonNullable<ValuationInputs[K]>> } = {
     expects: `text of at most ${SOURCE_NOTE_MAX} characters`,
     accepts: (value): value is string => typeof value === "string" && value.trim() !== "" && value.length <= SOURCE_NOTE_MAX,
   },
+  rentIndex: { expects: "an id and a list of option keys", accepts: isRentIndexChoice },
 };
 
 export const VALUATION_KEYS = Object.keys(RULES) as ValuationKey[];
