@@ -102,8 +102,8 @@ describe("the Nearby section", () => {
   });
 });
 
-function Desk() {
-  const [rows, setRows] = useState([row(none("pending"))]);
+function Desk({ start = none("pending") }: { start?: Places }) {
+  const [rows, setRows] = useState([row(start)]);
   useNearby(rows[0], "token", setRows);
   return <Nearby row={rows[0]} />;
 }
@@ -123,5 +123,18 @@ describe("asking again after a pending answer", () => {
     expect(host.textContent).toContain(shown);
     await act(() => vi.advanceTimersByTimeAsync(60_000));
     expect(request).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("a read that fails", () => {
+  it.each([
+    ["keeps the places on show", { ...ready, status: "pending" as const }, "First"],
+    ["says so without places", none("pending"), t("nearby.failed")],
+  ])("%s", async (_name, start, shown) => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response("{}", { status: 500 })));
+    const host = render(<Desk start={start} />);
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(host.textContent).toContain(shown);
   });
 });

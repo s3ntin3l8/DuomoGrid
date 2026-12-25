@@ -85,6 +85,18 @@ describe("places near a listing", () => {
     }
   });
 
+  it("looks up again when the cache cannot be read", async () => {
+    const { app, request, create, settled } = await setup();
+    try {
+      const id = await create("809");
+      app.db.update(listings).set({ nearbyJson: "{broken" }).where(eq(listings.id, id)).run();
+      expect((await settled(id)).nearby.status).toBe("ready");
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("asks again when the point moved, and never from a write", async () => {
     const { app, request, create, settled } = await setup();
     try {
