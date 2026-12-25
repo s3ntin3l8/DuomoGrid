@@ -180,7 +180,8 @@ function negotiationBonus(history: History): { points: number; reason: string } 
   return null;
 }
 
-function bandRange(band: string): { floor: number | null; ceiling: number | null } | null {
+/** Reads a sale band such as "2500 bis unter 3000". An open end is null; unreadable text gives null. */
+export function bandRange(band: string): { floor: number | null; ceiling: number | null } | null {
   const text = band.trim();
   const bounded = text.match(/^(\d+)\s+bis unter\s+(\d+)$/);
   if (bounded) {
