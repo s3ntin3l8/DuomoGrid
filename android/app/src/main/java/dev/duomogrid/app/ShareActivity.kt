@@ -154,20 +154,18 @@ class ShareActivity : Activity() {
     }
 
     private fun act(next: CaptureSession.Next) {
+        SheetState.forNext(next)?.let(::show)
         when (next) {
             is CaptureSession.Next.Save -> {
                 main.removeCallbacks(tick)
                 save(next.ready)
             }
             is CaptureSession.Next.RetryIn -> {
-                show(SheetState.Working())
                 // At most one pending tick, ever.
                 main.removeCallbacks(tick)
                 main.postDelayed(tick, next.delayMillis)
             }
-            is CaptureSession.Next.GaveUp -> show(SheetState.Unreadable(next.reason))
-            is CaptureSession.Next.Refused -> show(SheetState.Unreadable(next.reason))
-            CaptureSession.Next.Ignore -> Unit
+            is CaptureSession.Next.GaveUp, is CaptureSession.Next.Refused, CaptureSession.Next.Ignore -> Unit
         }
     }
 

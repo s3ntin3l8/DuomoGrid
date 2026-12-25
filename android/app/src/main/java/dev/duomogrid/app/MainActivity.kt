@@ -50,7 +50,10 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // A launcher tap on a running app carries no id and must leave the desk as it is.
-        listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID) ?: return
+        val id = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID) ?: return
+        // A recreation (dark mode, font size) reads the intent again, so it must carry this id.
+        setIntent(intent)
+        listingId = id
         // A new WebView, so the desk loads the listing that was just saved.
         store.load()?.let { showDesk(it) }
     }

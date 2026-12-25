@@ -76,6 +76,14 @@ sealed interface SheetState {
             else -> null
         }
 
+        /** What the sheet shows after a step of the capture loop, or null when the step leaves the sheet to others. */
+        fun forNext(next: CaptureSession.Next): SheetState? = when (next) {
+            is CaptureSession.Next.RetryIn -> Working()
+            is CaptureSession.Next.GaveUp -> Unreadable(next.reason)
+            is CaptureSession.Next.Refused -> Unreadable(next.reason)
+            is CaptureSession.Next.Save, CaptureSession.Next.Ignore -> null
+        }
+
         /** [waiting] is the number of listings in the outbox after the save. */
         fun forResult(result: SaveResult, card: ListingCard, waiting: Int): SheetState = when (result) {
             is SaveResult.Saved -> Saved(card, result.created, result.figures)

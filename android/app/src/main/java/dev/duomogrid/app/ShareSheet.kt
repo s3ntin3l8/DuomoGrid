@@ -136,7 +136,7 @@ class ShareSheet(private val activity: Activity) {
 
     private fun showFigures(state: SheetState.Saved) {
         val server = state.figures ?: return
-        // A rental and a plot are never scored; without a score there is nothing else to say about one.
+        // docs/design/DESIGN.md shows rentals and plots as not scored. The server does score a plot; that is hidden here.
         val unscored = state.card.kind != ListingCard.Kind.BUY
         val score = server.score.takeUnless { unscored }
         column(R.id.score_column, R.id.score, score?.toString() ?: activity.getString(R.string.share_not_scored).takeIf { unscored })

@@ -78,7 +78,15 @@ class SheetStateTest {
     fun `a page that is not a listing is unreadable`() {
         val session = CaptureSession(clock = { 0L })
         val result = Extracted.fromResult(JSONObject().put("ok", false).put("reason", "Open a single listing."))
-        assertEquals(CaptureSession.Next.Refused("Open a single listing."), session.onResult(session.load, result, true))
+        val next = session.onResult(session.load, result, true)
+        assertEquals(SheetState.Unreadable("Open a single listing."), SheetState.forNext(next))
+    }
+
+    @Test
+    fun `giving up is unreadable and a retry keeps working`() {
+        assertEquals(SheetState.Unreadable("No price."), SheetState.forNext(CaptureSession.Next.GaveUp("No price.")))
+        assertEquals(SheetState.Working(), SheetState.forNext(CaptureSession.Next.RetryIn(1000, "Loading.")))
+        assertNull(SheetState.forNext(CaptureSession.Next.Ignore))
     }
 
     @Test
@@ -125,8 +133,21 @@ class SheetStateTest {
         val outbox = queued("a", "b")
         val outcome = outbox.retryNow(body("b"), signedIn, sink { SaveResult.Saved(true) })
         assertEquals(SaveResult.Saved(true), outcome.result)
-        assertEquals(2, outcome.others.sent)
+        assertEquals(1, outcome.others.sent)
         assertTrue(outbox.pending().isEmpty())
+    }
+
+    @Test
+    fun `try now does not silence another rejected listing with the same title`() {
+        val outbox = Outbox(File(folder.root, "outbox.json"))
+        val other = """{"source":"s","externalId":"a","title":"Flat"}"""
+        val own = """{"source":"s","externalId":"b","title":"Flat"}"""
+        outbox.enqueue(other)
+        outbox.enqueue(own)
+        val refused = SaveResult.Rejected(400, "no")
+        val outcome = outbox.retryNow(own, signedIn, sink { refused })
+        assertEquals(refused, outcome.result)
+        assertEquals(listOf("Flat" to refused), outcome.others.rejected)
     }
 
     @Test
