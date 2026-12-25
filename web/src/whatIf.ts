@@ -15,11 +15,14 @@ export type MonthlyAt = {
  */
 export function monthlyAtPrice(row: DeskListing, priceEur: number, assumptions: Assumptions): MonthlyAt | null {
   if (row.listing.offer !== "buy") return null;
-  const listing = { ...row.listing, priceEur } as unknown as ListingInput;
+  const { monthlyTotal, monthlyPartial, monthlyDebt, monthlyHeating, monthlyCondoFee, parkingUnitEur, parkingSpaces } = row.analysis;
+  // A parking space found only in the description is part of the loan too, and only the analysis holds it.
+  const parking = parkingUnitEur != null ? { parkingPriceEur: parkingUnitEur, parkingSpaces } : {};
+  const listing = { ...row.listing, ...parking, priceEur } as unknown as ListingInput;
   const debt = analyze(listing, assumptions as unknown as DomainAssumptions).monthlyDebt;
   if (debt == null) return null;
-  const { monthlyTotal, monthlyPartial, monthlyDebt } = row.analysis;
   const running = Math.max(0, (monthlyTotal ?? monthlyPartial ?? 0) - (monthlyDebt ?? 0));
-  // Without an asking price the server has no total, whatever else is known.
-  return { eur: debt + running, complete: monthlyTotal != null };
+  // Without an asking price the server has no total, so ask the running costs themselves. The others that a total needs
+  // (upkeep, insurance) are only unknown without a living area, and then heating is unknown too.
+  return { eur: debt + running, complete: monthlyHeating != null && monthlyCondoFee != null };
 }

@@ -10,6 +10,7 @@ import type { DeskListing, ListingPatch } from "../../web/src/api";
 import { eur } from "../../web/src/format";
 import { t } from "../../web/src/i18n";
 import { readAmount } from "../../web/src/listing/StatusDetails";
+import { monthlyAtPrice } from "../../web/src/whatIf";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
@@ -268,5 +269,29 @@ describe("readAmount", () => {
   it("reads whole euros in either language's grouping", () => {
     expect(["275000", "275.000", "€275,000", "275 000 €"].map(readAmount)).toEqual([275000, 275000, 275000, 275000]);
     expect([" ", "275,5", "0", "abc"].map(readAmount)).toEqual([null, undefined, undefined, undefined]);
+  });
+});
+
+describe("the monthly cost at another price", () => {
+  const at = (listing: ListingInput, seen = listing) =>
+    monthlyAtPrice(
+      { ...row("buy"), listing: seen, analysis: analyze(listing, ASSUMPTIONS, { nowYear: 2026 }) } as unknown as DeskListing,
+      270000,
+      ASSUMPTIONS,
+    );
+  const total = (listing: ListingInput) => analyze({ ...listing, priceEur: 270000 }, ASSUMPTIONS, { nowYear: 2026 }).monthlyTotal;
+
+  it("is complete without an asking price when every running cost is known", () => {
+    const listing = { ...input("buy", 0), priceEur: null };
+    expect(at(listing)).toEqual({ eur: total(listing), complete: true });
+  });
+
+  it("is only what is known so far when a running cost is unknown", () => {
+    expect(at({ ...input("buy", 300000), condoFeeEur: null })!.complete).toBe(false);
+  });
+
+  it("keeps a parking space the server read from the description", () => {
+    const analysed = { ...input("buy", 300000), parkingPriceEur: 20000 };
+    expect(at(analysed, input("buy", 300000))).toEqual({ eur: total(analysed), complete: true });
   });
 });
