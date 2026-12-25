@@ -35,6 +35,7 @@ import {
 } from "../routes/listings.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
+import { now as today } from "../services/clock.js";
 import type { EncryptionService } from "../services/encryption.js";
 
 type DbInstance = ReturnType<typeof getDb>;
@@ -591,7 +592,7 @@ export async function executeAgentTool(
             portalPreviousPriceEur: row.portalPreviousPriceEur,
             listedAt: row.listedAt,
             createdAt: row.createdAt,
-            now: new Date(),
+            now: today(),
           }),
         }
       : {};
@@ -848,7 +849,7 @@ export async function executeAgentTool(
       typeof args.status === "string" && ["open", "visit", "offer", "pass"].includes(args.status)
         ? args.status
         : row.status;
-    const now = new Date().toISOString();
+    const now = today().toISOString();
     const priceTouched = facts.priceEur !== undefined;
     const nextPrice = facts.priceEur ?? null;
     const previousPrice = priceTouched ? (ctx.priceMap.get(row.id) ?? null) : null;

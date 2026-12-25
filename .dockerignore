@@ -13,3 +13,5 @@ test
 *.md
 android
 ios
+visual
+scripts/demo

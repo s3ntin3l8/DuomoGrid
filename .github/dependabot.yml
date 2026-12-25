@@ -41,3 +41,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  # The visual-kit image the visual check renders in (visual/Dockerfile). Pinned to an exact release: the renderer is
+  # part of every picture, so a bump is a reviewed pull request.
+  - package-ecosystem: "docker"
+    directory: "/visual"
+    schedule:
+      interval: "weekly"

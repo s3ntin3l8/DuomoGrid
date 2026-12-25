@@ -1,0 +1,320 @@
+{
+  "demo": {
+    "start": "node scripts/demo/instance.mjs",
+    "url": "http://127.0.0.1:3987",
+    "readyOutput": "DEMO_READY",
+    "startTimeoutSec": 300,
+    "env": {
+      "DEMO_PORT": "3987"
+    }
+  },
+  "baseDeps": [
+    "node_modules"
+  ],
+  "cacheKeyFiles": [
+    "package-lock.json"
+  ],
+  "baseHarness": [
+    "scripts/demo"
+  ],
+  "clock": "2026-10-01T09:00:00.000Z",
+  "viewports": {
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    "medium": {
+      "width": 880,
+      "height": 900
+    },
+    "desktop": {
+      "width": 1360,
+      "height": 1000
+    }
+  },
+  "scenes": [
+    {
+      "name": "shortlist",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".item"
+    },
+    {
+      "name": "shortlist-filtered-empty",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".chip:text-is(\"Rent\")"
+        },
+        {
+          "click": ".chip:text-is(\"Pass\")"
+        }
+      ],
+      "settle": "text=Nothing in this filter."
+    },
+    {
+      "name": "shortlist-empty",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Nothing in this filter."
+    },
+    {
+      "name": "map",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"Map\")"
+        }
+      ],
+      "settle": ".map-pin"
+    },
+    {
+      "name": "listing-apartment",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Two-room flat near the river\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
+      "name": "listing-house",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
+      "name": "listing-rent",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Furnished two-room flat to rent\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
+      "name": "listing-plot",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Building plot in the new development\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
+      "name": "listing-multi",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Apartment building with four units\")"
+        }
+      ],
+      "settle": ".detail h2"
+    },
+    {
+      "name": "compare",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
+        },
+        {
+          "click": "input[aria-label=\"Compare Detached house with garden\"]"
+        },
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:has-text(\"Compare\")"
+        }
+      ],
+      "settle": ".compare table"
+    },
+    {
+      "name": "assumptions",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"Settings\")"
+        }
+      ],
+      "settle": "button:text-is(\"Save settings\")"
+    },
+    {
+      "name": "assistant",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"Ask AI\")"
+        }
+      ],
+      "settle": "text=Configure AI provider"
+    },
+    {
+      "name": "assistant-configured",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"Ask AI\")"
+        }
+      ],
+      "settle": "textarea, input[type=text]"
+    },
+    {
+      "name": "settings",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".item:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".toolbar button:text-is(\"AI\")"
+        }
+      ],
+      "settle": "form"
+    },
+    {
+      "name": "gate",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Paste the ingest token"
+    }
+  ]
+}

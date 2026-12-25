@@ -303,10 +303,12 @@ the size of a card: a result that arrives later fills space that was already the
 - **Tests on the tokens:** contrast of every text colour on every surface in both themes; every
   `--motion-*` property is `none` under reduced motion; no colour value and no `box-shadow` outside
   `tokens.css`.
-- **A visual check:** `visual/scenes.json`, a file the redesign adds, names every screen and state. A change to the desk
-  renders the scenes it touches before and after, at 390, 880 and 1360 px, in both themes and both
-  languages. German is longer and the dark theme hides different mistakes, so a screen is not done
-  until it has been looked at in all four.
+- **A visual check:** `visual/scenes.json` names every screen and state. `make visual-check ROUTES=<scenes>`
+  renders them on the merge base and the working tree at 390, 880 and 1360 px, against a synthetic demo
+  (`make demo`), and `.github/workflows/visual.yml` comments the differences on a pull request without
+  blocking it. The scenes are light and English for now; the issues that add German and the dark theme add
+  theirs. German is longer and the dark theme hides different mistakes, so from then on a screen is not done
+  until it has been looked at in both themes and both languages.
 - A screen is checked with the keyboard alone and at 200 % zoom before it is called done.
 
 ## Shared with pocket

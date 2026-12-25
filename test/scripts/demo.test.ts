@@ -1,0 +1,36 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
+
+describe("demo instance guard rails", () => {
+  const dir = path.join("/tmp", "duomogrid-demo-test");
+  const own = `file:${path.join(dir, "demo.db")}`;
+
+  it("uses its own temporary database", () => {
+    expect(demoDatabaseUrl(undefined, dir)).toBe(own);
+    expect(demoDatabaseUrl(own, dir)).toBe(own);
+  });
+
+  it.each(["file:./data/app.db", "file:/var/lib/duomogrid/app.db", `${own}.bak`])("refuses DATABASE_URL=%s", (url) => {
+    expect(() => demoDatabaseUrl(url, dir)).toThrow(/refuses DATABASE_URL/);
+  });
+
+  it("stops the script before it builds or starts anything", () => {
+    const run = spawnSync(process.execPath, ["scripts/demo/instance.mjs"], {
+      env: { ...process.env, DATABASE_URL: "file:./data/app.db" },
+      encoding: "utf8",
+    });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("refuses DATABASE_URL");
+    expect(run.stdout).not.toContain("DEMO_READY");
+  });
+
+  // `.env` never overrides a variable that is already set, so the demo sets every one a `.env` can carry.
+  it("sets every setting of .env.example, so a developer's .env changes nothing", () => {
+    const keys = [...fs.readFileSync(".env.example", "utf8").matchAll(/^([A-Z_]+)=/gm)].map((match) => match[1]);
+    const set = Object.keys(demoEnv(dir));
+    // PORT is only read by src/server.ts, which the demo does not use.
+    expect(keys.filter((key) => key !== "PORT" && !set.includes(key))).toEqual([]);
+  });
+});
