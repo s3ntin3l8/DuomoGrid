@@ -533,10 +533,17 @@ function DescriptionText({ row }: { row: DeskListing }) {
   );
 }
 
+const BAND_GROUPS: Record<NonNullable<DeskListing["districtSaleBand"]>["group"], string> = {
+  apartment: "used apartments",
+  detached: "detached one- and two-family houses",
+  terraced: "terraced and semi-detached houses",
+  smallMulti: "multi-family houses with 3 to 6 homes",
+  largeMulti: "multi-family houses with 7 to 20 homes",
+};
+
 function DistrictBand({ row }: { row: DeskListing }) {
   const band = row.districtSaleBand;
   if (!band) return null;
-  const kind = band.kind === "house" ? "detached one- and two-family houses" : "used apartments";
   return (
     <section className="block">
       <h3>District sale band</h3>
@@ -544,8 +551,8 @@ function DistrictBand({ row }: { row: DeskListing }) {
         {band.name} · {band.band} EUR/m² · {band.year}
       </p>
       <p className="meta">
-        Published sale band for {kind} in this district. Not the value of this building, and not the asking-price guide.
-        {band.kind === "house" && " Terraced and semi-detached houses are not in this figure."}
+        Published sale band for {BAND_GROUPS[band.group]} in this district. Not the value of this building, and not the asking-price guide.
+        {band.group === "detached" && " Terraced and semi-detached houses are not in this figure."}
       </p>
       <p className="meta">AK OGA, Immobilienmarktbericht Deutschland 2025.</p>
     </section>

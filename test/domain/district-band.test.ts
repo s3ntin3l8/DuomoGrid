@@ -22,6 +22,7 @@ describe("district sale band", () => {
       year: 2024,
       band: "3250 und mehr",
       kind: "apartment",
+      group: "apartment",
     });
     expect(matchDistrictBand({ offer: "buy", propertyType: "house", city: "München", district: null, state: "BY" })?.band).toBe("3500 und mehr");
   });

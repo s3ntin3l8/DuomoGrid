@@ -1,4 +1,5 @@
 import { fold } from "./reference.js";
+import type { HouseKind } from "./valuation/tables.js";
 
 const LAND_NAME: Record<string, string> = {
   BW: "Baden-Württemberg",
@@ -23,16 +24,24 @@ export type DistrictRow = {
   name: string;
   stateName: string;
   year: number;
-  house: string | null;
+  detached: string | null;
+  terraced: string | null;
   apartment: string | null;
+  smallMulti: string | null;
+  largeMulti: string | null;
 };
+
+/** The homes a published band covers. */
+export type BandGroup = "apartment" | "detached" | "terraced" | "smallMulti" | "largeMulti";
 
 export type DistrictSaleBand = {
   name: string;
   stateName: string;
   year: number;
   band: string;
-  kind: "apartment" | "house";
+  /** The property type the band applies to. */
+  kind: "apartment" | "house" | "multi";
+  group: BandGroup;
 };
 
 function parseCsv(text: string): string[][] {
@@ -80,9 +89,13 @@ export function parseDistrictBands(csv: string): DistrictRow[] {
   const name = column("Subkr_Name_kurz");
   const year = column("BERJ");
   const land = column("B_Land_Name");
-  const house = column("Abb_4_55");
+  const detached = column("Abb_4_55");
   const apartment = column("Abb_4_92");
-  if (name < 0 || year < 0 || land < 0 || house < 0 || apartment < 0) return [];
+  // A table without one of these still gives the bands above; a missing column reads as empty cells.
+  const terraced = column("Abb_4_60");
+  const smallMulti = column("Abb_4_115");
+  const largeMulti = column("Abb_4_121");
+  if (name < 0 || year < 0 || land < 0 || detached < 0 || apartment < 0) return [];
   const rows: DistrictRow[] = [];
   for (const cells of table.slice(1)) {
     const parsedYear = Number(cells[year]);
@@ -92,8 +105,11 @@ export function parseDistrictBands(csv: string): DistrictRow[] {
       name: place,
       stateName: (cells[land] ?? "").trim(),
       year: parsedYear,
-      house: bandCell(cells[house]),
+      detached: bandCell(cells[detached]),
+      terraced: bandCell(cells[terraced]),
       apartment: bandCell(cells[apartment]),
+      smallMulti: bandCell(cells[smallMulti]),
+      largeMulti: bandCell(cells[largeMulti]),
     });
   }
   return rows;
@@ -135,19 +151,32 @@ type DistrictQuery = {
   city: string;
   district: string | null;
   state: string | null;
+  /** The owner's kind of house. Without one a house counts as detached. */
+  houseKind?: HouseKind | null;
+  /** The owner's number of homes. A `multi` without one has no band. */
+  homes?: number | null;
 };
+
+function groupOf(query: DistrictQuery): { kind: DistrictSaleBand["kind"]; group: BandGroup } | null {
+  const { propertyType, houseKind, homes } = query;
+  if (propertyType === "apartment") return { kind: "apartment", group: "apartment" };
+  if (propertyType === "house") return { kind: "house", group: houseKind === "end" || houseKind === "middle" ? "terraced" : "detached" };
+  if (propertyType !== "multi" || homes == null || homes < 3 || homes > 20) return null;
+  return { kind: "multi", group: homes <= 6 ? "smallMulti" : "largeMulti" };
+}
 
 export function createDistrictBandMatcher(rows: readonly DistrictRow[]): (query: DistrictQuery) => DistrictSaleBand | null {
   const year = latestYear(rows);
   const index = indexBands(rows);
   return (query) => {
     if (!year || query.offer !== "buy") return null;
-    const kind = query.propertyType === "apartment" ? "apartment" : query.propertyType === "house" ? "house" : null;
-    if (!kind) return null;
+    const wanted = groupOf(query);
+    if (!wanted) return null;
     const hit = pick(index, year, query.city, query.state) ?? (query.district ? pick(index, year, query.district, query.state) : null);
     if (!hit) return null;
-    const band = kind === "apartment" ? hit.apartment : hit.house;
+    // Only the wanted group's cell: an empty one never borrows another group's figure.
+    const band = hit[wanted.group];
     if (!band) return null;
-    return { name: hit.name, stateName: hit.stateName, year: hit.year, band, kind };
+    return { name: hit.name, stateName: hit.stateName, year: hit.year, band, ...wanted };
   };
 }
