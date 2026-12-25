@@ -1,0 +1,387 @@
+{
+  "extensionName": {
+    "message": "DuomoGrid"
+  },
+  "extensionDescription": {
+    "message": "Reads the open ImmoScout24, Immowelt or baupilot.com listing and sends it to your DuomoGrid server."
+  },
+  "htmlLang": {
+    "message": "en"
+  },
+  "readingPage": {
+    "message": "Reading this page…"
+  },
+  "saveToShortlist": {
+    "message": "Save to your shortlist"
+  },
+  "openInDesk": {
+    "message": "Open in the desk"
+  },
+  "checkConnection": {
+    "message": "Check address and token"
+  },
+  "options": {
+    "message": "Address, token and options"
+  },
+  "pairWithTab": {
+    "message": "Pair with this tab"
+  },
+  "serverUrl": {
+    "message": "Server URL"
+  },
+  "ingestToken": {
+    "message": "Ingest token"
+  },
+  "autoUpdate": {
+    "message": "Update saved listings when I open them"
+  },
+  "autoUpdateHint": {
+    "message": "A price check only: for a listing you already saved, the price is recorded. Nothing else changes, so your corrections stay, and a new listing is never saved this way."
+  },
+  "privacyHint": {
+    "message": "Only the page you have open is read."
+  },
+  "copyJson": {
+    "message": "Copy JSON"
+  },
+  "jsonCopied": {
+    "message": "JSON copied."
+  },
+  "updateIt": {
+    "message": "Update it"
+  },
+  "savePlots": {
+    "message": "Save plots"
+  },
+  "savePlotOne": {
+    "message": "Save $count$ plot",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "savePlotMany": {
+    "message": "Save $count$ plots",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageUnreadable": {
+    "message": "This page cannot be read."
+  },
+  "areaUnreadable": {
+    "message": "This page cannot be read. Reload it, then open the popup again."
+  },
+  "notSingleListing": {
+    "message": "This is not a single listing."
+  },
+  "exposeUnreadable": {
+    "message": "This page cannot be read. Open one listing on ImmoScout24, Immowelt or baupilot.com."
+  },
+  "openDeskFirst": {
+    "message": "Open the desk, then pair."
+  },
+  "signInFirst": {
+    "message": "Open the desk and sign in, then pair. The server did not hand over a token."
+  },
+  "paired": {
+    "message": "Paired."
+  },
+  "unreachableYours": {
+    "message": "Could not reach your server."
+  },
+  "unreachable": {
+    "message": "Could not reach the server."
+  },
+  "rejected": {
+    "message": "The server rejected the listing ($status$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingWasSaved": {
+    "message": "Nothing was saved."
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "savingProgress": {
+    "message": "Saving $index$ of $total$…",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "needUrl": {
+    "message": "Enter the server URL, including http:// or https://."
+  },
+  "needToken": {
+    "message": "Enter the ingest token from the server."
+  },
+  "updateAvailable": {
+    "message": "Version $version$ is out. Replace the files in this folder, then click Reload.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceOnRequest": {
+    "message": "price on request"
+  },
+  "priceNotStated": {
+    "message": "price not stated"
+  },
+  "kindRent": {
+    "message": "Rent"
+  },
+  "kindPlot": {
+    "message": "Plot"
+  },
+  "kindBuy": {
+    "message": "Buy"
+  },
+  "coldRent": {
+    "message": "$price$ cold",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "areaValue": {
+    "message": "$area$ m²",
+    "placeholders": {
+      "area": {
+        "content": "$1"
+      }
+    }
+  },
+  "roomOne": {
+    "message": "$count$ room",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "roomMany": {
+    "message": "$count$ rooms",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "photoOne": {
+    "message": "$count$ photo",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "photoMany": {
+    "message": "$count$ photos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "floorPlanOne": {
+    "message": "$count$ floor plan",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "floorPlanMany": {
+    "message": "$count$ floor plans",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "energyCertificate": {
+    "message": "the energy certificate"
+  },
+  "listEnd": {
+    "message": "$first$ and $last$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "last": {
+        "content": "$2"
+      }
+    }
+  },
+  "foundParts": {
+    "message": "Found $parts$.",
+    "placeholders": {
+      "parts": {
+        "content": "$1"
+      }
+    }
+  },
+  "notDetected": {
+    "message": "Not detected: $gaps$.",
+    "placeholders": {
+      "gaps": {
+        "content": "$1"
+      }
+    }
+  },
+  "gapPrice": {
+    "message": "price"
+  },
+  "gapArea": {
+    "message": "area"
+  },
+  "gapEnergyFigure": {
+    "message": "energy class or consumption"
+  },
+  "gapEnergy": {
+    "message": "energy"
+  },
+  "untitledListing": {
+    "message": "Listing"
+  },
+  "nothingToSave": {
+    "message": "Nothing to save on this page."
+  },
+  "openSingleListing": {
+    "message": "Open a single listing on ImmoScout24, Immowelt or baupilot.com. Search results and maps cannot be saved."
+  },
+  "notScored": {
+    "message": "Not scored"
+  },
+  "score": {
+    "message": "Score $score$",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "perMonth": {
+    "message": "$amount$ a month",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "overLimit": {
+    "message": "$amount$ over your limit",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "underLimit": {
+    "message": "$amount$ under your limit",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "✓ Saved."
+  },
+  "updated": {
+    "message": "✓ Updated."
+  },
+  "inShortlistSince": {
+    "message": "In your shortlist since $date$.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "inShortlist": {
+    "message": "Already in your shortlist."
+  },
+  "priceIsNow": {
+    "message": "The price is now"
+  },
+  "priceWas": {
+    "message": "it was $price$.",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "developmentArea": {
+    "message": "Development area"
+  },
+  "plotsUnavailable": {
+    "message": "$count$ reserved, sold or otherwise unavailable.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "plotSaved": {
+    "message": "Saved."
+  },
+  "plotUpdated": {
+    "message": "Updated."
+  },
+  "areaSummary": {
+    "message": "$saved$ saved, $updated$ updated.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "updated": {
+        "content": "$2"
+      }
+    }
+  },
+  "areaSummaryFailed": {
+    "message": "$saved$ saved, $updated$ updated, $failed$ failed.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "updated": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "areaStopped": {
+    "message": "$reason$ Stopped: $summary$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      },
+      "summary": {
+        "content": "$2"
+      }
+    }
+  },
+  "tryAgain": {
+    "message": "Try again"
+  }
+}

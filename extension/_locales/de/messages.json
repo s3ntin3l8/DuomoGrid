@@ -1,0 +1,387 @@
+{
+  "extensionName": {
+    "message": "DuomoGrid"
+  },
+  "extensionDescription": {
+    "message": "Liest das offene Inserat auf ImmoScout24, Immowelt oder baupilot.com und sendet es an den eigenen DuomoGrid-Server."
+  },
+  "htmlLang": {
+    "message": "de"
+  },
+  "readingPage": {
+    "message": "Seite wird gelesen…"
+  },
+  "saveToShortlist": {
+    "message": "Zur Merkliste hinzufügen"
+  },
+  "openInDesk": {
+    "message": "In DuomoGrid öffnen"
+  },
+  "checkConnection": {
+    "message": "Adresse und Token prüfen"
+  },
+  "options": {
+    "message": "Adresse, Token und Optionen"
+  },
+  "pairWithTab": {
+    "message": "Mit diesem Tab koppeln"
+  },
+  "serverUrl": {
+    "message": "Server-Adresse"
+  },
+  "ingestToken": {
+    "message": "Ingest-Token"
+  },
+  "autoUpdate": {
+    "message": "Gespeicherte Inserate beim Öffnen aktualisieren"
+  },
+  "autoUpdateHint": {
+    "message": "Nur eine Preisprüfung: Bei einem bereits gespeicherten Inserat wird der Preis festgehalten. Sonst ändert sich nichts, Korrekturen bleiben also erhalten, und ein neues Inserat wird so nie gespeichert."
+  },
+  "privacyHint": {
+    "message": "Nur die gerade geöffnete Seite wird gelesen."
+  },
+  "copyJson": {
+    "message": "JSON kopieren"
+  },
+  "jsonCopied": {
+    "message": "JSON kopiert."
+  },
+  "updateIt": {
+    "message": "Aktualisieren"
+  },
+  "savePlots": {
+    "message": "Grundstücke speichern"
+  },
+  "savePlotOne": {
+    "message": "$count$ Grundstück speichern",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "savePlotMany": {
+    "message": "$count$ Grundstücke speichern",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageUnreadable": {
+    "message": "Diese Seite kann nicht gelesen werden."
+  },
+  "areaUnreadable": {
+    "message": "Diese Seite kann nicht gelesen werden. Neu laden und das Popup erneut öffnen."
+  },
+  "notSingleListing": {
+    "message": "Dies ist kein einzelnes Inserat."
+  },
+  "exposeUnreadable": {
+    "message": "Diese Seite kann nicht gelesen werden. Ein einzelnes Inserat auf ImmoScout24, Immowelt oder baupilot.com öffnen."
+  },
+  "openDeskFirst": {
+    "message": "Erst DuomoGrid im Tab öffnen, dann koppeln."
+  },
+  "signInFirst": {
+    "message": "DuomoGrid öffnen, anmelden und dann koppeln. Der Server hat kein Token herausgegeben."
+  },
+  "paired": {
+    "message": "Gekoppelt."
+  },
+  "unreachableYours": {
+    "message": "Der eigene Server ist nicht erreichbar."
+  },
+  "unreachable": {
+    "message": "Der Server ist nicht erreichbar."
+  },
+  "rejected": {
+    "message": "Der Server hat das Inserat abgelehnt ($status$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingWasSaved": {
+    "message": "Es wurde nichts gespeichert."
+  },
+  "saving": {
+    "message": "Wird gespeichert…"
+  },
+  "savingProgress": {
+    "message": "$index$ von $total$ wird gespeichert…",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "needUrl": {
+    "message": "Die Server-Adresse mit http:// oder https:// eingeben."
+  },
+  "needToken": {
+    "message": "Das Ingest-Token des Servers eingeben."
+  },
+  "updateAvailable": {
+    "message": "Version $version$ ist verfügbar. Die Dateien in diesem Ordner ersetzen, dann auf „Neu laden“ klicken.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceOnRequest": {
+    "message": "Preis auf Anfrage"
+  },
+  "priceNotStated": {
+    "message": "Preis: keine Angabe"
+  },
+  "kindRent": {
+    "message": "Miete"
+  },
+  "kindPlot": {
+    "message": "Grundstück"
+  },
+  "kindBuy": {
+    "message": "Kauf"
+  },
+  "coldRent": {
+    "message": "$price$ kalt",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "areaValue": {
+    "message": "$area$ m²",
+    "placeholders": {
+      "area": {
+        "content": "$1"
+      }
+    }
+  },
+  "roomOne": {
+    "message": "$count$ Zimmer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "roomMany": {
+    "message": "$count$ Zimmer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "photoOne": {
+    "message": "$count$ Foto",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "photoMany": {
+    "message": "$count$ Fotos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "floorPlanOne": {
+    "message": "$count$ Grundriss",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "floorPlanMany": {
+    "message": "$count$ Grundrisse",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "energyCertificate": {
+    "message": "der Energieausweis"
+  },
+  "listEnd": {
+    "message": "$first$ und $last$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "last": {
+        "content": "$2"
+      }
+    }
+  },
+  "foundParts": {
+    "message": "Gefunden: $parts$.",
+    "placeholders": {
+      "parts": {
+        "content": "$1"
+      }
+    }
+  },
+  "notDetected": {
+    "message": "Nicht erkannt: $gaps$.",
+    "placeholders": {
+      "gaps": {
+        "content": "$1"
+      }
+    }
+  },
+  "gapPrice": {
+    "message": "Preis"
+  },
+  "gapArea": {
+    "message": "Fläche"
+  },
+  "gapEnergyFigure": {
+    "message": "Energieklasse oder Verbrauch"
+  },
+  "gapEnergy": {
+    "message": "Energie"
+  },
+  "untitledListing": {
+    "message": "Inserat"
+  },
+  "nothingToSave": {
+    "message": "Auf dieser Seite gibt es nichts zu speichern."
+  },
+  "openSingleListing": {
+    "message": "Ein einzelnes Inserat auf ImmoScout24, Immowelt oder baupilot.com öffnen. Ergebnislisten und Karten können nicht gespeichert werden."
+  },
+  "notScored": {
+    "message": "Ohne Bewertung"
+  },
+  "score": {
+    "message": "Bewertung $score$",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "perMonth": {
+    "message": "$amount$ monatlich",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "overLimit": {
+    "message": "$amount$ über deinem Limit",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "underLimit": {
+    "message": "$amount$ unter deinem Limit",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "✓ Gespeichert."
+  },
+  "updated": {
+    "message": "✓ Aktualisiert."
+  },
+  "inShortlistSince": {
+    "message": "Seit dem $date$ auf der Merkliste.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "inShortlist": {
+    "message": "Bereits auf der Merkliste."
+  },
+  "priceIsNow": {
+    "message": "Der Preis ist jetzt"
+  },
+  "priceWas": {
+    "message": "vorher waren es $price$.",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "developmentArea": {
+    "message": "Baugebiet"
+  },
+  "plotsUnavailable": {
+    "message": "$count$ reserviert, verkauft oder anderweitig nicht verfügbar.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "plotSaved": {
+    "message": "Gespeichert."
+  },
+  "plotUpdated": {
+    "message": "Aktualisiert."
+  },
+  "areaSummary": {
+    "message": "$saved$ gespeichert, $updated$ aktualisiert.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "updated": {
+        "content": "$2"
+      }
+    }
+  },
+  "areaSummaryFailed": {
+    "message": "$saved$ gespeichert, $updated$ aktualisiert, $failed$ fehlgeschlagen.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "updated": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "areaStopped": {
+    "message": "$reason$ Abgebrochen: $summary$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      },
+      "summary": {
+        "content": "$2"
+      }
+    }
+  },
+  "tryAgain": {
+    "message": "Erneut versuchen"
+  }
+}

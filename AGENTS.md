@@ -4,7 +4,7 @@ Self-hosted Fastify service for buy and rent listings the user chooses to save.
 The browser extension reads only the exposé already open on ImmoScout24 or Immowelt,
 or one building plot open on baupilot.com (or, on a press, all available plots of the open development-area page), and POSTs to `/listings`. The desk in `web/` is a Vite app, built into `web/dist` and served
 on `/` outside of tests. Analysis (purchase costs, financing, energy, rent-versus-buy)
-runs on the server. SQLite lives in a Docker volume. UI, code, and docs are English.
+runs on the server. SQLite lives in a Docker volume. UI, code, and docs are English; the extension popup is in German in a German browser.
 City names and listing text stay as published.
 
 The repo was created from `node-backend-template` (Fastify + TypeScript, SQLite via Drizzle,
@@ -120,7 +120,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
-- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`).
+- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
   origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired

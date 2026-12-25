@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
+import { i18n } from "./i18n-stub.js";
 
 const PAGE = "https://www.immobilienscout24.de/expose/1";
 const LISTING = { source: "immoscout24", externalId: "1", title: "A home", priceEur: 1, livingAreaM2: 50, energyClass: "B" };
@@ -20,6 +21,7 @@ describe("the popup on a single listing", () => {
     vi.stubGlobal("document", doc);
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("chrome", {
+      i18n: i18n(),
       storage: {
         sync: { get: async () => ({ apiUrl: "https://desk.example", ingestToken: "secret" }), set: async () => {} },
         local: { get: async () => ({ updateCheck: { checkedAt: Date.now(), tag: "v0.0.1" } }) },

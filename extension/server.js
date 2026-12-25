@@ -1,4 +1,5 @@
 /** The popup's requests to the paired server. */
+import { getMessage } from "./i18n.js";
 
 /** One POST to the paired server, for a single save and for each plot of an area. */
 export async function postListing({ apiUrl, ingestToken }, listing) {
@@ -9,7 +10,7 @@ export async function postListing({ apiUrl, ingestToken }, listing) {
       body: JSON.stringify(listing),
     });
     if (!response.ok) {
-      let message = `The server rejected the listing (${response.status}).`;
+      let message = getMessage("rejected", response.status);
       if (response.status === 422) {
         try {
           const body = await response.json();
@@ -24,7 +25,7 @@ export async function postListing({ apiUrl, ingestToken }, listing) {
     const body = await response.json();
     return { ok: true, created: Boolean(body.created), saved: body };
   } catch {
-    return { ok: false, message: "Could not reach the server.", unreachable: true, stop: true };
+    return { ok: false, message: getMessage("unreachable"), unreachable: true, stop: true };
   }
 }
 

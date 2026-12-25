@@ -1,5 +1,8 @@
 /** The popup for a baupilot.com development area: its available plots, saved one after another on a press. */
 
+import { getMessage } from "./i18n.js";
+import { number } from "./states.js";
+
 /** `/<town>/<area>`, two path segments. Only the popup asks; no content script reads such a page. */
 export function isAreaPage(href) {
   return /^https:\/\/(www\.)?baupilot\.com\/[^/?#]+\/[^/?#]+\/?([?#]|$)/.test(href ?? "");
@@ -26,7 +29,7 @@ export function showArea(area, money) {
   let busy = false;
   const count = () => {
     const ticked = rows.filter((row) => row.box.checked).length;
-    button.textContent = `Save ${ticked} ${ticked === 1 ? "plot" : "plots"}`;
+    button.textContent = ticked === 1 ? getMessage("savePlotOne", ticked) : getMessage("savePlotMany", ticked);
     button.disabled = busy || ticked === 0;
   };
 
@@ -35,7 +38,7 @@ export function showArea(area, money) {
     box.type = "checkbox";
     box.checked = true;
     box.addEventListener("change", count);
-    const size = listing.plotAreaM2 ? `${listing.plotAreaM2} m2` : "—";
+    const size = listing.plotAreaM2 ? getMessage("areaValue", number(listing.plotAreaM2)) : "—";
     // The title is "<plot> - <area>", and the area already heads the list.
     const suffix = ` - ${area.title}`;
     const name = listing.title.endsWith(suffix) ? listing.title.slice(0, -suffix.length) : listing.title;
@@ -51,9 +54,9 @@ export function showArea(area, money) {
   });
 
   document.querySelector("#plots").hidden = false;
-  document.querySelector("#plots-title").textContent = area.title || "Development area";
+  document.querySelector("#plots-title").textContent = area.title || getMessage("developmentArea");
   const skipped = document.querySelector("#plots-skipped");
-  skipped.textContent = area.skipped ? `${area.skipped} reserved, sold or otherwise unavailable.` : "";
+  skipped.textContent = area.skipped ? getMessage("plotsUnavailable", area.skipped) : "";
   document.querySelector("#copy").hidden = true;
   count();
 
@@ -69,10 +72,10 @@ export function showArea(area, money) {
     let failed = 0;
     let stopped = "";
     for (const [index, row] of chosen.entries()) {
-      showStatus(`Saving ${index + 1} of ${chosen.length}…`);
+      showStatus(getMessage("savingProgress", index + 1, chosen.length));
       const result = await post(row.listing);
       row.note.className = result.ok ? "" : "error";
-      row.note.textContent = result.ok ? (result.created ? "Saved." : "Updated.") : result.message;
+      row.note.textContent = result.ok ? (result.created ? getMessage("plotSaved") : getMessage("plotUpdated")) : result.message;
       if (result.ok) {
         row.box.checked = false;
         row.saved = true;
@@ -89,8 +92,8 @@ export function showArea(area, money) {
     busy = false;
     for (const row of rows) row.box.disabled = Boolean(row.saved);
     count();
-    const summary = `${saved} saved, ${updated} updated${failed ? `, ${failed} failed` : ""}`;
-    showStatus(stopped ? `${stopped} Stopped: ${summary}.` : `${summary}.`);
+    const summary = failed ? getMessage("areaSummaryFailed", saved, updated, failed) : getMessage("areaSummary", saved, updated);
+    showStatus(stopped ? getMessage("areaStopped", stopped, summary) : summary);
   }
 
   return { save };

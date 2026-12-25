@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
+import { i18n } from "./i18n-stub.js";
 
 type ExtractGlobals = typeof globalThis & { duomoExtractArea: (doc: unknown, href: string) => unknown };
 
@@ -29,6 +30,7 @@ describe("the popup on a development area", () => {
     vi.stubGlobal("document", doc);
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("chrome", {
+      i18n: i18n(),
       storage: {
         sync: { get: async () => ({ apiUrl: "https://desk.example", ingestToken: "secret" }), set: async () => {} },
         local: { get: async () => ({ updateCheck: { checkedAt: Date.now(), tag: "v0.0.1" } }) },
@@ -56,7 +58,7 @@ describe("the popup on a development area", () => {
   it("lists the available plots, all ticked, and reads nothing by itself", () => {
     expect(doc.querySelector("#plots-title")!.textContent).toBe("Baugebiet '„Am Musterhang“'");
     expect(doc.querySelector("#plots-skipped")!.textContent).toContain("2 reserved, sold");
-    expect(doc.querySelector("#plots-list")!.textContent).toContain("GR99001 · 499 m2 · €102,315");
+    expect(doc.querySelector("#plots-list")!.textContent).toContain("GR99001 · 499 m² · €102,315");
     expect(boxes().map((box) => box.checked)).toEqual([true, true, true]);
     expect(button().textContent).toBe("Save 3 plots");
     expect(fetched).not.toHaveBeenCalled();

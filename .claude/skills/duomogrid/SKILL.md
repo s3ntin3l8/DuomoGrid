@@ -131,7 +131,7 @@ Each rule below is a mistake that looks fine on its own but breaks something els
 - The Docker build runs `npm ci --ignore-scripts`. A new native dependency must ship prebuilds (as better-sqlite3 does), because `node:26-slim` has no Python or node-gyp.
 
 ## 10. Language
-- UI, flags, notes, code and docs are English. City names, titles and listing text from the portals stay exactly as published. Don't translate or "fix" them on ingest.
+- UI, flags, notes, code and docs are English. The extension popup is the exception: it follows the browser's language through `chrome.i18n`, with English and German in `extension/_locales/`. A visible popup text is a key in both `messages.json` files, never a literal (`test/extension/popup-i18n.test.ts`). City names, titles and listing text from the portals stay exactly as published. Don't translate or "fix" them on ingest.
 
 ## 11. AI extraction, chat, and MCP
 - `src/routes/ai.ts` (`/ai`) and `src/routes/mcp.ts` (`/mcp`) both call `installIngestGuard` with their prefix.
