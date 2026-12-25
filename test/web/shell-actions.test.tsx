@@ -9,6 +9,9 @@ import { t } from "../../web/src/i18n";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
+// jsdom has no WebGL, and the real map throws if it loads before the test moves on.
+vi.mock("../../web/src/Map", () => ({ ListingMap: () => null }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> = {}) {

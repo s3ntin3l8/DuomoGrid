@@ -6,8 +6,8 @@ export const TABS = ["overview", "costs", "property", "text", "questions", "visi
 
 export function pageProps(row: DeskListing): ListingPageProps {
   return {
-    row, states: [], onTab: vi.fn(), onBack: vi.fn(), onStatus: vi.fn(), onNotes: vi.fn(), onCorrect: vi.fn(async () => {}),
-    onRemove: vi.fn(async () => {}), onSetPoint: vi.fn(async () => {}), onClearPoint: vi.fn(), onAsk: vi.fn(),
+    row, states: [], onTab: vi.fn(), onBack: vi.fn(), onStatus: vi.fn(), onNotes: vi.fn(), onCorrect: vi.fn(),
+    onRemove: vi.fn(), onSetPoint: vi.fn(), onClearPoint: vi.fn(), onAsk: vi.fn(),
     landPending: false, landMiss: false,
   };
 }
