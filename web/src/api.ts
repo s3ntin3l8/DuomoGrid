@@ -653,6 +653,19 @@ export function removePerson(token: string, id: string) {
   return request<{ deleted: boolean }>(token, `/people/${id}`, { method: "DELETE" });
 }
 
+export function loadCalendarFeed(token: string) {
+  return request<{ enabled: boolean }>(token, "/events/feed");
+}
+
+/** A new feed address, which ends the old one. The server cannot say it again. */
+export function createCalendarFeed(token: string) {
+  return request<{ path: string }>(token, "/events/feed", { method: "POST" });
+}
+
+export function removeCalendarFeed(token: string) {
+  return request<{ enabled: boolean }>(token, "/events/feed", { method: "DELETE" });
+}
+
 export function loadListings(token: string) {
   return request<DeskListing[]>(token, "/listings");
 }

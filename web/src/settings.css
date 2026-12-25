@@ -44,6 +44,9 @@
   border-radius: var(--radius-control);
 }
 
+/* The address is one long word, and all of it has to be readable on a phone. */
+.calendar-address { overflow-wrap: anywhere; }
+
 @media (min-width: 1100px) {
   .settings-nav {
     display: grid;

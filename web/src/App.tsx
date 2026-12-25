@@ -38,6 +38,7 @@ import { AssumptionsForm } from "./Assumptions";
 import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
+import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
@@ -503,6 +504,7 @@ export function App() {
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
               people={people ? <PeopleSettings token={token} data={people} onChanged={() => reloadPeople(token)} /> : null}
+              calendar={<CalendarFeed token={token} />}
               model={
                 aiSettings ? (
                   <AiSettingsForm

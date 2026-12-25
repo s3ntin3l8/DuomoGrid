@@ -66,11 +66,11 @@ afterEach(() => {
 describe("the desk's language", () => {
   it("changes at once, and is kept across a remount", async () => {
     await follow("Settings");
-    expect(host.querySelector("h2")?.textContent).toBe("Language model");
+    expect(host.querySelector("#settings-model h2")?.textContent).toBe("Language model");
 
     await press("Deutsch");
     expect(document.documentElement.lang).toBe("de");
-    expect(host.querySelector("h2")?.textContent).toBe("Sprachmodell");
+    expect(host.querySelector("#settings-model h2")?.textContent).toBe("Sprachmodell");
     link("Einstellungen");
     link("Karte");
     link("Vergleich");
@@ -78,11 +78,11 @@ describe("the desk's language", () => {
     unmount();
     await mount();
     link("Einstellungen");
-    expect(host.querySelector("h2")?.textContent).toBe("Sprachmodell");
+    expect(host.querySelector("#settings-model h2")?.textContent).toBe("Sprachmodell");
     expect(button("Deutsch").getAttribute("aria-pressed")).toBe("true");
 
     await press("English");
-    expect(host.querySelector("h2")?.textContent).toBe("Language model");
+    expect(host.querySelector("#settings-model h2")?.textContent).toBe("Language model");
   });
 });
 
