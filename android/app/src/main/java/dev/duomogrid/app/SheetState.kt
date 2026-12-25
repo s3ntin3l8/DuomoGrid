@@ -57,6 +57,14 @@ sealed interface SheetState {
 
     data class Queued(val card: ListingCard, val reason: String, val waiting: Int) : SheetState
 
+    /** A development-area page: its available plots, waiting for the press. */
+    data class Area(val title: String, val available: Int, val skipped: Int) : SheetState
+
+    data class SavingPlots(val title: String, val current: Int, val total: Int) : SheetState
+
+    /** The one summary after the plots were sent. */
+    data class PlotsDone(val title: String, val report: Outbox.RunReport) : SheetState
+
     /** The page could not be read as a single listing. [reason] comes from `extract.js`. */
     data class Unreadable(val reason: String) : SheetState
 
@@ -79,6 +87,7 @@ sealed interface SheetState {
         /** What the sheet shows after a step of the capture loop, or null when the step leaves the sheet to others. */
         fun forNext(next: CaptureSession.Next): SheetState? = when (next) {
             is CaptureSession.Next.RetryIn -> Working()
+            is CaptureSession.Next.Offer -> Area(next.area.title, next.area.listings.size, next.area.skipped)
             is CaptureSession.Next.GaveUp -> Unreadable(next.reason)
             is CaptureSession.Next.Refused -> Unreadable(next.reason)
             is CaptureSession.Next.Save, CaptureSession.Next.Ignore -> null

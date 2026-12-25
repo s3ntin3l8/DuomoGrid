@@ -120,4 +120,16 @@ class ExtractFixtureTest {
         assertEquals("The exposé has not loaded yet. Wait for the page, then try again.", result.getString("reason"))
         assertTrue(Extracted.fromResult(result) is Extracted.NotReady)
     }
+
+    @Test
+    fun readsTheAvailablePlotsOfTheSyntheticBaupilotArea() {
+        val result = extract("synthetic-baupilot-area.html", "https://www.baupilot.com/beispieldorf/am-musterhang")
+        assertTrue(result.toString(), result.getBoolean("ok"))
+        val area = Extracted.fromResult(result) as Extracted.Area
+        assertEquals(
+            listOf("GR99001", "GR99004", "GR99005"),
+            area.listings.map { it.getString("externalId") },
+        )
+        assertEquals(2, area.skipped)
+    }
 }

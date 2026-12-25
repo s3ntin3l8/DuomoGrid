@@ -216,6 +216,10 @@
                 android:text="@string/share_try_now" />
 
             <Button
+                android:id="@+id/save_plots"
+                style="@style/Share.Button.Solid" />
+
+            <Button
                 android:id="@+id/back"
                 style="@style/Share.Button"
                 android:contentDescription="@string/share_back_description"

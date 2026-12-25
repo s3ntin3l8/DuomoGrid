@@ -13,6 +13,11 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
   listing with `POST /listings`. A page without any price, rent, area, plot or rooms (a bot check) is never saved;
   tap **Read again** once the exposé shows.
+- **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the app runs
+  `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**;
+  nothing is saved before the press, and **Cancel** closes. The plots are sent one after another, and the sheet ends
+  with how many were saved, updated, waiting and refused. A 401 stops the run. Leaving the screen stops it too; the
+  plots not yet sent wait in the outbox.
 - **Share sheet:** a sheet over the page says what happened: reading, saved (with the score, the monthly cost and
   the distance to your limit, **Open the listing** and **Back to the portal**), kept on this phone (**Try now**) or
   not readable. The limit comes from `GET /assumptions`; the photo from the portal's image host. It follows the
@@ -55,6 +60,20 @@ update an installed one; uninstall it first (this deletes the pairing and the ou
 
 The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
 `10.0.2.2`, for testing.
+
+## Check a development area (manual)
+
+CI starts no device, and the fixture test below only covers the reading. On a phone that is paired:
+
+1. Open a development area page on baupilot.com in Chrome and share it to **DuomoGrid**. The sheet shows the area's
+   name, the number of available plots and **Save N plots**; the desk has no new listing yet.
+2. Tap **Cancel**: the screen closes and nothing is saved.
+3. Share again and tap **Save N plots**. The sheet counts up and ends with "N saved, 0 updated, 0 waiting, 0 refused",
+   and the desk lists the plots. A second run reports them as updated.
+4. Turn on aeroplane mode once the sheet shows **Save N plots**, then tap it: all are waiting. Turn it off and open
+   DuomoGrid; they are sent.
+5. Share again, tap **Save N plots** and press home before it finishes. Open DuomoGrid: every available plot is there.
+6. Share one plot page and one exposé from another portal: each is saved without a press, as before.
 
 ## Behind a sign-in proxy
 

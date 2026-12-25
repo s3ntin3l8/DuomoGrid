@@ -18,6 +18,12 @@ sealed interface Extracted {
             }
     }
 
+    /**
+     * The available plots of a development-area page, each in the form of a [Ready.listing]. Saved only on a press.
+     * [skipped] counts the plots that are reserved, sold or otherwise unavailable.
+     */
+    data class Area(val title: String, val listings: List<JSONObject>, val skipped: Int) : Extracted
+
     /** Not saveable (yet): a refusal from `duomoExtract`, or a page without any listing data. */
     data class NotReady(val reason: String) : Extracted
 
@@ -36,17 +42,34 @@ sealed interface Extracted {
             if (!result.optBoolean("ok", false)) {
                 return NotReady(result.optString("reason").ifBlank { "This page cannot be read." })
             }
+            val plots = result.optJSONArray("listings")
+            if (plots != null) {
+                // As the extension's popup: every available plot is posted, the server refuses what it cannot use.
+                return Area(
+                    title = result.optString("title"),
+                    listings = (0 until plots.length()).mapNotNull(plots::optJSONObject),
+                    skipped = result.optInt("skipped"),
+                )
+            }
             val listing = result.optJSONObject("listing")
             // Never post a page whose price, rent, area, plot and rooms are all null, even if extract.js said ok.
             return if (hasListingData(listing)) Ready(listing!!) else NotReady(NOT_LOADED)
         }
 
         /**
-         * The script the share WebView evaluates: the unchanged `extract.js`, then `duomoExtract(document,
-         * location.href)` as a JSON string. A script error reads as a refusal, never as a listing.
+         * A baupilot.com development-area page (`/<town>/<area>`). A copy of `isAreaPage` in `extension/area.js`.
+         */
+        const val AREA_PAGE = "^https://(www\\.)?baupilot\\.com/[^/?#]+/[^/?#]+/?([?#]|$)"
+
+        /**
+         * The script the share WebView evaluates: the unchanged `extract.js`, then `duomoExtractArea` on an
+         * [AREA_PAGE] and `duomoExtract` anywhere else, as a JSON string. A script error reads as a refusal, never
+         * as a listing.
          */
         fun script(extractSource: String): String =
-            "(function(){try{\n$extractSource\n;return JSON.stringify(duomoExtract(document, location.href));}" +
+            "(function(){try{\n$extractSource\n;" +
+                "var read=new RegExp(${JSONObject.quote(AREA_PAGE)}).test(location.href)?duomoExtractArea:duomoExtract;" +
+                "return JSON.stringify(read(document, location.href));}" +
                 "catch(e){return JSON.stringify({ok:false,reason:'This page cannot be read.'});}})()"
 
         /**
