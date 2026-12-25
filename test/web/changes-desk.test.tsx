@@ -51,8 +51,8 @@ let root: Root;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
-async function mount() {
-  window.history.replaceState(null, "", "#/");
+async function mount(hash = "#/") {
+  window.history.replaceState(null, "", hash);
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   await act(async () => {
@@ -77,7 +77,10 @@ const changesButton = () => host.querySelector<HTMLButtonElement>(".sl-changes")
 const panel = () => document.querySelector(".changes");
 const rowOf = (title: string) => [...host.querySelectorAll(".sl-row")].find((found) => found.textContent?.includes(title))!;
 
+let listed = ROWS;
+
 beforeEach(() => {
+  listed = ROWS;
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem("duomo.token", "test-token");
@@ -87,7 +90,7 @@ beforeEach(() => {
       market: { rates: null, energy: null, oil: null, note: null },
       suggestions: { interest: { value: 3.52 }, notary: { value: 9 }, register: null, commission: null, energy: {} },
     };
-    const body = path === "/listings" ? ROWS : path === "/assumptions" ? assumptions : path === "/ai/settings" ? {} : { mode: "token" };
+    const body = path === "/listings" ? listed : path === "/assumptions" ? assumptions : path === "/ai/settings" ? {} : { mode: "token" };
     return new Response(JSON.stringify(body), { status: 200 });
   });
 });
@@ -101,6 +104,17 @@ describe("changes since the last visit", () => {
   it("shows none on the first visit and starts the count there", async () => {
     await mount();
     expect(changesButton()).toBeNull();
+    expect(localStorage.getItem("duomo.lastVisit")).not.toBeNull();
+  });
+
+  it.each([
+    ["a phone with nothing saved yet", "#/", []],
+    ["a screen without the shortlist", "#/settings", ROWS],
+  ])("starts the count on %s", async (_, hash, rows) => {
+    listed = rows;
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+    await mount(hash);
+    expect(host.querySelector(".sl-tabs")).toBeNull();
     expect(localStorage.getItem("duomo.lastVisit")).not.toBeNull();
   });
 

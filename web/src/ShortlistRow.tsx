@@ -47,7 +47,7 @@ function PriceLine({ row }: { row: DeskListing }) {
       ? null
       : monthlyTotal != null
         ? t("row.month", { amount: eur(monthlyTotal) })
-        : monthlyPartial != null && monthlyPartial > 0
+        : monthlyPartial != null
           ? t("row.knownSoFar", { amount: eur(monthlyPartial) })
           : null;
   return (

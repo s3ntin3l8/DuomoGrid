@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DeskListing } from "./api";
-import { changesSince, readLastVisit, seenNow, writeLastVisit, type Change, type Model } from "./changes";
+import { changesSince, readLastVisit, seenNow, writeLastVisit, type Change, type LastVisit, type Model } from "./changes";
 import { eur, num } from "./format";
 import { loadLanguage, plural, t } from "./i18n";
 import { formatRoute } from "./route";
@@ -31,18 +31,27 @@ function words(change: Change): [string, string] {
   ];
 }
 
-/** "n changes" in the shortlist's bar, and the panel behind it. Nothing when nothing changed. */
-export function Changes({ rows, model, ready }: { rows: DeskListing[]; model: Model | null; ready: boolean }) {
-  const [since, setSince] = useState(readLastVisit);
-  const [open, setOpen] = useState(false);
+export type LastVisitState = { since: LastVisit | null; onSeen: (next: LastVisit) => void };
 
-  // The first visit starts the count. After that only "Mark all as seen" moves it.
+/**
+ * The mark the count starts from. It belongs to the whole desk, so a first visit sets it on whichever screen it opens.
+ * After that only "Mark all as seen" moves it.
+ */
+export function useLastVisit(model: Model | null, ready: boolean): LastVisitState {
+  const [since, setSince] = useState(readLastVisit);
+  const onSeen = useCallback((next: LastVisit) => {
+    writeLastVisit(next);
+    setSince(next);
+  }, []);
   useEffect(() => {
-    if (since || !ready) return;
-    const first = seenNow(model, null, new Date());
-    writeLastVisit(first);
-    setSince(first);
-  }, [since, ready, model]);
+    if (!since && ready) onSeen(seenNow(model, null, new Date()));
+  }, [since, ready, model, onSeen]);
+  return { since, onSeen };
+}
+
+/** "n changes" in the shortlist's bar, and the panel behind it. Nothing when nothing changed. */
+export function Changes({ rows, model, since, onSeen }: { rows: DeskListing[]; model: Model | null } & LastVisitState) {
+  const [open, setOpen] = useState(false);
 
   const changes = changesSince(rows, model, since);
   if (!since || changes.length === 0) return null;
@@ -50,9 +59,7 @@ export function Changes({ rows, model, ready }: { rows: DeskListing[]; model: Mo
   function markSeen() {
     // The button that opened the panel is about to go, so the keyboard goes to the status tabs.
     document.querySelector<HTMLElement>('.sl-tabs [role="tab"][aria-selected="true"]')?.focus();
-    const next = seenNow(model, since, new Date());
-    writeLastVisit(next);
-    setSince(next);
+    onSeen(seenNow(model, since, new Date()));
     setOpen(false);
   }
 
