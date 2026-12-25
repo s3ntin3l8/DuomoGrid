@@ -6,13 +6,16 @@ const MAX_DECODE_ROUNDS = 8;
 /**
  * The address of the calendar feed is its key, so no part of it may reach the log. Anything that
  * mentions the path, misspelt, encoded or unmatched, is replaced whole. Encoding can be nested, so
- * it is undone until nothing changes; an address still changing after the last round is replaced too.
+ * every stage of undoing it is checked: a stray % can swallow the word again in a later round. Only
+ * ASCII escapes are undone, so a % before the literal "ca" cannot swallow it in the same round that
+ * spells out the rest. An address still changing after the last round is replaced too.
  */
 export function redactUrl(url: string): string {
   let decoded = url;
   for (let round = 0; round < MAX_DECODE_ROUNDS; round++) {
-    const next = decoded.replace(/%([0-9a-f]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
-    if (next === decoded) return /calendar/i.test(decoded) ? "/calendar/[redacted]" : url;
+    if (/calendar/i.test(decoded)) return "/calendar/[redacted]";
+    const next = decoded.replace(/%([0-7][0-9a-f])/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+    if (next === decoded) return url;
     decoded = next;
   }
   return "/calendar/[redacted]";
