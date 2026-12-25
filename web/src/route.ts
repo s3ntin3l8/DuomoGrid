@@ -17,8 +17,7 @@ const ROUTES = {
 export type Screen = keyof typeof ROUTES;
 
 /**
- * `tab` is reserved: it parses and formats, but no screen reads it yet, so an address that carries one shows the same as
- * the address without it. `section` is the card the settings scroll to.
+ * `section` is the card the settings scroll to. A listing reads `tab`.
  */
 export interface Route {
   screen: Screen;

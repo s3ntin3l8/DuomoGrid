@@ -100,7 +100,7 @@ A saved listing holds one offer and the reason for passing on it. `PATCH /listin
 
 ## Viewings and deadlines
 
-The API stores dated entries for a saved listing: a viewing, a deadline or something else, at a time or for a whole day. `POST /listings/:id/events` adds one with `kind` (`viewing`, `deadline` or `other`), `startsAt`, and optionally `title`, `allDay`, `durationMinutes` (5 to 1440) and `note`; `PATCH` and `DELETE /listings/:id/events/:eventId` change and remove it. A timed `startsAt` needs a time zone. An all-day one is a plain `YYYY-MM-DD`. `GET /events?from=<time>` lists everything not over by then, from the start of today in Europe/Berlin when `from` is left out. An entry does not change the status, a re-save keeps it, and deleting the listing removes it. A row of the shortlist shows the next one; the desk does not list or edit them yet.
+The API stores dated entries for a saved listing: a viewing, a deadline or something else, at a time or for a whole day. `POST /listings/:id/events` adds one with `kind` (`viewing`, `deadline` or `other`), `startsAt`, and optionally `title`, `allDay`, `durationMinutes` (5 to 1440) and `note`; `PATCH` and `DELETE /listings/:id/events/:eventId` change and remove it. A timed `startsAt` needs a time zone. An all-day one is a plain `YYYY-MM-DD`. `GET /events?from=<time>` lists everything not over by then, from the start of today in Europe/Berlin when `from` is left out. An entry does not change the status, a re-save keeps it, and deleting the listing removes it. The desk shows only the next viewing or deadline, on a row of the shortlist and on the listing page.
 
 ## Your own photos and documents
 

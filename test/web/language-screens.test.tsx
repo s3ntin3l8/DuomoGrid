@@ -8,7 +8,7 @@ import { App } from "../../web/src/App";
 import { Toaster } from "../../web/src/ui/Toast";
 import { AssumptionsForm } from "../../web/src/Assumptions";
 import { Compare } from "../../web/src/Compare";
-import { Detail } from "../../web/src/Detail";
+import { EveryTab } from "./listing-mount";
 import { PriceHistoryBlock } from "../../web/src/PriceHistory";
 import type { DeskListing } from "../../web/src/api";
 import { saveLanguage } from "../../web/src/i18n";
@@ -51,11 +51,6 @@ let host: HTMLDivElement;
 let root: Root;
 
 /** The dialog is outside the desk's own element. */
-const confirm = (name: string) =>
-  act(async () => {
-    [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((item) => item.textContent === name)?.click();
-  });
-
 const render = (node: ReactNode) => act(async () => root.render(node));
 
 /** Type into a controlled input, so React's own onChange runs. */
@@ -81,6 +76,32 @@ const follow = (name: string) =>
     found.click();
     await new Promise((resolve) => setTimeout(resolve, 10));
   });
+
+/** Radix tabs choose on mousedown. jsdom fires `hashchange` a task later. */
+const openTab = (name: string) =>
+  act(async () => {
+    const found = [...host.querySelectorAll('[role="tab"]')].find((item) => item.textContent === name);
+    if (!found) throw new Error(`No tab "${name}"`);
+    found.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
+/** Removing sits in the header's menu, which is drawn outside the desk. */
+const remove = async () => {
+  const inBody = (name: string) =>
+    act(async () => {
+      const found = [...document.body.querySelectorAll("button")].find((item) => item.textContent === name);
+      if (!found) throw new Error(`No button "${name}"`);
+      found.click();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+  await act(async () => {
+    host.querySelector<HTMLButtonElement>(".lp-more")?.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+  await inBody("Entfernen");
+  await inBody("Angebot entfernen");
+};
 
 const submit = (form: HTMLFormElement | null) =>
   act(async () => {
@@ -151,7 +172,7 @@ describe("the comparison in German", () => {
 
 describe("the listing page in German", () => {
   const detail = (listing: DeskListing, onCorrect = vi.fn(async () => {}), onRemove = vi.fn(async () => {})) => (
-    <Detail row={listing} states={[]} onBack={vi.fn()} onStatus={vi.fn()} onNotes={vi.fn()} onCorrect={onCorrect} onRemove={onRemove} onClearPoint={vi.fn()} landPending={false} landMiss={false} aiConfigured={true} onExtractAi={vi.fn(async () => Promise.reject("no"))} onLoadInquiry={vi.fn(async () => Promise.reject("no"))} />
+    <EveryTab row={listing} onCorrect={onCorrect} onRemove={onRemove} aiConfigured={true} onExtractAi={vi.fn(async () => Promise.reject("no"))} onLoadInquiry={vi.fn(async () => Promise.reject("no"))} />
   );
 
   it("names the facts, the highest price and the cohort", async () => {
@@ -193,7 +214,7 @@ describe("the listing page in German", () => {
 
   it("says while a land value is looked up and when there is none", async () => {
     const block = (pending: boolean, miss: boolean) => (
-      <Detail row={row("a", { city: "" }, { status: "parked" })} states={[]} onBack={vi.fn()} onStatus={vi.fn()} onNotes={vi.fn()} onCorrect={vi.fn()} onRemove={vi.fn()} onClearPoint={vi.fn()} landPending={pending} landMiss={miss} />
+      <EveryTab row={row("a", { city: "" }, { status: "parked" })} landPending={pending} landMiss={miss} />
     );
     await render(block(true, false));
     expect(host.textContent).toContain("nachgeschlagen");
@@ -326,11 +347,7 @@ describe("the desk's messages in German", () => {
     });
     window.history.replaceState(null, "", "#/listing/a");
     await render(<App />);
-    const select = host.querySelector<HTMLSelectElement>('select[aria-label="Status"]');
-    await act(async () => {
-      if (select) select.value = "visit";
-      select?.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    await act(async () => [...host.querySelectorAll<HTMLButtonElement>(".lp-status button")].find((item) => item.textContent === "Besichtigung")?.click());
     const notes = host.querySelector("textarea")!;
     await act(async () => notes.focus());
     await act(async () => {
@@ -352,7 +369,9 @@ describe("the desk's messages in German", () => {
     localStorage.setItem("duomo.token", "test-token");
     let broken = false;
     serve("token", (_path, init) => (broken && init?.method === "PATCH" ? 502 : null), [row("a", { latitude: 49.8, longitude: 8.6 } as never), row("b")]);
+    window.history.replaceState(null, "", "#/listing/a");
     await render(<App />);
+    await openTab("Objekt");
     await submit(host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null);
     expect(host.textContent).not.toContain("Anfrage fehlgeschlagen");
 
@@ -370,8 +389,7 @@ describe("the desk's messages in German", () => {
       open?.click();
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
-    await press("Entfernen");
-    await confirm("Angebot entfernen");
+    await remove();
     expect(host.textContent).toContain("Angebot entfernt.");
   });
 
@@ -443,11 +461,11 @@ describe("the desk's messages in German", () => {
     const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));
     await act(async () => open?.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    await openTab("Objekt");
     const form = host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null;
     await submit(form);
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
-    await press("Entfernen");
-    await confirm("Angebot entfernen");
+    await remove();
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
   });
 });

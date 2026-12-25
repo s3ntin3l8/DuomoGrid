@@ -212,6 +212,27 @@
       "settle": ".detail h2"
     },
     {
+      "name": "listing-cover",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        }
+      ],
+      "settle": ".lp-count"
+    },
+    {
       "name": "listing-rent",
       "path": "/",
       "viewports": [
@@ -273,6 +294,198 @@
         }
       ],
       "settle": ".detail h2"
+    },
+    {
+      "name": "listing-tab-costs",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": "text=Each month >> nth=0"
+    },
+    {
+      "name": "listing-tab-property",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Property\")"
+        }
+      ],
+      "settle": "text=Save correction"
+    },
+    {
+      "name": "listing-tab-text",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Seller's text\")"
+        }
+      ],
+      "settle": "text=As published, in German."
+    },
+    {
+      "name": "listing-tab-questions",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Questions\")"
+        }
+      ],
+      "settle": "text=Draft questions >> nth=1"
+    },
+    {
+      "name": "listing-tab-location",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Location\")"
+        }
+      ],
+      "settle": ".map-pin"
+    },
+    {
+      "name": "listing-tab-value",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Value\")"
+        }
+      ],
+      "settle": "text=Similar saved listings"
+    },
+    {
+      "name": "listing-tab-history",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"History\")"
+        }
+      ],
+      "settle": "text=Saved observations"
+    },
+    {
+      "name": "listing-menu",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "button[aria-label=\"More actions\"]"
+        }
+      ],
+      "settle": ".ui-popover"
     },
     {
       "name": "listing-unknown",
@@ -342,7 +555,7 @@
     },
     {
       "name": "assistant",
-      "path": "/",
+      "path": "/#/ask",
       "viewports": [
         "phone",
         "medium",
@@ -350,20 +563,12 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/ask\"]"
-        }
       ],
       "settle": "text=Configure AI provider"
     },
     {
       "name": "assistant-configured",
-      "path": "/",
+      "path": "/#/ask",
       "viewports": [
         "phone",
         "medium",
@@ -371,20 +576,12 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/ask\"]"
-        }
       ],
       "settle": "textarea, input[type=text]"
     },
     {
       "name": "settings",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -392,14 +589,6 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        }
       ],
       "settle": ".settings-card form"
     },
@@ -435,7 +624,7 @@
           "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
-      "settle": "text=Fragen an den Makler"
+      "settle": "[role=tab]:text-is(\"Überblick\")"
     },
     {
       "name": "assumptions-german",
@@ -452,7 +641,7 @@
     },
     {
       "name": "settings-german",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -460,20 +649,12 @@
       ],
       "schemes": [
         "light"
-      ],
-      "steps": [
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        }
       ],
       "settle": ".settings-card form"
     },
     {
       "name": "toast-saved",
-      "path": "/",
+      "path": "/#/settings",
       "viewports": [
         "phone",
         "medium",
@@ -483,15 +664,6 @@
         "light"
       ],
       "steps": [
-        {
-          "click": "[role=\"tab\"]:has-text(\"Everything\")"
-        },
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "nav a[href=\"#/settings\"]"
-        },
         {
           "click": "button:text-is(\"Deutsch\")"
         }
@@ -517,10 +689,13 @@
           "click": ".sl-title:has-text(\"Detached house with garden\")"
         },
         {
-          "click": ".detail button:text-is(\"Remove\")"
+          "click": "button[aria-label=\"More actions\"]"
+        },
+        {
+          "click": ".ui-popover button:text-is(\"Remove\")"
         }
       ],
-      "settle": "[role=\"dialog\"]"
+      "settle": ".ui-dialog[role=\"dialog\"]"
     },
     {
       "name": "gate",

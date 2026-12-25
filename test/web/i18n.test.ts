@@ -10,7 +10,6 @@ import { loadLanguage, plural, saveLanguage, t } from "../../web/src/i18n";
 const SAME_IN_BOTH = [
   "app.name", "app.monogram",
   "detail.status",
-  "detail.noPerM2",
   "facts.perM2",
   "land.zone", "row.warm", "shortlist.statusTabs",
   "band.source",

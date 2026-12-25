@@ -5,8 +5,8 @@ import { act } from "react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Detail } from "../../web/src/Detail";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { EveryTab } from "./listing-mount";
 import type { DeskListing } from "../../web/src/api";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
@@ -48,7 +48,7 @@ afterEach(() => {
 function eachMonth(listing: DeskListing) {
   act(() =>
     root.render(
-      <Detail row={listing} states={[]} onBack={vi.fn()} onStatus={vi.fn()} onNotes={vi.fn()} onCorrect={vi.fn()} onRemove={vi.fn()} onClearPoint={vi.fn()} landPending={false} landMiss={false} aiConfigured={false} onExtractAi={vi.fn()} onLoadInquiry={vi.fn()} />,
+      <EveryTab row={listing} />,
     ),
   );
   const section = [...host.querySelectorAll("section")].find((s) => s.querySelector("h3")?.textContent === "Each month");

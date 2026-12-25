@@ -30,7 +30,7 @@ import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
 import { ChatPanel } from "./Chat";
 import { Compare } from "./Compare";
-import { Detail } from "./Detail";
+import { ListingPage } from "./listing/ListingPage";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { formatRoute, useRoute } from "./route";
@@ -306,6 +306,7 @@ export function App() {
 
   // The list and its map are one screen; on a phone the map has its own address.
   const listed = screen === "shortlist" || screen === "map";
+  const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
   const desk = (
     <Shell screen={screen} bars={failed ? <p className="error desk-error">{say(failed)}</p> : null}>
@@ -395,10 +396,15 @@ export function App() {
             </section>
           ) : null}
           {showsDetail && active ? (
-            <Detail
+            <ListingPage
               key={active.id}
               row={active}
               states={states}
+              tab={route.tab}
+              // Changing tabs replaces the address, so back still leaves the listing in one step.
+              onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
+              budgetEur={assumptions?.monthlyBudgetEur ?? null}
+              onAsk={() => navigate({ screen: "ask" })}
               onBack={() => navigate({ screen: "shortlist" })}
               onStatus={(next) => mutate(active.id, { status: next })}
               onNotes={(notes) => mutate(active.id, { notes })}
@@ -434,6 +440,7 @@ export function App() {
             <section className="empty">
               <h2 className="mark">{t("app.unknownTitle")}</h2>
               <p className="lede">{t("app.unknownText")}</p>
+              {backToList}
             </section>
           ) : null}
         </main>

@@ -9,6 +9,10 @@ const BASEMAP = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#e8e4da" } }],
 };
 
+/** A flat block in place of a photo. Nothing is loaded from a portal. */
+const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#cdbfa8"/></svg>';
+const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, scene }) {
@@ -22,6 +26,16 @@ export async function beforeScene({ context, scene }) {
 
   if (scene.name === "shortlist-empty") {
     await context.route("**/listings", (route) => route.fulfill(json([])));
+  }
+  if (scene.name === "listing-cover") {
+    await context.route("https://pictures.immobilienscout24.de/**", (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: PHOTO }));
+    const images = [1, 2, 3].map((number) => ({ url: `${PHOTO_URL}?${number}`, caption: null, kind: number === 3 ? "floorplan" : "photo", copyPath: null }));
+    const withPhotos = (row) => ({ ...row, coverUrl: `${PHOTO_URL}?1`, coverCopyPath: null, listing: { ...row.listing, images: row.listing.images.length || !row.descriptionFindings ? row.listing.images : images } });
+    await context.route(/\/listings(\/[^/?]+)?$/, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const body = await (await route.fetch()).json();
+      return route.fulfill(json(Array.isArray(body) ? body.map(withPhotos) : withPhotos(body)));
+    });
   }
   if (scene.name === "assistant-configured") {
     // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.

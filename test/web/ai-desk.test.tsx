@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AiSettingsForm } from "../../web/src/AiSettings";
 import { Toaster } from "../../web/src/ui/Toast";
 import { ChatPanel } from "../../web/src/Chat";
-import { Detail } from "../../web/src/Detail";
+import { EveryTab } from "./listing-mount";
 import {
   extractListingWithAi,
   loadAiSettings,
@@ -241,7 +241,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(6);
   });
 
-  it("renders Detail with AI extraction, Makler inquiry, and clipboard copy", async () => {
+  it("renders the listing page with AI extraction, Makler inquiry, and clipboard copy", async () => {
     const sampleRow: DeskListing = {
       id: "l-detail-1",
       createdAt: "2026-01-01T00:00:00.000Z",
@@ -410,17 +410,9 @@ describe("web AI settings, chat panel, and API helpers", () => {
 
     await act(async () => {
       root.render(
-        <Detail
+        <EveryTab
           row={sampleRow}
           states={[{ id: "HE", name: "Hesse", transferTaxPercent: 6 }]}
-          onBack={vi.fn()}
-          onStatus={vi.fn()}
-          onNotes={vi.fn()}
-          onCorrect={vi.fn().mockResolvedValue(undefined)}
-          onRemove={vi.fn().mockResolvedValue(undefined)}
-          onClearPoint={vi.fn()}
-          landPending={false}
-          landMiss={false}
           aiConfigured={true}
           onExtractAi={onExtractAi}
           onLoadInquiry={onLoadInquiry}
@@ -439,7 +431,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
     expect(onExtractAi).toHaveBeenCalledOnce();
 
     const draftBtn = Array.from(host.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Draft questions"),
+      b.textContent === "Draft questions",
     );
     await act(async () => {
       draftBtn?.click();
