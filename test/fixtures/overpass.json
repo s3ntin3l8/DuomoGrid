@@ -1,0 +1,18 @@
+{
+  "version": 0.6,
+  "elements": [
+    { "type": "node", "id": 1, "lat": 48.001, "lon": 11.0, "tags": { "shop": "supermarket", "name": "Invented Market" } },
+    { "type": "way", "id": 2, "center": { "lat": 48.0012, "lon": 11.0 }, "tags": { "shop": "supermarket", "name": "Invented Market" } },
+    { "type": "relation", "id": 3, "center": { "lat": 48.005, "lon": 11.0 }, "tags": { "amenity": "school", "name": "Invented School" } },
+    { "type": "way", "id": 4, "center": { "lat": 48.002, "lon": 11.0 }, "tags": { "leisure": "playground" } },
+    { "type": "node", "id": 5, "lat": 48.0021, "lon": 11.0, "tags": { "leisure": "playground", "name": "Invented Playground" } },
+    { "type": "node", "id": 6, "lat": "48.001", "lon": 11.0, "tags": { "shop": "bakery", "name": "Text Coordinates" } },
+    { "type": "way", "id": 7, "tags": { "shop": "bakery", "name": "No Centre" } },
+    { "type": "node", "id": 8, "lat": 200, "lon": 11.0, "tags": { "shop": "bakery", "name": "Out Of Range" } },
+    { "type": "node", "id": 9, "lat": 48.01, "lon": 11.0, "tags": { "shop": "supermarket", "name": "Second" } },
+    { "type": "node", "id": 10, "lat": 48.012, "lon": 11.0, "tags": { "shop": "supermarket", "name": "Third" } },
+    { "type": "node", "id": 11, "lat": 48.014, "lon": 11.0, "tags": { "shop": "supermarket", "name": "Fourth" } },
+    { "type": "node", "id": 12, "lat": 48.05, "lon": 11.0, "tags": { "railway": "station", "name": "Invented Station" } },
+    { "type": "way", "id": 13, "center": { "lat": 48.03, "lon": 11.0 }, "tags": { "amenity": "kindergarten", "name": "Centre Outside The Radius" } }
+  ]
+}

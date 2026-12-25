@@ -32,6 +32,8 @@ export const listings = sqliteTable("listings", {
   brwEurPerM2: real("brw_eur_per_m2"),
   brwStichtag: text("brw_stichtag"),
   brwSource: text("brw_source"),
+  // Places nearby from OpenStreetMap, with the point they belong to and the date. Only the detail route writes it.
+  nearbyJson: text("nearby_json"),
   propertyType: text("property_type").notNull(),
   livingAreaM2: real("living_area_m2"),
   plotAreaM2: real("plot_area_m2"),

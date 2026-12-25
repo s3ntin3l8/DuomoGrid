@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DEMO_LISTINGS } from "../../scripts/demo/listings.mjs";
 import { parseIngest } from "../../src/domain/ingest.js";
-import { blockOutgoingRequests, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
+import { blockOutgoingRequests, DEMO_OVERPASS_URL, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
 
 describe("demo instance guard rails", () => {
   const dir = path.join("/tmp", "duomogrid-demo-test");
@@ -25,6 +25,19 @@ describe("demo instance guard rails", () => {
       for (const input of ["https://example.org/a?key=1", new URL("https://example.org/b"), new Request("https://example.org/c")]) {
         await expect(fetch(input)).rejects.toThrow("The demo makes no outgoing requests (example.org).");
       }
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("answers the places lookup itself, around the asked point", async () => {
+    const original = globalThis.fetch;
+    try {
+      blockOutgoingRequests();
+      const ask = (data: string) => fetch(DEMO_OVERPASS_URL, { method: "POST", body: new URLSearchParams({ data }) });
+      const { elements } = await (await ask("node(around:2000,48.000000,11.000000);")).json();
+      expect(elements[0]).toMatchObject({ tags: { name: "Demo Market" }, lat: 48.0031, lon: 11 });
+      await expect(ask("node;")).rejects.toThrow("query without a point");
     } finally {
       globalThis.fetch = original;
     }

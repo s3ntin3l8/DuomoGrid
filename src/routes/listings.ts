@@ -45,6 +45,7 @@ import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInpu
 import type { getDb } from "../db/client.js";
 import { attachments, checklistItems, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
+import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 import { readAttachments, type AttachmentView } from "./attachments.js";
@@ -519,6 +520,8 @@ export function createListingPresenter(db: DbInstance) {
       bodenrichtwert,
       bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,
+      // Filled by the detail and PATCH routes, which own the lookup.
+      nearby: null as NearbyView | null,
     };
   }
 
@@ -563,6 +566,7 @@ export async function listingsRoute(app: FastifyInstance) {
   const presenter = createListingPresenter(app.db);
   const { pricesSeen, prices, present, context } = presenter;
 
+  const nearby = createNearbyLookup(app);
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
 
@@ -613,7 +617,8 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    return { ...detail, nearby: nearby.ensure(stored) };
   });
 
   app.patch<{
@@ -718,7 +723,9 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    return present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
+    return { ...detail, nearby: nearby.view(stored) };
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.

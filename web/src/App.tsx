@@ -48,6 +48,7 @@ import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
+import { useNearby } from "./useNearby";
 
 /** Kept for the tab, so the picks and the open listing survive a reload. */
 const PICKS_KEY = "duomo.picks";
@@ -247,6 +248,8 @@ export function App() {
       })
       .finally(() => reads.delete(missed));
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
+
+  useNearby(showsDetail && authed ? active : null, token, setRows);
 
   function open(id: string) {
     navigate({ screen: "listing", id });

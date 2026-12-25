@@ -75,3 +75,8 @@
   .lp-actions button { min-height: var(--control-min); border-radius: var(--radius-control); }
   .listing-page { padding-bottom: var(--space-7); }
 }
+
+/* Nearby: one kind of place per group, its name and distance under it. */
+.nearby dl { display: grid; gap: 8px; }
+.nearby dt { font-size: var(--text-secondary); color: var(--muted); }
+.nearby dd { margin: 0; font-variant-numeric: tabular-nums; }

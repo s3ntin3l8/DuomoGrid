@@ -61,7 +61,11 @@ export async function seedDemo(app) {
         process.env.DEMO_NOW = at;
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
-      if (listing.body.title === FILES_OF) await addFiles(app, id);
+      if (listing.body.title === FILES_OF) {
+        await addFiles(app, id);
+        // Looked up in the background, so the Location tab shows the places when it is first opened.
+        await call(app, "GET", `/listings/${id}`);
+      }
       for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
       await addChecklist(app, id, listing.checklist ?? []);
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes });

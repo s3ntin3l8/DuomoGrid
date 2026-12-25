@@ -24,6 +24,9 @@ process.env.ATTACHMENT_DIR = tmpAttachments;
 // otherwise reach out over the network on every run. Every test gets a fetch that
 // fails, which is the case the server has to survive anyway: a market that cannot be
 // read keeps the last known values. A test that needs real figures stubs its own.
+// Opening a listing with a point would ask Overpass in the background. A test of that sets the URL itself.
+process.env.OVERPASS_URL = "";
+
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
