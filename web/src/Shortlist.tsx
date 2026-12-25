@@ -1,5 +1,7 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import type { DeskListing } from "./api";
+import { Changes } from "./ChangesButton";
+import type { Model } from "./changes";
 import { STATUSES } from "./format";
 import { plural, t } from "./i18n";
 import { splitByPoint } from "./mapModel";
@@ -30,6 +32,7 @@ export function Shortlist({
   removed,
   total,
   rows,
+  model,
   offered,
   visible,
   offer,
@@ -50,6 +53,8 @@ export function Shortlist({
   total: number;
   /** Every saved listing, for the names of the picks. */
   rows: DeskListing[];
+  /** The assumptions and what the market suggests; `null` until loaded. */
+  model: Model | null;
   /** After the buy or rent filter: what the status tabs count. */
   offered: DeskListing[];
   /** After the status tab as well: the rows and the pins. */
@@ -185,6 +190,7 @@ export function Shortlist({
               <a className="sl-upcoming" href={formatRoute({ screen: "upcoming" })}>
                 {upcoming === null ? t("upcoming.title") : t("upcoming.button", { count: upcoming })}
               </a>
+              <Changes rows={rows} model={model} ready={loaded && model != null} />
             </div>
           }
           tabs={TABS.map((id) => ({

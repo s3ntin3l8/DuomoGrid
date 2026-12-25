@@ -468,6 +468,7 @@ export function createListingPresenter(db: DbInstance) {
       notes: row.notes,
       offer: offerView(row),
       passReason: row.passReason,
+      createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       listing: full
         ? { ...input, images: input.images.map((image) => ({ ...image, copyPath: copyPath(image.url) })) }

@@ -347,6 +347,7 @@ export function App() {
           removed={lastId === ""}
           total={rows.length}
           rows={rows}
+          model={assumptions && suggestions ? { assumptions, suggestions } : null}
           offered={offered}
           visible={visible}
           offer={offer}

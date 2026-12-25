@@ -351,6 +351,8 @@ export type DeskListing = {
     counterEur: number | null;
   } | null;
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
+  /** When this desk first saved the listing. */
+  createdAt: string;
   updatedAt: string;
   listing: {
     title: string;
