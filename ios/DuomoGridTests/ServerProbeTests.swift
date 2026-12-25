@@ -20,8 +20,19 @@ final class ServerProbeTests: XCTestCase {
     }
 
     func testRetriesUntilTheDeadline() async {
+        // The second request answers, under a limit that a slow first request does not use up.
+        StubServer.handler = { _, _ in
+            if StubServer.requests.count == 1 { throw URLError(.notConnectedToInternet) }
+            return (200, "{}")
+        }
+        await reach(within: .seconds(60))
+        XCTAssertEqual(StubServer.requests.count, 2)
+
+        // When every request fails, the deadline ends the retries.
+        StubServer.reset()
+        let started = ContinuousClock.now
         await reach(within: .milliseconds(200))
-        XCTAssertGreaterThan(StubServer.requests.count, 1)
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
     }
 
     func testTheDeadlineBoundsSlowAttempts() async {
