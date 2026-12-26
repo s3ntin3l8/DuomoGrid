@@ -392,6 +392,8 @@ describe("the desk's messages in German", () => {
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
     await remove();
+    // The desk goes back over the confirm dialog's history entry before it moves to the shortlist.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(host.textContent).toContain("Angebot entfernt.");
   });
 

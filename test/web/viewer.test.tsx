@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
-import { Gallery } from "../../web/src/Gallery";
+import { Gallery, ListingViewer } from "../../web/src/Gallery";
 import { Viewer } from "../../web/src/listing/Viewer";
 import { t } from "../../web/src/i18n";
 import type { DeskListing } from "../../web/src/api";
@@ -63,9 +63,17 @@ afterEach(() => {
 
 describe("the viewer", () => {
   const row = (images: unknown[]) => ({ coverUrl: null, listing: { title: "Home", images } }) as unknown as DeskListing;
+  /** The viewer follows the address, so the listing page shows it beside the gallery. */
+  const withViewer = (listing: DeskListing, part: "cover" | "floorplans") => (
+    <>
+      <Gallery row={listing} part={part} />
+      <ListingViewer row={listing} />
+    </>
+  );
+  beforeEach(() => window.history.replaceState(null, "", "#/"));
 
   async function open(images: unknown[]) {
-    await render(<Gallery row={row(images)} part="cover" />);
+    await render(withViewer(row(images), "cover"));
     await press(host.querySelector(".shot"));
   }
 
@@ -86,7 +94,7 @@ describe("the viewer", () => {
   });
 
   it("opens on the third floor plan with its position", async () => {
-    await render(<Gallery row={row(pictures("floorplan", 4))} part="floorplans" />);
+    await render(withViewer(row(pictures("floorplan", 4)), "floorplans"));
     await press(host.querySelectorAll(".shot")[2]);
     expect(position()).toBe("3 of 4");
     expect(tabNames()).toEqual([t("viewer.plans", { count: 4 })]);

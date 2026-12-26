@@ -2,6 +2,7 @@
  * The desk's addresses. A small hash router, so the server needs no fallback route and the apps' web views no change.
  */
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { leaveOverlays } from "./ui/backToClose";
 
 /** Every address after `#/`. `:name` is a required segment, `:name?` an optional one. A new route is one entry. */
 const ROUTES = {
@@ -25,6 +26,10 @@ export interface Route {
   id?: string;
   tab?: string;
   section?: string;
+  /** `?photo=<n>`: the portal's picture open full screen, counted from 1, the photos before the floor plans. */
+  photo?: number;
+  /** `?ask=1`: the assistant's panel is open. */
+  ask?: boolean;
 }
 
 type Param = "id" | "tab" | "section";
@@ -48,15 +53,26 @@ function match(pattern: string, parts: string[]): Partial<Record<Param, string>>
   return params;
 }
 
+/** What the address says is open. An unknown value says nothing. */
+function overlaysIn(query: string | undefined): Pick<Route, "photo" | "ask"> {
+  const found: Pick<Route, "photo" | "ask"> = {};
+  const params = new URLSearchParams(query);
+  const photo = params.get("photo") ?? "";
+  if (/^[1-9]\d*$/.test(photo)) found.photo = Number(photo);
+  if (params.get("ask") === "1") found.ask = true;
+  return found;
+}
+
 /** An unknown or malformed hash is the shortlist. */
 export function parseRoute(hash: string): Route {
   if (hash && hash !== "#" && !hash.startsWith("#/")) return { screen: "shortlist" };
-  const path = hash.replace(/^#\/?/, "");
+  const [address, query] = hash.split("?", 2);
+  const path = address.replace(/^#\/?/, "");
   const parts = path ? path.split("/") : [];
   try {
     for (const [screen, pattern] of Object.entries(ROUTES)) {
       const params = match(pattern, parts);
-      if (params) return { screen: screen as Screen, ...params };
+      if (params) return { screen: screen as Screen, ...params, ...overlaysIn(query) };
     }
   } catch {
     // A broken percent escape.
@@ -83,18 +99,28 @@ function subscribe(changed: () => void): () => void {
   return () => window.removeEventListener("hashchange", changed);
 }
 
+/** Replacing fires no hashchange of its own. */
+function replace(hash: string): void {
+  window.history.replaceState(window.history.state, "", hash);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
 export function useRoute(): { route: Route; navigate: (to: Route, options?: { replace?: boolean }) => void } {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
   const route = useMemo(() => parseRoute(hash), [hash]);
   const navigate = useCallback((to: Route, options?: { replace?: boolean }) => {
     const next = formatRoute(to);
-    if (!options?.replace) {
-      window.location.hash = next;
+    const [path, query] = window.location.hash.split("?", 2);
+    // Another tab of the same listing is the same screen, so what lies over it stays.
+    const here = parseRoute(path);
+    if (options?.replace && here.screen === to.screen && here.id === to.id) {
+      replace(query ? `${next}?${query}` : next);
       return;
     }
-    // Replacing fires no hashchange of its own.
-    window.history.replaceState(window.history.state, "", next);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    leaveOverlays(() => {
+      if (options?.replace) replace(next);
+      else window.location.hash = next;
+    });
   }, []);
   return { route, navigate };
 }

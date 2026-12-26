@@ -22,6 +22,7 @@ import { Button } from "./ui/Button";
 import { Chip } from "./ui/Chip";
 import { Field } from "./ui/Field";
 import { Popover } from "./ui/Popover";
+import { useBackToClose } from "./ui/backToClose";
 
 /** The search field, always there, and the button that opens the rest of the filters and the order. */
 export function FilterBar({
@@ -35,6 +36,8 @@ export function FilterBar({
   onChange: (next: ListFilters) => void;
 }) {
   const count = activeCount(filters);
+  const [open, setOpen] = useState(false);
+  useBackToClose(open, () => setOpen(false));
   return (
     <div className="sl-find" role="search">
       <input
@@ -47,6 +50,8 @@ export function FilterBar({
       />
       <Popover
         label={t("filters.panel")}
+        open={open}
+        onOpenChange={setOpen}
         trigger={
           <Button variant="quiet" className="sl-filters">
             {count > 0 ? t("filters.buttonCount", { count }) : t("filters.button")}

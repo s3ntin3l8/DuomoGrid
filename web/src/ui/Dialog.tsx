@@ -1,6 +1,8 @@
 import * as Radix from "@radix-ui/react-dialog";
-import { useRef, type KeyboardEventHandler, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type KeyboardEventHandler, type ReactElement, type ReactNode, type RefObject } from "react";
 import { t } from "../i18n";
+import { useBackToClose, type AddressKey } from "./backToClose";
+import { focusBack } from "./focusBack";
 
 /**
  * A modal dialog, a bottom sheet on a phone. Focus stays inside and returns to the opener:
@@ -21,6 +23,7 @@ export function Dialog({
   initialFocus,
   returnFocus,
   onKeyDown,
+  address,
 }: {
   trigger?: ReactElement;
   open?: boolean;
@@ -36,10 +39,19 @@ export function Dialog({
   initialFocus?: RefObject<HTMLElement | null>;
   returnFocus?: RefObject<HTMLElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+  /** The address names this dialog, and `onOpenChange(false)` takes the name out. */
+  address?: AddressKey;
 }) {
   const opener = useRef<HTMLElement | null>(null);
+  const [own, setOwn] = useState(false);
+  const shown = open ?? own;
+  const change = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
+  useBackToClose(shown, () => change(false), address);
   return (
-    <Radix.Root open={open} onOpenChange={onOpenChange}>
+    <Radix.Root open={shown} onOpenChange={change}>
       {trigger ? <Radix.Trigger asChild>{trigger}</Radix.Trigger> : null}
       <Radix.Portal>
         <Radix.Overlay className="ui-scrim" />
@@ -57,7 +69,7 @@ export function Dialog({
           onCloseAutoFocus={(event) => {
             if (trigger) return;
             event.preventDefault();
-            (returnFocus?.current ?? opener.current)?.focus();
+            focusBack(returnFocus?.current ?? opener.current);
           }}
         >
           {full ? (

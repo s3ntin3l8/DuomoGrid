@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, RentIndex, StateOption } from "../api";
 import type { ChecklistApi } from "../checklist";
 import { area, num, propertyLabel, statusLabel } from "../format";
-import { Gallery } from "../Gallery";
+import { Gallery, ListingViewer } from "../Gallery";
 import { t } from "../i18n";
 import { restorable, samePoint, type Point } from "../points";
 import { Failed } from "../ui/LoadState";
@@ -231,6 +231,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           }
         />
       </div>
+      <ListingViewer row={row} />
       {props.detailFailed ? <Failed compact title={t("load.details")} onRetry={() => props.onRetryDetail?.()} /> : null}
       <Tabs
         className="lp-tabs"

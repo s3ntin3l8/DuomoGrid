@@ -8,6 +8,8 @@ import { FieldsSkeleton } from "./Skeleton";
 import { LoadState, type Failure } from "./ui/LoadState";
 import { useKeyboardInset } from "./useKeyboardInset";
 import { useMedia } from "./useWide";
+import { useBackToClose } from "./ui/backToClose";
+import { focusBack } from "./ui/focusBack";
 import "./ask.css";
 
 /** From here the panel stands beside the page; below it lies over it (docs/design/DESIGN.md, "Widths"). */
@@ -46,6 +48,7 @@ export function AskPanel({
   const keyboard = useKeyboardInset();
   const log = useRef<HTMLDivElement>(null);
   const scope = scopeFor(chat.wanted, active, compared);
+  useBackToClose(true, onClose, "ask");
   const placeholder = {
     listing: t("ask.aboutListing"),
     compare: t("chat.askCompared"),
@@ -69,7 +72,8 @@ export function AskPanel({
           onInteractOutside={beside ? (event) => event.preventDefault() : undefined}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            returnFocus.current?.focus();
+            focusBack(returnFocus.current);
+            returnFocus.current = null;
           }}
         >
           <header className="ask-head">
