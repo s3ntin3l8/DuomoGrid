@@ -1,0 +1,3003 @@
+{
+  "total": 126,
+  "changed": 14,
+  "new": 3,
+  "removed": 0,
+  "same": 109,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assistant-configured.desktop.light.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.light.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.light.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.desktop.light.png",
+      "scene": "assistant",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.medium.light.png",
+      "scene": "assistant",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.phone.light.png",
+      "scene": "assistant",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.desktop.light.png",
+      "scene": "compare-unpicked",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.medium.light.png",
+      "scene": "compare-unpicked",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.phone.light.png",
+      "scene": "compare-unpicked",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.light.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.light.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.light.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1552
+        ],
+        "head": [
+          1360,
+          1552
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1523
+        ],
+        "head": [
+          880,
+          1523
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1913
+        ],
+        "head": [
+          390,
+          1913
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.desktop.light.png",
+      "scene": "listing-cover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.medium.light.png",
+      "scene": "listing-cover",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.phone.light.png",
+      "scene": "listing-cover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1243
+        ],
+        "head": [
+          880,
+          1243
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1457
+        ],
+        "head": [
+          390,
+          1457
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.desktop.light.png",
+      "scene": "listing-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.medium.light.png",
+      "scene": "listing-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.phone.light.png",
+      "scene": "listing-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.desktop.light.png",
+      "scene": "listing-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1448
+        ],
+        "head": [
+          1360,
+          1448
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.medium.light.png",
+      "scene": "listing-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1419
+        ],
+        "head": [
+          880,
+          1419
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.phone.light.png",
+      "scene": "listing-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21607,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1779
+        ],
+        "head": [
+          390,
+          1779
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 761,
+        "width": 390,
+        "height": 1006,
+        "share": 56.5
+      },
+      "element": {
+        "label": "list (ul.flags) in tabpanel \"Overview\"",
+        "x": 16,
+        "y": 689,
+        "width": 358,
+        "height": 526
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.desktop.light.png",
+      "scene": "listing-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1047
+        ],
+        "head": [
+          1360,
+          1047
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.medium.light.png",
+      "scene": "listing-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          978
+        ],
+        "head": [
+          880,
+          978
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.phone.light.png",
+      "scene": "listing-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1062
+        ],
+        "head": [
+          390,
+          1062
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.desktop.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.medium.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.phone.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.desktop.light.png",
+      "scene": "listing-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1063
+        ],
+        "head": [
+          1360,
+          1063
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.medium.light.png",
+      "scene": "listing-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1014
+        ],
+        "head": [
+          880,
+          1014
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.phone.light.png",
+      "scene": "listing-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1102
+        ],
+        "head": [
+          390,
+          1102
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1241
+        ],
+        "head": [
+          1360,
+          1241
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1466
+        ],
+        "head": [
+          880,
+          1466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1504
+        ],
+        "head": [
+          390,
+          1504
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.desktop.light.png",
+      "scene": "listing-tab-history",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1316
+        ],
+        "head": [
+          1360,
+          1316
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.medium.light.png",
+      "scene": "listing-tab-history",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1287
+        ],
+        "head": [
+          880,
+          1287
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.phone.light.png",
+      "scene": "listing-tab-history",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1401
+        ],
+        "head": [
+          390,
+          1401
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.desktop.light.png",
+      "scene": "listing-tab-location",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1864
+        ],
+        "head": [
+          1360,
+          1864
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.medium.light.png",
+      "scene": "listing-tab-location",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1831
+        ],
+        "head": [
+          880,
+          1831
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.phone.light.png",
+      "scene": "listing-tab-location",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1925
+        ],
+        "head": [
+          390,
+          1925
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.desktop.light.png",
+      "scene": "listing-tab-property",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1690
+        ],
+        "head": [
+          1360,
+          1690
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.medium.light.png",
+      "scene": "listing-tab-property",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1983
+        ],
+        "head": [
+          880,
+          1983
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.phone.light.png",
+      "scene": "listing-tab-property",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2081
+        ],
+        "head": [
+          390,
+          2081
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.desktop.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.medium.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.phone.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          998
+        ],
+        "head": [
+          390,
+          998
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.desktop.light.png",
+      "scene": "listing-tab-text",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1007
+        ],
+        "head": [
+          1360,
+          1007
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.medium.light.png",
+      "scene": "listing-tab-text",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          938
+        ],
+        "head": [
+          880,
+          938
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.phone.light.png",
+      "scene": "listing-tab-text",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1000
+        ],
+        "head": [
+          390,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.desktop.light.png",
+      "scene": "listing-tab-value",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.medium.light.png",
+      "scene": "listing-tab-value",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.phone.light.png",
+      "scene": "listing-tab-value",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          942
+        ],
+        "head": [
+          390,
+          942
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.desktop.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3949
+        ],
+        "head": [
+          1360,
+          3949
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.medium.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3956
+        ],
+        "head": [
+          880,
+          3956
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.phone.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4340
+        ],
+        "head": [
+          390,
+          4340
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.desktop.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1825
+        ],
+        "head": [
+          1360,
+          1825
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.medium.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1832
+        ],
+        "head": [
+          880,
+          1832
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.phone.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2196
+        ],
+        "head": [
+          390,
+          2196
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.desktop.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1769
+        ],
+        "head": [
+          1360,
+          1769
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.medium.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1776
+        ],
+        "head": [
+          880,
+          1776
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.phone.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2010
+        ],
+        "head": [
+          390,
+          2010
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.desktop.light.png",
+      "scene": "listing-unknown",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.medium.light.png",
+      "scene": "listing-unknown",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.phone.light.png",
+      "scene": "listing-unknown",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-chosen.phone.light.png",
+      "scene": "map-chosen",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 39846,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 159,
+        "width": 468,
+        "height": 483,
+        "share": 16.6
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 142,
+        "width": 468,
+        "height": 500
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 44124,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 228,
+        "width": 338,
+        "height": 672,
+        "share": 28.7
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 100,
+        "y": 183,
+        "width": 338,
+        "height": 717
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.desktop.light.png",
+      "scene": "settings-desk-card",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.medium.light.png",
+      "scene": "settings-desk-card",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.phone.light.png",
+      "scene": "settings-desk-card",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.desktop.light.png",
+      "scene": "settings-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.medium.light.png",
+      "scene": "settings-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.phone.light.png",
+      "scene": "settings-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.light.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.light.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.light.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.desktop.light.png",
+      "scene": "shortlist-changes",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.medium.light.png",
+      "scene": "shortlist-changes",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.phone.light.png",
+      "scene": "shortlist-changes",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.desktop.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 38170,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 173,
+        "width": 468,
+        "height": 469,
+        "share": 16.1
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 142,
+        "width": 468,
+        "height": 500
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.medium.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 41830,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 242,
+        "width": 338,
+        "height": 658,
+        "share": 28.1
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 100,
+        "y": 183,
+        "width": 338,
+        "height": 717
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.desktop.light.png",
+      "scene": "shortlist-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.medium.light.png",
+      "scene": "shortlist-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.phone.light.png",
+      "scene": "shortlist-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 271989,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1142
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 181,
+        "width": 1360,
+        "height": 961,
+        "share": 84.2
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 7\"",
+        "x": 16,
+        "y": 142,
+        "width": 468,
+        "height": 1000
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 302566,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1349
+        ],
+        "head": [
+          880,
+          1641
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 250,
+        "width": 880,
+        "height": 1391,
+        "share": 84.8
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 196151,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1571
+        ],
+        "head": [
+          390,
+          1879
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 250,
+        "width": 390,
+        "height": 1629,
+        "share": 86.7
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 7\"",
+        "x": 16,
+        "y": 183,
+        "width": 358,
+        "height": 1480
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.desktop.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.medium.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.phone.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.desktop.light.png",
+      "scene": "shortlist-picks",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 267145,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1142
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 181,
+        "width": 1360,
+        "height": 961,
+        "share": 84.2
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 7\"",
+        "x": 16,
+        "y": 142,
+        "width": 468,
+        "height": 1000
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.medium.light.png",
+      "scene": "shortlist-picks",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 294800,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1349
+        ],
+        "head": [
+          880,
+          1641
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 250,
+        "width": 880,
+        "height": 1391,
+        "share": 84.8
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.phone.light.png",
+      "scene": "shortlist-picks",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 193588,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1687
+        ],
+        "head": [
+          390,
+          1995
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 250,
+        "width": 390,
+        "height": 1745,
+        "share": 87.5
+      },
+      "text": {
+        "lines": [
+          "- text: Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month €4,451 / m² Viewing Fri 14:30 80 , …",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month €4,885 / m² · −9% · 2 cuts Deadlin…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far no change in 13 days €5,541 / …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "tabpanel \"Everything 7\" (div#radix-_r_0_-content-all)",
+        "x": 0,
+        "y": 171,
+        "width": 390,
+        "height": 1636
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 39846,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 159,
+        "width": 468,
+        "height": 483,
+        "share": 16.6
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 142,
+        "width": 468,
+        "height": 500
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 44124,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 228,
+        "width": 338,
+        "height": 672,
+        "share": 28.7
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 100,
+        "y": 183,
+        "width": 338,
+        "height": 717
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 92059,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          895
+        ],
+        "head": [
+          390,
+          1023
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 228,
+        "width": 390,
+        "height": 795,
+        "share": 77.7
+      },
+      "text": {
+        "lines": [
+          "- text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month €4,570 / m² 70 , worth a look",
+          "+ text: Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² 70 , worth a …",
+          "- text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month €3,885 / m² 59 , mixed",
+          "+ text: Oberhausen, Augsburg · Multi-family · 296 m² · 12 rooms €1,150,000 · €6,167 a month no change in 3 days €3,885 …",
+          "- text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm €16.21 / m² Rent",
+          "+ text: Innenstadt, Augsburg · Apartment · 58 m² · 2 rooms €940 cold · €1,180 warm no change in 8 days €16.21 / m² Rent",
+          "- text: Gersthofen · Plot · 452 m² land €238,000 Not scored",
+          "+ text: Gersthofen · Plot · 452 m² land €238,000 no change in 6 days Not scored"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 183,
+        "width": 358,
+        "height": 744
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.desktop.light.png",
+      "scene": "toast-saved",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.medium.light.png",
+      "scene": "toast-saved",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.phone.light.png",
+      "scene": "toast-saved",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.desktop.light.png",
+      "scene": "upcoming",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.medium.light.png",
+      "scene": "upcoming",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.phone.light.png",
+      "scene": "upcoming",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.desktop.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.medium.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.phone.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.desktop.light.png",
+      "scene": "viewer-photos",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.medium.light.png",
+      "scene": "viewer-photos",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.phone.light.png",
+      "scene": "viewer-photos",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

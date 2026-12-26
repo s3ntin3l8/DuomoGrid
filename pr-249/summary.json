@@ -1,0 +1,2344 @@
+{
+  "total": 105,
+  "changed": 18,
+  "new": 33,
+  "removed": 0,
+  "same": 54,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assistant-configured.desktop.light.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.light.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.light.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.desktop.light.png",
+      "scene": "assistant",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.medium.light.png",
+      "scene": "assistant",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.phone.light.png",
+      "scene": "assistant",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.desktop.light.png",
+      "scene": "compare-unpicked",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.medium.light.png",
+      "scene": "compare-unpicked",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.phone.light.png",
+      "scene": "compare-unpicked",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.light.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.light.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.light.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2267831,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          3061
+        ],
+        "head": [
+          1360,
+          1520
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 91,
+        "width": 1360,
+        "height": 2970,
+        "share": 97
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\"",
+          "- option \"Viewing\"",
+          "- option \"Offer\" [selected]",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000002",
+          "- paragraph: Buy · Apartment · Offer",
+          "+ button \"← Shortlist · Offer\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Apartment"
+        ],
+        "more": 162
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2141357,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3816
+        ],
+        "head": [
+          880,
+          1491
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 22,
+        "width": 880,
+        "height": 3794,
+        "share": 99.4
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\"",
+          "- option \"Viewing\"",
+          "- option \"Offer\" [selected]",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000002",
+          "- paragraph: Buy · Apartment · Offer",
+          "+ button \"← Shortlist · Offer\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Apartment"
+        ],
+        "more": 162
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1031760,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          4350
+        ],
+        "head": [
+          390,
+          1881
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 4334,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 175
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.desktop.light.png",
+      "scene": "listing-cover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.medium.light.png",
+      "scene": "listing-cover",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.phone.light.png",
+      "scene": "listing-cover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1822304,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2488
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 91,
+        "width": 1360,
+        "height": 2397,
+        "share": 96.3
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immowelt.de/expose/demo-house",
+          "- paragraph: Buy · House · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · House"
+        ],
+        "more": 159
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1826158,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3216
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 22,
+        "width": 880,
+        "height": 3194,
+        "share": 99.3
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immowelt.de/expose/demo-house",
+          "- paragraph: Buy · House · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · House"
+        ],
+        "more": 159
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 879556,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3550
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3534,
+        "share": 99.5
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 172
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.desktop.light.png",
+      "scene": "listing-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.medium.light.png",
+      "scene": "listing-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.phone.light.png",
+      "scene": "listing-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.desktop.light.png",
+      "scene": "listing-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1888804,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2698
+        ],
+        "head": [
+          1360,
+          1448
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 91,
+        "width": 1360,
+        "height": 2607,
+        "share": 96.6
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000007",
+          "- paragraph: Buy · Multi-family · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Multi-family"
+        ],
+        "more": 163
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.medium.light.png",
+      "scene": "listing-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1922669,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3499
+        ],
+        "head": [
+          880,
+          1419
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 22,
+        "width": 880,
+        "height": 3477,
+        "share": 99.4
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000007",
+          "- paragraph: Buy · Multi-family · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Multi-family"
+        ],
+        "more": 163
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.phone.light.png",
+      "scene": "listing-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 908818,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3938
+        ],
+        "head": [
+          390,
+          1779
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3922,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 176
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.desktop.light.png",
+      "scene": "listing-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1777724,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2286
+        ],
+        "head": [
+          1360,
+          1047
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 91,
+        "width": 1360,
+        "height": 2195,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.baupilot.com/demo-plot",
+          "- paragraph: Buy · Plot · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Plot"
+        ],
+        "more": 147
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.medium.light.png",
+      "scene": "listing-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1678868,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2819
+        ],
+        "head": [
+          880,
+          978
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 22,
+        "width": 880,
+        "height": 2797,
+        "share": 99.2
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.baupilot.com/demo-plot",
+          "- paragraph: Buy · Plot · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Buy · Plot"
+        ],
+        "more": 147
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.phone.light.png",
+      "scene": "listing-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 806032,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3050
+        ],
+        "head": [
+          390,
+          1062
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3034,
+        "share": 99.5
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 160
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.desktop.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.medium.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.phone.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.desktop.light.png",
+      "scene": "listing-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1439605,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2039
+        ],
+        "head": [
+          1360,
+          1063
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 91,
+        "width": 1360,
+        "height": 1948,
+        "share": 95.5
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000005",
+          "- paragraph: Rent · Apartment · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Rent · Apartment"
+        ],
+        "more": 129
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.medium.light.png",
+      "scene": "listing-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1412010,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2541
+        ],
+        "head": [
+          880,
+          1014
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 22,
+        "width": 880,
+        "height": 2519,
+        "share": 99.1
+      },
+      "text": {
+        "lines": [
+          "- button \"Back\"",
+          "- combobox \"Status\":",
+          "- option \"Open\" [selected]",
+          "- option \"Viewing\"",
+          "- option \"Offer\"",
+          "- option \"Pass\"",
+          "- link \"Open listing\":",
+          "- /url: https://www.immobilienscout24.de/expose/900000005",
+          "- paragraph: Rent · Apartment · Open",
+          "+ button \"← Shortlist · Open\"",
+          "+ button \"More actions\": ⋯",
+          "+ paragraph: Rent · Apartment"
+        ],
+        "more": 129
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.phone.light.png",
+      "scene": "listing-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 692745,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2791
+        ],
+        "head": [
+          390,
+          1102
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 2775,
+        "share": 99.4
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 142
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.desktop.light.png",
+      "scene": "listing-tab-history",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.medium.light.png",
+      "scene": "listing-tab-history",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.phone.light.png",
+      "scene": "listing-tab-history",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.desktop.light.png",
+      "scene": "listing-tab-location",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.medium.light.png",
+      "scene": "listing-tab-location",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.phone.light.png",
+      "scene": "listing-tab-location",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.desktop.light.png",
+      "scene": "listing-tab-property",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.medium.light.png",
+      "scene": "listing-tab-property",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.phone.light.png",
+      "scene": "listing-tab-property",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.desktop.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.medium.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.phone.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.desktop.light.png",
+      "scene": "listing-tab-text",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.medium.light.png",
+      "scene": "listing-tab-text",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.phone.light.png",
+      "scene": "listing-tab-text",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.desktop.light.png",
+      "scene": "listing-tab-value",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.medium.light.png",
+      "scene": "listing-tab-value",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.phone.light.png",
+      "scene": "listing-tab-value",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.desktop.light.png",
+      "scene": "listing-unknown",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 296,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 28,
+        "y": 223,
+        "width": 61,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"Shortlist\"",
+        "x": 28,
+        "y": 219,
+        "width": 61,
+        "height": 20
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.medium.light.png",
+      "scene": "listing-unknown",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 296,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 112,
+        "y": 154,
+        "width": 61,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"Shortlist\"",
+        "x": 112,
+        "y": 150,
+        "width": 61,
+        "height": 20
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.phone.light.png",
+      "scene": "listing-unknown",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1722,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 171,
+        "width": 390,
+        "height": 663,
+        "share": 78.6
+      },
+      "text": {
+        "lines": [
+          "- banner:",
+          "- navigation \"Main\":",
+          "- link \"Shortlist\":",
+          "- /url: \"#/\"",
+          "- link \"Map\":",
+          "- /url: \"#/map\"",
+          "- link \"Compare\":",
+          "- /url: \"#/compare\"",
+          "- link \"Ask\":",
+          "- /url: \"#/ask\"",
+          "- link \"Settings\":",
+          "- /url: \"#/settings\""
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "div#root",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-chosen.phone.light.png",
+      "scene": "map-chosen",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.desktop.light.png",
+      "scene": "settings-desk-card",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.medium.light.png",
+      "scene": "settings-desk-card",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.phone.light.png",
+      "scene": "settings-desk-card",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.desktop.light.png",
+      "scene": "settings-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.medium.light.png",
+      "scene": "settings-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.phone.light.png",
+      "scene": "settings-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.light.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.light.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.light.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.desktop.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.medium.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.desktop.light.png",
+      "scene": "shortlist-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.medium.light.png",
+      "scene": "shortlist-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.phone.light.png",
+      "scene": "shortlist-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1235
+        ],
+        "head": [
+          880,
+          1235
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1517
+        ],
+        "head": [
+          390,
+          1517
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.desktop.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.medium.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.phone.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.desktop.light.png",
+      "scene": "shortlist-picks",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.medium.light.png",
+      "scene": "shortlist-picks",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1235
+        ],
+        "head": [
+          880,
+          1235
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.phone.light.png",
+      "scene": "shortlist-picks",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1633
+        ],
+        "head": [
+          390,
+          1633
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          895
+        ],
+        "head": [
+          390,
+          895
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.desktop.light.png",
+      "scene": "toast-saved",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.medium.light.png",
+      "scene": "toast-saved",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.phone.light.png",
+      "scene": "toast-saved",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

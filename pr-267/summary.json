@@ -1,0 +1,3192 @@
+{
+  "total": 126,
+  "changed": 22,
+  "new": 0,
+  "removed": 0,
+  "same": 104,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assistant-configured.desktop.light.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.light.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.light.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.desktop.light.png",
+      "scene": "assistant",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.medium.light.png",
+      "scene": "assistant",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.phone.light.png",
+      "scene": "assistant",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1059
+        ],
+        "head": [
+          1360,
+          1059
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1134
+        ],
+        "head": [
+          880,
+          1134
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1192
+        ],
+        "head": [
+          390,
+          1192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.desktop.light.png",
+      "scene": "compare-unpicked",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.medium.light.png",
+      "scene": "compare-unpicked",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.phone.light.png",
+      "scene": "compare-unpicked",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.light.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.light.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.light.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 698144,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1552
+        ],
+        "head": [
+          1360,
+          1934
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 619,
+        "width": 1360,
+        "height": 1315,
+        "share": 68
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"Overview\" (div#radix-_r_f_-content-overview)",
+        "x": 80,
+        "y": 1160,
+        "width": 1200,
+        "height": 726
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 461124,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1523
+        ],
+        "head": [
+          880,
+          1905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 550,
+        "width": 880,
+        "height": 1355,
+        "share": 71.1
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"Overview\" (div#radix-_r_f_-content-overview)",
+        "x": 112,
+        "y": 1091,
+        "width": 740,
+        "height": 766
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 251670,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1913
+        ],
+        "head": [
+          390,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 573,
+        "width": 390,
+        "height": 1822,
+        "share": 76.1
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"Overview\" (div#radix-_r_f_-content-overview)",
+        "x": 16,
+        "y": 1157,
+        "width": 358,
+        "height": 1102
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.desktop.light.png",
+      "scene": "listing-cover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.medium.light.png",
+      "scene": "listing-cover",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.phone.light.png",
+      "scene": "listing-cover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1243
+        ],
+        "head": [
+          880,
+          1243
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1457
+        ],
+        "head": [
+          390,
+          1457
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.desktop.light.png",
+      "scene": "listing-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.medium.light.png",
+      "scene": "listing-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.phone.light.png",
+      "scene": "listing-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.desktop.light.png",
+      "scene": "listing-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1448
+        ],
+        "head": [
+          1360,
+          1448
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.medium.light.png",
+      "scene": "listing-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1419
+        ],
+        "head": [
+          880,
+          1419
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.phone.light.png",
+      "scene": "listing-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1779
+        ],
+        "head": [
+          390,
+          1779
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.desktop.light.png",
+      "scene": "listing-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1047
+        ],
+        "head": [
+          1360,
+          1047
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.medium.light.png",
+      "scene": "listing-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          978
+        ],
+        "head": [
+          880,
+          978
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.phone.light.png",
+      "scene": "listing-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1062
+        ],
+        "head": [
+          390,
+          1062
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.desktop.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1272
+        ],
+        "head": [
+          1360,
+          1272
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.medium.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.phone.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1417
+        ],
+        "head": [
+          390,
+          1417
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.desktop.light.png",
+      "scene": "listing-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1063
+        ],
+        "head": [
+          1360,
+          1063
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.medium.light.png",
+      "scene": "listing-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1014
+        ],
+        "head": [
+          880,
+          1014
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.phone.light.png",
+      "scene": "listing-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1102
+        ],
+        "head": [
+          390,
+          1102
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.desktop.light.png",
+      "scene": "listing-status-pass",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 446749,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1293
+        ],
+        "head": [
+          1360,
+          1513
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 616,
+        "width": 1360,
+        "height": 897,
+        "share": 59.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Why",
+          "+ group \"Why\":",
+          "+ button \"Too expensive\"",
+          "+ button \"Condition\" [pressed]",
+          "+ button \"Location\"",
+          "+ button \"Sold or gone\"",
+          "+ button \"Other\"",
+          "+ text: Note",
+          "+ textbox \"Note\"",
+          "+ paragraph: Added to the listing's notes."
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Overview\" (div#radix-_r_d_-content-overview)",
+        "x": 80,
+        "y": 966,
+        "width": 1200,
+        "height": 499
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.medium.light.png",
+      "scene": "listing-status-pass",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 295016,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1264
+        ],
+        "head": [
+          880,
+          1484
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 547,
+        "width": 880,
+        "height": 937,
+        "share": 63.1
+      },
+      "text": {
+        "lines": [
+          "+ text: Why",
+          "+ group \"Why\":",
+          "+ button \"Too expensive\"",
+          "+ button \"Condition\" [pressed]",
+          "+ button \"Location\"",
+          "+ button \"Sold or gone\"",
+          "+ button \"Other\"",
+          "+ text: Note",
+          "+ textbox \"Note\"",
+          "+ paragraph: Added to the listing's notes."
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Overview\" (div#radix-_r_d_-content-overview)",
+        "x": 112,
+        "y": 897,
+        "width": 740,
+        "height": 539
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.phone.light.png",
+      "scene": "listing-status-pass",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 156171,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1434
+        ],
+        "head": [
+          390,
+          1702
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 567,
+        "width": 390,
+        "height": 1135,
+        "share": 66.7
+      },
+      "text": {
+        "lines": [
+          "+ text: Why",
+          "+ group \"Why\":",
+          "+ button \"Too expensive\"",
+          "+ button \"Condition\" [pressed]",
+          "+ button \"Location\"",
+          "+ button \"Sold or gone\"",
+          "+ button \"Other\"",
+          "+ text: Note",
+          "+ textbox \"Note\"",
+          "+ paragraph: Added to the listing's notes."
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-tabs",
+        "x": 16,
+        "y": 859,
+        "width": 358,
+        "height": 707
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1241
+        ],
+        "head": [
+          1360,
+          1241
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1466
+        ],
+        "head": [
+          880,
+          1466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1504
+        ],
+        "head": [
+          390,
+          1504
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.desktop.light.png",
+      "scene": "listing-tab-history",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 661855,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1316
+        ],
+        "head": [
+          1360,
+          1698
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 619,
+        "width": 1360,
+        "height": 1079,
+        "share": 63.5
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"History\" (div#radix-_r_f_-content-history)",
+        "x": 80,
+        "y": 1160,
+        "width": 1200,
+        "height": 490
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.medium.light.png",
+      "scene": "listing-tab-history",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 437457,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1287
+        ],
+        "head": [
+          880,
+          1669
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 1669,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"History\" (div#radix-_r_f_-content-history)",
+        "x": 112,
+        "y": 1091,
+        "width": 740,
+        "height": 530
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.phone.light.png",
+      "scene": "listing-tab-history",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 223323,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1401
+        ],
+        "head": [
+          390,
+          1883
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 573,
+        "width": 390,
+        "height": 1310,
+        "share": 69.6
+      },
+      "text": {
+        "lines": [
+          "+ text: Your offer",
+          "+ textbox \"Your offer\": €285,000",
+          "+ paragraph: 4.4% under the asking price",
+          "+ text: Made on",
+          "+ textbox \"Made on\": 2026-09-24",
+          "+ paragraph:",
+          "+ text: At your offer, each month",
+          "+ strong: €1,206",
+          "+ text: €994 under your €2,200 limit",
+          "+ text: Answer",
+          "+ group \"Answer\":",
+          "+ button \"Waiting\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "tabpanel \"History\" (div#radix-_r_f_-content-history)",
+        "x": 16,
+        "y": 1157,
+        "width": 358,
+        "height": 590
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.desktop.light.png",
+      "scene": "listing-tab-location",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1864
+        ],
+        "head": [
+          1360,
+          1864
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.medium.light.png",
+      "scene": "listing-tab-location",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1831
+        ],
+        "head": [
+          880,
+          1831
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.phone.light.png",
+      "scene": "listing-tab-location",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1925
+        ],
+        "head": [
+          390,
+          1925
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.desktop.light.png",
+      "scene": "listing-tab-property",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1690
+        ],
+        "head": [
+          1360,
+          1690
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.medium.light.png",
+      "scene": "listing-tab-property",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1983
+        ],
+        "head": [
+          880,
+          1983
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.phone.light.png",
+      "scene": "listing-tab-property",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2081
+        ],
+        "head": [
+          390,
+          2081
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.desktop.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.medium.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.phone.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          998
+        ],
+        "head": [
+          390,
+          998
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.desktop.light.png",
+      "scene": "listing-tab-text",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1007
+        ],
+        "head": [
+          1360,
+          1007
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.medium.light.png",
+      "scene": "listing-tab-text",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          938
+        ],
+        "head": [
+          880,
+          938
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.phone.light.png",
+      "scene": "listing-tab-text",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1000
+        ],
+        "head": [
+          390,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.desktop.light.png",
+      "scene": "listing-tab-value",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.medium.light.png",
+      "scene": "listing-tab-value",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.phone.light.png",
+      "scene": "listing-tab-value",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          942
+        ],
+        "head": [
+          390,
+          942
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.desktop.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 359447,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          3949
+        ],
+        "head": [
+          1360,
+          4005
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 616,
+        "width": 1360,
+        "height": 3389,
+        "share": 84.6
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Visit\" (div#radix-_r_b_-content-visit)",
+        "x": 80,
+        "y": 834,
+        "width": 1200,
+        "height": 3123
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.medium.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 270572,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3956
+        ],
+        "head": [
+          880,
+          4012
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 547,
+        "width": 880,
+        "height": 3465,
+        "share": 86.4
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Visit\" (div#radix-_r_b_-content-visit)",
+        "x": 112,
+        "y": 765,
+        "width": 740,
+        "height": 3199
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.phone.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 164422,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          4340
+        ],
+        "head": [
+          390,
+          4416
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 588,
+        "width": 390,
+        "height": 3828,
+        "share": 86.7
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Visit\" (div#radix-_r_b_-content-visit)",
+        "x": 16,
+        "y": 765,
+        "width": 358,
+        "height": 3515
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.desktop.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 251052,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1825
+        ],
+        "head": [
+          1360,
+          1881
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 616,
+        "width": 1360,
+        "height": 1265,
+        "share": 67.3
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 1742
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.medium.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 170968,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1832
+        ],
+        "head": [
+          880,
+          1888
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 547,
+        "width": 880,
+        "height": 1341,
+        "share": 71
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 1818
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.phone.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 77722,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2196
+        ],
+        "head": [
+          390,
+          2272
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 588,
+        "width": 390,
+        "height": 1684,
+        "share": 74.1
+      },
+      "text": {
+        "lines": [
+          "+ paragraph:",
+          "+ text: Viewings and deadlines are under Visit.",
+          "+ button \"Plan a viewing\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-tabs",
+        "x": 16,
+        "y": 713,
+        "width": 358,
+        "height": 1423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.desktop.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1769
+        ],
+        "head": [
+          1360,
+          1769
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.medium.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1776
+        ],
+        "head": [
+          880,
+          1776
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.phone.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2010
+        ],
+        "head": [
+          390,
+          2010
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.desktop.light.png",
+      "scene": "listing-unknown",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.medium.light.png",
+      "scene": "listing-unknown",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.phone.light.png",
+      "scene": "listing-unknown",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-chosen.phone.light.png",
+      "scene": "map-chosen",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.desktop.light.png",
+      "scene": "settings-desk-card",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.medium.light.png",
+      "scene": "settings-desk-card",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3566,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 43,
+        "width": 76,
+        "height": 912,
+        "share": 6.1
+      },
+      "element": {
+        "label": "navigation \"Main\" (nav.desk-nav)",
+        "x": 8,
+        "y": 99,
+        "width": 67,
+        "height": 248
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.phone.light.png",
+      "scene": "settings-desk-card",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.desktop.light.png",
+      "scene": "settings-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.medium.light.png",
+      "scene": "settings-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.phone.light.png",
+      "scene": "settings-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.light.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1303
+        ],
+        "head": [
+          1360,
+          1303
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.light.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1296
+        ],
+        "head": [
+          880,
+          1296
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.light.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1588
+        ],
+        "head": [
+          390,
+          1588
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.desktop.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.medium.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.desktop.light.png",
+      "scene": "shortlist-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.medium.light.png",
+      "scene": "shortlist-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.phone.light.png",
+      "scene": "shortlist-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21104,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 712,
+        "width": 468,
+        "height": 288,
+        "share": 9.9
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Furnished two-room flat to rent Innenst…\" (li.sl-row)",
+        "x": 16,
+        "y": 828,
+        "width": 468,
+        "height": 114
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 23760,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1391
+        ],
+        "head": [
+          880,
+          1418
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1391,
+        "width": 880,
+        "height": 27,
+        "share": 1.9
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 40968,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1598
+        ],
+        "head": [
+          390,
+          1625
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 989,
+        "width": 390,
+        "height": 636,
+        "share": 39.1
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 7\"",
+        "x": 16,
+        "y": 183,
+        "width": 358,
+        "height": 1226
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.desktop.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.medium.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.phone.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.desktop.light.png",
+      "scene": "shortlist-picks",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 15211,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 712,
+        "width": 468,
+        "height": 218,
+        "share": 7.5
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Furnished two-room flat to rent Innenst…\" (li.sl-row)",
+        "x": 16,
+        "y": 828,
+        "width": 468,
+        "height": 114
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.medium.light.png",
+      "scene": "shortlist-picks",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 23760,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1391
+        ],
+        "head": [
+          880,
+          1418
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1391,
+        "width": 880,
+        "height": 27,
+        "share": 1.9
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.phone.light.png",
+      "scene": "shortlist-picks",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 40968,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1714
+        ],
+        "head": [
+          390,
+          1741
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 989,
+        "width": 390,
+        "height": 752,
+        "share": 43.2
+      },
+      "text": {
+        "lines": [
+          "- text: Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² 42 , careful",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €1,638 a month, known so far €5,541 / m² Passed: condition …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 7\"",
+        "x": 16,
+        "y": 183,
+        "width": 358,
+        "height": 1226
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          895
+        ],
+        "head": [
+          390,
+          895
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.desktop.light.png",
+      "scene": "toast-saved",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1343
+        ],
+        "head": [
+          1360,
+          1343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.medium.light.png",
+      "scene": "toast-saved",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1336
+        ],
+        "head": [
+          880,
+          1336
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.phone.light.png",
+      "scene": "toast-saved",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1641
+        ],
+        "head": [
+          390,
+          1641
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.desktop.light.png",
+      "scene": "upcoming",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.medium.light.png",
+      "scene": "upcoming",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.phone.light.png",
+      "scene": "upcoming",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.desktop.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.medium.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.phone.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.desktop.light.png",
+      "scene": "viewer-photos",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1373
+        ],
+        "head": [
+          1360,
+          1373
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.medium.light.png",
+      "scene": "viewer-photos",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1223
+        ],
+        "head": [
+          880,
+          1223
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.phone.light.png",
+      "scene": "viewer-photos",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1723
+        ],
+        "head": [
+          390,
+          1723
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

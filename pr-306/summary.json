@@ -1,0 +1,8775 @@
+{
+  "total": 335,
+  "changed": 69,
+  "new": 6,
+  "removed": 0,
+  "same": 260,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assistant-configured.desktop.dark.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.desktop.light.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.dark.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.light.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.dark.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          879
+        ],
+        "head": [
+          390,
+          879
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.light.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          879
+        ],
+        "head": [
+          390,
+          879
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-failed.desktop.light.png",
+      "scene": "assistant-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-failed.medium.light.png",
+      "scene": "assistant-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-failed.phone.light.png",
+      "scene": "assistant-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-german.desktop.light.png",
+      "scene": "assistant-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-german.medium.light.png",
+      "scene": "assistant-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant-german.phone.light.png",
+      "scene": "assistant-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          879
+        ],
+        "head": [
+          390,
+          879
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.desktop.light.png",
+      "scene": "assistant",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.medium.light.png",
+      "scene": "assistant",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assistant.phone.light.png",
+      "scene": "assistant",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-failed.desktop.light.png",
+      "scene": "assumptions-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-failed.medium.light.png",
+      "scene": "assumptions-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-failed.phone.light.png",
+      "scene": "assumptions-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1111
+        ],
+        "head": [
+          1360,
+          1111
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1198
+        ],
+        "head": [
+          880,
+          1198
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1256
+        ],
+        "head": [
+          390,
+          1256
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-loading.desktop.light.png",
+      "scene": "assumptions-loading",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1025
+        ],
+        "head": [
+          1360,
+          1025
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-loading.medium.light.png",
+      "scene": "assumptions-loading",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          956
+        ],
+        "head": [
+          880,
+          956
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-loading.phone.light.png",
+      "scene": "assumptions-loading",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1014
+        ],
+        "head": [
+          390,
+          1014
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.dark.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1111
+        ],
+        "head": [
+          1360,
+          1111
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1111
+        ],
+        "head": [
+          1360,
+          1111
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.dark.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1198
+        ],
+        "head": [
+          880,
+          1198
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1198
+        ],
+        "head": [
+          880,
+          1198
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.dark.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1256
+        ],
+        "head": [
+          390,
+          1256
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1256
+        ],
+        "head": [
+          390,
+          1256
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-add.desktop.light.png",
+      "scene": "compare-add",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 48231,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1969
+        ],
+        "head": [
+          1360,
+          1969
+        ]
+      },
+      "region": {
+        "x": 440,
+        "y": 264,
+        "width": 480,
+        "height": 472,
+        "share": 8.5
+      },
+      "text": {
+        "lines": [
+          "- button \"Flat by the Lech, two rooms Lechhausen · Apartment\":",
+          "- strong: Flat by the Lech, two rooms",
+          "- text: Lechhausen · Apartment",
+          "- listitem:"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-scrim",
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 1000
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-add.medium.light.png",
+      "scene": "compare-add",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 47815,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2017
+        ]
+      },
+      "region": {
+        "x": 200,
+        "y": 214,
+        "width": 480,
+        "height": 472,
+        "share": 12.8
+      },
+      "text": {
+        "lines": [
+          "- button \"Flat by the Lech, two rooms Lechhausen · Apartment\":",
+          "- strong: Flat by the Lech, two rooms",
+          "- text: Lechhausen · Apartment",
+          "- listitem:"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-scrim",
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 900
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-add.phone.light.png",
+      "scene": "compare-add",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 25253,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2466
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 371,
+        "width": 390,
+        "height": 174,
+        "share": 7.1
+      },
+      "text": {
+        "lines": [
+          "- button \"Flat by the Lech, two rooms Lechhausen · Apartment\":",
+          "- strong: Flat by the Lech, two rooms",
+          "- text: Lechhausen · Apartment",
+          "- listitem:"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "row \"80 , workable × Bright three-room flat …\"",
+        "x": 17,
+        "y": 378,
+        "width": 356,
+        "height": 141
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-ask.desktop.light.png",
+      "scene": "compare-ask",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1998
+        ],
+        "head": [
+          1360,
+          1998
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-ask.medium.light.png",
+      "scene": "compare-ask",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2017
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-ask.phone.light.png",
+      "scene": "compare-ask",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-failed.desktop.light.png",
+      "scene": "compare-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-failed.medium.light.png",
+      "scene": "compare-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-failed.phone.light.png",
+      "scene": "compare-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-four.desktop.light.png",
+      "scene": "compare-four",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 239191,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2046
+        ],
+        "head": [
+          1360,
+          2143
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 206,
+        "width": 1360,
+        "height": 1937,
+        "share": 90.4
+      },
+      "text": {
+        "lines": [
+          "- status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "+ status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"55 , mixed Remove Flat by the Lech, two rooms from the comparison Flat by the Lech, two rooms Lechhause…",
+          "- text: 55 , mixed",
+          "- button \"Remove Flat by the Lech, two rooms from the comparison\": ×",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen · Apartment · mixed",
+          "+ columnheader \"42 , careful Remove Top floor flat in need of work from the comparison Top floor flat in need of work F…",
+          "+ text: 42 , careful"
+        ],
+        "more": 69
+      },
+      "element": {
+        "label": "section.compare",
+        "x": 28,
+        "y": 91,
+        "width": 1304,
+        "height": 2004
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-four.medium.light.png",
+      "scene": "compare-four",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 216428,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2262
+        ],
+        "head": [
+          880,
+          2396
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 137,
+        "width": 880,
+        "height": 2259,
+        "share": 94.3
+      },
+      "text": {
+        "lines": [
+          "- status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "+ status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"55 , mixed Remove Flat by the Lech, two rooms from the comparison Flat by the Lech, two rooms Lechhause…",
+          "- text: 55 , mixed",
+          "- button \"Remove Flat by the Lech, two rooms from the comparison\": ×",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen · Apartment · mixed",
+          "+ columnheader \"42 , careful Remove Top floor flat in need of work from the comparison Top floor flat in need of work F…",
+          "+ text: 42 , careful"
+        ],
+        "more": 69
+      },
+      "element": {
+        "label": "section.compare",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2326
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-four.phone.light.png",
+      "scene": "compare-four",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 56544,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1410
+        ],
+        "head": [
+          390,
+          1510
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 190,
+        "width": 390,
+        "height": 1320,
+        "share": 87.4
+      },
+      "text": {
+        "lines": [
+          "- status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "+ status: Bright three-room flat with balcony and Two-room flat near the river fit your €2,200 limit. Bright three-room…",
+          "- row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "+ row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "- columnheader \"55 , mixed Remove Flat by the Lech, two rooms from the comparison Flat by the Lech, two rooms Lechhause…",
+          "- text: 55 , mixed",
+          "- button \"Remove Flat by the Lech, two rooms from the comparison\": ×",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen · Apartment · mixed",
+          "+ columnheader \"42 , careful Remove Top floor flat in need of work from the comparison Top floor flat in need of work F…",
+          "+ text: 42 , careful"
+        ],
+        "more": 70
+      },
+      "element": {
+        "label": "row \"Renting is ahead after 10 years not kno…\"",
+        "x": 17,
+        "y": 1431,
+        "width": 373,
+        "height": 77
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-german.desktop.light.png",
+      "scene": "compare-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1989
+        ],
+        "head": [
+          1360,
+          1989
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-german.medium.light.png",
+      "scene": "compare-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2108
+        ],
+        "head": [
+          880,
+          2108
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-german.phone.light.png",
+      "scene": "compare-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2506
+        ],
+        "head": [
+          390,
+          2506
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-loading.desktop.light.png",
+      "scene": "compare-loading",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1260
+        ],
+        "head": [
+          1360,
+          1260
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-loading.medium.light.png",
+      "scene": "compare-loading",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          1191
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-loading.phone.light.png",
+      "scene": "compare-loading",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1321
+        ],
+        "head": [
+          390,
+          1321
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.desktop.light.png",
+      "scene": "compare-unpicked",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.medium.light.png",
+      "scene": "compare-unpicked",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.phone.light.png",
+      "scene": "compare-unpicked",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.dark.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1969
+        ],
+        "head": [
+          1360,
+          1969
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1969
+        ],
+        "head": [
+          1360,
+          1969
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.dark.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2017
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2017
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.dark.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-expired.desktop.light.png",
+      "scene": "gate-expired",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-expired.medium.light.png",
+      "scene": "gate-expired",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-expired.phone.light.png",
+      "scene": "gate-expired",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-german.desktop.light.png",
+      "scene": "gate-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-german.medium.light.png",
+      "scene": "gate-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-german.phone.light.png",
+      "scene": "gate-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-refused.desktop.light.png",
+      "scene": "gate-refused",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-refused.medium.light.png",
+      "scene": "gate-refused",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-refused.phone.light.png",
+      "scene": "gate-refused",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-unset.desktop.light.png",
+      "scene": "gate-unset",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-unset.medium.light.png",
+      "scene": "gate-unset",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate-unset.phone.light.png",
+      "scene": "gate-unset",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.dark.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.light.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.dark.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.light.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.dark.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.light.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 338356,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2410
+        ],
+        "head": [
+          1360,
+          2584
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1304,
+        "width": 1360,
+        "height": 1280,
+        "share": 49.5
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2445
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 241976,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2381
+        ],
+        "head": [
+          880,
+          2555
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1235,
+        "width": 880,
+        "height": 1320,
+        "share": 51.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2485
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 168825,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2815
+        ],
+        "head": [
+          390,
+          3009
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1246,
+        "width": 390,
+        "height": 1763,
+        "share": 58.6
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 2905
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask-german.desktop.light.png",
+      "scene": "listing-ask-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2000
+        ],
+        "head": [
+          1360,
+          2000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask-german.medium.light.png",
+      "scene": "listing-ask-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1991
+        ],
+        "head": [
+          880,
+          1991
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask-german.phone.light.png",
+      "scene": "listing-ask-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2271
+        ],
+        "head": [
+          390,
+          2271
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.desktop.dark.png",
+      "scene": "listing-ask",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2000
+        ],
+        "head": [
+          1360,
+          2000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.desktop.light.png",
+      "scene": "listing-ask",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2000
+        ],
+        "head": [
+          1360,
+          2000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.medium.dark.png",
+      "scene": "listing-ask",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1951
+        ],
+        "head": [
+          880,
+          1951
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.medium.light.png",
+      "scene": "listing-ask",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1951
+        ],
+        "head": [
+          880,
+          1951
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.phone.dark.png",
+      "scene": "listing-ask",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2239
+        ],
+        "head": [
+          390,
+          2239
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-ask.phone.light.png",
+      "scene": "listing-ask",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2239
+        ],
+        "head": [
+          390,
+          2239
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.desktop.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2294
+        ],
+        "head": [
+          1360,
+          2294
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.medium.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2259
+        ],
+        "head": [
+          880,
+          2259
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.phone.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3030
+        ],
+        "head": [
+          390,
+          3030
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.desktop.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2385
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.medium.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2400
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.phone.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3173
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.desktop.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2406
+        ],
+        "head": [
+          1360,
+          2406
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.medium.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2353
+        ],
+        "head": [
+          880,
+          2353
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.phone.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2801
+        ],
+        "head": [
+          390,
+          2801
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.desktop.dark.png",
+      "scene": "listing-costs-plot",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2136
+        ],
+        "head": [
+          1360,
+          2136
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.desktop.light.png",
+      "scene": "listing-costs-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2136
+        ],
+        "head": [
+          1360,
+          2136
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.medium.dark.png",
+      "scene": "listing-costs-plot",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2099
+        ],
+        "head": [
+          880,
+          2099
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.medium.light.png",
+      "scene": "listing-costs-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2099
+        ],
+        "head": [
+          880,
+          2099
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.phone.dark.png",
+      "scene": "listing-costs-plot",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2123
+        ],
+        "head": [
+          390,
+          2123
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-plot.phone.light.png",
+      "scene": "listing-costs-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2123
+        ],
+        "head": [
+          390,
+          2123
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-renovation.desktop.light.png",
+      "scene": "listing-costs-renovation",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2426
+        ],
+        "head": [
+          1360,
+          2426
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-renovation.medium.light.png",
+      "scene": "listing-costs-renovation",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2391
+        ],
+        "head": [
+          880,
+          2391
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-renovation.phone.light.png",
+      "scene": "listing-costs-renovation",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3192
+        ],
+        "head": [
+          390,
+          3192
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-rent.desktop.light.png",
+      "scene": "listing-costs-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1651
+        ],
+        "head": [
+          1360,
+          1651
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-rent.medium.light.png",
+      "scene": "listing-costs-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1602
+        ],
+        "head": [
+          880,
+          1602
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-rent.phone.light.png",
+      "scene": "listing-costs-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16304,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1810
+        ],
+        "head": [
+          390,
+          1810
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1701,
+        "width": 390,
+        "height": 97,
+        "share": 5.4
+      },
+      "element": {
+        "label": "div#root",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1810
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2385
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2385
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2400
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2400
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3173
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3173
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.desktop.light.png",
+      "scene": "listing-cover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.medium.light.png",
+      "scene": "listing-cover",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-cover.phone.light.png",
+      "scene": "listing-cover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2381
+        ],
+        "head": [
+          390,
+          2381
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-choose.desktop.light.png",
+      "scene": "listing-duplicate-choose",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-choose.medium.light.png",
+      "scene": "listing-duplicate-choose",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-choose.phone.light.png",
+      "scene": "listing-duplicate-choose",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-suggestion.desktop.light.png",
+      "scene": "listing-duplicate-suggestion",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-suggestion.medium.light.png",
+      "scene": "listing-duplicate-suggestion",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-duplicate-suggestion.phone.light.png",
+      "scene": "listing-duplicate-suggestion",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-calculation.desktop.light.png",
+      "scene": "listing-estimate-calculation",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3694
+        ],
+        "head": [
+          1360,
+          3694
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-calculation.medium.light.png",
+      "scene": "listing-estimate-calculation",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3625
+        ],
+        "head": [
+          880,
+          3625
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-calculation.phone.light.png",
+      "scene": "listing-estimate-calculation",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5546,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3939
+        ],
+        "head": [
+          390,
+          3939
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 720,
+        "width": 357,
+        "height": 44,
+        "share": 1
+      },
+      "element": {
+        "label": "div.ui-tabs-bar",
+        "x": 16,
+        "y": 716,
+        "width": 358,
+        "height": 52
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-form.desktop.light.png",
+      "scene": "listing-estimate-form",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4932
+        ],
+        "head": [
+          1360,
+          4932
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-form.medium.light.png",
+      "scene": "listing-estimate-form",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          4863
+        ],
+        "head": [
+          880,
+          4863
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-estimate-form.phone.light.png",
+      "scene": "listing-estimate-form",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          5113
+        ],
+        "head": [
+          390,
+          5113
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-failed.desktop.light.png",
+      "scene": "listing-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-failed.medium.light.png",
+      "scene": "listing-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-failed.phone.light.png",
+      "scene": "listing-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1917
+        ],
+        "head": [
+          880,
+          1917
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2127
+        ],
+        "head": [
+          390,
+          2127
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-loading.desktop.light.png",
+      "scene": "listing-loading",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1093
+        ],
+        "head": [
+          1360,
+          1093
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-loading.medium.light.png",
+      "scene": "listing-loading",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-loading.phone.light.png",
+      "scene": "listing-loading",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1176
+        ],
+        "head": [
+          390,
+          1176
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.desktop.light.png",
+      "scene": "listing-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.medium.light.png",
+      "scene": "listing-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-menu.phone.light.png",
+      "scene": "listing-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.desktop.light.png",
+      "scene": "listing-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1924
+        ],
+        "head": [
+          1360,
+          1924
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.medium.light.png",
+      "scene": "listing-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1895
+        ],
+        "head": [
+          880,
+          1895
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.phone.light.png",
+      "scene": "listing-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2183
+        ],
+        "head": [
+          390,
+          2183
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot-german.desktop.light.png",
+      "scene": "listing-plot-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1523
+        ],
+        "head": [
+          1360,
+          1523
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot-german.medium.light.png",
+      "scene": "listing-plot-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1454
+        ],
+        "head": [
+          880,
+          1454
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot-german.phone.light.png",
+      "scene": "listing-plot-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1478
+        ],
+        "head": [
+          390,
+          1478
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.desktop.light.png",
+      "scene": "listing-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1523
+        ],
+        "head": [
+          1360,
+          1523
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.medium.light.png",
+      "scene": "listing-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1454
+        ],
+        "head": [
+          880,
+          1454
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.phone.light.png",
+      "scene": "listing-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1466
+        ],
+        "head": [
+          390,
+          1466
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rate-who.desktop.light.png",
+      "scene": "listing-rate-who",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1894
+        ],
+        "head": [
+          1360,
+          1894
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rate-who.medium.light.png",
+      "scene": "listing-rate-who",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1845
+        ],
+        "head": [
+          880,
+          1845
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rate-who.phone.light.png",
+      "scene": "listing-rate-who",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2023
+        ],
+        "head": [
+          390,
+          2023
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm-german.desktop.light.png",
+      "scene": "listing-remove-confirm-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm-german.medium.light.png",
+      "scene": "listing-remove-confirm-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1917
+        ],
+        "head": [
+          880,
+          1917
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm-german.phone.light.png",
+      "scene": "listing-remove-confirm-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2127
+        ],
+        "head": [
+          390,
+          2127
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.desktop.dark.png",
+      "scene": "listing-remove-confirm",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.desktop.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.medium.dark.png",
+      "scene": "listing-remove-confirm",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.medium.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.phone.dark.png",
+      "scene": "listing-remove-confirm",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-remove-confirm.phone.light.png",
+      "scene": "listing-remove-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.desktop.light.png",
+      "scene": "listing-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1539
+        ],
+        "head": [
+          1360,
+          1539
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.medium.light.png",
+      "scene": "listing-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1490
+        ],
+        "head": [
+          880,
+          1490
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.phone.light.png",
+      "scene": "listing-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1522
+        ],
+        "head": [
+          390,
+          1522
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.desktop.light.png",
+      "scene": "listing-status-pass",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1989
+        ],
+        "head": [
+          1360,
+          1989
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.medium.light.png",
+      "scene": "listing-status-pass",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1960
+        ],
+        "head": [
+          880,
+          1960
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-status-pass.phone.light.png",
+      "scene": "listing-status-pass",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2122
+        ],
+        "head": [
+          390,
+          2122
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2433
+        ],
+        "head": [
+          1360,
+          2433
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2380
+        ],
+        "head": [
+          880,
+          2380
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3141
+        ],
+        "head": [
+          390,
+          3141
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.desktop.light.png",
+      "scene": "listing-tab-history",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 298746,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2202
+        ],
+        "head": [
+          1360,
+          2376
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1304,
+        "width": 1360,
+        "height": 1072,
+        "share": 45.1
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block",
+        "x": 80,
+        "y": 2065,
+        "width": 1200,
+        "height": 263
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.medium.light.png",
+      "scene": "listing-tab-history",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 213568,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2173
+        ],
+        "head": [
+          880,
+          2347
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 383,
+        "width": 880,
+        "height": 1964,
+        "share": 83.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2277
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-history.phone.light.png",
+      "scene": "listing-tab-history",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 129407,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2331
+        ],
+        "head": [
+          390,
+          2525
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1246,
+        "width": 390,
+        "height": 1279,
+        "share": 50.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"The same home\":",
+          "+ heading \"Also on Immowelt\" [level=2]",
+          "+ paragraph:",
+          "+ link \"Flat by the Lech, two rooms\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "+ text: · Immowelt · €302,000 ·",
+          "+ link \"Open listing\":",
+          "+ /url: https://www.immowelt.de/expose/demo-river-copy",
+          "+ button \"Undo link\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 2421
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.desktop.light.png",
+      "scene": "listing-tab-location",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2845
+        ],
+        "head": [
+          1360,
+          2845
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.medium.light.png",
+      "scene": "listing-tab-location",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2792
+        ],
+        "head": [
+          880,
+          2792
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-location.phone.light.png",
+      "scene": "listing-tab-location",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2970
+        ],
+        "head": [
+          390,
+          2970
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.desktop.light.png",
+      "scene": "listing-tab-property",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2394
+        ],
+        "head": [
+          1360,
+          2394
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.medium.light.png",
+      "scene": "listing-tab-property",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2715
+        ],
+        "head": [
+          880,
+          2715
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-property.phone.light.png",
+      "scene": "listing-tab-property",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2797
+        ],
+        "head": [
+          390,
+          2797
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.desktop.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1634
+        ],
+        "head": [
+          1360,
+          1634
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.medium.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1565
+        ],
+        "head": [
+          880,
+          1565
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-questions.phone.light.png",
+      "scene": "listing-tab-questions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7771,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1672
+        ],
+        "head": [
+          390,
+          1672
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 720,
+        "width": 358,
+        "height": 44,
+        "share": 2.4
+      },
+      "element": {
+        "label": "div.ui-tabs-bar",
+        "x": 16,
+        "y": 716,
+        "width": 358,
+        "height": 52
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.desktop.light.png",
+      "scene": "listing-tab-text",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1737
+        ],
+        "head": [
+          1360,
+          1737
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.medium.light.png",
+      "scene": "listing-tab-text",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1668
+        ],
+        "head": [
+          880,
+          1668
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-text.phone.light.png",
+      "scene": "listing-tab-text",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1714
+        ],
+        "head": [
+          390,
+          1714
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.desktop.light.png",
+      "scene": "listing-tab-value",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3087
+        ],
+        "head": [
+          1360,
+          3087
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.medium.light.png",
+      "scene": "listing-tab-value",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3018
+        ],
+        "head": [
+          880,
+          3018
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-value.phone.light.png",
+      "scene": "listing-tab-value",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3188
+        ],
+        "head": [
+          390,
+          3188
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.desktop.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4481
+        ],
+        "head": [
+          1360,
+          4481
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.medium.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          4488
+        ],
+        "head": [
+          880,
+          4488
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-checklist.phone.light.png",
+      "scene": "listing-tab-visit-checklist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4836
+        ],
+        "head": [
+          390,
+          4836
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.desktop.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2357
+        ],
+        "head": [
+          1360,
+          2357
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.medium.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2364
+        ],
+        "head": [
+          880,
+          2364
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit-events.phone.light.png",
+      "scene": "listing-tab-visit-events",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2692
+        ],
+        "head": [
+          390,
+          2692
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.desktop.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2443
+        ],
+        "head": [
+          1360,
+          2443
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.medium.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2450
+        ],
+        "head": [
+          880,
+          2450
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-visit.phone.light.png",
+      "scene": "listing-tab-visit",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4927,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2668
+        ],
+        "head": [
+          390,
+          2668
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 720,
+        "width": 358,
+        "height": 44,
+        "share": 1.5
+      },
+      "element": {
+        "label": "div.ui-tabs-bar",
+        "x": 16,
+        "y": 716,
+        "width": 358,
+        "height": 52
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.desktop.light.png",
+      "scene": "listing-unknown",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.medium.light.png",
+      "scene": "listing-unknown",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.phone.light.png",
+      "scene": "listing-unknown",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-chosen.phone.light.png",
+      "scene": "map-chosen",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 49251,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 9,
+        "y": 30,
+        "width": 372,
+        "height": 731,
+        "share": 82.6
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- paragraph: 1 in this filter has no point, so it is not on the map.",
+          "- list \"Listings without a point\":",
+          "- listitem:",
+          "- button \"Flat by the Lech, two rooms 55 Augsburg · Buy €302,000\":"
+        ],
+        "more": 3
+      },
+      "element": {
+        "label": "div.map-stage in tabpanel \"Open 4\"",
+        "x": 0,
+        "y": 223,
+        "width": 390,
+        "height": 445
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-placing.desktop.light.png",
+      "scene": "map-placing",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 271587,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1457
+        ],
+        "head": [
+          1360,
+          1315
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 147,
+        "width": 1360,
+        "height": 1310,
+        "share": 89.9
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 12
+      },
+      "health": [
+        "controls past the viewport edge fixed: 1 → 0 (was `button.map-pin`)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "map-placing.medium.light.png",
+      "scene": "map-placing",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 220296,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2055
+        ],
+        "head": [
+          880,
+          1845
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 2025,
+        "share": 98.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 12
+      },
+      "health": [
+        "controls past the viewport edge fixed: 1 → 0 (was `button.map-pin`)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "map-placing.phone.light.png",
+      "scene": "map-placing",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4843,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 30,
+        "width": 358,
+        "height": 588,
+        "share": 64
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- strong: Flat by the Lech, two rooms",
+          "- text: Augsburg Move the map until the crosshair is on the building. Arrow keys move it (with Shift in larger steps), …",
+          "+ strong: Top floor flat in need of work",
+          "+ text: Friedberg Move the map until the crosshair is on the building. Arrow keys move it (with Shift in larger steps),…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Everything 7\" (div#radix-_r_3_-content-all)",
+        "x": 0,
+        "y": 223,
+        "width": 390,
+        "height": 549
+      },
+      "health": [
+        "controls past the viewport edge fixed: 1 → 0 (was `button.map-pin`)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.dark.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21398,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 146,
+        "width": 517,
+        "height": 846,
+        "share": 32.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21887,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 517,
+        "height": 845,
+        "share": 32.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.dark.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 189897,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189865,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.dark.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 15133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 30,
+        "width": 358,
+        "height": 731,
+        "share": 79.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- paragraph: 1 in this filter has no point, so it is not on the map.",
+          "- list \"Listings without a point\":",
+          "- listitem:",
+          "- button \"Flat by the Lech, two rooms 55 Augsburg · Buy €302,000\":"
+        ],
+        "more": 3
+      },
+      "element": {
+        "label": "div.map-stage in tabpanel \"Open 4\"",
+        "x": 0,
+        "y": 223,
+        "width": 390,
+        "height": 445
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13750,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 30,
+        "width": 358,
+        "height": 731,
+        "share": 79.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- paragraph: 1 in this filter has no point, so it is not on the map.",
+          "- list \"Listings without a point\":",
+          "- listitem:",
+          "- button \"Flat by the Lech, two rooms 55 Augsburg · Buy €302,000\":"
+        ],
+        "more": 3
+      },
+      "element": {
+        "label": "div.map-stage in tabpanel \"Open 4\"",
+        "x": 0,
+        "y": 223,
+        "width": 390,
+        "height": 445
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "print-summary-german.medium.light.png",
+      "scene": "print-summary-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          990
+        ],
+        "head": [
+          880,
+          990
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "print-summary.medium.light.png",
+      "scene": "print-summary",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          990
+        ],
+        "head": [
+          880,
+          990
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-calendar.desktop.light.png",
+      "scene": "settings-calendar",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-calendar.medium.light.png",
+      "scene": "settings-calendar",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-calendar.phone.light.png",
+      "scene": "settings-calendar",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.desktop.light.png",
+      "scene": "settings-desk-card",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.medium.light.png",
+      "scene": "settings-desk-card",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-desk-card.phone.light.png",
+      "scene": "settings-desk-card",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-failed.desktop.light.png",
+      "scene": "settings-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3139
+        ],
+        "head": [
+          1360,
+          3139
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-failed.medium.light.png",
+      "scene": "settings-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3132
+        ],
+        "head": [
+          880,
+          3132
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-failed.phone.light.png",
+      "scene": "settings-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3966
+        ],
+        "head": [
+          390,
+          3966
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.desktop.light.png",
+      "scene": "settings-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4008
+        ],
+        "head": [
+          1360,
+          4008
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.medium.light.png",
+      "scene": "settings-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          4001
+        ],
+        "head": [
+          880,
+          4001
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-german.phone.light.png",
+      "scene": "settings-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4824
+        ],
+        "head": [
+          390,
+          4824
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-people.desktop.light.png",
+      "scene": "settings-people",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-people.medium.light.png",
+      "scene": "settings-people",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-people.phone.light.png",
+      "scene": "settings-people",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-place-point.desktop.light.png",
+      "scene": "settings-place-point",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4245
+        ],
+        "head": [
+          1360,
+          4245
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-place-point.medium.light.png",
+      "scene": "settings-place-point",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          4238
+        ],
+        "head": [
+          880,
+          4238
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-place-point.phone.light.png",
+      "scene": "settings-place-point",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          5292
+        ],
+        "head": [
+          390,
+          5292
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-places.desktop.light.png",
+      "scene": "settings-places",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-places.medium.light.png",
+      "scene": "settings-places",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-places.phone.light.png",
+      "scene": "settings-places",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-rent-indexes.desktop.light.png",
+      "scene": "settings-rent-indexes",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-rent-indexes.medium.light.png",
+      "scene": "settings-rent-indexes",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings-rent-indexes.phone.light.png",
+      "scene": "settings-rent-indexes",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.dark.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.light.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          3712
+        ],
+        "head": [
+          1360,
+          3712
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.dark.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.light.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          3705
+        ],
+        "head": [
+          880,
+          3705
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.dark.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.light.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4691
+        ],
+        "head": [
+          390,
+          4691
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes-german.desktop.light.png",
+      "scene": "shortlist-changes-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18604,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 616,
+        "height": 853,
+        "share": 38.6
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Offen 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes-german.medium.light.png",
+      "scene": "shortlist-changes-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189456,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1253
+        ],
+        "head": [
+          880,
+          1043
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1223,
+        "share": 97.6
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes-german.phone.light.png",
+      "scene": "shortlist-changes-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 162683,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1619
+        ],
+        "head": [
+          390,
+          1237
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1589,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.desktop.dark.png",
+      "scene": "shortlist-changes",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21398,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 146,
+        "width": 517,
+        "height": 846,
+        "share": 32.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.desktop.light.png",
+      "scene": "shortlist-changes",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21887,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 517,
+        "height": 845,
+        "share": 32.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.medium.dark.png",
+      "scene": "shortlist-changes",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 189995,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.medium.light.png",
+      "scene": "shortlist-changes",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 190001,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.phone.dark.png",
+      "scene": "shortlist-changes",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 142957,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1537
+        ],
+        "head": [
+          390,
+          1183
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1507,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-changes.phone.light.png",
+      "scene": "shortlist-changes",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 147991,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1537
+        ],
+        "head": [
+          390,
+          1183
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1507,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.desktop.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21887,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 517,
+        "height": 845,
+        "share": 32.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.medium.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189865,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.desktop.light.png",
+      "scene": "shortlist-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.medium.light.png",
+      "scene": "shortlist-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.phone.light.png",
+      "scene": "shortlist-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 195525,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1457
+        ],
+        "head": [
+          1360,
+          1315
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 125,
+        "width": 1360,
+        "height": 1332,
+        "share": 91.4
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 185229,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2055
+        ],
+        "head": [
+          880,
+          1845
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 2025,
+        "share": 98.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 156682,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2388
+        ],
+        "head": [
+          390,
+          2088
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 2358,
+        "share": 98.7
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-failed.desktop.light.png",
+      "scene": "shortlist-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-failed.medium.light.png",
+      "scene": "shortlist-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-failed.phone.light.png",
+      "scene": "shortlist-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.desktop.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.medium.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 251,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 254,
+        "y": 30,
+        "width": 58,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 0 of 8 saved",
+          "+ paragraph: 0 of 7 saved"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "p.meta",
+        "x": 217,
+        "y": 25,
+        "width": 95,
+        "height": 20
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.phone.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 251,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 170,
+        "y": 30,
+        "width": 58,
+        "height": 11,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 0 of 8 saved",
+          "+ paragraph: 0 of 7 saved"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "p.meta",
+        "x": 133,
+        "y": 25,
+        "width": 95,
+        "height": 20
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters-bounds.desktop.light.png",
+      "scene": "shortlist-filters-bounds",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16571,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 145,
+        "width": 386,
+        "height": 381,
+        "share": 10.8
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 2 of 8 saved",
+          "+ paragraph: 1 of 7 saved",
+          "- tab \"Open 2\" [selected]",
+          "+ tab \"Open 1\" [selected]",
+          "- tab \"Everything 4\"",
+          "+ tab \"Everything 3\"",
+          "- tabpanel \"Open 2\":",
+          "+ tabpanel \"Open 1\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "div.sl-list in tabpanel \"Open 1\"",
+        "x": 0,
+        "y": 182,
+        "width": 500,
+        "height": 818
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters-bounds.medium.light.png",
+      "scene": "shortlist-filters-bounds",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18815,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 29,
+        "width": 386,
+        "height": 726,
+        "share": 35.4
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 2 of 8 saved",
+          "+ paragraph: 1 of 7 saved",
+          "- tab \"Open 2\" [selected]",
+          "+ tab \"Open 1\" [selected]",
+          "- tab \"Everything 4\"",
+          "+ tab \"Everything 3\"",
+          "- tabpanel \"Open 2\":",
+          "+ tabpanel \"Open 1\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "div.sl-list in tabpanel \"Open 1\"",
+        "x": 84,
+        "y": 223,
+        "width": 370,
+        "height": 677
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters-bounds.phone.light.png",
+      "scene": "shortlist-filters-bounds",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 29,
+        "width": 212,
+        "height": 710,
+        "share": 45.7
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 2 of 8 saved",
+          "+ paragraph: 1 of 7 saved",
+          "- tab \"Open 2\" [selected]",
+          "+ tab \"Open 1\" [selected]",
+          "- tab \"Everything 4\"",
+          "+ tab \"Everything 3\"",
+          "- tabpanel \"Open 2\":",
+          "+ tabpanel \"Open 1\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "tabpanel \"Open 1\" (div#radix-_r_3_-content-open)",
+        "x": 0,
+        "y": 223,
+        "width": 390,
+        "height": 549
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.desktop.dark.png",
+      "scene": "shortlist-filters",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 18671,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 146,
+        "width": 468,
+        "height": 846,
+        "share": 29.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.desktop.light.png",
+      "scene": "shortlist-filters",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 19386,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 468,
+        "height": 845,
+        "share": 29.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.medium.dark.png",
+      "scene": "shortlist-filters",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 189854,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.medium.light.png",
+      "scene": "shortlist-filters",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189825,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.phone.dark.png",
+      "scene": "shortlist-filters",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 140944,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1485
+        ],
+        "head": [
+          390,
+          1131
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1455,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filters.phone.light.png",
+      "scene": "shortlist-filters",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 146034,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1485
+        ],
+        "head": [
+          390,
+          1131
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1455,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german-numbers.desktop.light.png",
+      "scene": "shortlist-german-numbers",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21972,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 517,
+        "height": 845,
+        "share": 32.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms 302.000 € · 964 € a month, known so far no change in 42 days…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german-numbers.medium.light.png",
+      "scene": "shortlist-german-numbers",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189979,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms 302.000 € · 964 € a month, known so far no change in 42 days…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german-numbers.phone.light.png",
+      "scene": "shortlist-german-numbers",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 147943,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1505
+        ],
+        "head": [
+          390,
+          1151
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1475,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms 302.000 € · 964 € a month, known so far no change in 42 days…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.desktop.light.png",
+      "scene": "shortlist-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18604,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 616,
+        "height": 853,
+        "share": 38.6
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Offen 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.medium.light.png",
+      "scene": "shortlist-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189445,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1253
+        ],
+        "head": [
+          880,
+          1043
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1223,
+        "share": 97.6
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.phone.light.png",
+      "scene": "shortlist-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 161270,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1567
+        ],
+        "head": [
+          390,
+          1185
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1537,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 gespeichert",
+          "+ paragraph: 7 gespeichert",
+          "- tab \"Offen 5\" [selected]",
+          "+ tab \"Offen 4\" [selected]",
+          "- tab \"Alle 8\"",
+          "+ tab \"Alle 7\"",
+          "- tabpanel \"Offen 5\":",
+          "+ tabpanel \"Offen 4\":",
+          "- checkbox \"Flat by the Lech, two rooms vergleichen\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Wohnung · 61 m² · 2 Zimmer €302,000 · €964 im Monat, soweit bekannt seit 42 Tagen unverä…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-loading.desktop.light.png",
+      "scene": "shortlist-loading",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-loading.medium.light.png",
+      "scene": "shortlist-loading",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-loading.phone.light.png",
+      "scene": "shortlist-loading",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.desktop.light.png",
+      "scene": "shortlist-picks",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 193198,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1457
+        ],
+        "head": [
+          1360,
+          1315
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 147,
+        "width": 1360,
+        "height": 1310,
+        "share": 89.9
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.medium.light.png",
+      "scene": "shortlist-picks",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 185129,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2055
+        ],
+        "head": [
+          880,
+          1845
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 2025,
+        "share": 98.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.phone.light.png",
+      "scene": "shortlist-picks",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 161257,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2504
+        ],
+        "head": [
+          390,
+          2204
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 2474,
+        "share": 98.8
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\"",
+          "+ tab \"Open 4\"",
+          "- tab \"Everything 8\" [selected]",
+          "+ tab \"Everything 7\" [selected]",
+          "- tabpanel \"Everything 8\":",
+          "+ tabpanel \"Everything 7\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21398,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 146,
+        "width": 517,
+        "height": 846,
+        "share": 32.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21887,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 147,
+        "width": 517,
+        "height": 845,
+        "share": 32.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Open 4\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 556
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 189897,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189865,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1191
+        ],
+        "head": [
+          880,
+          981
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1161,
+        "share": 97.5
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 143734,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1485
+        ],
+        "head": [
+          390,
+          1131
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1455,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 148729,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1485
+        ],
+        "head": [
+          390,
+          1131
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1455,
+        "share": 98
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.desktop.light.png",
+      "scene": "toast-saved",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4008
+        ],
+        "head": [
+          1360,
+          4008
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.medium.light.png",
+      "scene": "toast-saved",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          4001
+        ],
+        "head": [
+          880,
+          4001
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "toast-saved.phone.light.png",
+      "scene": "toast-saved",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          4824
+        ],
+        "head": [
+          390,
+          4824
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unreachable.desktop.light.png",
+      "scene": "unreachable",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2028
+        ],
+        "head": [
+          1360,
+          2028
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unreachable.medium.light.png",
+      "scene": "unreachable",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1979
+        ],
+        "head": [
+          880,
+          1979
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unreachable.phone.light.png",
+      "scene": "unreachable",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2221
+        ],
+        "head": [
+          390,
+          2221
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-failed.desktop.light.png",
+      "scene": "upcoming-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-failed.medium.light.png",
+      "scene": "upcoming-failed",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-failed.phone.light.png",
+      "scene": "upcoming-failed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-german.desktop.light.png",
+      "scene": "upcoming-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-german.medium.light.png",
+      "scene": "upcoming-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-german.phone.light.png",
+      "scene": "upcoming-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-loading.desktop.light.png",
+      "scene": "upcoming-loading",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-loading.medium.light.png",
+      "scene": "upcoming-loading",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming-loading.phone.light.png",
+      "scene": "upcoming-loading",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.desktop.dark.png",
+      "scene": "upcoming",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.desktop.light.png",
+      "scene": "upcoming",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.medium.dark.png",
+      "scene": "upcoming",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.medium.light.png",
+      "scene": "upcoming",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.phone.dark.png",
+      "scene": "upcoming",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "upcoming.phone.light.png",
+      "scene": "upcoming",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.desktop.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.medium.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-floorplans.phone.light.png",
+      "scene": "viewer-floorplans",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2381
+        ],
+        "head": [
+          390,
+          2381
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos-german.desktop.light.png",
+      "scene": "viewer-photos-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1958
+        ],
+        "head": [
+          1360,
+          1958
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos-german.medium.light.png",
+      "scene": "viewer-photos-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1929
+        ],
+        "head": [
+          880,
+          1929
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos-german.phone.light.png",
+      "scene": "viewer-photos-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2453
+        ],
+        "head": [
+          390,
+          2453
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.desktop.dark.png",
+      "scene": "viewer-photos",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.desktop.light.png",
+      "scene": "viewer-photos",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.medium.dark.png",
+      "scene": "viewer-photos",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.medium.light.png",
+      "scene": "viewer-photos",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.phone.dark.png",
+      "scene": "viewer-photos",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2381
+        ],
+        "head": [
+          390,
+          2381
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "viewer-photos.phone.light.png",
+      "scene": "viewer-photos",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2381
+        ],
+        "head": [
+          390,
+          2381
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "who-is-this.desktop.light.png",
+      "scene": "who-is-this",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 88032,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1054
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 147,
+        "width": 1360,
+        "height": 907,
+        "share": 86.1
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "who-is-this.medium.light.png",
+      "scene": "who-is-this",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 185127,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1397
+        ],
+        "head": [
+          880,
+          1187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 880,
+        "height": 1367,
+        "share": 97.9
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "who-is-this.phone.light.png",
+      "scene": "who-is-this",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 151570,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1691
+        ],
+        "head": [
+          390,
+          1337
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 30,
+        "width": 390,
+        "height": 1661,
+        "share": 98.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: 8 saved",
+          "+ paragraph: 7 saved",
+          "- tab \"Open 5\" [selected]",
+          "+ tab \"Open 4\" [selected]",
+          "- tab \"Everything 8\"",
+          "+ tab \"Everything 7\"",
+          "- tabpanel \"Open 5\":",
+          "+ tabpanel \"Open 4\":",
+          "- checkbox \"Compare Flat by the Lech, two rooms\"",
+          "- link \"Flat by the Lech, two rooms\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000017\"",
+          "- text: Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €302,000 · €964 a month, known so far no change in 42 days €…"
+        ],
+        "more": 8
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

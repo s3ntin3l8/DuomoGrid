@@ -1,0 +1,1837 @@
+{
+  "total": 60,
+  "changed": 27,
+  "new": 30,
+  "removed": 0,
+  "same": 3,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assistant-configured.desktop.light.png",
+      "scene": "assistant-configured",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.medium.light.png",
+      "scene": "assistant-configured",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assistant-configured.phone.light.png",
+      "scene": "assistant-configured",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assistant.desktop.light.png",
+      "scene": "assistant",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assistant.medium.light.png",
+      "scene": "assistant",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assistant.phone.light.png",
+      "scene": "assistant",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.desktop.light.png",
+      "scene": "compare-unpicked",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.medium.light.png",
+      "scene": "compare-unpicked",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare-unpicked.phone.light.png",
+      "scene": "compare-unpicked",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `empty-table-header` (minor): 0 → 1 nodes",
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `empty-table-header` (minor): 0 → 1 nodes",
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `empty-table-header` (minor): 0 → 1 nodes",
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "gate.desktop.light.png",
+      "scene": "gate",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.medium.light.png",
+      "scene": "gate",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "gate.phone.light.png",
+      "scene": "gate",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 200260,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          3210
+        ],
+        "head": [
+          1360,
+          3209
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 3210,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 3070
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 906046,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3510
+        ],
+        "head": [
+          880,
+          4228
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 4228,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 4158
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 269122,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          4492
+        ],
+        "head": [
+          390,
+          4398
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 4476,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 4294
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 181652,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2577
+        ],
+        "head": [
+          1360,
+          2576
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2577,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Hauptnavigation\":",
+          "+ link \"Merkliste\":",
+          "+ /url: \"#/\"",
+          "+ link \"Vergleich\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Annahmen\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Assistent fragen\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Einstellungen\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2437
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 752566,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2946
+        ],
+        "head": [
+          880,
+          3524
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 3524,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Hauptnavigation\":",
+          "+ link \"Merkliste\":",
+          "+ /url: \"#/\"",
+          "+ link \"Vergleich\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Fragen\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Einstellungen\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Sperren\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 3454
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 241154,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3748
+        ],
+        "head": [
+          390,
+          3654
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3732,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Hauptnavigation\":",
+          "+ link \"Merkliste\":",
+          "+ /url: \"#/\"",
+          "+ link \"Karte\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Vergleich\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Fragen\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Einstellungen\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3550
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 170984,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2577
+        ],
+        "head": [
+          1360,
+          2576
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2577,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2437
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 805136,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2820
+        ],
+        "head": [
+          880,
+          3488
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 3488,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 3418
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 220744,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3692
+        ],
+        "head": [
+          390,
+          3598
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3676,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3494
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.desktop.light.png",
+      "scene": "listing-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 184467,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2827
+        ],
+        "head": [
+          1360,
+          2826
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2827,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2687
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.medium.light.png",
+      "scene": "listing-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 809697,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3167
+        ],
+        "head": [
+          880,
+          3803
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 3803,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 3733
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-multi.phone.light.png",
+      "scene": "listing-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 248656,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          4080
+        ],
+        "head": [
+          390,
+          3986
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 4064,
+        "share": 99.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3882
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.desktop.light.png",
+      "scene": "listing-plot",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 146629,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2355
+        ],
+        "head": [
+          1360,
+          2354
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2355,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2215
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.medium.light.png",
+      "scene": "listing-plot",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 581185,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2559
+        ],
+        "head": [
+          880,
+          3011
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 3011,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 404,
+        "y": 0,
+        "width": 476,
+        "height": 3011
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-plot.phone.light.png",
+      "scene": "listing-plot",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 182478,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3192
+        ],
+        "head": [
+          390,
+          3098
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 3176,
+        "share": 99.5
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 2994
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.desktop.light.png",
+      "scene": "listing-rent",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 131139,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2108
+        ],
+        "head": [
+          1360,
+          2107
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2108,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 1968
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.medium.light.png",
+      "scene": "listing-rent",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 630166,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2213
+        ],
+        "head": [
+          880,
+          2753
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 2753,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 404,
+        "y": 0,
+        "width": 476,
+        "height": 2753
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-rent.phone.light.png",
+      "scene": "listing-rent",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 158763,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2933
+        ],
+        "head": [
+          390,
+          2839
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 16,
+        "width": 390,
+        "height": 2917,
+        "share": 99.5
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 2735
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.desktop.light.png",
+      "scene": "listing-unknown",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.medium.light.png",
+      "scene": "listing-unknown",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-unknown.phone.light.png",
+      "scene": "listing-unknown",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings-german.desktop.light.png",
+      "scene": "settings-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings-german.medium.light.png",
+      "scene": "settings-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings-german.phone.light.png",
+      "scene": "settings-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings.desktop.light.png",
+      "scene": "settings",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings.medium.light.png",
+      "scene": "settings",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "settings.phone.light.png",
+      "scene": "settings",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [
+        "axe `page-has-heading-one` (moderate): 0 → 1 nodes"
+      ],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.desktop.light.png",
+      "scene": "shortlist-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 34815,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 317,
+        "share": 31.7
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.frame-body",
+        "x": 0,
+        "y": 69,
+        "width": 1360,
+        "height": 931
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.medium.light.png",
+      "scene": "shortlist-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 32824,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 0,
+        "width": 830,
+        "height": 900,
+        "share": 94.3
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "div.frame-body",
+        "x": 84,
+        "y": 0,
+        "width": 796,
+        "height": 900
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-empty.phone.light.png",
+      "scene": "shortlist-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11863,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 27,
+        "width": 390,
+        "height": 807,
+        "share": 95.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 4
+      },
+      "element": {
+        "label": "complementary (aside.rail)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 236
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.desktop.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 173941,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2897
+        ],
+        "head": [
+          1360,
+          2896
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2897,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2757
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.medium.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 824201,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3393
+        ],
+        "head": [
+          880,
+          4040
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 4040,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 3970
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-filtered-empty.phone.light.png",
+      "scene": "shortlist-filtered-empty",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11850,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 27,
+        "width": 390,
+        "height": 807,
+        "share": 95.6
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 4
+      },
+      "element": {
+        "label": "complementary (aside.rail)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 236
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 198670,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2897
+        ],
+        "head": [
+          1360,
+          2896
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1360,
+        "height": 2897,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ text: DuomoGrid",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Assumptions\":",
+          "+ /url: \"#/assumptions\"",
+          "+ link \"Ask the assistant\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 348,
+        "y": 91,
+        "width": 984,
+        "height": 2757
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 849583,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          3393
+        ],
+        "head": [
+          880,
+          4040
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 4040,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\"",
+          "- heading \"DuomoGrid\" [level=1]",
+          "- button \"Lock\""
+        ],
+        "more": 10
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 432,
+        "y": 22,
+        "width": 420,
+        "height": 3970
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 62227,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          912
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 27,
+        "width": 390,
+        "height": 885,
+        "share": 97
+      },
+      "text": {
+        "lines": [
+          "+ banner:",
+          "+ navigation \"Main\":",
+          "+ link \"Shortlist\":",
+          "+ /url: \"#/\"",
+          "+ link \"Map\":",
+          "+ /url: \"#/map\"",
+          "+ link \"Compare\":",
+          "+ /url: \"#/compare\"",
+          "+ link \"Ask\":",
+          "+ /url: \"#/ask\"",
+          "+ link \"Settings\":",
+          "+ /url: \"#/settings\""
+        ],
+        "more": 4
+      },
+      "element": {
+        "label": "div.shell",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 840
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}
