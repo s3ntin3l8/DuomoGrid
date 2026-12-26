@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assumedWording,
   chosenOptions,
+  expiredWording,
   filledIn,
   outOfRange,
   rentLevelWording,
@@ -9,6 +10,7 @@ import {
   withGroupChoice,
 } from "../../web/src/rentIndexModel";
 import type { RentIndexEstimate } from "../../web/src/api";
+import { en } from "../../web/src/i18n/en";
 import { rentFromIndex } from "../../src/domain/valuation/rent-index.js";
 import { testhausen } from "../fixtures/rent-index.js";
 
@@ -87,6 +89,13 @@ describe("wording for a group counted as 0", () => {
 describe("expired and borrowed", () => {
   const level = (differencePercent: number, warning: boolean) => ({ herePerM2: 8, therePerM2: 10, differencePercent, warning });
   const borrowed = { borrowed: true, city: "Testhausen" };
+
+  it("says an index past its validity has expired, and nothing before that", () => {
+    const old = { ...testhausen, validUntil: "2026-09-30" };
+    const past = rentFromIndex(old, home, [], "2026-10-01") as RentIndexEstimate;
+    expect(en[expiredWording(past) as keyof typeof en]).toBe("This Mietspiegel has expired.");
+    expect(expiredWording(estimate())).toBeNull();
+  });
 
   it("has nothing to compare for the town's own index", () => {
     expect(rentLevelWording({ borrowed: false, city: "Testhausen", rentLevel: null })).toBeNull();

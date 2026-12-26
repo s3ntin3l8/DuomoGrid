@@ -9,6 +9,7 @@ import { say, t } from "./i18n";
 import {
   assumedWording,
   chosenOptions,
+  expiredWording,
   filledIn,
   isAutomatic,
   outOfRange,
@@ -97,6 +98,7 @@ function Applied({ estimate, indexes, stored, home, ownRent, onSave, onOwnRent }
     save: async (options) => void (await onSave({ valuation: { rentIndex: { id: estimate.id, options } } })),
   });
   const level = rentLevelWording(estimate);
+  const expired = expiredWording(estimate);
   // A multi-family house takes no index at all, whatever its area: the server's reason says so.
   const flat = home.propertyType !== "multi";
   const range = flat && index && estimate.value === null ? outOfRange(index, home.livingAreaM2) : null;
@@ -110,7 +112,7 @@ function Applied({ estimate, indexes, stored, home, ownRent, onSave, onOwnRent }
   return (
     <div className="rent-index">
       <p>{t("rentIndex.from", { city: estimate.city, date: day(estimate.validUntil) })}</p>
-      {estimate.expired ? <p className="estimate-weak">{t("rentIndex.expired")}</p> : null}
+      {expired ? <p className="estimate-weak">{t(expired)}</p> : null}
       {estimate.borrowed ? <p className="meta">{t("rentIndex.borrowed", { city: estimate.city })}</p> : null}
       {level ? <p className={estimate.rentLevel?.warning ? "estimate-weak" : "meta"}>{say(level)}</p> : null}
       {ownRent ? <p className="meta">{t("rentIndex.ownRent")}</p> : null}

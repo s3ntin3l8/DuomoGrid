@@ -127,6 +127,11 @@ export function outOfRange(index: RentIndex, livingAreaM2: number | null): "tooS
   return livingAreaM2 > index.area.max ? "tooLarge" : null;
 }
 
+/** An index past its validity is still calculated, and said to be out of date. */
+export function expiredWording(estimate: Pick<RentIndexEstimate, "expired">): MessageKey | null {
+  return estimate.expired ? "rentIndex.expired" : null;
+}
+
 /** A borrowed index only: whether rents here and there were alike. Null for the town's own. */
 export function rentLevelWording(estimate: Pick<RentIndexEstimate, "borrowed" | "rentLevel" | "city">): Message | null {
   const { borrowed, rentLevel, city } = estimate;
