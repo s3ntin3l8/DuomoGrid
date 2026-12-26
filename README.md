@@ -191,9 +191,15 @@ The Destatis construction price index for residential buildings, converted to 20
 
 Its limits, which the desk states below the figures: it is an estimate from the data entered, not an appraisal; nobody has inspected the home; defects, rights of way and other burdens are not included; and figures from tax law are national averages, so the local expert committee's market report is better. The estimate is not in the shortlist, in Compare or in any score.
 
-Your own rent comes first, then a **rent index**: your copy of a city's Mietspiegel, stored with `PUT /rent-indexes/:id` (format in [`docs/rent-index.md`](docs/rent-index.md)). The server ships no city's figures and contacts no city. A town without its own index can borrow one, with a warning when its census rents differ by 10 percent or more. It is an orientation, not legal advice on a rent increase, and the desk has no screen for it yet.
+Your own rent comes first, then a **rent index**: your copy of a city's Mietspiegel, stored with `PUT /rent-indexes/:id` (format in [`docs/rent-index.md`](docs/rent-index.md)). The server ships no city's figures and contacts no city. A town without its own index can borrow one, with a warning when its census rents differ by 10 percent or more. It is an orientation, not legal advice on a rent increase. The desk loads and shows it: see [Rent indexes in the desk](#rent-indexes-in-the-desk).
 
 With none of these and no three comparable saved rentals, a listing with a point uses the **average net cold rent of existing contracts, census of 15 May 2022**, for the square kilometre it lies in (for homes of its age and size where there are enough). It is not a Mietspiegel, not the ortsübliche Vergleichsmiete and not today's market rent: new contracts usually cost more, so the income value tends to come out low. Enter the local Mietspiegel figure as `valuation.rentEurPerM2`, with its source in `valuation.sourceNote`, to replace it. The table ships with the server, so nothing is asked and no coordinate leaves your machine. Data: © Statistische Ämter des Bundes und der Länder, 2025, [Datenlizenz Deutschland – Namensnennung – Version 2.0](https://www.govdata.de/dl-de/by-2-0), filtered and aggregated (`reference/zensus-2022/SOURCE.txt`).
+
+### Rent indexes in the desk
+
+**Settings** → **Rent indexes (Mietspiegel)** loads the JSON file of a city. Before anything is saved it shows the name, towns and validity, the number of base rows, the lowest and highest rent and every group with its percentages, so you can compare them with the brochure. A file the server refuses is shown with its message and changes nothing. Loaded indexes can be replaced and, after a confirmation, removed.
+
+On a listing's **Value** tab, under the income value, each group of the index is a list (one of these) or checkboxes (any of these) with its percentage. What the listing decides, such as the year built, is shown as filled in; everything else starts as not chosen and counts as 0. A choice is saved at once, and the base rent, percentages, €/m², monthly amount and usual spread are the server's answer. A home outside the index's areas says so and leads to the field for your own rent. A town without an index of its own can use a loaded one, only when you pick it, with a note on whether census rents in the two places were similar.
 
 ## Agent & LLM integration
 
