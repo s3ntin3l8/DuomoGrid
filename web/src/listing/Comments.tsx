@@ -15,10 +15,22 @@ export function Comments({ row }: { row: DeskListing }) {
   const household = useContext(DeskHousehold);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  /** The changed texts of one's own comments being edited. Held here, so one outlives a comment deleted elsewhere. */
+  const [edits, setEdits] = useState<Record<string, string>>({});
   const field = useId();
   if (!household) return null;
   const { me, ask, add } = household;
   const comments = row.comments ?? null;
+  const orphans = comments ? Object.entries(edits).filter(([id]) => !comments.some((comment) => comment.id === id)) : [];
+
+  function setEdit(id: string, change: (current: string | null) => string | null) {
+    setEdits((current) => {
+      const next = change(current[id] ?? null);
+      const rest = { ...current };
+      delete rest[id];
+      return next === null ? rest : { ...rest, [id]: next };
+    });
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -40,10 +52,20 @@ export function Comments({ row }: { row: DeskListing }) {
       {comments?.length ? (
         <ul>
           {comments.map((comment) => (
-            <Entry key={comment.id} listingId={row.id} comment={comment} household={household} />
+            <Entry
+              key={comment.id}
+              listingId={row.id}
+              comment={comment}
+              household={household}
+              draft={edits[comment.id] ?? null}
+              setDraft={(change) => setEdit(comment.id, change)}
+            />
           ))}
         </ul>
       ) : null}
+      {orphans.map(([id, text]) => (
+        <Orphan key={id} listingId={row.id} household={household} draft={text} setDraft={(change) => setEdit(id, change)} />
+      ))}
       <form onSubmit={submit}>
         <label className="ui-field-label" htmlFor={field}>
           {t("comments.new")}
@@ -57,9 +79,63 @@ export function Comments({ row }: { row: DeskListing }) {
   );
 }
 
-function Entry({ listingId, comment, household }: { listingId: string; comment: Comment; household: Household }) {
+/** Changes one edit's text; `null` closes it. */
+type SetDraft = (change: (current: string | null) => string | null) => void;
+
+/** An edit whose comment was deleted elsewhere: the text stays, to copy or to post again. */
+function Orphan({ listingId, household, draft, setDraft }: { listingId: string; household: Household; draft: string; setDraft: SetDraft }) {
+  const [busy, setBusy] = useState(false);
+
+  function post(event: FormEvent) {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    if (household.me === null) return household.ask();
+    const sent = draft;
+    setBusy(true);
+    void household
+      .add(listingId, sent)
+      .then((saved) => saved && setDraft((current) => (current === sent ? null : current)))
+      .finally(() => setBusy(false));
+  }
+
+  return (
+    <form onSubmit={post}>
+      <p className="meta" role="status">
+        {t("comments.deletedElsewhere")}
+      </p>
+      <textarea
+        className="ui-field-input"
+        aria-label={t("comments.unsaved")}
+        maxLength={BODY_MAX}
+        value={draft}
+        onChange={(event) => setDraft(() => event.target.value)}
+      />
+      <div className="row-actions">
+        <Button type="submit" disabled={busy || !draft.trim()} aria-busy={busy || undefined}>
+          {t("comments.postAsNew")}
+        </Button>
+        <Button variant="quiet" disabled={busy} onClick={() => setDraft(() => null)}>
+          {t("comments.discard")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Entry({
+  listingId,
+  comment,
+  household,
+  draft,
+  setDraft,
+}: {
+  listingId: string;
+  comment: Comment;
+  household: Household;
   /** The changed text; `null` while the comment is only read. */
-  const [draft, setDraft] = useState<string | null>(null);
+  draft: string | null;
+  setDraft: SetDraft;
+}) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const author = household.people.find((person) => person.id === comment.personId)?.name ?? t("comments.someone");
@@ -99,13 +175,13 @@ function Entry({ listingId, comment, household }: { listingId: string; comment: 
             maxLength={BODY_MAX}
             autoFocus
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => setDraft(() => event.target.value)}
           />
           <div className="row-actions">
             <Button type="submit" disabled={busy || !draft.trim()} aria-busy={busy || undefined}>
               {t("comments.save")}
             </Button>
-            <Button variant="quiet" disabled={busy} onClick={() => setDraft(null)}>
+            <Button variant="quiet" disabled={busy} onClick={() => setDraft(() => null)}>
               {t("comments.cancel")}
             </Button>
           </div>
@@ -115,7 +191,7 @@ function Entry({ listingId, comment, household }: { listingId: string; comment: 
       )}
       {own && draft === null ? (
         <div className="row-actions">
-          <Button variant="quiet" aria-label={t("comments.editOf", { when: at })} onClick={() => setDraft(comment.body)}>
+          <Button variant="quiet" aria-label={t("comments.editOf", { when: at })} onClick={() => setDraft(() => comment.body)}>
             {t("comments.edit")}
           </Button>
           <Dialog

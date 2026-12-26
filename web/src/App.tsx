@@ -455,19 +455,22 @@ export function App() {
   async function reloadOnReturn() {
     const read = ++listRead.current;
     const writes = written.current;
-    const open = onScreen.current;
     void reloadPeople(token);
     try {
-      const [list, ...details] = await Promise.all([loadListings(token), ...open.map((id) => loadListing(token, id).catch(() => null))]);
+      // A detail that cannot be read is kept as `null`, and the row stays as it was.
+      const details = new Map<string, DeskListing | null>();
+      const readDetails = (ids: string[]) =>
+        Promise.all(ids.map(async (id) => details.set(id, await loadListing(token, id).catch(() => null))));
+      const [list] = await Promise.all([loadListings(token), readDetails(onScreen.current)]);
+      // Somebody may have gone to another listing meanwhile. Only its detail is missing; the list is not read twice.
+      for (let missing; (missing = onScreen.current.filter((id) => !details.has(id))).length; ) await readDetails(missing);
       if (read !== listRead.current || writes !== written.current) return;
-      // Somebody went to another listing meanwhile, whose detail this answer would drop. Read again, with it.
-      if (onScreen.current.some((id) => !open.includes(id))) return void reloadOnReturn();
       asked.current.clear();
       setRows((current) =>
         list.map((row) => {
-          if (!open.includes(row.id)) return row;
-          // A detail that cannot be read leaves the row as it was.
-          return details.find((found) => found?.id === row.id) ?? current.find((held) => held.id === row.id) ?? row;
+          if (!details.has(row.id)) return row;
+          const found = details.get(row.id);
+          return found?.id === row.id ? found : (current.find((held) => held.id === row.id) ?? row);
         }),
       );
       setLoadedAt(new Date());

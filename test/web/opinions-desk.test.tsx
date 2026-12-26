@@ -22,6 +22,7 @@ let reactions: { personId: string; value: Value; updatedAt: string }[];
 let comments: Said[];
 let title: string;
 let district: string;
+let city: string;
 /** Calls such as "GET /listings" whose answer waits for `release`. */
 let holding: Set<string>;
 let held: (() => void)[];
@@ -36,7 +37,7 @@ let root: Root;
 const listing = () =>
   ({
     source: "manual", sourceUrl: "", externalId: null, title, offer: "buy", priceEur: 300000, livingAreaM2: 90,
-    city: "Leipzig", district, state: "SN", propertyType: "apartment", features: [], images: [], details: [],
+    city, district, state: "SN", propertyType: "apartment", features: [], images: [], details: [],
   }) as unknown as ListingInput;
 
 function row(full: boolean) {
@@ -59,7 +60,7 @@ function answer(path: string, method: string, person: string | undefined, body: 
     removed = true;
     return { deleted: true };
   }
-  if (path === "/listings/a" && method === "GET") return row(true);
+  if (path === "/listings/a" && (method === "GET" || method === "PATCH")) return row(true);
   if (path === "/listings/a/reaction") {
     const others = reactions.filter((item) => item.personId !== person);
     const reaction = body.value ? { personId: person!, value: body.value, updatedAt: at } : null;
@@ -157,6 +158,7 @@ beforeEach(() => {
   failing = false;
   removed = false;
   district = "West";
+  city = "Leipzig";
   holding = new Set();
   held = [];
   persons = [];
@@ -420,5 +422,59 @@ describe("answers that arrive late", () => {
     localStorage.setItem("duomo.person", "p2");
     await release();
     expect(persons).toEqual(["p1", "p1"]);
+  });
+
+  it("takes the saved value as the new start of a field typed in while it was saved", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    holding.add("PATCH /listings/a");
+    await click(button(t("correct.save")));
+    await type(field("district"), "North");
+    city = "Dresden";
+    await release();
+    city = "Berlin";
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    await comeBack(31);
+    expect(field("city").value).toBe("Berlin");
+    await click(button(t("correct.save")));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ district: "North" });
+  });
+
+  it("sends a field typed back to its old value while the new one was being saved", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    holding.add("PATCH /listings/a");
+    await click(button(t("correct.save")));
+    await type(field("city"), "Leipzig");
+    await release();
+    await click(button(t("correct.save")));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Leipzig" });
+  });
+
+  it("keeps the text of an edit whose comment was deleted elsewhere, to post again", async () => {
+    comments = [mine];
+    await mount();
+    await click(button(t("comments.edit"), section()));
+    await type(editor(), "My longer thought");
+    editor().blur();
+    comments = [];
+    await comeBack(31);
+    const orphan = () => section().querySelector<HTMLTextAreaElement>(`[aria-label="${t("comments.unsaved")}"]`);
+    expect(orphan()!.value).toBe("My longer thought");
+    await click(button(t("comments.postAsNew"), section()));
+    expect(calls("POST /listings/a/comments").at(-1)!.body).toEqual({ body: "My longer thought" });
+    expect(orphan()).toBeNull();
+  });
+
+  it("reads only the missing detail when a listing is opened while the list is being read", async () => {
+    await mount("#/");
+    holding.add("GET /listings");
+    await comeBack(31);
+    await go("#/listing/a");
+    newComment().focus();
+    const details = calls("GET /listings/a").length;
+    await release();
+    expect(calls("GET /listings")).toHaveLength(2);
+    expect(calls("GET /listings/a")).toHaveLength(details + 1);
   });
 });
