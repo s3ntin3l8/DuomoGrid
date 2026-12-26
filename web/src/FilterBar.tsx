@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { DeskListing } from "./api";
 import {
   activeCount,
   BOUNDS,
   clearFilters,
+  placeSort,
   PROPERTY_TYPES,
+  shownSort,
   SORTS,
   townKey,
   townsOf,
@@ -15,6 +17,7 @@ import {
 } from "./filters";
 import { parseNumber, plain, propertyLabel } from "./format";
 import { plural, t } from "./i18n";
+import { DeskPlaces } from "./places";
 import { Button } from "./ui/Button";
 import { Chip } from "./ui/Chip";
 import { Field } from "./ui/Field";
@@ -63,15 +66,19 @@ function toggled<T>(list: T[], item: T, same: (other: T) => boolean): T[] {
 function Panel({ rows, filters, onChange }: { rows: DeskListing[]; filters: ListFilters; onChange: (next: ListFilters) => void }) {
   // A new number empties the fields, also of text that never became a bound.
   const [cleared, setCleared] = useState(0);
+  const places = useContext(DeskPlaces);
   const towns = townsOf(rows, filters.towns);
   const unknown = unknownCount(rows, filters);
   return (
     <div className="filters">
       <label className="ui-field">
         <span className="ui-field-label">{t("filters.sort")}</span>
-        <select className="ui-field-input" name="sort" value={filters.sort} onChange={(event) => onChange({ ...filters, sort: event.target.value as Sort })}>
+        <select className="ui-field-input" name="sort" value={shownSort(filters.sort, places)} onChange={(event) => onChange({ ...filters, sort: event.target.value as Sort })}>
           {SORTS.map((id) => (
             <option key={id} value={id}>{t(`sort.${id}`)}</option>
+          ))}
+          {places.map((place) => (
+            <option key={place.id} value={placeSort(place.id)}>{t("sort.place", { place: place.name })}</option>
           ))}
         </select>
       </label>

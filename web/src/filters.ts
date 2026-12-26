@@ -1,4 +1,4 @@
-import type { DeskListing } from "./api";
+import type { DeskListing, Place } from "./api";
 import { STATUSES } from "./format";
 import { shownScore } from "./mapModel";
 
@@ -13,7 +13,10 @@ export const BOUNDS = ["price", "living", "plot", "rooms"] as const;
 export type OfferFilter = (typeof OFFERS)[number];
 export type StatusTab = (typeof STATUS_TABS)[number];
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
-export type Sort = (typeof SORTS)[number];
+type FixedSort = (typeof SORTS)[number];
+/** By the straight-line distance to one of the household's places. */
+export type PlaceSort = `place:${string}`;
+export type Sort = FixedSort | PlaceSort;
 export type BoundKey = (typeof BOUNDS)[number];
 export type Range = { min: number | null; max: number | null };
 
@@ -131,7 +134,9 @@ function perM2(row: DeskListing): number | null {
 }
 
 /** What each order sorts by, and which way. */
-const ORDERS: Record<Sort, { by: (row: DeskListing) => number | string | null | undefined; down: boolean }> = {
+type Order = { by: (row: DeskListing) => number | string | null | undefined; down: boolean };
+
+const ORDERS: Record<FixedSort, Order> = {
   score: { by: shownScore, down: true },
   // ISO UTC strings, so their text order is their time order.
   saved: { by: (row) => row.createdAt, down: true },
@@ -144,9 +149,24 @@ const ORDERS: Record<Sort, { by: (row: DeskListing) => number | string | null | 
 
 const compare = <T extends number | string>(left: T, right: T) => (left < right ? -1 : left > right ? 1 : 0);
 
+export const placeSort = (placeId: string): PlaceSort => `place:${placeId}`;
+
+const isPlaceSort = (value: unknown): value is PlaceSort => typeof value === "string" && /^place:./.test(value);
+
+/** The order in force: the chosen one, or the default while its place is not among `places`. */
+export function shownSort(sort: Sort, places: Place[]): Sort {
+  return isPlaceSort(sort) && !places.some((place) => placeSort(place.id) === sort) ? DEFAULT_FILTERS.sort : sort;
+}
+
+/** Nearest first. */
+function toPlace(sort: PlaceSort): Order {
+  const placeId = sort.slice("place:".length);
+  return { by: (row) => row.placeDistances?.find((item) => item.placeId === placeId)?.meters, down: false };
+}
+
 /** Unknown values come last in both directions, and the id settles ties. */
 function sorter(sort: Sort) {
-  const { by, down } = ORDERS[sort];
+  const { by, down } = isPlaceSort(sort) ? toPlace(sort) : ORDERS[sort];
   return (left: DeskListing, right: DeskListing) => {
     const a = by(left);
     const b = by(right);
@@ -160,11 +180,11 @@ function sorter(sort: Sort) {
 }
 
 /** The rows the filters let through, in the chosen order. */
-export function applyFilters(rows: DeskListing[], filters: ListFilters): DeskListing[] {
+export function applyFilters(rows: DeskListing[], filters: ListFilters, places: Place[] = []): DeskListing[] {
   return judged(rows, filters)
     .filter((item) => item.verdict === "in")
     .map((item) => item.row)
-    .sort(sorter(filters.sort));
+    .sort(sorter(shownSort(filters.sort, places)));
 }
 
 /** How many rows are left out only because a value a bound asks about is unknown. */
@@ -236,7 +256,8 @@ export function loadFilters(): ListFilters {
     living: rangeOf(bag.living),
     plot: rangeOf(bag.plot),
     rooms: rangeOf(bag.rooms),
-    sort: oneOf(SORTS, bag.sort, DEFAULT_FILTERS.sort),
+    // A place is kept unchecked: the places are not read yet. `shownSort` checks it.
+    sort: isPlaceSort(bag.sort) ? bag.sort : oneOf(SORTS, bag.sort, DEFAULT_FILTERS.sort),
   };
 }
 

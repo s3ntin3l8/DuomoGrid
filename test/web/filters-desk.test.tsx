@@ -34,6 +34,8 @@ function row(id: string, over: Partial<ListingInput> = {}) {
 
 const ROWS = [row("a"), row("b", { city: "Halle" }), row("c", { city: "Halle", livingAreaM2: null })];
 
+const PLACES = [{ id: "work", name: "Work", latitude: 51.3, longitude: 12.4 }];
+
 let host: HTMLDivElement;
 let root: Root;
 
@@ -86,6 +88,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (path: string) => {
     const body = ROWS.find((found) => path === `/listings/${found.id}`) ?? (path === "/listings" ? ROWS
       : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null }
+      : path === "/places" ? { places: PLACES }
       : path === "/ai/settings" ? null : { mode: "token" });
     return new Response(JSON.stringify(body), { status: 200 });
   });
@@ -172,5 +175,28 @@ describe("the filters on the desk", () => {
     });
     expect(search().value).toBe("nothing like it");
     expect(host.querySelector(".sl-picks")?.textContent).toContain("Home a, Home b");
+  });
+
+  it("sorts by the distance to a place and keeps the choice", async () => {
+    Object.assign(ROWS[0]!, { placeDistances: [{ placeId: "work", meters: 9000 }] });
+    Object.assign(ROWS[2]!, { placeDistances: [{ placeId: "work", meters: 500 }] });
+    try {
+      await mount();
+      await click(button());
+      const select = () => document.querySelector('select[name="sort"]') as HTMLSelectElement;
+      expect([...select().options].at(-1)?.textContent).toBe("Distance to Work (straight line)");
+      await act(async () => {
+        select().value = "place:work";
+        select().dispatchEvent(new Event("change", { bubbles: true }));
+        await settle();
+      });
+      expect(titles()).toEqual(["Home c", "Home a", "Home b"]);
+
+      unmount();
+      await mount();
+      expect(titles()).toEqual(["Home c", "Home a", "Home b"]);
+    } finally {
+      for (const found of ROWS) delete (found as { placeDistances?: unknown }).placeDistances;
+    }
   });
 });
