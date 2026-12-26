@@ -72,7 +72,8 @@ describe("a listing's month", () => {
   });
 
   it("does not take an unstated ground rent as zero", () => {
-    const row = listed({ leasehold: true, groundRentEur: null }, { monthlyTotal: 1500, monthlyPartial: null, monthlyHeating: 100, monthlyCondoFee: 300 });
+    // A list row: the lease was read from the description, so only the analysis knows of it.
+    const row = listed({ leasehold: false }, { monthlyTotal: 1500, monthlyPartial: null, monthlyRunning: null, monthlyHeating: 100, monthlyCondoFee: 300, monthlyGroundRent: 0 });
     expect(monthlyOf(row)).toEqual({ total: null, known: 1500 });
     expect(runningOf(row)).toEqual({ value: 400, partial: true });
   });
@@ -80,10 +81,18 @@ describe("a listing's month", () => {
   it("counts a house's own upkeep where there is no condo fee", () => {
     const row = listed(
       { propertyType: "house", condoFeeEur: null },
-      { monthlyHeating: 100, monthlyMaintenance: 80, monthlyInsurance: 40, monthlyPropertyTax: 30 },
+      { monthlyHeating: 100, monthlyCondoFee: 0, monthlyGroundRent: 0, monthlyMaintenance: 80, monthlyInsurance: 40, monthlyPropertyTax: 30, monthlyRunning: 150 },
     );
     expect(runningOf(row)).toEqual({ value: 250, partial: false });
     expect(runningOf(listed({}, {}))).toEqual({ value: null, partial: true });
+  });
+
+  it("keeps a Hausgeld read from the description on a list row, whose listing does not hold it", () => {
+    const row = listed(
+      { propertyType: "house", condoFeeEur: null },
+      { monthlyHeating: 100, monthlyCondoFee: 310, monthlyGroundRent: 0, monthlyMaintenance: null, monthlyInsurance: null, monthlyPropertyTax: 40, monthlyRunning: 350 },
+    );
+    expect(runningOf(row)).toEqual({ value: 450, partial: false });
   });
 
   it("lists the gravest open points first", () => {
@@ -118,7 +127,14 @@ describe("compareVerdict with nothing to rank", () => {
 
   it("names no closest one when the rental is only known to be over the limit", () => {
     const rental = column("Rental", null, null, { rent: true, knownEur: 1800 });
-    expect(compareVerdict([rental], 1650)).toBe("None of them fits your €1,650 limit.");
+    expect(compareVerdict([rental], 1650)).toBe("None of them fits your €1,650 limit. The monthly cost of Rental is not known.");
+  });
+
+  it("calls no rental the closest while another may be closer", () => {
+    const open = column("A", null, null, { rent: true, knownEur: 1700 });
+    expect(compareVerdict([open, column("B", 2000, null, { rent: true })], 1650)).toBe(
+      "None of them fits your €1,650 limit. The monthly cost of A is not known.",
+    );
   });
 
   it("marks the largest value", () => {

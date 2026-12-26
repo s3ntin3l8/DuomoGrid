@@ -18,9 +18,6 @@ export type CompareColumn = {
   knownEur: number | null;
 };
 
-/** The listing as the desk read it, or as the server analysed it once the detail is there. */
-const facts = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
-
 /** A month: of a purchase the loan and the running costs, of a rental the warm rent. */
 export function monthlyOf(row: DeskListing): { total: number | null; known: number | null } {
   if (row.listing.offer === "rent") {
@@ -29,26 +26,30 @@ export function monthlyOf(row: DeskListing): { total: number | null; known: numb
   }
   const { monthlyTotal, monthlyPartial } = row.analysis;
   // The server counts an unstated ground rent as 0 in its total, so the total is then only what is known.
-  const groundUnknown = facts(row).leasehold && facts(row).groundRentEur == null;
-  return { total: groundUnknown ? null : monthlyTotal, known: monthlyTotal ?? monthlyPartial };
+  // `monthlyRunning` is null whenever a running cost is unknown, that one included. Unlike `row.listing`, the
+  // analysis also holds what the server read from the description, on a list row too.
+  const total = row.analysis.monthlyRunning == null ? null : monthlyTotal;
+  return { total, known: monthlyTotal ?? monthlyPartial };
 }
 
 /** A purchase's running costs: the sum of the known parts, and whether that is all of them. */
 export function runningOf(row: DeskListing): { value: number | null; partial: boolean } {
   if (row.listing.offer === "rent") return { value: null, partial: false };
   const { analysis } = row;
-  const { condoFeeEur, leasehold, groundRentEur } = facts(row);
-  const house = row.listing.propertyType === "house" || row.listing.propertyType === "multi";
-  // A house without a Hausgeld has no condo fee, which is not an unknown one. Its upkeep and insurance stand instead.
-  const ownUpkeep = house && condoFeeEur == null;
+  // The analysis leaves a part that does not apply to this home null, and a ground rent of 0 says nothing about it.
   const parts = [
     analysis.monthlyHeating,
-    ...(ownUpkeep ? [analysis.monthlyMaintenance, analysis.monthlyInsurance] : [analysis.monthlyCondoFee]),
-    ...(house ? [analysis.monthlyPropertyTax] : []),
-    ...(leasehold ? [groundRentEur == null ? null : analysis.monthlyGroundRent] : []),
+    analysis.monthlyCondoFee,
+    analysis.monthlyGroundRent || null,
+    analysis.monthlyMaintenance,
+    analysis.monthlyInsurance,
+    analysis.monthlyPropertyTax,
   ];
   const known = parts.filter((part): part is number => part != null);
-  return { value: known.length ? known.reduce((sum, part) => sum + part, 0) : null, partial: known.length < parts.length };
+  return {
+    value: known.length ? known.reduce((sum, part) => sum + part, 0) : null,
+    partial: analysis.monthlyHeating == null || analysis.monthlyRunning == null,
+  };
 }
 
 export function columnOf(row: DeskListing): CompareColumn {
@@ -78,9 +79,14 @@ function cheapest(columns: CompareColumn[]): { names: string[]; amount: number }
  * The sentence over the comparison: which listings fit the monthly limit, and how far the best-scored one is over if it
  * does not. Without a limit it names the lowest monthly cost. A rental has no score, so with one among the columns only
  * the monthly costs are compared. A column whose month is unknown is named as such, and never counted as the cheapest.
+ * With a rental, none is called the closest while one month is unknown, even one already known to be over the limit:
+ * it may still be closer.
  */
 export function compareVerdict(columns: CompareColumn[], limit: number | null): string {
-  const unknown = columns.filter((column) => column.monthlyEur == null && (limit == null || overBy(column, limit) == null));
+  const rental = columns.some((column) => column.rent);
+  const open = columns.filter((column) => column.monthlyEur == null);
+  // Those that may still fit: a known part over the limit settles that one does not.
+  const unsettled = open.filter((column) => limit == null || overBy(column, limit) == null);
   const sentences: string[] = [];
   if (limit == null) {
     const low = cheapest(columns);
@@ -96,15 +102,15 @@ export function compareVerdict(columns: CompareColumn[], limit: number | null): 
       sentences.push(t(fits.length === 1 ? "compare.verdict.fits" : "compare.verdict.fitAll", { names: joined(fits.map((c) => c.name)), count: fits.length, limit: amount }));
     } else if (fits.length === 1) {
       // "Only" would claim that no unknown month fits.
-      sentences.push(t(unknown.length ? "compare.verdict.fits" : "compare.verdict.fitsOnly", { names: fits[0]!.name, limit: amount }));
+      sentences.push(t(unsettled.length ? "compare.verdict.fits" : "compare.verdict.fitsOnly", { names: fits[0]!.name, limit: amount }));
     } else if (fits.length > 1) {
       sentences.push(t("compare.verdict.fitSome", { names: joined(fits.map((c) => c.name)), limit: amount }));
-    } else if (unknown.length < columns.length) {
-      sentences.push(t(unknown.length ? "compare.verdict.noneKnown" : "compare.verdict.none", { limit: amount }));
+    } else if (unsettled.length < columns.length) {
+      sentences.push(t(unsettled.length ? "compare.verdict.noneKnown" : "compare.verdict.none", { limit: amount }));
     }
 
-    if (columns.some((column) => column.rent)) {
-      if (!fits.length && !unknown.length) {
+    if (rental) {
+      if (!fits.length && !open.length) {
         const low = cheapest(columns);
         if (low) sentences.push(t("compare.verdict.closest", { names: joined(low.names), amount: eur(low.amount - limit) }));
       }
@@ -124,6 +130,8 @@ export function compareVerdict(columns: CompareColumn[], limit: number | null): 
       }
     }
   }
+  // With a rental the monthly cost is all that is compared, so one without a total is named even when it is over.
+  const unknown = rental && limit != null && !columns.some((column) => column.monthlyEur != null && column.monthlyEur <= limit) ? open : unsettled;
   if (unknown.length) sentences.push(t("compare.verdict.unknown", { names: joined(unknown.map((column) => column.name)) }));
   return sentences.join(" ");
 }

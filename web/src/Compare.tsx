@@ -286,6 +286,16 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
   const amount = (key: string, label: MessageKey, of: (row: DeskListing) => Cell, best: Best = "lowest") =>
     row(key, label, of, oneOffer ? best : undefined);
 
+  // A rental's two parts are not a loan and running costs, so the legend says what the columns here hold.
+  const rentals = rows.filter((item) => item.listing.offer === "rent").length;
+  const [first, second] = (
+    rentals === 0
+      ? ["compare.legendLoan", "compare.legendRunning"]
+      : rentals === rows.length
+        ? ["compare.legendCold", "compare.legendExtra"]
+        : ["compare.legendLoanOrCold", "compare.legendRunningOrExtra"]
+  ) as [MessageKey, MessageKey];
+
   const points = new Map(rows.map((item) => [item.id, openPoints(item.analysis.flags)]));
 
   return [
@@ -294,8 +304,8 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
       title: t("detail.eachMonth"),
       legend: (
         <span className="cmp-legend">
-          <span className="cmp-key cmp-key-loan" aria-hidden="true" /> {t("compare.legendLoan")}
-          <span className="cmp-key cmp-key-running" aria-hidden="true" /> {t("compare.legendRunning")}
+          <span className="cmp-key cmp-key-loan" aria-hidden="true" /> {t(first)}
+          <span className="cmp-key cmp-key-running" aria-hidden="true" /> {t(second)}
           {limit != null ? (
             <>
               <span className="cmp-key cmp-key-limit" aria-hidden="true" /> {t("compare.legendLimit", { amount: eur(limit) })}
@@ -378,7 +388,7 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
           if (energyClass) return { text: energyClass, rank: rank < 0 ? null : -rank };
           return energyKwh == null ? NOT_STATED() : { text: `${num(energyKwh)} kWh/m²` };
         }, "best"),
-        amount("condo", "detail.condoFee", (item) => cell(item.listing.condoFeeEur, (value) => t("detail.perMonth", { amount: eur(value) }))),
+        amount("condo", "detail.condoFee", condoCell),
         amount("yield", "compare.yield", (item) => cell(item.analysis.grossYield, (value) => withPercent(num(value, 1))), "highest"),
       ],
     },
@@ -394,6 +404,17 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
       })),
     },
   ];
+}
+
+/** A bought house without a Hausgeld has none, which is not one the exposé left out. */
+function condoCell(item: DeskListing): Cell {
+  const { offer, propertyType, condoFeeEur } = item.listing;
+  // The analysis also holds a fee read from the description, and then "none" would be wrong.
+  if (offer === "buy" && condoFeeEur == null && !item.analysis.monthlyCondoFee) {
+    if (propertyType === "house") return { text: t("compare.noCondoHouse") };
+    if (propertyType === "multi") return { text: t("compare.noCondoMulti") };
+  }
+  return cell(condoFeeEur, (value) => t("detail.perMonth", { amount: eur(value) }));
 }
 
 /** The straight-line distance to one of the household's places, and how long the way takes. A home without a point says so. */
@@ -421,16 +442,17 @@ function monthCell(item: DeskListing, limit: number | null): Cell {
   const rent = item.listing.offer === "rent";
   const cold = item.listing.coldRentEur ?? item.listing.priceEur;
   const running = runningOf(item);
+  const incomplete = total == null || running.partial;
   const first = rent ? (total == null ? cold : (cold ?? total)) : item.analysis.monthlyDebt;
   const second = rent ? (total == null || first == null ? null : total - first) : running.value;
   return {
-    text: JSON.stringify([total, known, first, second]),
+    text: JSON.stringify([total, known, first, second, incomplete]),
     rank: total,
     node: (
       <LimitBar
         compact
         first={{ label: t(rent ? "detail.coldRent" : "calc.loanPayment"), value: first }}
-        second={{ label: t("calc.limitRunning"), value: second, partial: total == null }}
+        second={{ label: t("calc.limitRunning"), value: second, partial: incomplete }}
         limit={limit}
       />
     ),

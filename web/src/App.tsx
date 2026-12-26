@@ -354,7 +354,7 @@ export function App() {
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
-  const unread = screen === "compare" ? compared.filter((row) => !row.analysisInputs) : [];
+  const unread = screen === "compare" ? compared.filter((row) => row.listing.offer === "buy" && !row.analysisInputs) : [];
   const unreadStamps = unread.map((row) => `${row.id}:${row.updatedAt}`).join(" ");
   useEffect(() => {
     if (!authed) return;

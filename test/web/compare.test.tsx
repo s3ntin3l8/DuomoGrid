@@ -303,3 +303,30 @@ describe("the comparison with figures missing", () => {
     expect(values("Running costs")[2]).not.toContain("known");
   });
 });
+
+describe("the comparison's wording for what a home lacks", () => {
+  it("says a house has no condo fee, and does not call a rental's month a loan", async () => {
+    changes = {
+      a: { listing: { propertyType: "house", condoFeeEur: null } },
+      b: { listing: { propertyType: "multi", condoFeeEur: null } },
+      c: { listing: { offer: "rent", priceEur: 900, coldRentEur: 900, warmRentEur: 1100 } },
+    };
+    await mount();
+    expect(values("Condo fee")).toEqual(["None, it is a house", "None, it is a whole building", "€310 / month"]);
+    expect(host.querySelector(".cmp-legend")!.textContent).toContain("loan or cold rent");
+  });
+
+  it("asks for no detail of a rental", async () => {
+    const asked: string[] = [];
+    const answer = globalThis.fetch;
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
+      asked.push(path);
+      return answer(path, init);
+    });
+    changes = { a: { listing: { offer: "rent", warmRentEur: 1100 } }, b: { listing: { offer: "rent", warmRentEur: 1200 } }, c: { listing: { offer: "rent", warmRentEur: 1300 } } };
+    await mount();
+    expect(host.querySelector(".cmp-legend")!.textContent).toContain("cold rent");
+    expect(host.querySelector(".cmp-legend")!.textContent).not.toContain("loan");
+    expect(asked.filter((path) => /^\/listings\/[abc]$/.test(path))).toEqual([]);
+  });
+});
