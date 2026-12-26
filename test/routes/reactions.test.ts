@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { comments, listings, people, reactions } from "../../src/db/schema.js";
@@ -69,7 +70,7 @@ describe("ratings", () => {
     await rate(id, ada, "no");
     expect(ratings(await detail(id))).toEqual({ [ada]: "no", [bea]: "unsure" });
 
-    expect((await rate(id, ada, null)).json()).toEqual({ reaction: null });
+    expect((await rate(id, ada, null)).json()).toEqual({ reaction: null, opinionRevision: expect.any(Number) });
     expect(ratings(await row(id))).toEqual({ [bea]: "unsure" });
   });
 
@@ -106,7 +107,7 @@ describe("comments", () => {
     const first = await comment(id, ada, "  One\ntwo  ");
     expect(first.statusCode).toBe(201);
     const { createdAt } = first.json();
-    expect(first.json()).toEqual({ id: first.json().id, personId: ada, body: "One\ntwo", createdAt, updatedAt: createdAt, commentCount: 1 });
+    expect(first.json()).toEqual({ id: first.json().id, personId: ada, body: "One\ntwo", createdAt, updatedAt: createdAt, commentCount: 1, opinionRevision: expect.any(Number) });
     expect((await comment(id, bea, "Three")).json().commentCount).toBe(2);
 
     const item = await detail(id);
@@ -138,7 +139,7 @@ describe("comments", () => {
     expect((await detail(id)).comments).toMatchObject([{ body: "Edited" }]);
 
     expect((await call("DELETE", `/listings/${other}/comments/${commentId}`, ada)).statusCode).toBe(404);
-    expect((await call("DELETE", url, ada)).json()).toEqual({ deleted: true, commentCount: 0 });
+    expect((await call("DELETE", url, ada)).json()).toEqual({ deleted: true, commentCount: 0, opinionRevision: expect.any(Number) });
     expect((await call("PATCH", url, ada, { body: "Gone" })).statusCode).toBe(404);
     expect((await detail(id)).comments).toEqual([]);
   });
@@ -222,5 +223,67 @@ describe("saving and deleting", () => {
     expect(ratings(item)).toEqual({ [bea]: "no" });
     expect(item.comments).toMatchObject([{ personId: bea, body: "Bea's" }]);
     expect((await call("DELETE", `/people/${ada}`)).statusCode).toBe(404);
+  });
+});
+
+describe("the revision", () => {
+  it("is raised by every write of a rating or comment, and is on the answer, the list and the detail", async () => {
+    const id = await save(sale);
+    let last: number = (await detail(id)).opinionRevision;
+    const raised = async (answer: { opinionRevision: number }) => {
+      expect(answer.opinionRevision).toBeGreaterThan(last);
+      last = answer.opinionRevision;
+      expect((await row(id)).opinionRevision).toBe(last);
+      expect((await detail(id)).opinionRevision).toBe(last);
+    };
+    await raised((await rate(id, ada, "like")).json());
+    await raised((await rate(id, ada, null)).json());
+    const posted = (await comment(id, ada, "Mine")).json();
+    await raised(posted);
+    const url = `/listings/${id}/comments/${posted.id}`;
+    await raised((await call("PATCH", url, ada, { body: "Edited" })).json());
+    await raised((await call("DELETE", url, ada)).json());
+  });
+
+  it("is raised by removing a person only when that removes something they said", async () => {
+    const id = await save(sale);
+    const revision = async (): Promise<number> => (await detail(id)).opinionRevision;
+    await rate(id, ada, "like");
+    await comment(id, bea, "Bea's");
+    const said = await revision();
+    await call("DELETE", `/people/${ada}`);
+    expect(await revision()).toBeGreaterThan(said);
+    await call("DELETE", `/people/${bea}`);
+    const after = await revision();
+    await call("DELETE", `/people/${await addPerson("Cy")}`);
+    expect(await revision()).toBe(after);
+  });
+
+  it("is stored with the write or not at all", async () => {
+    const id = await save(sale);
+    await rate(id, ada, "like");
+    const { id: commentId } = (await comment(id, ada, "Mine")).json();
+    const url = `/listings/${id}/comments/${commentId}`;
+    const before = await detail(id);
+
+    app.db.run(sql`create trigger rejected before insert on settings begin select raise(abort, 'rejected'); end`);
+    try {
+      for (const response of [
+        await rate(id, ada, "no"),
+        await rate(id, ada, null),
+        await comment(id, ada, "Another"),
+        await call("PATCH", url, ada, { body: "Edited" }),
+        await call("DELETE", url, ada),
+        await call("DELETE", `/people/${ada}`),
+      ]) {
+        expect(response.statusCode).toBe(500);
+      }
+      const after = await detail(id);
+      expect(after.reactions).toEqual(before.reactions);
+      expect(after.comments).toEqual(before.comments);
+      expect(after.opinionRevision).toBe(before.opinionRevision);
+    } finally {
+      app.db.run(sql`drop trigger rejected`);
+    }
   });
 });
