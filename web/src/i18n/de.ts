@@ -1,4 +1,5 @@
 import type { en } from "./en";
+import { filtersDe } from "./filters.de";
 import { valuationDe } from "./valuation.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
@@ -46,6 +47,7 @@ export const de: Record<keyof typeof en, string> = {
   "app.compareListing": "{title} vergleichen",
   "app.noSaved": "Keine gespeicherten Angebote",
   "app.savedCount": "{count} gespeichert",
+  "app.filteredCount": "{shown} von {total} gespeichert",
   "app.removedTitle": "Angebot entfernt.",
   "app.unknownTitle": "Angebot nicht gefunden.",
   "app.unknownText": "Vielleicht wurde es entfernt. Ein anderes aus der Liste wählen.",
@@ -1061,4 +1063,5 @@ export const de: Record<keyof typeof en, string> = {
   "print.foot": "Zahlen aus dem am {date} gespeicherten Exposé und meinen eigenen Annahmen. Weder ein Angebot noch eine Bewertung.",
   "print.footTrial": "Enthält probeweise Werte, die nicht gespeichert sind.",
   "print.page": "Seite 1 von 1",
+  ...filtersDe,
 };

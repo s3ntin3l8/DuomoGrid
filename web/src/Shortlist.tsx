@@ -2,7 +2,8 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
-import { STATUSES } from "./format";
+import { FilterBar } from "./FilterBar";
+import { activeCount, DEFAULT_FILTERS, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab } from "./filters";
 import { plural, t } from "./i18n";
 import { placingView, splitByPoint } from "./mapModel";
 import { PinCard } from "./PinCard";
@@ -19,11 +20,6 @@ import "./shortlist.css";
 
 const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
 
-export type OfferFilter = "all" | "buy" | "rent";
-export type StatusTab = "all" | (typeof STATUSES)[number];
-
-const TABS: StatusTab[] = [...STATUSES, "all"];
-
 /**
  * The shortlist. From 760 px the list stands beside the map and the two are linked; below that the list is alone and
  * the map has the address `#/map`.
@@ -39,10 +35,8 @@ export function Shortlist({
   lastVisit,
   offered,
   visible,
-  offer,
-  onOffer,
-  status,
-  onStatus,
+  filters,
+  onFilters,
   picked,
   onPick,
   onClearPicks,
@@ -62,19 +56,17 @@ export function Shortlist({
   /** A listing was just removed, which the list alone would not say. */
   removed: boolean;
   total: number;
-  /** Every saved listing, for the names of the picks. */
+  /** Every saved listing, for the names of the picks and the towns to filter by. */
   rows: DeskListing[];
   /** The assumptions and what the market suggests; `null` until loaded. */
   model: Model | null;
   lastVisit: LastVisitState;
-  /** After the buy or rent filter: what the status tabs count. */
+  /** After every filter but the status tab: what the tabs count. */
   offered: DeskListing[];
   /** After the status tab as well: the rows and the pins. */
   visible: DeskListing[];
-  offer: OfferFilter;
-  onOffer: (next: OfferFilter) => void;
-  status: StatusTab;
-  onStatus: (next: StatusTab) => void;
+  filters: ListFilters;
+  onFilters: (next: ListFilters) => void;
   picked: string[];
   onPick: (id: string) => void;
   onClearPicks: () => void;
@@ -100,6 +92,9 @@ export function Shortlist({
   const showList = wide || !mapRoute;
   const showMap = wide || mapRoute;
   const empty = loaded && total === 0;
+  // The Open tab is where the desk starts, so only another status tab counts as a filter for the header.
+  const filtered =
+    activeCount(filters) > 0 || (filters.status !== "all" && filters.status !== DEFAULT_FILTERS.status);
   const { unplaced } = splitByPoint(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
@@ -112,8 +107,8 @@ export function Shortlist({
 
   const chips = (
     <div className="sl-offers" role="group" aria-label={t("app.offerFilter")}>
-      {(["all", "buy", "rent"] as const).map((item) => (
-        <Chip key={item} pressed={offer === item} onPressedChange={() => onOffer(item)}>
+      {OFFERS.map((item) => (
+        <Chip key={item} pressed={filters.offer === item} onPressedChange={() => onFilters(withOffer(filters, item))}>
           {item === "all" ? t("app.all") : item === "buy" ? t("offer.buy") : t("offer.rent")}
         </Chip>
       ))}
@@ -217,8 +212,17 @@ export function Shortlist({
     <main className={showMap ? "sl sl-mapped" : "sl"}>
       <header className="sl-head">
         <h1 className="mark">{t("nav.shortlist")}</h1>
-        {loaded ? <p className="meta">{total === 0 ? t("app.noSaved") : t("app.savedCount", { count: total })}</p> : null}
+        {loaded ? (
+          <p className="meta">
+            {total === 0
+              ? t("app.noSaved")
+              : filtered
+                ? t("app.filteredCount", { shown: visible.length, total })
+                : t("app.savedCount", { count: total })}
+          </p>
+        ) : null}
       </header>
+      {empty ? null : <FilterBar rows={rows} filters={filters} onChange={onFilters} />}
       {/* On a phone there is nothing to filter before the first save. */}
       {empty && !wide ? (
         body
@@ -226,8 +230,8 @@ export function Shortlist({
         <Tabs
           className="sl-tabs"
           label={t("shortlist.statusTabs")}
-          value={status}
-          onValueChange={(next) => onStatus(next as StatusTab)}
+          value={filters.status}
+          onValueChange={(next) => onFilters({ ...filters, status: next as StatusTab })}
           aside={
             <div className="sl-aside">
               {chips}
@@ -237,7 +241,7 @@ export function Shortlist({
               <Changes rows={rows} model={model} {...lastVisit} />
             </div>
           }
-          tabs={TABS.map((id) => ({
+          tabs={STATUS_TABS.map((id) => ({
             id,
             label: (
               <>

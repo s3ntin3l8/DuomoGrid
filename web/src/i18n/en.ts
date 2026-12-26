@@ -1,3 +1,4 @@
+import { filtersEn } from "./filters.en";
 import { valuationEn } from "./valuation.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
@@ -45,6 +46,7 @@ export const en = {
   "app.compareListing": "Compare {title}",
   "app.noSaved": "No saved listings",
   "app.savedCount": "{count} saved",
+  "app.filteredCount": "{shown} of {total} saved",
   "app.removedTitle": "Listing removed.",
   "app.unknownTitle": "Listing not found.",
   "app.unknownText": "It may have been removed. Pick another one from the list.",
@@ -1054,4 +1056,5 @@ export const en = {
   "print.foot": "Figures from the exposé saved on {date} and my own assumptions. Not an offer or a valuation.",
   "print.footTrial": "Includes figures being tried that are not saved.",
   "print.page": "Page 1 of 1",
+  ...filtersEn,
 };

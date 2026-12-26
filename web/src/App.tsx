@@ -47,8 +47,8 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useNumberStyle } from "./format";
+import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
-import { shownScore } from "./mapModel";
 import { PeopleSettings, PersonBar } from "./People";
 import { DeskPlaces } from "./places";
 import { PlacesSettings } from "./PlacesSettings";
@@ -58,7 +58,7 @@ import { isUnreachable, resetReachability, useUnreachable } from "./reachability
 import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
-import { Shortlist, type OfferFilter, type StatusTab } from "./Shortlist";
+import { Shortlist } from "./Shortlist";
 import { ListingSkeleton } from "./Skeleton";
 import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
@@ -105,8 +105,7 @@ export function App() {
   const [aiSettings, setAiSettings] = useState<AiSettingsPublic | null>(null);
   const [states, setStates] = useState<StateOption[]>([]);
   const [failed, setError] = useState<Message | null>(null);
-  const [offer, setOffer] = useState<OfferFilter>("all");
-  const [status, setStatus] = useState<StatusTab>("open");
+  const [filters, setFilters] = useState<ListFilters>(loadFilters);
   // The listing last opened, for the screens whose address names none. "" after a removal.
   const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
   const [picked, setPicked] = useState<string[]>(storedPicks);
@@ -286,13 +285,10 @@ export function App() {
     };
   }, [session, authed, token]);
 
-  /** The buy or rent filter, best score first. The status tabs count these. */
-  const offered = useMemo(() => {
-    return rows
-      .filter((row) => (offer === "all" ? true : row.listing.offer === offer))
-      .sort((left, right) => (shownScore(right) ?? -1) - (shownScore(left) ?? -1));
-  }, [rows, offer]);
-  const visible = useMemo(() => offered.filter((row) => status === "all" || row.status === status), [offered, status]);
+  /** Every filter but the status tab, in the chosen order. The status tabs count these. */
+  const offered = useMemo(() => applyFilters(rows, { ...filters, status: "all" }), [rows, filters]);
+  const visible = useMemo(() => offered.filter((row) => filters.status === "all" || row.status === filters.status), [offered, filters.status]);
+  useEffect(() => saveFilters(filters), [filters]);
 
   // The card writes the whole list, so it starts from what another device may have changed.
   useEffect(() => {
@@ -459,9 +455,7 @@ export function App() {
   /** Widens the filters that would keep a listing off the map. */
   function reveal(id: string) {
     const row = rows.find((item) => item.id === id);
-    if (!row) return;
-    if (offer !== "all" && row.listing.offer !== offer) setOffer("all");
-    if (status !== "all" && row.status !== status) setStatus("all");
+    if (row) setFilters((current) => revealing(row, current));
   }
 
   function place(id: string) {
@@ -542,10 +536,8 @@ export function App() {
           lastVisit={lastVisit}
           offered={offered}
           visible={visible}
-          offer={offer}
-          onOffer={setOffer}
-          status={status}
-          onStatus={setStatus}
+          filters={filters}
+          onFilters={setFilters}
           picked={picked}
           onPick={togglePick}
           onClearPicks={() => setPicked([])}

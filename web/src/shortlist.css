@@ -6,6 +6,15 @@
 .sl-head { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-4) 0; }
 .sl-head h1 { margin: 0; font-size: 28px; }
 .sl-head p { margin: 0; }
+.sl-find { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
+.sl-search { flex: 1; min-width: 0; max-width: 500px; }
+.sl-filters { flex: none; border-color: var(--line-strong); }
+.filters { display: grid; gap: var(--space-3); width: min(328px, calc(100vw - 48px)); max-height: calc(var(--radix-popover-content-available-height) - var(--space-5)); overflow-y: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
+.filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
+.filters legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--text-secondary); color: var(--muted); }
+.filters p { margin: 0; }
+.filters-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.filters-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .sl-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .sl-tabs > .ui-tabs-bar {
   display: flex;

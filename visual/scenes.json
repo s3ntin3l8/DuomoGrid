@@ -70,6 +70,50 @@
       "settle": "text=Nothing in this filter."
     },
     {
+      "name": "shortlist-filters",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": ".sl-filters"
+        }
+      ],
+      "settle": ".filters"
+    },
+    {
+      "name": "shortlist-filters-bounds",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".ui-chip:text-is(\"Buy\")"
+        },
+        {
+          "click": ".sl-filters"
+        },
+        {
+          "fill": "input[name=price-max]",
+          "value": "400000"
+        }
+      ],
+      "settle": ".filters"
+    },
+    {
       "name": "shortlist-empty",
       "path": "/",
       "viewports": [
