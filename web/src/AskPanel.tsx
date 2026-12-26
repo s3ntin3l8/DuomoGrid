@@ -1,5 +1,5 @@
 import * as Radix from "@radix-ui/react-dialog";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import type { AiSettingsPublic, DeskListing } from "./api";
 import { ChatFailed, ChatLog, ChatStarters, scopeFor, type Conversation, type ScopeKind } from "./Chat";
 import { t } from "./i18n";
@@ -20,6 +20,7 @@ const BESIDE = "(min-width: 1200px)";
  * modal dialog, and on a phone a sheet from the bottom (ask.css).
  */
 export function AskPanel({
+  open,
   token,
   chat,
   active,
@@ -30,6 +31,8 @@ export function AskPanel({
   onClose,
   returnFocus,
 }: {
+  /** False while it is closed or leaving. */
+  open: boolean;
   token: string;
   chat: Conversation;
   /** The listing on screen, if the screen is a listing. */
@@ -46,9 +49,10 @@ export function AskPanel({
 }) {
   const beside = useMedia(BESIDE);
   const keyboard = useKeyboardInset();
-  const log = useRef<HTMLDivElement>(null);
+  // State, not a ref: the panel's content mounts anew each time it opens.
+  const [log, setLog] = useState<HTMLDivElement | null>(null);
   const scope = scopeFor(chat.wanted, active, compared);
-  useBackToClose(true, onClose, "ask");
+  useBackToClose(open, onClose, "ask");
   const placeholder = {
     listing: t("ask.aboutListing"),
     compare: t("chat.askCompared"),
@@ -57,17 +61,18 @@ export function AskPanel({
 
   // The newest message, or the failure under it, is in view.
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [chat.messages.length, chat.error, settings?.configured]);
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [log, chat.messages.length, chat.error, settings?.configured]);
 
   return (
-    <Radix.Root open modal={!beside} onOpenChange={(open) => !open && onClose()}>
+    <Radix.Root open={open} modal={!beside} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
         {beside ? null : <Radix.Overlay className="ui-scrim" />}
         <Radix.Content
           className={beside ? "ask-panel ask-beside" : "ask-panel"}
           style={{ "--ask-keyboard": `${keyboard}px` } as React.CSSProperties}
           aria-describedby={undefined}
+          inert={!open}
           // Beside the page, working on the page is not a reason to close.
           onInteractOutside={beside ? (event) => event.preventDefault() : undefined}
           onCloseAutoFocus={(event) => {
@@ -93,7 +98,7 @@ export function AskPanel({
             </Radix.Close>
           </header>
 
-          <div className="ask-body" ref={log}>
+          <div className="ask-body" ref={setLog}>
             {!settings ? (
               <LoadState
                 load={{ loaded: false, failure: settingsFailure, pending: !settingsFailure }}

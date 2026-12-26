@@ -8,6 +8,7 @@ import { focusBack } from "./focusBack";
  * A modal dialog, a bottom sheet on a phone. Focus stays inside and returns to the opener:
  * the trigger, or without one `returnFocus` (empty means the page's heading), or else what had the focus when it opened.
  * With `full` it covers the screen and draws no header of its own: the children do, and the title is only read out.
+ * While it leaves it is inert and shows what it showed when open: closing often clears what the text was about.
  */
 export function Dialog({
   trigger,
@@ -43,22 +44,27 @@ export function Dialog({
   address?: AddressKey;
 }) {
   const opener = useRef<HTMLElement | null>(null);
-  const [own, setOwn] = useState(false);
-  const shown = open ?? own;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const isOpen = open ?? ownOpen;
   const change = (next: boolean) => {
-    setOwn(next);
+    setOwnOpen(next);
     onOpenChange?.(next);
   };
-  useBackToClose(shown, () => change(false), address);
+  useBackToClose(isOpen, () => change(false), address);
+  const current = { title, description, children, actions };
+  const held = useRef(current);
+  if (isOpen) held.current = current;
+  const shown = held.current;
   return (
-    <Radix.Root open={shown} onOpenChange={change}>
+    <Radix.Root open={isOpen} onOpenChange={change}>
       {trigger ? <Radix.Trigger asChild>{trigger}</Radix.Trigger> : null}
       <Radix.Portal>
         <Radix.Overlay className="ui-scrim" />
         <Radix.Content
           className={full ? "ui-full" : "ui-dialog"}
           onKeyDown={onKeyDown}
-          {...(description ? {} : { "aria-describedby": undefined })}
+          inert={!isOpen}
+          {...(shown.description ? {} : { "aria-describedby": undefined })}
           onOpenAutoFocus={(event) => {
             // Runs before the focus moves into the dialog.
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -74,22 +80,22 @@ export function Dialog({
         >
           {full ? (
             <>
-              <Radix.Title className="ui-hidden">{title}</Radix.Title>
-              {children}
+              <Radix.Title className="ui-hidden">{shown.title}</Radix.Title>
+              {shown.children}
             </>
           ) : (
             <>
               <header className="ui-dialog-head">
-                <Radix.Title className="ui-dialog-title">{title}</Radix.Title>
+                <Radix.Title className="ui-dialog-title">{shown.title}</Radix.Title>
                 {closable ? (
                   <Radix.Close className="ui-close" aria-label={closeLabel}>
                     ×
                   </Radix.Close>
                 ) : null}
               </header>
-              {description ? <Radix.Description className="ui-dialog-description">{description}</Radix.Description> : null}
-              {children}
-              {actions ? <div className="ui-dialog-actions">{actions}</div> : null}
+              {shown.description ? <Radix.Description className="ui-dialog-description">{shown.description}</Radix.Description> : null}
+              {shown.children}
+              {shown.actions ? <div className="ui-dialog-actions">{shown.actions}</div> : null}
             </>
           )}
         </Radix.Content>

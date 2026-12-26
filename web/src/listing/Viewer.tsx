@@ -16,12 +16,15 @@ const SWIPE_PX = 50;
 
 /** The portal's photos and floor plans, full screen. */
 export function Viewer({
+  open = true,
   title,
   images,
   start,
   onClose,
   returnFocus,
 }: {
+  /** False while it leaves. */
+  open?: boolean;
   title: string;
   images: Image[];
   start: ViewerStart;
@@ -84,7 +87,7 @@ export function Viewer({
     .map((item) => ({ id: item, label: t(item === "photo" ? "viewer.photos" : "viewer.plans", { count: lists[item].length }) }));
 
   return (
-    <Dialog full open address="photo" onOpenChange={(open) => (open ? undefined : onClose())} title={title} initialFocus={stage} returnFocus={returnFocus} onKeyDown={onKeyDown}>
+    <Dialog full open={open} address="photo" onOpenChange={(next) => (next ? undefined : onClose())} title={title} initialFocus={stage} returnFocus={returnFocus} onKeyDown={onKeyDown}>
       <Tabs
         className="viewer"
         label={t("viewer.tabs")}

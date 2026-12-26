@@ -163,7 +163,9 @@ request showed or named in its marker.
   contrast in both themes); no colour value is written anywhere else. `web/src/theme.ts` sets `data-theme` (System,
   Light or Dark, kept in `duomo.theme`); an inline script in `web/index.html` does the same before the first paint, and
   `src/plugins/security.ts` allows it by its hash. The shared primitives are in `web/src/ui/` (styled
-  in `ui.css`; tabs, dialog and popover wrap Radix). The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
+  in `ui.css`; tabs, dialog and popover wrap Radix). Motion is only the `--motion-*` properties of `tokens.css`, all
+  `none` under reduced motion (`test/web/motion-tokens.test.ts`); an overlay leaves through its `data-state="closed"`
+  animation, so keep it mounted and pass `open={false}` instead of removing it, and it is `inert` while it leaves. The fonts are in `web/public/fonts/`, and `src/app.ts` serves them
   at `/fonts/`. Every write reports through
   one toast (`ui/Toast.tsx`, mounted in the shell); controls that save by themselves use `ui/useAutoSave.ts`. Every visible text is in
   the catalog `web/src/i18n/` (`en.ts`, `de.ts`; the estimated value and rent index texts are in `valuation.en.ts` and `valuation.de.ts`, spread into them), shown with `t()`.

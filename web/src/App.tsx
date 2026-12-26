@@ -578,7 +578,8 @@ export function App() {
   const listed = screen === "shortlist" || screen === "map";
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
-  const panelShown = route.ask === true && ((screen === "listing" && active != null) || (screen === "compare" && loaded));
+  const canAsk = (screen === "listing" && active != null) || (screen === "compare" && loaded);
+  const panelShown = route.ask === true && canAsk;
 
   const desk = (
     <Shell
@@ -818,8 +819,10 @@ export function App() {
           ) : null}
         </main>
       )}
-      {panelShown ? (
+      {/* Mounted while closed, so that it can leave through its animation. */}
+      {canAsk ? (
         <AskPanel
+          open={route.ask === true}
           token={token}
           chat={chat}
           active={screen === "listing" ? active : null}

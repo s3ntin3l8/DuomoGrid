@@ -94,11 +94,18 @@ export function ListingViewer({ row }: { row: DeskListing }) {
   const all = row.listing.images;
   const photos = all.filter((image) => image.kind === "photo").length;
   const plans = all.filter((image) => image.kind === "floorplan").length;
-  if (!photo || photo > photos + plans) return null;
-  const start: ViewerStart = photo > photos ? { kind: "floorplan", index: photo - photos - 1 } : { kind: "photo", index: photo - 1 };
+  const named = photo && photo <= photos + plans ? photo : null;
+  // It stays after the name has left the address, so that it can leave; `times` starts each opening afresh.
+  const [viewing, setViewing] = useState<{ photo: number; open: boolean; times: number } | null>(null);
+  if (named ? !viewing?.open || viewing.photo !== named : viewing?.open) {
+    setViewing(named ? { photo: named, open: true, times: (viewing?.times ?? 0) + 1 } : { ...viewing!, open: false });
+  }
+  if (!viewing) return null;
+  const start: ViewerStart =
+    viewing.photo > photos ? { kind: "floorplan", index: viewing.photo - photos - 1 } : { kind: "photo", index: viewing.photo - 1 };
   return (
-    <After>
-      <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
+    <After key={viewing.times}>
+      <OpenedViewer open={viewing.open} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
     </After>
   );
 }
