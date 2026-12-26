@@ -89,6 +89,11 @@ export async function reactionsRoute(app: FastifyInstance) {
     return comment;
   }
 
+  /** Sent with every write that changes it, as a desk without the thread cannot count for itself. */
+  function commentCount(listingId: string): number {
+    return app.db.select({ total: sql<number>`count(*)` }).from(comments).where(eq(comments.listingId, listingId)).get()!.total;
+  }
+
   app.put<{ Params: { id: string } }>("/listings/:id/reaction", async (request, reply) => {
     const listingId = request.params.id;
     const personId = authorOf(request, reply, listingId);
@@ -126,7 +131,7 @@ export async function reactionsRoute(app: FastifyInstance) {
     const comment: CommentView = { id: crypto.randomUUID(), personId, body: parsed.value, createdAt, updatedAt: createdAt };
     app.db.insert(comments).values({ ...comment, listingId }).run();
     app.notify.commented(personId, listingId, comment.body);
-    return reply.code(201).send(comment);
+    return reply.code(201).send({ ...comment, commentCount: commentCount(listingId) });
   });
 
   app.patch<{ Params: { id: string; commentId: string } }>("/listings/:id/comments/:commentId", async (request, reply) => {
@@ -144,6 +149,6 @@ export async function reactionsRoute(app: FastifyInstance) {
     const current = ownComment(request, reply, request.params.id, request.params.commentId);
     if (!current) return reply;
     app.db.delete(comments).where(eq(comments.id, current.id)).run();
-    return { deleted: true };
+    return { deleted: true, commentCount: commentCount(current.listingId) };
   });
 }

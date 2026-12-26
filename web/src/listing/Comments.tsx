@@ -6,6 +6,7 @@ import { DeskHousehold, type Household } from "../opinions";
 import { FieldsSkeleton } from "../Skeleton";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
+import { Failed } from "../ui/LoadState";
 import "./opinions.css";
 
 const BODY_MAX = 2000;
@@ -24,6 +25,7 @@ export function Comments({ row }: { row: DeskListing }) {
   if (!household) return null;
   const { me, ask, add } = household;
   const comments = row.comments ?? row.posted ?? null;
+  const failed = household.threadFailure(row.id);
   // Only the whole thread can say that a comment is gone.
   const orphans = row.comments ? Object.entries(edits).filter(([id]) => !row.comments!.some((comment) => comment.id === id)) : [];
   const unread = !row.comments && (row.commentCount ?? 0) > (row.posted?.length ?? 0);
@@ -52,7 +54,13 @@ export function Comments({ row }: { row: DeskListing }) {
   return (
     <section className="block lp-comments">
       <h3>{t("comments.title")}</h3>
-      {unread ? <FieldsSkeleton rows={1} /> : null}
+      {unread ? (
+        failed ? (
+          <Failed compact title={t("load.part", { name: t("comments.title") })} failure={failed} onRetry={() => household.reread(row.id)} />
+        ) : (
+          <FieldsSkeleton rows={1} />
+        )
+      ) : null}
       {row.comments?.length === 0 ? <p className="meta">{t("comments.none")}</p> : null}
       {comments?.length ? (
         <ul>

@@ -1,6 +1,7 @@
 import { createContext } from "react";
 import { addComment, removeComment, saveComment, saveReaction, type Comment, type DeskListing, type Person, type Reaction, type ReactionValue } from "./api";
 import { failure } from "./i18n";
+import type { Failure } from "./ui/LoadState";
 import { useSaveToast } from "./ui/Toast";
 
 /** A change to one row, applied to what is on screen and to a detail read that is still on its way. */
@@ -13,11 +14,12 @@ export function withReaction(row: DeskListing, personId: string, reaction: React
 }
 
 /** A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost. */
-export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], counted = true): DeskListing {
+export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], serverCount?: number): DeskListing {
   const known = row.comments ?? row.posted ?? [];
   const next = change(known);
-  // Without the thread, a count read since the write left may include it already: `counted` is false then.
-  const commentCount = (row.commentCount ?? 0) + (row.comments || counted ? next.length - known.length : 0);
+  const counted = (row.commentCount ?? 0) + next.length - known.length;
+  // Without the thread, the row's count may include this write already or not. The server's says.
+  const commentCount = row.comments ? counted : (serverCount ?? counted);
   return row.comments ? { ...row, comments: next, commentCount } : { ...row, posted: next, commentCount };
 }
 
@@ -33,6 +35,9 @@ export type Household = {
   add: (listingId: string, body: string) => Promise<boolean>;
   edit: (listingId: string, commentId: string, body: string) => Promise<boolean>;
   remove: (listingId: string, commentId: string) => Promise<boolean>;
+  /** How the last read of a listing's comments alone failed, and the way to ask again. */
+  threadFailure: (listingId: string) => Failure | undefined;
+  reread: (listingId: string) => Promise<void>;
 };
 
 export const DeskHousehold = createContext<Household | null>(null);
@@ -46,8 +51,8 @@ export function useOpinionWrites(
   me: string | null,
   queues: Map<string, Queue>,
   change: (listingId: string, change: RowChange) => void,
-  /** Called as a comment write leaves; what it returns applies the server's answer. */
-  commentWrite: (listingId: string) => (change: (comments: Comment[]) => Comment[]) => void,
+  /** Applies the server's answer to a comment write; `count` comes with those that change it. */
+  commentWrite: (listingId: string, change: (comments: Comment[]) => Comment[], count?: number) => void,
 ): Pick<Household, "rate" | "add" | "edit" | "remove"> {
   const toast = useSaveToast();
 
@@ -101,21 +106,18 @@ export function useOpinionWrites(
     // Each carries the person the screen shows, as a rating does.
     add: (listingId, body) =>
       write(async () => {
-        const apply = commentWrite(listingId);
-        const saved = await addComment(token, listingId, body, me ?? "");
-        apply((list) => [...list.filter((item) => item.id !== saved.id), saved]);
+        const { commentCount, ...saved } = await addComment(token, listingId, body, me ?? "");
+        commentWrite(listingId, (list) => [...list.filter((item) => item.id !== saved.id), saved], commentCount);
       }),
     edit: (listingId, commentId, body) =>
       write(async () => {
-        const apply = commentWrite(listingId);
         const saved = await saveComment(token, listingId, commentId, body, me ?? "");
-        apply((list) => list.map((item) => (item.id === saved.id ? saved : item)));
+        commentWrite(listingId, (list) => list.map((item) => (item.id === saved.id ? saved : item)));
       }),
     remove: (listingId, commentId) =>
       write(async () => {
-        const apply = commentWrite(listingId);
-        await removeComment(token, listingId, commentId, me ?? "");
-        apply((list) => list.filter((item) => item.id !== commentId));
+        const { commentCount } = await removeComment(token, listingId, commentId, me ?? "");
+        commentWrite(listingId, (list) => list.filter((item) => item.id !== commentId), commentCount);
       }),
   };
 }

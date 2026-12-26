@@ -798,7 +798,7 @@ export function saveReaction(token: string, listingId: string, value: ReactionVa
 }
 
 export function addComment(token: string, listingId: string, body: string, personId: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
+  return request<Comment & { commentCount: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
 }
 
 export function saveComment(token: string, listingId: string, commentId: string, body: string, personId: string) {
@@ -810,7 +810,7 @@ export function saveComment(token: string, listingId: string, commentId: string,
 }
 
 export function removeComment(token: string, listingId: string, commentId: string, personId: string) {
-  return request<{ deleted: boolean }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
+  return request<{ deleted: boolean; commentCount: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */

@@ -78,13 +78,13 @@ function answer(address: string, method: string, person: string | undefined, bod
   if (path === "/listings/a/comments") {
     const comment = { id: `c${comments.length + 1}`, personId: person!, body: body.body!, createdAt: at, updatedAt: at };
     comments = [...comments, comment];
-    return comment;
+    return { ...comment, commentCount: comments.length };
   }
   if (path.startsWith("/listings/a/comments/")) {
     const id = path.split("/").at(-1);
     if (method === "DELETE") {
       comments = comments.filter((item) => item.id !== id);
-      return { deleted: true };
+      return { deleted: true, commentCount: comments.length };
     }
     comments = comments.map((item) => (item.id === id ? { ...item, body: body.body! } : item));
     return comments.find((item) => item.id === id);
@@ -793,5 +793,76 @@ describe("ratings and comments read while something else was on its way", () => 
     await click(button(t("comments.delete"), section()));
     await click(button(t("comments.delete"), document.querySelector(".ui-dialog")!));
     expect(authors).toEqual(["p1", "p1", "p1"]);
+  });
+});
+
+describe("a comment read or count that could be lost", () => {
+  const theirs = { id: "c0", personId: "p2", body: "Nice balcony", createdAt: at, updatedAt: at };
+  /** Holds one call back from the server, and hands on what would send it there. */
+  function holdBeforeServer(call: string) {
+    const server = globalThis.fetch;
+    let send = () => {};
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      if (`${init?.method ?? "GET"} ${path}` === call) await new Promise<void>((resolve) => (send = resolve));
+      return server(path, init);
+    });
+    return () =>
+      act(async () => {
+        send();
+        await settle();
+      });
+  }
+
+  it("offers to read the comments again when reading them alone fails, and keeps the field", async () => {
+    await mount();
+    holding.add("PATCH /listings/a");
+    await click(button(t("status.offer")));
+    comments = [theirs];
+    await go("#/");
+    await comeBack(31);
+    await release();
+    const server = globalThis.fetch;
+    let broken = true;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      broken && path === "/listings/a" ? new Response("{}", { status: 500 }) : server(path, init),
+    );
+    await go("#/listing/a");
+    await type(newComment(), "Half a thought");
+    expect(button(t("unreachable.retry"), section())).toBeDefined();
+    broken = false;
+    await click(button(t("unreachable.retry"), section()));
+    expect(section().textContent).toContain("Nice balcony");
+    expect(button(t("unreachable.retry"), section())).toBeUndefined();
+    expect(newComment().value).toBe("Half a thought");
+  });
+
+  it.each(["before", "after"])("counts a comment the list was read %s the server took it", async (snapshot) => {
+    holding.add("GET /listings/a");
+    await mount();
+    await type(newComment(), "Mine");
+    // Held before the server has the comment, or only on the way back.
+    const send = snapshot === "before" ? holdBeforeServer("POST /listings/a/comments") : null;
+    if (!send) holding.add("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    await go("#/");
+    await comeBack(31);
+    await (send ? send() : release());
+    expect(marks()).toContain("1 comment");
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("keeps the count when a list read from before the comment answers after it", async () => {
+    await mount("#/");
+    holding.add("GET /listings/a").add("GET /listings");
+    await go("#/listing/a");
+    await type(newComment(), "Mine");
+    const send = holdBeforeServer("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    // Saving the assumptions reads the list again without waiting for anything here.
+    await go("#/settings");
+    await send();
+    await release();
+    await go("#/");
+    expect(marks()).toContain("1 comment");
   });
 });

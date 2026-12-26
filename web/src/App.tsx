@@ -139,6 +139,8 @@ export function App() {
   // The listings whose detail read failed, and a count that asks again.
   const [detailFailed, setDetailFailed] = useState<Record<string, boolean>>({});
   const [detailAttempt, setDetailAttempt] = useState(0);
+  // How the latest read of a listing's comments alone failed.
+  const [threadFailed, setThreadFailed] = useState<Record<string, Failure | undefined>>({});
   const unreachable = useUnreachable();
   useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
@@ -460,7 +462,9 @@ export function App() {
   // An answer older than the comments on show leaves them unread on a listing that is otherwise complete.
   const unreadComments = active?.descriptionFindings != null && active.comments === null && (active.commentCount ?? 0) > 0;
   useEffect(() => {
-    if (shownId && authed && unreadComments) void readOpinions(shownId).catch(() => {});
+    if (!shownId || !authed || !unreadComments) return;
+    setThreadFailed((held) => ({ ...held, [shownId]: undefined }));
+    void readOpinions(shownId);
   }, [shownId, unreadComments, authed]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
@@ -553,6 +557,8 @@ export function App() {
     me,
     ask: () => setChoosing(true),
     ...useOpinionWrites(token, me, ratings, changeRow, commentWrite),
+    threadFailure: (id: string) => threadFailed[id],
+    reread: readOpinions,
   };
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
@@ -642,23 +648,24 @@ export function App() {
     showRows((current) => current.map((row) => (row.id === id ? { ...row, events, nextEvent } : row)));
   }
 
-  function commentWrite(id: string) {
-    const sent = ++requests.current;
-    return (change: (comments: Comment[]) => Comment[]) => {
-      // A row read since the write left may or may not have it, so its count is asked for.
-      const read = eventOrder.opinionsSince(id, sent);
-      changeRow(id, (row) => withComments(row, change, !read));
-      if (read) void readOpinions(id).catch(() => {});
-    };
+  function commentWrite(id: string, change: (comments: Comment[]) => Comment[], count?: number) {
+    eventOrder.wroteComment(id);
+    changeRow(id, (row) => withComments(row, change, count));
   }
 
   /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
   async function readOpinions(id: string) {
     const sent = ++requests.current;
-    await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
-      if (!eventOrder.takeOpinions(id, sent)) return;
-      showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
-    });
+    try {
+      await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
+        const taken = eventOrder.takeOpinions(id, sent);
+        // A newer read is shown instead. Should that one have had no comments, they can still be asked for.
+        setThreadFailed((held) => ({ ...held, [id]: taken ? undefined : failed(null) }));
+        if (taken) showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
+      });
+    } catch (reason: unknown) {
+      setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
+    }
   }
 
   function changeFiles(id: string, change: FileChange) {
