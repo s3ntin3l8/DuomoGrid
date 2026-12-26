@@ -4,6 +4,8 @@
 @media print {
   @page { size: A4; margin: 16mm; }
 
+  /* The root too: its paper colour would otherwise show below the page when backgrounds print. */
+  html:has(> body > .print-summary) { background: var(--print-paper); }
   body:has(> .print-summary) { min-height: 0; background: var(--print-paper); }
   body:has(> .print-summary) > :not(.print-summary) { display: none !important; }
 

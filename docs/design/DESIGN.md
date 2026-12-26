@@ -63,6 +63,8 @@ value in both; a component never names a theme.
 | `--bad-soft` | `#f6e4e1` | `#3a1e1c` | background of an error notice |
 | `--info-soft` | `#e8edf1` | `#1e2731` | background of an info tag or notice |
 | `--scrim` | `#1c1712` | `#000000` | what covers a screen behind a dialog or the photo viewer, thinned where used |
+| `--print-ink` | `#000000` | `#000000` | text and rules of the printed summary |
+| `--print-paper` | `#ffffff` | `#ffffff` | the page of the printed summary |
 
 In the dark theme a filled button is light with dark text, so `--on-solid` turns dark. The summary
 band does not turn light; it has its own pair. Every text colour is at least 4.5:1 on `--paper`,

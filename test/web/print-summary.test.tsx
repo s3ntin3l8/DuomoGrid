@@ -83,6 +83,13 @@ function onTab(label: string): string {
   return line.querySelector("dd")!.textContent!;
 }
 
+/** A figure in the band above the Costs tab. */
+function inBand(label: string): string {
+  const figure = [...host.querySelectorAll(".calc-band dl > div")].find((item) => item.querySelector("dt")!.textContent === label);
+  if (!figure) throw new Error(`No figure ${label}`);
+  return figure.querySelector("dd")!.textContent!;
+}
+
 const button = (name: string) => [...document.querySelectorAll("button")].find((item) => item.textContent === name || item.getAttribute("aria-label") === name);
 
 async function show(data: DeskListing) {
@@ -112,8 +119,30 @@ describe("print summary", () => {
     expect(printed("Condo fee", month)).toBe(onTab("Condo fee"));
     expect(printed("Heating, estimated", month)).toBe(onTab("Heating"));
     expect(printed(/^Still owed after 10 years, at/)).toBe(onTab("Still owed after 10 years"));
+    expect(printed("Total", buying)).toBe(inBand("Price with buying costs"));
+    expect(printed("All in", month)).toBe(inBand("Each month, all in"));
     expect(summary()!.textContent).toContain("saved on 7 Nov 2026");
     expect(summary()!.textContent).not.toContain("being tried");
+  });
+
+  it("prints the figures of a multi-family house's Costs tab", async () => {
+    await show(row({ propertyType: "multi", condoFeeEur: null, coldRentEur: 2400 } as Partial<ListingInput>));
+    await choosePrint();
+    const [buying, financing, month] = [...summary()!.querySelectorAll(".ps-cols section")] as HTMLElement[];
+    expect(printed("Total", buying)).toBe(inBand("Cash to close"));
+    expect(printed("Loan", financing)).toBe(onTab("Loan"));
+    for (const label of ["Maintenance", "Property tax", "Insurance", "Heating"]) {
+      const line = [...month.querySelectorAll("th")].find((th) => th.textContent!.startsWith(label));
+      expect(line, label).toBeDefined();
+    }
+    expect(printed("Whole building", month)).toBe(onTab("Whole building"));
+  });
+
+  it("lists only warnings and bad news as open points", async () => {
+    const data = row();
+    data.analysis.flags = (["bad", "warn", "info", "good"] as const).map((severity) => ({ severity, title: `A ${severity} flag`, detail: "" }));
+    await run(() => root.render(<PrintSummary row={data} assumptions={SAVED} trial={null} onDone={() => {}} />));
+    expect([...summary()!.querySelectorAll(".ps-open li")].map((item) => item.textContent)).toEqual(["A bad flag", "A warn flag"]);
   });
 
   it("prints the trial figures and says so", async () => {

@@ -176,7 +176,7 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
       paidOff ? t("print.paidOff") : perMonth(analysis.refinanceMonthlyPlus1Eur),
     ],
   ];
-  const flags = analysis.flags.filter((flag) => flag.severity !== "good");
+  const flags = analysis.flags.filter((flag) => flag.severity === "bad" || flag.severity === "warn");
 
   const place = [listing.street, [listing.postalCode, [listing.city, listing.district].filter(Boolean).join("-")].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const savedAt = row.observations.reduce((latest, seen) => (seen.seenAt > latest ? seen.seenAt : latest), row.createdAt);
