@@ -195,7 +195,7 @@ export function ChatPanel({
     return (
       <section className="panel">
         <p className="kicker">{t("chat.kickerSetup")}</p>
-        <h2>{t("chat.title")}</h2>
+        <h1>{t("chat.title")}</h1>
         <p className="lede">{t("chat.setupText")}</p>
         <button className="primary" type="button" onClick={onOpenAiSettings}>
           {t("chat.configure")}
@@ -213,7 +213,7 @@ export function ChatPanel({
   return (
     <section className="panel">
       <p className="kicker">{t("chat.kicker")}</p>
-      <h2>{t("chat.title")}</h2>
+      <h1>{t("chat.title")}</h1>
       <p className="lede">{t("chat.lede")}</p>
 
       {active || compared.length >= 2 ? (

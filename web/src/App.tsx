@@ -708,7 +708,7 @@ export function App() {
           ) : null}
           {screen === "ask" && !aiSettings ? (
             <section className="panel">
-              <h2>{t("chat.title")}</h2>
+              <h1>{t("chat.title")}</h1>
               <LoadState
                 load={{ loaded: false, failure: partFailures.ai ?? null, pending: !partFailures.ai }}
                 compact
@@ -730,14 +730,20 @@ export function App() {
           ) : null}
           {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} onRetry={() => loadUpcoming(token)} /> : null}
           {screen === "compare" && !loaded ? (
-            <LoadState load={deskLoad} title={t("load.compare")} onRetry={retry} placeholder={<CompareSkeleton columns={Math.max(2, picked.length)} />} />
+            <LoadState
+              load={deskLoad}
+              title={t("load.compare")}
+              onRetry={retry}
+              heading={<h1 className="ui-hidden">{t("compare.title")}</h1>}
+              placeholder={<CompareSkeleton columns={Math.max(2, picked.length)} />}
+            />
           ) : null}
           {screen === "compare" && compared.length >= 2 ? (
             <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} onAsk={(opener) => ask("compare", opener)} />
           ) : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
-              <h2 className="mark">{t("compare.title")}</h2>
+              <h1 className="mark">{t("compare.title")}</h1>
               <p className="lede">{t("compare.pickTwo")}</p>
               <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>
             </section>
@@ -801,6 +807,8 @@ export function App() {
               onFiles={(change) => changeFiles(active.id, change)}
             />
           ) : null}
+          {/* Neither the placeholders nor the failed card has the listing's title. */}
+          {showsDetail && !active && !loaded ? <h1 className="ui-hidden">{t("app.listingHeading")}</h1> : null}
           {showsDetail && !active ? (
             <LoadState
               load={deskLoad}
@@ -810,7 +818,7 @@ export function App() {
               isEmpty
               empty={
                 <section className="empty">
-                  <h2 className="mark">{t("app.unknownTitle")}</h2>
+                  <h1 className="mark">{t("app.unknownTitle")}</h1>
                   <p className="lede">{t("app.unknownText")}</p>
                   {backToList}
                 </section>

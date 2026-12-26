@@ -64,6 +64,10 @@ input, select, textarea {
 }
 textarea { min-height: 96px; resize: vertical; }
 .row-actions, .toolbar, .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.primary, .quiet, .chip, input:not([type="checkbox"], [type="radio"], [type="range"]), select, .text-button, summary { min-height: var(--control-min); }
+summary { align-content: center; cursor: pointer; }
+/* The label is the target of its box. */
+label:has(> input:is([type="checkbox"], [type="radio"])) { min-height: var(--control-min); align-content: center; }
 .primary, .quiet, .chip {
   border: 1px solid var(--ink);
   background: var(--ink);
@@ -93,7 +97,7 @@ textarea { min-height: 96px; resize: vertical; }
 .main { padding: 22px 28px 48px; min-width: 0; }
 .toolbar { justify-content: space-between; margin-bottom: 18px; }
 .desk-error { margin: 0; padding: var(--space-3) var(--space-5); background: var(--bad-soft); }
-.detail h2, .compare h2, .panel h2 {
+.detail h1, .compare h1, .panel h1 {
   font-family: var(--font-title);
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -133,7 +137,7 @@ dl { margin: 0; }
 .choice input { width: auto; }
 
 .empty { max-width: 460px; }
-.empty h2 { font-size: 36px; margin-bottom: 8px; }
+.empty h1 { font-size: 36px; margin-bottom: 8px; }
 
 .map-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .map-panel .error { margin: 0; padding: var(--space-3) var(--space-4); }
@@ -173,7 +177,7 @@ dl { margin: 0; }
 .map-canvas .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
 /* The zoom and attribution icons are black pictures; text takes the theme's colour instead. */
 .map-canvas .maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon,
-.map-canvas .maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { background-image: none; color: var(--ink); font-size: 20px; line-height: 29px; }
+.map-canvas .maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { background-image: none; color: var(--ink); font-size: 20px; line-height: var(--control-min); }
 .map-canvas .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before { content: "+"; }
 .map-canvas .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before { content: "−"; }
 .map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix(in srgb, var(--sheet) 75%, transparent); color: var(--ink); }
@@ -232,7 +236,7 @@ dl { margin: 0; }
 }
 
 .fold { margin: 8px 0 0; border-top: 1px solid var(--line); padding-top: 6px; }
-.fold summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.fold summary { color: var(--muted); font-size: 13px; }
 .prose { white-space: pre-wrap; line-height: 1.5; margin: 8px 0 0; }
 .findings { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .findings li { display: grid; gap: 2px; }
@@ -269,3 +273,9 @@ dl { margin: 0; }
 .unreachable p { margin: 0; display: grid; }
 .unreachable strong { color: var(--bad); }
 .unreachable span { font-size: var(--text-secondary); color: var(--muted); }
+
+/* The map's own controls and the pins: 44 px to hit, whatever they look like. */
+.map-canvas .maplibregl-ctrl-group button { width: var(--control-min); height: var(--control-min); }
+.map-canvas .maplibregl-ctrl-attrib.maplibregl-compact { min-height: var(--control-min); padding-right: var(--control-min); align-content: center; }
+.map-canvas .maplibregl-ctrl-attrib-button { width: var(--control-min); height: var(--control-min); line-height: var(--control-min); text-align: center; }
+.map-pin::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--control-min)) / 2)); }

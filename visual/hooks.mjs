@@ -19,8 +19,8 @@ const json = (body) => ({ status: 200, contentType: "application/json", body: JS
 
 export async function beforeScene({ context, page, scene }) {
   // The summary is only visible on paper. The print dialog itself does nothing in a headless browser.
-  if (scene.name === "print-summary") await page.emulateMedia({ media: "print" });
-  if (scene.name !== "gate" && scene.name !== "gate-refused") {
+  if (scene.name.startsWith("print-summary")) await page.emulateMedia({ media: "print" });
+  if (!["gate", "gate-german", "gate-refused"].includes(scene.name)) {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
   // The device knows its person, except where the desk is meant to ask.
@@ -46,7 +46,7 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name === "gate-unset") {
     await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Ingest token is not configured." }), status: 503 }));
   }
-  if (scene.name === "compare-loading") {
+  if (scene.name === "compare-loading" || scene.name === "compare-failed") {
     await context.addInitScript(() => window.sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b"])));
   }
   // A screen that is loading stays marked busy, and visual-kit waits for no such mark before it shoots.
@@ -65,9 +65,13 @@ export async function beforeScene({ context, page, scene }) {
   if (["shortlist-loading", "listing-loading", "compare-loading", "assumptions-loading"].includes(scene.name)) {
     await context.route("**/listings", () => {});
   }
-  if (["shortlist-failed", "listing-failed", "assumptions-failed"].includes(scene.name)) {
+  if (["shortlist-failed", "listing-failed", "assumptions-failed", "compare-failed"].includes(scene.name)) {
     await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Could not read the database." }), status: 500 }));
   }
+  if (scene.name === "upcoming-loading") await context.route(/\/events(\?|$)/, () => {});
+  // One part of the desk cannot be read; the rest answers.
+  const broken = { "upcoming-failed": /\/events(\?|$)/, "assistant-failed": /\/ai\/settings$/, "settings-failed": /\/people$/ }[scene.name];
+  if (broken) await context.route(broken, (route) => route.fulfill({ ...json({ error: "Could not read the database." }), status: 500 }));
   if (scene.name === "unreachable") {
     await context.route(/\/listings\/[^/?]+$/, (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
   }
@@ -84,7 +88,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(Array.isArray(body) ? body.map(withPhotos) : withPhotos(body)));
     });
   }
-  if (["assistant-configured", "listing-ask", "compare-ask"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(

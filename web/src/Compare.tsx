@@ -83,7 +83,7 @@ export function Compare({ rows, saved, assumptions, onAdd, onRemove, onAsk }: Pr
     <section className="compare cmp">
       <header className="cmp-head">
         <div className="cmp-intro">
-          <h2>{t("compare.title")}</h2>
+          <h1>{t("compare.title")}</h1>
           {wide ? null : <p className="note">{t("picks.count", { count: rows.length })}</p>}
           <p className="cmp-verdict" role="status">
             {compareVerdict(shown.map(columnOf), limit)}
@@ -509,7 +509,7 @@ export function CompareSkeleton({ columns }: { columns: number }) {
       <span className="ui-hidden">{t("skeleton.fields")}</span>
       <header className="cmp-head">
         <div className="cmp-intro">
-          <h2>{t("compare.title")}</h2>
+          <h1>{t("compare.title")}</h1>
         </div>
       </header>
       <div className="cmp-table">

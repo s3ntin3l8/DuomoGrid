@@ -152,7 +152,13 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     .filter(([, content]) => content != null)
     .map(([id, content]) => ({
       id,
-      content,
+      // The blocks of a tab head themselves with h3; this is the level between them and the title.
+      content: (
+        <>
+          <h2 className="ui-hidden">{tabName(id as TabId)}</h2>
+          {content}
+        </>
+      ),
       label:
         id === "costs" && trial ? (
           <>
@@ -197,7 +203,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         <p className="kicker">
           {listing.offer === "buy" ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)}
         </p>
-        <h2>{listing.title}</h2>
+        <h1>{listing.title}</h1>
         <p className="meta">
           {facts.join(" · ")}
           {listing.sourceUrl ? (

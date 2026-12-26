@@ -168,7 +168,7 @@ describe("the filters on the desk", () => {
       window.location.hash = "#/listing/a";
       await settle();
     });
-    expect(host.querySelector(".detail h2")?.textContent).toBe("Home a");
+    expect(host.querySelector(".detail h1")?.textContent).toBe("Home a");
     await act(async () => {
       window.location.hash = "#/";
       await settle();

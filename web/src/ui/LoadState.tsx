@@ -106,6 +106,7 @@ export function LoadState({
   empty = null,
   compact,
   className,
+  heading = null,
   children,
 }: {
   load: Load;
@@ -117,6 +118,8 @@ export function LoadState({
   empty?: ReactNode;
   compact?: boolean;
   className?: string;
+  /** The screen's heading, for as long as neither its content nor placeholders that carry one are there. */
+  heading?: ReactNode;
   children?: ReactNode;
 }) {
   const waiting = load.pending && !load.loaded;
@@ -136,6 +139,7 @@ export function LoadState({
   else if (load.failure) content = <Failed title={title} failure={load.failure} busy={waiting} compact={compact} onRetry={onRetry} />;
   return (
     <div className={className} aria-busy={load.pending}>
+      {load.loaded || (waiting && late) ? null : heading}
       {content}
     </div>
   );

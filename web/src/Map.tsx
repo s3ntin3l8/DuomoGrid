@@ -338,6 +338,14 @@ export function ListingMap({
             tooltips.current.set(id, tooltip);
           });
           element.addEventListener("mouseleave", hideTooltip);
+          // The keyboard reaches every pin, also one outside the part of the map on screen: bring that one into view.
+          element.addEventListener("focus", () => {
+            const at = marker?.getLngLat();
+            if (!at || !element.matches(":focus-visible")) return;
+            const pin = element.getBoundingClientRect();
+            const stage = map.getContainer().getBoundingClientRect();
+            if (pin.top < stage.top || pin.bottom > stage.bottom || pin.left < stage.left || pin.right > stage.right) map.panTo(at, { animate: false });
+          });
           // The card takes the pin's place as the preview. Enter, Space and a screen reader send a click with no
           // pointer, which the map must not see a second time.
           element.addEventListener("click", (event) => {

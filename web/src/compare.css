@@ -46,7 +46,7 @@
 .cmp-head-line .sl-score { margin-left: auto; }
 .cmp-remove { flex: none; width: var(--control-min); height: var(--control-min); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: transparent; color: var(--ink); font-size: 18px; }
 .cmp-remove:focus-visible, .cmp-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.cmp-title { display: block; margin-top: var(--space-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); font-weight: 600; text-decoration: none; }
+.cmp-title { display: block; line-height: var(--control-min); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); font-weight: 600; text-decoration: none; }
 .cmp-title:hover { color: var(--cedar); }
 .cmp-sub { display: block; font-size: var(--text-secondary); color: var(--muted); }
 

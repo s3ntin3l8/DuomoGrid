@@ -86,3 +86,8 @@
   /* Room for the fixed bar. */
   .frame-body { padding-bottom: 72px; }
 }
+
+/* What the keyboard reaches is scrolled clear of the fixed bars, not left behind them. */
+@media (max-width: 759px) {
+  html { scroll-padding: var(--space-7) 0 calc(96px + env(safe-area-inset-bottom)); }
+}

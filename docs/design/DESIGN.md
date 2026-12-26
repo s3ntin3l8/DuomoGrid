@@ -402,11 +402,19 @@ the desk leaves the element out.
 
 ## Known deviations
 
-Where the mockups or the code do not follow this file yet. Each is a fault to fix, not an
-exception; remove the entry when it is fixed.
+Where the mockups or the code do not follow this file. Each entry names why it is left; remove it when it
+no longer holds.
 
-- The mockups draw field borders in `#b9b0a1`, which is below 3:1. Use `--line-field`.
-- Some small buttons in the mockups are 36 or 40 px high. Use 44 px.
-- The mockups write text on filled buttons as `#ffffff` in places. Use `--on-solid`.
-- `PhoneCompare.html` predates the group "Location"; `Compare.html` shows it.
-- Only three mockups show the dark theme and none shows German; the visual check covers the rest.
+- The mockups draw field borders in `#b9b0a1`, which is below 3:1. Left: the mockups are drawings, and the
+  desk uses `--line-field`.
+- Some small buttons in the mockups are 36 or 40 px high. Left for the same reason; the desk's are 44 px.
+- The mockups write text on filled buttons as `#ffffff` in places. Left for the same reason; the desk uses
+  `--on-solid`.
+- `PhoneCompare.html` predates the group "Location"; `Compare.html` shows it. Left: one mockup of the
+  group is enough to build from.
+- Only three mockups show the dark theme and none shows German. Left: the visual check renders every
+  screen in both.
+- In the German desk the flags, score notes and verdicts are English. Left until the analysis gives them a
+  code to translate from (issue #196).
+- On a phone, a listing that is still loading has nothing to focus: the listing hides the bottom bar and its
+  back button arrives with it. Left: the wait is short, and a read that fails shows "Try again".
