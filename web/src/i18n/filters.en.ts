@@ -25,4 +25,5 @@ export const filtersEn = {
   "sort.priceDown": "Price, highest first",
   "sort.perM2": "Price per m²",
   "sort.area": "Living area",
+  "sort.place": "Distance to {place} (straight line)",
 };

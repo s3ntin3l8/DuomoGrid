@@ -301,7 +301,7 @@ export function App() {
   }, [session, authed, token]);
 
   /** Every filter but the status tab, in the chosen order. The status tabs count these. */
-  const offered = useMemo(() => applyFilters(rows, { ...filters, status: "all" }), [rows, filters]);
+  const offered = useMemo(() => applyFilters(rows, { ...filters, status: "all" }, places ?? NO_PLACES), [rows, filters, places]);
   const visible = useMemo(() => offered.filter((row) => filters.status === "all" || row.status === filters.status), [offered, filters.status]);
   useEffect(() => saveFilters(filters), [filters]);
 

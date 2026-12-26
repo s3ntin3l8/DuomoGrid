@@ -27,4 +27,5 @@ export const filtersDe: Record<keyof typeof filtersEn, string> = {
   "sort.priceDown": "Preis, höchster zuerst",
   "sort.perM2": "Preis pro m²",
   "sort.area": "Wohnfläche",
+  "sort.place": "Entfernung zu {place} (Luftlinie)",
 };
