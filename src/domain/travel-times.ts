@@ -6,7 +6,7 @@ export type TravelMode = (typeof TRAVEL_MODES)[number];
 
 const PROFILES: Record<TravelMode, string> = { car: "driving-car", bicycle: "cycling-regular", foot: "foot-walking" };
 
-export const TRAVEL_TIMEOUT_MS = 10_000;
+const TRAVEL_TIMEOUT_MS = 10_000;
 
 /** A refusal by the service. It carries the status only, never the key, the address or a coordinate. */
 export class TravelServiceError extends Error {

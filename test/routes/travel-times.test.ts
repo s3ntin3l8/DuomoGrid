@@ -11,8 +11,22 @@ const gym = { name: "Gym", latitude: 48.4, longitude: 10.8 };
 type App = Awaited<ReturnType<typeof buildApp>>;
 let app: App;
 let logged: string;
-let answer: (url: string, body: { locations: number[][] }) => Response | Promise<Response>;
+let answer: (url: string, body: { locations: number[][] }, signal: AbortSignal) => Response | Promise<Response>;
 let request: ReturnType<typeof vi.fn<typeof fetch>>;
+
+/** Ends the client's 10 second timeout at once; any other duration never fires, so the request would hang. */
+function expireTimeout() {
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) =>
+    ms === 10_000 ? AbortSignal.abort(new DOMException("timed out", "TimeoutError")) : new AbortController().signal,
+  );
+}
+
+/** A service that never answers: only the request's own signal ends it. */
+const silent = (_url: string, _body: unknown, signal: AbortSignal) =>
+  new Promise<Response>((_, reject) => {
+    if (signal.aborted) reject(signal.reason);
+    else signal.addEventListener("abort", () => reject(signal.reason));
+  });
 
 /** 600 seconds for the first place, no route to any other. */
 const ok = (_url: string, body: { locations: number[][] }) =>
@@ -31,7 +45,7 @@ async function start(key = KEY) {
   };
   vi.spyOn(app.log, "warn").mockImplementation(capture);
   answer = ok;
-  request = vi.fn<typeof fetch>(async (input, init) => answer(String(input), JSON.parse(String(init?.body))));
+  request = vi.fn<typeof fetch>(async (input, init) => answer(String(input), JSON.parse(String(init?.body)), init!.signal!));
   vi.stubGlobal("fetch", request);
 }
 
@@ -45,6 +59,7 @@ afterEach(async () => {
   delete process.env.INGEST_TOKEN;
   process.env.ORS_API_KEY = "";
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const put = async (places: unknown) =>
@@ -121,15 +136,16 @@ describe("travel times", () => {
   });
 
   it.each([
-    ["a 429", () => new Response("", { status: 429 })],
-    ["a timeout", () => Promise.reject(new DOMException("timed out", "TimeoutError"))],
-  ])("leaves cached values in place on %s and waits before asking again", async (_name, failure) => {
+    ["a 429", () => {}, () => new Response("", { status: 429 })],
+    ["a timeout", expireTimeout, silent],
+  ])("leaves cached values in place on %s and waits before asking again", async (_name, arrange, failure) => {
     await put([work]);
     const id = await save();
     await detail(id);
     const before = (await settled(id)).items;
     age();
     const rows = stored();
+    arrange();
     answer = failure;
     const times = await settled(id);
     expect(times).toEqual({ status: "failed", items: before });
@@ -140,6 +156,7 @@ describe("travel times", () => {
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.now() + 5 * 60 * 1000 + 1);
+    vi.restoreAllMocks();
     answer = ok;
     expect((await settled(id)).status).toBe("ready");
     expect(request).toHaveBeenCalledTimes(9);
