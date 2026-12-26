@@ -143,8 +143,8 @@ type Field =
   | "energyClass"
   | "priceEur";
 
-/** A field's text and the saved text it was typed over. */
-type Drafts = Partial<Record<Field, { text: string; base: string }>>;
+/** The text of each field that differs from what is saved. */
+type Drafts = Partial<Record<Field, string>>;
 
 /** The fields as the saved listing fills them. */
 function savedFields(listing: DeskListing["listing"]): Record<Field, string> {
@@ -166,11 +166,7 @@ function savedFields(listing: DeskListing["listing"]): Record<Field, string> {
 /** Only what was typed, so nothing saved elsewhere is overwritten with what these fields showed before. */
 function patchOf(drafts: Drafts): ListingPatch {
   const body: ListingPatch = {};
-  const city = drafts.city?.text;
-  const district = drafts.district?.text;
-  const state = drafts.state?.text;
-  const propertyType = drafts.propertyType?.text;
-  const energyClass = drafts.energyClass?.text;
+  const { city, district, state, propertyType, energyClass } = drafts;
   if (city !== undefined) body.city = city;
   if (district !== undefined) body.district = district;
   if (state !== undefined) body.state = state || null;
@@ -184,7 +180,7 @@ function patchOf(drafts: Drafts): ListingPatch {
     ["priceEur", "correct.priceName"],
   ] as const;
   for (const [name, label] of numbers) {
-    const typed = drafts[name]?.text;
+    const typed = drafts[name];
     if (typed !== undefined) body[name] = readNumber(typed, t(label));
   }
   return body;
@@ -209,15 +205,14 @@ function CorrectForm({
   latest.current = drafts;
   const sending = useRef<Drafts>({});
   const saved = savedFields(row.listing);
-  const value = (name: Field) => drafts[name]?.text ?? saved[name];
+  const value = (name: Field) => drafts[name] ?? saved[name];
 
   function change(name: Field, text: string) {
     setDrafts((current) => {
-      const base = current[name]?.base ?? saved[name];
       const next = { ...current };
-      // Typed back to what it was is no change, unless a save under way is about to move what it was.
-      if (text === base && !sending.current[name]) delete next[name];
-      else next[name] = { text, base };
+      // What is saved now is no change, unless a save under way is about to replace it.
+      if (text === saved[name] && sending.current[name] === undefined) delete next[name];
+      else next[name] = text;
       return next;
     });
   }
@@ -237,15 +232,10 @@ function CorrectForm({
     sending.current = sent;
     void onCorrect(body)
       .then(() => {
-        // What was saved follows the listing again. A field typed in since stays, now over the saved value.
+        // What was saved follows the listing again. A field typed in since stays.
         setDrafts((current) => {
           const next = { ...current };
-          for (const name of Object.keys(sent) as Field[]) {
-            const held = next[name];
-            const { text } = sent[name]!;
-            if (held?.text === text) delete next[name];
-            else if (held) next[name] = { text: held.text, base: text };
-          }
+          for (const name of Object.keys(sent) as Field[]) if (next[name] === sent[name]) delete next[name];
           return next;
         });
         toast.done({ key: "toast.saved" });

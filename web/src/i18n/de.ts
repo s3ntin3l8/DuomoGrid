@@ -732,6 +732,8 @@ export const de: Record<keyof typeof en, string> = {
   "comments.deleteNote": "Das lässt sich nicht rückgängig machen.",
   "comments.keep": "Behalten",
   "comments.someone": "Jemand",
+  "app.removedElsewhere": "Dieses Angebot wurde auf einem anderen Gerät entfernt. Kopiere ungespeicherten Text, den du behalten willst.",
+  "app.dismiss": "Ausblenden",
   "comments.deletedElsewhere": "Dieser Kommentar wurde auf einem anderen Gerät gelöscht. Dein Text ist noch da.",
   "comments.unsaved": "Dein ungespeicherter Text",
   "comments.postAsNew": "Als neuen Kommentar senden",

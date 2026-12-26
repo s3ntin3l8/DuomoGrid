@@ -725,6 +725,8 @@ export const en = {
   "comments.deleteNote": "This cannot be undone.",
   "comments.keep": "Keep",
   "comments.someone": "Someone",
+  "app.removedElsewhere": "This listing was removed on another device. Copy any unsaved text you want to keep.",
+  "app.dismiss": "Dismiss",
   "comments.deletedElsewhere": "This comment was deleted on another device. Your text is still here.",
   "comments.unsaved": "Your unsaved text",
   "comments.postAsNew": "Post as new comment",

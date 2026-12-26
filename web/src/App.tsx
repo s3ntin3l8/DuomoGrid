@@ -346,9 +346,14 @@ export function App() {
     sessionStorage.setItem(PICKS_KEY, JSON.stringify(picked));
   }, [picked]);
 
+  // The listing on show stays on screen when a reload finds it removed elsewhere, with whatever was typed into it.
+  const lastShown = useRef<DeskListing | null>(null);
+  const routed = routeId ? rows.find((row) => row.id === routeId) : undefined;
+  if (routed || lastShown.current?.id !== routeId) lastShown.current = routed ?? null;
+  const gone = routed ? null : lastShown.current;
   // An address that names a listing shows that one or none, never another.
   const active = routeId
-    ? (rows.find((row) => row.id === routeId) ?? null)
+    ? (routed ?? gone)
     : lastId === ""
       ? null
       : (rows.find((row) => row.id === lastId) ?? visible[0] ?? null);
@@ -806,6 +811,22 @@ export function App() {
               <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>
             </section>
           ) : null}
+          {gone ? (
+            <section className="block" role="status">
+              <p>{t("app.removedElsewhere")}</p>
+              <button
+                className="quiet"
+                type="button"
+                onClick={() => {
+                  lastShown.current = null;
+                  setLastId("");
+                  navigate({ screen: "shortlist" }, { replace: true });
+                }}
+              >
+                {t("app.dismiss")}
+              </button>
+            </section>
+          ) : null}
           {showsDetail && active ? (
             <ListingPage
               key={active.id}
@@ -827,6 +848,8 @@ export function App() {
                 const id = active.id;
                 try {
                   await removeListing(token, id);
+                  // Removed here, so there is nothing to hold on to.
+                  lastShown.current = null;
                   writeRows((current) => current.filter((row) => row.id !== id));
                   setPicked((current) => current.filter((item) => item !== id));
                   setLastId("");

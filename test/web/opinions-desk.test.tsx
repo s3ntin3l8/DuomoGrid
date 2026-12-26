@@ -477,4 +477,30 @@ describe("answers that arrive late", () => {
     expect(calls("GET /listings")).toHaveLength(2);
     expect(calls("GET /listings/a")).toHaveLength(details + 1);
   });
+
+  it("keeps the typed text of a listing removed elsewhere until it is dismissed", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    await type(newComment(), "Half a thought");
+    removed = true;
+    await comeBack(31);
+    expect(host.textContent).toContain(t("app.removedElsewhere"));
+    expect(field("city").value).toBe("Dresden");
+    expect(newComment().value).toBe("Half a thought");
+    await click(button(t("app.dismiss")));
+    expect(host.querySelector(".lp-comments")).toBeNull();
+    expect(host.textContent).not.toContain(t("app.removedElsewhere"));
+  });
+
+  it("saves the old value typed again after somebody else changed it", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    city = "Berlin";
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    await comeBack(31);
+    await type(field("city"), "Leipzig");
+    expect(field("city").value).toBe("Leipzig");
+    await click(button(t("correct.save")));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Leipzig" });
+  });
 });
