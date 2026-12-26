@@ -41,6 +41,12 @@ describe("the pin", () => {
     expect(pinLook(listing({ offer: "rent", score: null, verdict: "rent" }))).toEqual({ className: "band-rent", label: "R" });
   });
 
+  it.each(["buy", "rent"] as const)("shows a dash for a plot to %s, never a number or R", (offer) => {
+    const plot = listing({ offer, score: null, verdict: "not scored" });
+    plot.listing.propertyType = "land";
+    expect(pinLook(plot)).toEqual({ className: "band-rent", label: "–" });
+  });
+
   it("shows a dash for a buy with no score at all", () => {
     expect(pinLook(listing({ offer: "buy", score: null, verdict: "rent" }))).toEqual({ className: "band-rent", label: "–" });
   });

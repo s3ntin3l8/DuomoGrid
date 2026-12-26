@@ -22,8 +22,8 @@ class ExtractorWordsTest {
     @Test
     fun `the translated verdicts are the ones analyze ts gives`() {
         val line = File("../../src/domain/analyze.ts").readLines().single { it.trim().startsWith("const verdict =") }
-        // "rent" is the unscored case, which the sheet does not show as a verdict.
-        val words = Regex("\"([^\"]+)\"").findAll(line).map { it.groupValues[1] }.toSet() - "rent"
+        // "rent" and "not scored" are the unscored cases, which the sheet does not show as a verdict.
+        val words = Regex("\"([^\"]+)\"").findAll(line).map { it.groupValues[1] }.toSet() - setOf("rent", "not scored")
         assertEquals(words, ShareSheet.VERDICTS.keys)
     }
 }

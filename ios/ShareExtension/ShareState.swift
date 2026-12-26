@@ -148,7 +148,7 @@ struct ShareFigures: Equatable {
     /// Nil when the server's answer gives nothing to show.
     init?(card: ListingCard, figures: ServerFigures?, limitDeltaEur: Double?) {
         guard let figures else { return nil }
-        // docs/design/DESIGN.md shows rentals and plots as not scored. The server does score a plot; that is hidden.
+        // docs/design/DESIGN.md shows rentals and plots as not scored.
         let unscored = card.kind != .buy
         score = unscored ? String(localized: "Not scored") : figures.score.map(String.init)
         verdict = unscored || figures.score == nil ? nil : figures.verdict.map(Self.localized(verdict:))
