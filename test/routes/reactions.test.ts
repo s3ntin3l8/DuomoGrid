@@ -106,7 +106,7 @@ describe("comments", () => {
     const first = await comment(id, ada, "  One\ntwo  ");
     expect(first.statusCode).toBe(201);
     const { createdAt } = first.json();
-    expect(first.json()).toEqual({ id: first.json().id, personId: ada, body: "One\ntwo", createdAt, updatedAt: createdAt, commentCount: 1 });
+    expect(first.json()).toEqual({ id: first.json().id, personId: ada, body: "One\ntwo", createdAt, updatedAt: createdAt, commentCount: 1, opinionRevision: expect.any(Number) });
     expect((await comment(id, bea, "Three")).json().commentCount).toBe(2);
 
     const item = await detail(id);
@@ -138,7 +138,7 @@ describe("comments", () => {
     expect((await detail(id)).comments).toMatchObject([{ body: "Edited" }]);
 
     expect((await call("DELETE", `/listings/${other}/comments/${commentId}`, ada)).statusCode).toBe(404);
-    expect((await call("DELETE", url, ada)).json()).toEqual({ deleted: true, commentCount: 0 });
+    expect((await call("DELETE", url, ada)).json()).toEqual({ deleted: true, commentCount: 0, opinionRevision: expect.any(Number) });
     expect((await call("PATCH", url, ada, { body: "Gone" })).statusCode).toBe(404);
     expect((await detail(id)).comments).toEqual([]);
   });

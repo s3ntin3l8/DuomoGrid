@@ -50,7 +50,7 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useEventOrder } from "./eventOrder";
-import { DeskHousehold, useOpinionWrites, withComments, withPendingRatings, type RowChange, type ServerCount } from "./opinions";
+import { countedAt, DeskHousehold, keepNewerOpinions, useOpinionWrites, withComments, withPendingRatings, type RowChange, type ServerCount } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
@@ -442,7 +442,7 @@ export function App() {
       if (taken) {
         const merge = eventOrder.merge(shownId, sent);
         setRows((current) => current.map((item) => (item.id === shownId ? merge(fresh, item) : item)));
-        threadArrived(shownId, sent);
+        threadArrived(shownId, sent, fresh);
       }
       // A save overtook this read, so what it looked up is read again for the listing as it is now.
       else if (olderThanSave(shownId, sent)) {
@@ -482,7 +482,7 @@ export function App() {
         if (!takeDetail(id, sent) || fresh.id !== id) return;
         const merge = eventOrder.merge(id, sent);
         setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
-        threadArrived(id, sent);
+        threadArrived(id, sent, fresh);
       })
         // The column keeps the list's figures, and the next visit asks again.
         .catch(() => asked.current.delete(key));
@@ -531,7 +531,7 @@ export function App() {
       for (const [id, { sent, found }] of details) {
         if (found?.id !== id || !takeDetail(id, sent)) continue;
         const merge = eventOrder.merge(id, sent);
-        threadArrived(id, sent);
+        threadArrived(id, sent, found);
         taken.set(id, (held) => merge(found, held));
       }
       for (const row of list) {
@@ -559,9 +559,9 @@ export function App() {
     people: people?.people ?? [],
     me,
     ask: () => setChoosing(true),
-    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite, () => ++requests.current),
+    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite),
     threadFailure: (id: string) => threadFailed[id],
-    reread: readOpinions,
+    reread: (id: string) => readOpinions(id),
   };
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
@@ -627,13 +627,12 @@ export function App() {
     replaced.current.set(id, ++requests.current);
     const merge = eventOrder.merge(id, sent);
     writeRows((current) => current.map((row) => (row.id === id ? merge(updated, row) : row)));
-    threadArrived(id, sent);
+    threadArrived(id, sent, updated);
   }
 
-  /** `onScreen` differs from `change` where what holds for the row shown need not hold for an answer on its way. */
-  function changeRow(id: string, change: RowChange, onScreen: RowChange = change) {
+  function changeRow(id: string, change: RowChange) {
     reading.current.get(id)?.forEach((missed) => missed.push(change));
-    writeRows((current) => current.map((row) => (row.id === id ? onScreen(row) : row)));
+    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
   }
 
   /** A viewing or deadline the server has taken. */
@@ -654,30 +653,41 @@ export function App() {
   }
 
   function commentWrite(id: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) {
-    const later = server ? eventOrder.takeCount(id, server.sent) : false;
-    eventOrder.wroteComment(id);
-    changeRow(id, (row) => withComments(row, change, server), (row) => withComments(row, change, server, later));
+    changeRow(id, (row) => withComments(row, change, server));
     // Answers and reads cross on the way, so only a read sent from now on can say what the thread and count are.
     if (server) void readOpinions(id);
   }
 
+  // The rows as last drawn, for what an answer has to know before it changes them.
+  const drawn = useRef(rows);
+  drawn.current = rows;
+  /** Whether the row shows a comment count read later than `answer` was. */
+  function overtaken(id: string, answer: DeskListing) {
+    const row = drawn.current.find((item) => item.id === id);
+    return row !== undefined && countedAt(answer) < countedAt(row);
+  }
+
   /** Comments read by request `sent` are shown: a failure they make good needs no retry. */
-  function threadArrived(id: string, sent: number) {
-    if (eventOrder.tookThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: undefined }));
+  function threadArrived(id: string, sent: number, answer: DeskListing) {
+    if (!overtaken(id, answer) && eventOrder.tookThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: undefined }));
   }
 
   /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
-  async function readOpinions(id: string) {
+  async function readOpinions(id: string, again = false) {
     const sent = ++requests.current;
     eventOrder.needThread(id, sent);
     try {
-      await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
-        if (eventOrder.takeOpinions(id, sent)) {
-          showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
-          threadArrived(id, sent);
-        }
+      await withMissed(id, loadListing(token, id), (fresh) => {
         // A newer answer overtook this one without bringing the comments, as a list does. Ask once more.
-        else if (eventOrder.lacksThread(id, sent)) void readOpinions(id);
+        if (overtaken(id, fresh) && !again && eventOrder.lacksThread(id, sent)) void readOpinions(id, true);
+        showRows((current) =>
+          current.map((row) => {
+            if (row.id !== id) return row;
+            const { reactions, comments, commentCount, posted, opinionRevision, countedAt } = keepNewerOpinions(fresh, row);
+            return { ...row, reactions, comments, commentCount, posted, opinionRevision, countedAt };
+          }),
+        );
+        threadArrived(id, sent, fresh);
       });
     } catch (reason: unknown) {
       // A newer read, asked for or arrived, speaks for the thread instead.

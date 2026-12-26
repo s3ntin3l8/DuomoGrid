@@ -52,9 +52,19 @@ function row(full: boolean) {
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: land,
     districtSaleBand: null, observations: [], events: full ? [] : null, attachments: full ? [] : null, attachmentCount: 0,
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
-    reactions, comments: full ? comments : null, commentCount: comments.length,
+    reactions, comments: full ? comments : null, commentCount: comments.length, opinionRevision: revised(),
     priceHistory: { points: [], totalChangeEur: null, totalChangePct: null, reductions: 0, increases: 0, daysOnMarket: 1, lastChangeAt: null, startedBasis: "saved", startedAt: at },
   };
+}
+
+/** The server raises this with every change of a rating or comment, also one made here behind the desk's back. */
+let revision = 0;
+let voiced = "";
+function revised() {
+  const state = JSON.stringify([reactions, comments]);
+  if (state !== voiced) revision++;
+  voiced = state;
+  return revision;
 }
 
 /** The server as far as these tests ask it. */
@@ -78,13 +88,13 @@ function answer(address: string, method: string, person: string | undefined, bod
   if (path === "/listings/a/comments") {
     const comment = { id: `c${comments.length + 1}`, personId: person!, body: body.body!, createdAt: at, updatedAt: at };
     comments = [...comments, comment];
-    return { ...comment, commentCount: comments.length };
+    return { ...comment, commentCount: comments.length, opinionRevision: revised() };
   }
   if (path.startsWith("/listings/a/comments/")) {
     const id = path.split("/").at(-1);
     if (method === "DELETE") {
       comments = comments.filter((item) => item.id !== id);
-      return { deleted: true, commentCount: comments.length };
+      return { deleted: true, commentCount: comments.length, opinionRevision: revised() };
     }
     comments = comments.map((item) => (item.id === id ? { ...item, body: body.body! } : item));
     return comments.find((item) => item.id === id);
@@ -976,6 +986,24 @@ describe("a comment read or count that could be lost", () => {
     comments = [];
     await go("#/listing/a");
     await go("#/");
+    breakReads();
+    await send();
+    expect(marks()).toContain("1 comment");
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("counts an answer after a reload that showed comments since removed, though reading them fails", async () => {
+    comments = [];
+    await mount();
+    await type(newComment(), "Mine");
+    const send = holdBeforeServer("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    // Both arrive after the comment left this desk, so the list read shows them.
+    comments = [theirs, bens];
+    await go("#/");
+    await comeBack(31);
+    expect(marks()).toContain("2 comments");
+    comments = [];
     breakReads();
     await send();
     expect(marks()).toContain("1 comment");

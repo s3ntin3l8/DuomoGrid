@@ -486,6 +486,7 @@ export function createListingPresenter(db: DbInstance) {
       reactions: voiced.reactions.get(row.id) ?? [],
       comments: full ? (voiced.comments.get(row.id) ?? []) : null,
       commentCount: voiced.comments.get(row.id)?.length ?? 0,
+      opinionRevision: voiced.revision,
       analysis,
       // What `analyze()` was given here, so the desk's calculator can run it again with other figures and cannot drift.
       // The listing carries the facts read from the description, which `listing` above does not.
