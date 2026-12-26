@@ -1,5 +1,5 @@
 import type { DeskListing } from "../api";
-import { eur, num, withPercent } from "../format";
+import { eur, landDigits, num, withPercent } from "../format";
 import { t } from "../i18n";
 
 export function Value({ row, landPending, landMiss }: { row: DeskListing; landPending: boolean; landMiss: boolean }) {
@@ -31,14 +31,6 @@ function DistrictBand({ row }: { row: DeskListing }) {
       <p className="meta">{t("band.source")}</p>
     </section>
   );
-}
-
-function landDigits(value: number | null): number {
-  if (value == null) return 0;
-  const cents = Math.round(value * 100);
-  if (cents % 100 === 0) return 0;
-  if (cents % 10 === 0) return 1;
-  return 2;
 }
 
 function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean; miss: boolean }) {

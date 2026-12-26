@@ -449,6 +449,7 @@ export type DeskListing = {
   commentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
+    pricePerPlotM2: number | null;
     rentPerM2: number | null;
     transferTaxPercent: number | null;
     transferTaxEur: number | null;

@@ -4,13 +4,19 @@ import { Gallery } from "../Gallery";
 import { eur, num, propertyLabel, when, parseNumber, plain } from "../format";
 import { t } from "../i18n";
 import { useSaveToast } from "../ui/Toast";
-import { heatingText, Line } from "./parts";
+import { heatingText, Line, listingKind } from "./parts";
 
 export function Property({ row, states, onCorrect }: { row: DeskListing; states: StateOption[]; onCorrect: (body: ListingPatch) => Promise<void> }) {
   const { listing, analysis } = row;
+  const kind = listingKind(listing);
+  // A plot without any of these would get a block that only says what a plot cannot have.
+  const energy = kind !== "plot" || Boolean(listing.energyClass || listing.energyKwh != null || listing.energyCert || heatingText(listing));
+  // Rentals and plots are not scored, so they get no subscore bars either.
+  const parts = kind === "rent" || kind === "plot" ? [] : analysis.subscores.filter((part) => part.applicable);
   return (
     <>
       <Facts row={row} />
+      {energy ? (
       <section className="block">
         <h3>{t("detail.energy")}</h3>
         <p>
@@ -20,9 +26,9 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
           {heatingText(listing) ? ` · ${heatingText(listing)}` : ""}
           {listing.yearBuilt ? ` · ${t("detail.built", { year: listing.yearBuilt })}` : ""}
         </p>
-        {analysis.subscores.some((part) => part.applicable) ? (
+        {parts.length > 0 ? (
           <div className="bars">
-            {analysis.subscores.filter((part) => part.applicable).map((part) => (
+            {parts.map((part) => (
               <div className="bar-row" key={part.key}>
                 <span>{part.label}</span>
                 <div className="track"><span style={{ width: `${part.score}%` }} /></div>
@@ -32,6 +38,7 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
           </div>
         ) : null}
       </section>
+      ) : null}
       <Gallery row={row} part="floorplans" />
       <section className="block">
         <h3>{t("detail.correct")}</h3>

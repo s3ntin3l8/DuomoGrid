@@ -33,7 +33,7 @@ function MaxOffer({ row }: { row: DeskListing }) {
   const asking = listing.priceEur;
   const lines = [
     maxOffer.budgetPriceEur != null ? { label: t("maxOffer.budget"), price: maxOffer.budgetPriceEur } : null,
-    maxOffer.scorePriceEur != null ? { label: t("maxOffer.score", { score: maxOffer.scoreTarget ?? "" }), price: maxOffer.scorePriceEur } : null,
+    maxOffer.scorePriceEur != null && listing.propertyType !== "land" ? { label: t("maxOffer.score", { score: maxOffer.scoreTarget ?? "" }), price: maxOffer.scorePriceEur } : null,
   ].filter((line): line is { label: string; price: number } => line != null);
   if (!lines.length) return null;
   const against = (price: number) => {

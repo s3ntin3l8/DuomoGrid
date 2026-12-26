@@ -11,7 +11,8 @@ import { Tag } from "../ui/Tag";
 import { useSaveToast } from "../ui/Toast";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "../whatIf";
 import { Costs } from "./Costs";
-import { Line, money } from "./parts";
+import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
+import { Line, listingKind, money } from "./parts";
 import "./calc.css";
 
 const REPAYMENTS = [1, 2, 3, 4];
@@ -29,15 +30,17 @@ type Props = {
 };
 
 /**
- * The Costs tab. A purchase of a home has the calculator; rentals, plots and multi-family houses keep the plain
- * tables until they have pages of their own. So does a purchase until the detail response is there: the list's row
- * lacks the facts read from the description, so it cannot say which running costs there are.
+ * The Costs tab. A purchase of a home has the calculator; rentals, plots and multi-family houses have their own
+ * blocks. Until the detail response is there, a purchase shows the plain tables: the list's row lacks the facts read
+ * from the description, so it cannot say which running costs there are.
  */
 export function CostsTab(props: Props) {
-  const { listing } = props.row;
-  const calculator = listing.offer === "buy" && listing.propertyType !== "land" && listing.propertyType !== "multi";
+  const kind = listingKind(props.row.listing);
+  if (kind === "rent") return <RentCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} />;
+  if (kind === "plot") return <PlotCosts row={props.row} />;
+  if (kind === "multi") return <MultiCosts row={props.row} />;
   const inputs = props.row.analysisInputs;
-  return calculator && inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
+  return inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
 }
 
 function Label({ text, note }: { text: string; note?: string | null }) {

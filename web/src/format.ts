@@ -193,8 +193,10 @@ export function monthDay(iso: string): string {
 
 export const STATUSES = ["open", "visit", "offer", "pass"] as const;
 
-export function statusLabel(id: string): string {
+/** A rental is applied for, not offered on. The stored value stays `offer`. */
+export function statusLabel(id: string, rental = false): string {
   const known = STATUSES.find((item) => item === id);
+  if (rental && known === "offer") return t("status.applied");
   return known ? t(`status.${known}`) : id;
 }
 
@@ -259,4 +261,13 @@ export function eventSoon(event: { kind: string; startsAt: string; allDay: boole
   const date = new Date(event.allDay ? `${event.startsAt}T12:00:00Z` : event.startsAt);
   const weekday = weekdayName(date, "short", "Europe/Berlin");
   return event.allDay ? weekday : `${weekday} ${berlinInputs(event.startsAt).time}`;
+}
+
+/** A land value is shown with the decimals it was published with. */
+export function landDigits(value: number | null): number {
+  if (value == null) return 0;
+  const cents = Math.round(value * 100);
+  if (cents % 100 === 0) return 0;
+  if (cents % 10 === 0) return 1;
+  return 2;
 }

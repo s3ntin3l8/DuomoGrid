@@ -18,12 +18,13 @@ export function LimitBar({
   className,
 }: {
   first: LimitPart;
-  second: LimitPart;
+  /** Left out when the first part is all there is to show. Mark that one `partial` if it is not the whole. */
+  second?: LimitPart;
   limit: number | null;
   format?: (value: number) => string;
   className?: string;
 }) {
-  const parts = [first, second];
+  const parts = second ? [first, second] : [first];
   const known = parts.flatMap((part) => (part.value == null ? [] : [part.value]));
   const sum = known.reduce((total, value) => total + value, 0);
   const complete = known.length === parts.length && !parts.some((part) => part.partial);
@@ -44,7 +45,7 @@ export function LimitBar({
     <div className={cx("ui-limit", over && "ui-limit-over", className)}>
       <div className="ui-limit-bar" aria-hidden="true">
         {first.value != null ? <span className="ui-limit-first" style={{ width: width(first.value) }} /> : null}
-        {second.value != null ? <span className="ui-limit-second" style={{ width: width(second.value) }} /> : null}
+        {second?.value != null ? <span className="ui-limit-second" style={{ width: width(second.value) }} /> : null}
         {limit != null ? <span className="ui-limit-line" style={{ left: width(limit) }} /> : null}
       </div>
       <p className="ui-limit-text">{text.charAt(0).toUpperCase() + text.slice(1)}</p>

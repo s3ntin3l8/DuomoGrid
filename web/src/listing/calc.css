@@ -29,7 +29,14 @@
 .calc-choices .ui-chip { border-radius: var(--radius-control); padding-inline: var(--space-1); }
 .calc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 
+/* Rentals, plots and multi-family houses: two columns of numbered blocks. */
+.calc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.calc-col { display: grid; gap: var(--space-4); min-width: 0; }
+.calc-col:empty { display: none; }
+.calc-limit { margin-top: var(--space-4); }
+
 @media (max-width: 759px) {
+  .calc-cols { grid-template-columns: minmax(0, 1fr); }
   .calc-blocks { grid-template-columns: minmax(0, 1fr); grid-template-areas: "buying" "financing" "running"; grid-template-rows: none; }
   .calc-band dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
