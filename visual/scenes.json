@@ -835,6 +835,31 @@
       "settle": ".ui-popover"
     },
     {
+      "name": "print-summary",
+      "path": "/",
+      "viewports": [
+        "medium"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button[aria-label=\"More actions\"]"
+        },
+        {
+          "click": ".ui-popover button:text-is(\"Print summary\")"
+        }
+      ],
+      "settle": ".print-summary"
+    },
+    {
       "name": "listing-unknown",
       "path": "/#/listing/nothing-here",
       "viewports": [

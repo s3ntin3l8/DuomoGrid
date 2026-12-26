@@ -17,7 +17,9 @@ const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
 
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
-export async function beforeScene({ context, scene }) {
+export async function beforeScene({ context, page, scene }) {
+  // The summary is only visible on paper. The print dialog itself does nothing in a headless browser.
+  if (scene.name === "print-summary") await page.emulateMedia({ media: "print" });
   if (scene.name !== "gate" && scene.name !== "gate-refused") {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }

@@ -1,0 +1,42 @@
+/* The one-page summary of a purchase (PrintSummary.tsx). Black on white; only the title rule keeps the ink. */
+.print-summary { display: none; }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+
+  body:has(> .print-summary) { min-height: 0; background: var(--print-paper); }
+  body:has(> .print-summary) > :not(.print-summary) { display: none !important; }
+
+  /* A4 is 297 mm high; less the margins, and a little so that rounding never starts a second page. */
+  .print-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 262mm;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--print-ink);
+    background: var(--print-paper);
+    overflow-wrap: anywhere;
+  }
+  .print-summary h1, .print-summary h2, .print-summary p { margin: 0; }
+  .print-summary header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); border-bottom: 1px solid var(--ink); padding-bottom: var(--space-2); }
+  .print-summary h1 { font-family: var(--font-title); font-size: 26px; font-weight: 600; line-height: 1.15; }
+  .ps-kicker, .print-summary h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .ps-brand { font-family: var(--font-title); font-size: 16px; font-weight: 600; overflow-wrap: normal; }
+  .print-summary h2 { border-bottom: 2px solid var(--print-ink); padding-bottom: var(--space-1); }
+  .ps-lead { display: flex; gap: var(--space-5); }
+  .ps-lead section { flex: 1; }
+  .ps-photo { flex: none; width: 260px; height: 170px; object-fit: cover; }
+  .ps-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+  .print-summary table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .print-summary th, .print-summary td { padding: var(--space-1) 0; border-bottom: 1px solid var(--print-ink); border-bottom-width: 0.5px; vertical-align: top; }
+  .print-summary th { font-family: var(--font-text); text-align: left; font-weight: 400; padding-right: var(--space-2); }
+  .print-summary td { text-align: right; }
+  .ps-cols td { white-space: nowrap; }
+  .print-summary .ps-total > * { font-weight: 600; border-bottom: 0; }
+  .ps-open ol { columns: 2; column-gap: var(--space-5); margin: var(--space-2) 0 0; padding-left: 18px; }
+  .ps-open li { break-inside: avoid; }
+  .print-summary footer { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: auto; padding-top: var(--space-2); border-top: 0.5px solid var(--print-ink); font-size: 11px; }
+  .print-summary footer span:last-child { white-space: nowrap; }
+}

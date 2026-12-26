@@ -4,6 +4,7 @@ import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { cashToMoveIn, Line, stated } from "./parts";
+import { multiRunning } from "./running";
 import "./calc.css";
 
 /** The Costs tab of a rental, a plot and a multi-family house. A figure the response does not carry gets no line. */
@@ -247,15 +248,7 @@ export function PlotCosts({ row }: { row: DeskListing }) {
 
 export function MultiCosts({ row }: { row: DeskListing }) {
   const { analysis } = row;
-  const { condoFeeEur, leasehold, groundRentEur } = stated(row);
-  const running: Entry[] = [
-    // Without a Hausgeld the analysis counts 0, which is no line of its own.
-    { label: t("detail.condoFee"), value: condoFeeEur == null ? null : analysis.monthlyCondoFee },
-    { label: t("detail.groundRent"), value: leasehold && groundRentEur != null ? analysis.monthlyGroundRent : null },
-    { label: t("detail.maintenance"), note: t("calc.estimated"), value: analysis.monthlyMaintenance },
-    { label: t("detail.propertyTax"), note: t("calc.estimated"), value: analysis.monthlyPropertyTax },
-    { label: t("detail.insurance"), note: t("calc.estimated"), value: analysis.monthlyInsurance },
-  ];
+  const running: Entry[] = multiRunning(row);
   const runningSum = analysis.monthlyRunning ?? sum(running.map((entry) => entry.value));
   const runningLabel = analysis.monthlyRunning != null ? t("calc.runningTotal") : t("calc.runningKnown");
   const goingOut = analysis.monthlyDebt == null || analysis.monthlyRunning == null ? null : analysis.monthlyDebt + analysis.monthlyRunning;

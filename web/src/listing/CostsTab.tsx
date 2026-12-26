@@ -13,6 +13,7 @@ import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "
 import { Costs } from "./Costs";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
 import { Line, listingKind, money } from "./parts";
+import { homeRunning } from "./running";
 import "./calc.css";
 
 type Props = {
@@ -63,21 +64,7 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
   const trying = tried != null;
 
   const budget = assumptions?.monthlyBudgetEur ?? null;
-  const house = row.listing.propertyType === "house";
-  const ownUpkeep = house && facts.condoFeeEur == null;
-  // The server counts an unstated ground rent as 0 in its total, so the total is then only what is known.
-  const groundUnknown = facts.leasehold && facts.groundRentEur == null;
-  const running: { label: string; note: string | null; value: number | null }[] = [
-    // A house without a Hausgeld has no condo fee, which is not an unknown one.
-    ...(ownUpkeep ? [] : [{ label: t("detail.condoFee"), note: analysis.monthlyCondoFee == null ? null : t("calc.stated"), value: analysis.monthlyCondoFee }]),
-    { label: t("calc.heating"), note: analysis.monthlyHeating == null ? null : t("calc.estimated"), value: analysis.monthlyHeating },
-    ...(facts.leasehold
-      ? [{ label: t("detail.groundRent"), note: groundUnknown ? null : t("calc.stated"), value: groundUnknown ? null : analysis.monthlyGroundRent }]
-      : []),
-    ...(ownUpkeep ? [{ label: t("detail.maintenance"), note: t("calc.estimated"), value: analysis.monthlyMaintenance }] : []),
-    ...(house ? [{ label: t("detail.propertyTax"), note: t("calc.estimated"), value: analysis.monthlyPropertyTax }] : []),
-    ...(ownUpkeep ? [{ label: t("detail.insurance"), note: t("calc.estimated"), value: analysis.monthlyInsurance }] : []),
-  ];
+  const { lines: running, groundUnknown } = homeRunning(row, facts, analysis);
   const known = running.flatMap((part) => (part.value == null ? [] : [part.value]));
   const runningSum = known.length ? known.reduce((sum, value) => sum + value, 0) : null;
   const runningComplete = known.length === running.length;
