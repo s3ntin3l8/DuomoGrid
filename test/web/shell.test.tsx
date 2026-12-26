@@ -55,7 +55,7 @@ const click = (element: Element | null | undefined) =>
 
 const item = (title: string) => [...host.querySelectorAll("a.sl-title")].find((found) => found.textContent?.includes(title));
 const nav = (screen: string) => host.querySelector(`nav a[href="#/${screen}"]`);
-const heading = () => host.querySelector(".detail h2")?.textContent;
+const heading = () => host.querySelector(".detail h1")?.textContent;
 const current = () => [...host.querySelectorAll('nav [aria-current="page"]')].map((link) => link.getAttribute("href"));
 
 beforeEach(() => {

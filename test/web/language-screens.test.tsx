@@ -167,7 +167,7 @@ describe("the comparison in German", () => {
     expect(labels).toHaveLength(18);
     expect(labels).toContain("Art");
     expect(labels).toContain("Hausgeld");
-    expect(host.querySelector("h2")?.textContent).toBe("Vergleich");
+    expect(host.querySelector("h1")?.textContent).toBe("Vergleich");
   });
 });
 
@@ -459,7 +459,7 @@ describe("the desk's messages in German", () => {
       await act(async () => box.click());
     }
     await follow("Vergleich");
-    expect(host.querySelector("h2")?.textContent).toBe("Vergleich");
+    expect(host.querySelector("h1")?.textContent).toBe("Vergleich");
 
     await follow("Merkliste");
     const open = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Home a"));

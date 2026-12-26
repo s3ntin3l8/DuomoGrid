@@ -52,7 +52,7 @@
   .settings-nav {
     display: grid;
     flex: none;
-    width: 220px;
+    width: 260px;
     position: sticky;
     top: var(--space-4);
   }

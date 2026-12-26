@@ -70,6 +70,8 @@ button:active:not(:disabled, [aria-disabled="true"], .maplibregl-marker) { scale
   padding: var(--space-2) var(--space-3);
 }
 .ui-tabs-tab[data-state="active"] { color: var(--cedar); border-bottom-color: var(--cedar); }
+/* Radix takes the outline off the list in its style attribute, and the list can be a stop of its own. */
+.ui-tabs-list:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: -2px; }
 .ui-tabs-panel { padding-top: var(--space-4); }
 .ui-tabs-panel[data-state="active"] { animation: var(--motion-fade); }
 /* One place for every panel: the one being left fades out over the one coming in. */
@@ -305,3 +307,6 @@ button[aria-busy="true"]::after {
 .image-retry:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* Where the box is lower than a control, the target still is not. */
 .image-retry::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--control-min)) / 2)) 0; }
+
+/* A date or time field keeps its ring while one of its parts has the focus. */
+input.ui-field-input:is([type="date"], [type="time"]):focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }

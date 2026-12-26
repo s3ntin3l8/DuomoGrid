@@ -40,7 +40,7 @@ vi.mock("maplibre-gl", () => ({
     project = () => ({ x: 100, y: fake.y });
     unproject = ([x, y]: number[]) => ({ lng: x, lat: y });
     getBounds = () => ({ contains: () => fake.inView });
-    getContainer = () => ({ clientHeight: 600 });
+    getContainer = () => Object.defineProperty(fake.host!, "clientHeight", { value: 600, configurable: true });
     panTo = (at: unknown) => fake.panned.push(at);
     jumpTo() {}
     fitBounds() {}
@@ -186,5 +186,32 @@ describe("choosing on the map", () => {
     fake.inView = false;
     show("a");
     expect(fake.panned).toEqual([[12.3, 51.3], [12.3, 51.3]]);
+  });
+
+  it("brings a pin the keyboard reaches into view", () => {
+    show(null);
+    const box = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom }) as DOMRect;
+    const map = fake.host!;
+    const stage = vi.spyOn(map, "getBoundingClientRect").mockReturnValue(box(0, 0, 800, 600));
+    const at = vi.spyOn(pin(), "getBoundingClientRect");
+    // jsdom does not tell a keyboard focus from a pointer one.
+    const visible = vi.spyOn(pin(), "matches").mockReturnValue(false);
+    const focus = () => pin().dispatchEvent(new FocusEvent("focus"));
+
+    at.mockReturnValue(box(100, 700, 130, 740));
+    focus();
+    expect(fake.panned).toEqual([]);
+
+    visible.mockReturnValue(true);
+    at.mockReturnValue(box(100, 100, 130, 140));
+    focus();
+    expect(fake.panned).toEqual([]);
+
+    for (const off of [box(100, -10, 130, 30), box(100, 580, 130, 620), box(-10, 100, 20, 140), box(790, 100, 820, 140)]) {
+      at.mockReturnValue(off);
+      focus();
+    }
+    expect(fake.panned).toHaveLength(4);
+    stage.mockRestore();
   });
 });

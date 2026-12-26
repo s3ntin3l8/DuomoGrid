@@ -188,7 +188,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {
@@ -273,7 +274,7 @@
           "click": ".sl-title:has-text(\"Two-room flat near the river\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-status-pass",
@@ -294,7 +295,7 @@
           "click": ".sl-title:has-text(\"Top floor flat in need of work\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-house",
@@ -316,7 +317,7 @@
           "click": ".sl-title:has-text(\"Detached house with garden\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-cover",
@@ -358,7 +359,7 @@
           "click": ".sl-title:has-text(\"Furnished two-room flat to rent\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-plot",
@@ -379,7 +380,7 @@
           "click": ".sl-title:has-text(\"Building plot in the new development\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-multi",
@@ -400,7 +401,7 @@
           "click": ".sl-title:has-text(\"Apartment building with four units\")"
         }
       ],
-      "settle": ".detail h2"
+      "settle": ".lp-header"
     },
     {
       "name": "listing-costs-rent",
@@ -484,7 +485,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {
@@ -1141,7 +1143,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "settle": "textarea, input[type=text]"
     },
@@ -1363,7 +1366,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "steps": [
         {
@@ -1390,7 +1394,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "settle": ".up-item >> nth=0"
     },
@@ -1454,7 +1459,8 @@
         "desktop"
       ],
       "schemes": [
-        "light"
+        "light",
+        "dark"
       ],
       "settle": "text=Paste the ingest token"
     },
@@ -1620,6 +1626,268 @@
         }
       ],
       "settle": ".unreachable"
+    },
+    {
+      "name": "shortlist-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sl-row"
+    },
+    {
+      "name": "shortlist-changes-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sl-changes"
+        }
+      ],
+      "settle": ".changes"
+    },
+    {
+      "name": "compare-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": "input[aria-label=\"Bright three-room flat with balcony vergleichen\"]"
+        },
+        {
+          "click": "input[aria-label=\"Detached house with garden vergleichen\"]"
+        },
+        {
+          "click": "nav a[href=\"#/compare\"]"
+        }
+      ],
+      "settle": ".compare table"
+    },
+    {
+      "name": "assistant-german",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "textarea, input[type=text]"
+    },
+    {
+      "name": "listing-ask-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button:text-is(\"Assistent fragen\") >> visible=true"
+        }
+      ],
+      "settle": ".ask-panel input"
+    },
+    {
+      "name": "upcoming-german",
+      "path": "/#/upcoming",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".up-item >> nth=0"
+    },
+    {
+      "name": "gate-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Ingest-Token des Servers einfügen."
+    },
+    {
+      "name": "viewer-photos-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": ".lp-cover .shot"
+        }
+      ],
+      "settle": ".viewer-slide[data-current=\"true\"] img"
+    },
+    {
+      "name": "listing-remove-confirm-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "button[aria-label=\"Weitere Aktionen\"]"
+        },
+        {
+          "click": ".ui-popover button:text-is(\"Entfernen\")"
+        }
+      ],
+      "settle": ".ui-dialog[role=\"dialog\"]"
+    },
+    {
+      "name": "print-summary-german",
+      "path": "/",
+      "viewports": [
+        "medium"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button[aria-label=\"Weitere Aktionen\"]"
+        },
+        {
+          "click": ".ui-popover button:text-is(\"Übersicht drucken\")"
+        }
+      ],
+      "settle": ".print-summary"
+    },
+    {
+      "name": "compare-failed",
+      "path": "/#/compare",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".load-failed"
+    },
+    {
+      "name": "upcoming-loading",
+      "path": "/#/upcoming",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".up .skeleton >> nth=0"
+    },
+    {
+      "name": "upcoming-failed",
+      "path": "/#/upcoming",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".up .load-failed"
+    },
+    {
+      "name": "assistant-failed",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".panel .load-failed"
+    },
+    {
+      "name": "settings-failed",
+      "path": "/#/settings",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".settings .load-failed >> nth=0"
     }
   ]
 }

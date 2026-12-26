@@ -5,8 +5,9 @@
 .lp-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .lp-back, .lp-more { min-height: var(--control-min); min-width: var(--control-min); border-radius: var(--radius-control); }
 .lp-back, .lp-more { border-color: var(--line-strong); }
-.lp-header h2 { font-size: var(--text-title); line-height: 1.15; overflow-wrap: anywhere; }
+.lp-header h1 { font-size: var(--text-title); line-height: 1.15; overflow-wrap: anywhere; }
 .lp-header p { margin: var(--space-1) 0 0; }
+.lp-header p a { white-space: nowrap; }
 
 .lp-lead { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
 .lp-cover { flex: 999 1 300px; min-width: 0; display: grid; gap: var(--space-2); }
@@ -29,8 +30,9 @@
 .lp-sub.down { color: var(--good); }
 .lp-sub.up { color: var(--warn); }
 .lp-decide { display: grid; gap: var(--space-3); border-top: 1px solid var(--line-soft); padding-top: var(--space-4); }
-.lp-status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
-.lp-status button { min-height: var(--control-min); padding: var(--space-1); font-size: var(--text-secondary); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+/* Each button is as wide as its word: no word is ever broken, and on a narrow card a whole button moves down. */
+.lp-status { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.lp-status button { flex: 1 1 auto; white-space: nowrap; min-height: var(--control-min); padding: var(--space-1); font-size: var(--text-secondary); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-control); }
 .lp-status button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-solid); }
 .lp-next { margin: 0; }
 .lp-accent { min-height: var(--control-min); padding: var(--space-2) var(--space-4); font-weight: 500; background: var(--cedar); border: 1px solid var(--cedar); border-radius: var(--radius-control); color: var(--on-solid); }
@@ -65,7 +67,7 @@
 @media (hover: none) { .lp-drop-hint { display: none; } }
 
 @media (max-width: 759px) {
-  .lp-header h2 { font-size: 26px; }
+  .lp-header h1 { font-size: 26px; }
   .lp-lead { flex-direction: column; align-items: stretch; }
   .lp-cover, .lp-card { flex: none; }
   .lp-decide .lp-accent, .lp-decide .lp-ask { display: none; }
@@ -74,8 +76,8 @@
   .lp-tabs .ui-tabs-tab[data-state="active"] { background: var(--ink); border-color: var(--ink); color: var(--on-solid); }
   /* The listing's own bar takes the place of the navigation; the back link leads out. */
   .frame[data-screen="listing"] .desk-bar { display: none; }
-  .lp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); position: fixed; inset: auto 0 0 0; z-index: 10; padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); background: var(--sheet); border-top: 1px solid var(--line); }
-  .lp-actions button { min-height: var(--control-min); border-radius: var(--radius-control); }
+  .lp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); position: fixed; inset: auto 0 0 0; z-index: 10; padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); background: var(--sheet); border-top: 1px solid var(--line); }
+  .lp-actions button { flex: 1 1 auto; min-height: var(--control-min); padding-inline: var(--space-2); white-space: nowrap; border-radius: var(--radius-control); }
   .listing-page { padding-bottom: var(--space-7); }
 }
 
@@ -83,6 +85,7 @@
 .nearby dl { display: grid; gap: 8px; }
 .nearby dt { font-size: var(--text-secondary); color: var(--muted); }
 .nearby dd { margin: 0; font-variant-numeric: tabular-nums; }
+.nearby .note a { display: inline-flex; align-items: center; min-height: var(--control-min); }
 
 /* What the chosen status holds, under its buttons. */
 .lp-details { display: grid; gap: var(--space-3); min-width: 0; }

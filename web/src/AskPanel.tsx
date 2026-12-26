@@ -81,7 +81,7 @@ export function AskPanel({
             returnFocus.current = null;
           }}
         >
-          <header className="ask-head">
+          <div className="ask-head">
             <Radix.Title className="ask-title">{t("ask.title")}</Radix.Title>
             <select
               className="ask-scope"
@@ -96,7 +96,7 @@ export function AskPanel({
             <Radix.Close className="ui-close" aria-label={t("ask.close")}>
               ×
             </Radix.Close>
-          </header>
+          </div>
 
           <div className="ask-body" ref={setLog}>
             {!settings ? (

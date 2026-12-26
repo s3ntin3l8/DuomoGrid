@@ -67,7 +67,7 @@ const position = () => document.querySelector(".viewer-position")?.textContent;
 const panel = () => document.querySelector(".ask-panel");
 const cover = () => host.querySelector(".lp-cover .shot");
 const asker = () => host.querySelector(".lp-ask");
-const heading = () => host.querySelector(".lp-header h2");
+const heading = () => host.querySelector(".lp-header h1");
 
 beforeEach(() => {
   localStorage.clear();
