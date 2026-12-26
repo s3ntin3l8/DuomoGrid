@@ -230,3 +230,25 @@ export const comments = sqliteTable("comments", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/**
+ * Cached travel times from a listing to a place of the household. Both coordinate pairs are kept, so that a moved
+ * listing or place makes the row stale. `seconds` is `null` when there is no route.
+ */
+export const travelTimes = sqliteTable(
+  "travel_times",
+  {
+    listingId: text("listing_id")
+      .notNull()
+      .references(() => listings.id),
+    placeId: text("place_id").notNull(),
+    mode: text("mode").notNull(),
+    listingLatitude: real("listing_latitude").notNull(),
+    listingLongitude: real("listing_longitude").notNull(),
+    placeLatitude: real("place_latitude").notNull(),
+    placeLongitude: real("place_longitude").notNull(),
+    seconds: integer("seconds"),
+    fetchedAt: text("fetched_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.listingId, table.placeId, table.mode] })],
+);

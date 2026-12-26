@@ -26,6 +26,8 @@ process.env.ATTACHMENT_DIR = tmpAttachments;
 // read keeps the last known values. A test that needs real figures stubs its own.
 // Opening a listing with a point would ask Overpass in the background. A test of that sets the URL itself.
 process.env.OVERPASS_URL = "";
+// The same for the travel times: a developer's key must not turn them on.
+process.env.ORS_API_KEY = "";
 
 beforeEach(() => {
   vi.stubGlobal(

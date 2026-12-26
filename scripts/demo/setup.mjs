@@ -14,6 +14,19 @@ export const DEMO_PERSON_ID = "00000000-0000-4000-8000-000000000001";
 /** Not a real host. `blockOutgoingRequests` answers it itself with invented places. */
 export const DEMO_OVERPASS_URL = "http://overpass.demo.invalid/api/interpreter";
 
+/** Not a real host either: `blockOutgoingRequests` answers it with invented travel times. */
+export const DEMO_ORS_URL = "http://openrouteservice.demo.invalid";
+
+/** Invented seconds per degree of straight line, so a farther place takes longer and walking longest. */
+const DEMO_PACE = { "driving-car": 9_000, "cycling-regular": 26_000, "foot-walking": 90_000 };
+
+function demoTravelTimes(url, body) {
+  const pace = DEMO_PACE[url.slice(url.lastIndexOf("/") + 1)];
+  const [origin, ...places] = JSON.parse(body).locations;
+  const seconds = places.map(([longitude, latitude]) => Math.round(120 + pace * Math.hypot(longitude - origin[0], latitude - origin[1])));
+  return new Response(JSON.stringify({ durations: [seconds] }), { headers: { "content-type": "application/json" } });
+}
+
 /** Category tags, and each place's offset from the listing's point in degrees. All names are invented. */
 const DEMO_PLACES = [
   [{ shop: "supermarket", name: "Demo Market" }, 0.0031],
@@ -81,18 +94,23 @@ export function demoEnv(dir) {
     DESTATIS_API_USER: "",
     DESTATIS_API_PASSWORD: "",
     OVERPASS_URL: DEMO_OVERPASS_URL,
+    // Not a key: the demo answers its own stub host.
+    ORS_API_KEY: "demo-key", // pragma: allowlist secret
+    ORS_URL: DEMO_ORS_URL,
     DEMO_NOW,
   };
 }
 
 /**
  * Every outgoing lookup (market data, land values, AI, image downloads) goes through `fetch`. In the demo it always
- * fails, which the server treats as "not readable". The one exception never leaves the process: the invented places.
+ * fails, which the server treats as "not readable". The exceptions never leave the process: the invented places
+ * and travel times.
  */
 export function blockOutgoingRequests() {
   globalThis.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : (input.url ?? String(input));
     if (url === DEMO_OVERPASS_URL) return demoPlaces(init.body);
+    if (url.startsWith(`${DEMO_ORS_URL}/`)) return demoTravelTimes(url, init.body);
     throw new Error(`The demo makes no outgoing requests (${new URL(url).host}).`);
   };
 }

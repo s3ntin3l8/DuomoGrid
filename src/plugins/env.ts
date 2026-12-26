@@ -76,6 +76,15 @@ const schema = {
       type: "string",
       default: "https://overpass-api.de/api/interpreter",
     },
+    // openrouteservice, for the travel times to the household's places. Off without a key.
+    ORS_API_KEY: {
+      type: "string",
+      default: "",
+    },
+    ORS_URL: {
+      type: "string",
+      default: "https://api.heigit.org/openrouteservice",
+    },
     AI_PROVIDER: {
       type: "string",
       default: "none",
@@ -205,6 +214,8 @@ declare module "fastify" {
       INGEST_TOKEN: string;
       TRUSTED_AUTH_HEADER: string;
       OVERPASS_URL: string;
+      ORS_API_KEY: string;
+      ORS_URL: string;
       AI_PROVIDER: "none" | "openai" | "anthropic";
       AI_BASE_URL: string;
       AI_API_KEY: string;

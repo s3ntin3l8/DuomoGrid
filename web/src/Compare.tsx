@@ -1,8 +1,9 @@
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { eur, num, withPercent } from "./format";
 import { t } from "./i18n";
 import { DeskPlaces, distanceText } from "./places";
+import { TravelNote, travelText } from "./PlaceTravel";
 
 export function Compare({ rows }: { rows: DeskListing[] }) {
   const places = useContext(DeskPlaces);
@@ -51,11 +52,29 @@ export function Compare({ rows }: { rows: DeskListing[] }) {
               key={place.id}
               label={place.name}
               rows={rows}
-              cell={(row) => (row.placeDistances ? (distanceText(row, place.id) ?? "—") : t("places.noPoint"))}
+              cell={(row) =>
+                row.placeDistances ? (
+                  <>
+                    {distanceText(row, place.id) ?? "—"}
+                    {travelText(row, place.id).map((time) => (
+                      <div className="meta" key={time}>
+                        {time}
+                      </div>
+                    ))}
+                    {/* `null` after a write that moved the pin: nothing has read the new point yet. */}
+                    {(row.travelTimes === null || row.travelTimes?.status === "pending") && travelText(row, place.id).length === 0 ? (
+                      <div className="meta">{t("travel.unread")}</div>
+                    ) : null}
+                  </>
+                ) : (
+                  t("places.noPoint")
+                )
+              }
             />
           ))}
         </tbody>
       </table>
+      {places.length > 0 ? <TravelNote rows={rows} /> : null}
     </section>
   );
 }
@@ -67,7 +86,7 @@ function Metric({
 }: {
   label: string;
   rows: DeskListing[];
-  cell: (row: DeskListing) => string;
+  cell: (row: DeskListing) => ReactNode;
 }) {
   return (
     <tr>
