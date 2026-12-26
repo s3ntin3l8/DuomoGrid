@@ -37,6 +37,23 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
     if (list.open) void store.load(latest.current, listingId);
   }, [list.open, listingId]);
 
+  /** The own entry asked about. It outlives its row and group, so the dialog can leave after they have gone. */
+  const [asked, setAsked] = useState<{ listing: string; item: ChecklistItem } | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const toast = useSaveToast();
+
+  function remove(target: { listing: string; item: ChecklistItem }) {
+    setRemoving(true);
+    void store
+      .remove(api, target.listing, target.item.id!)
+      .then(() => toast.done({ key: "events.deleted" }))
+      .catch(() => toast.failed({ retry: () => remove(target) }))
+      .finally(() => {
+        setRemoving(false);
+        setAsked((current) => (current?.item.id === target.item.id ? null : current));
+      });
+  }
+
   const items = list.items ?? [];
   const groups = [...new Set(items.map((item) => item.group))];
 
@@ -66,7 +83,7 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
                 {items
                   .filter((item) => item.group === group)
                   .map((item) => (
-                    <Item key={store.refOf(item)} listingId={listingId} api={api} item={item} draft={list.drafts[store.refOf(item)]} />
+                    <Item key={store.refOf(item)} listingId={listingId} api={api} item={item} draft={list.drafts[store.refOf(item)]} onDelete={() => setAsked({ listing: listingId, item })} />
                   ))}
               </ul>
             </section>
@@ -74,11 +91,39 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
           <AddEntry listingId={listingId} api={api} list={list} />
         </>
       )}
+      <Dialog
+        open={asked?.listing === listingId}
+        onOpenChange={() => setAsked(null)}
+        title={t("events.deleteConfirm", { entry: asked?.item.text ?? "" })}
+        description={t("events.deleteNote")}
+        actions={
+          <>
+            <Button variant="quiet" disabled={removing} onClick={() => setAsked(null)}>
+              {t("events.keep")}
+            </Button>
+            <Button variant="danger" disabled={removing} aria-busy={removing || undefined} onClick={() => asked && remove(asked)}>
+              {t("events.delete")}
+            </Button>
+          </>
+        }
+      />
     </Disclosure>
   );
 }
 
-function Item({ listingId, api, item, draft }: { listingId: string; api: ChecklistApi; item: ChecklistItem; draft: Draft | undefined }) {
+function Item({
+  listingId,
+  api,
+  item,
+  draft,
+  onDelete,
+}: {
+  listingId: string;
+  api: ChecklistApi;
+  item: ChecklistItem;
+  draft: Draft | undefined;
+  onDelete: () => void;
+}) {
   const toast = useSaveToast();
   const ref = store.refOf(item);
   const { state, note } = store.shown(item, draft);
@@ -137,7 +182,20 @@ function Item({ listingId, api, item, draft }: { listingId: string; api: Checkli
           </Button>
         </div>
       ) : null}
-      {item.key === null ? <DeleteEntry listingId={listingId} api={api} item={item} /> : null}
+      {item.key === null ? (
+        <Button
+          variant="quiet"
+          className="cl-delete"
+          aria-label={t("events.deleteOf", { entry: item.text })}
+          onClick={(event) => {
+            // A click does not focus a button in every browser, and the dialog gives the focus back to what had it.
+            event.currentTarget.focus();
+            onDelete();
+          }}
+        >
+          {t("events.delete")}
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -168,47 +226,5 @@ function AddEntry({ listingId, api, list }: { listingId: string; api: ChecklistA
         </p>
       ) : null}
     </form>
-  );
-}
-
-function DeleteEntry({ listingId, api, item }: { listingId: string; api: ChecklistApi; item: ChecklistItem }) {
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const toast = useSaveToast();
-
-  function remove() {
-    setBusy(true);
-    void store
-      .remove(api, listingId, item.id!)
-      .then(() => toast.done({ key: "events.deleted" }))
-      .catch(() => toast.failed({ retry: remove }))
-      .finally(() => {
-        setBusy(false);
-        setConfirming(false);
-      });
-  }
-
-  return (
-    <Dialog
-      open={confirming}
-      onOpenChange={setConfirming}
-      trigger={
-        <Button variant="quiet" className="cl-delete" aria-label={t("events.deleteOf", { entry: item.text })}>
-          {t("events.delete")}
-        </Button>
-      }
-      title={t("events.deleteConfirm", { entry: item.text })}
-      description={t("events.deleteNote")}
-      actions={
-        <>
-          <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
-            {t("events.keep")}
-          </Button>
-          <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
-            {t("events.delete")}
-          </Button>
-        </>
-      }
-    />
   );
 }

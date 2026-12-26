@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Presence } from "@radix-ui/react-presence";
+import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { say, t, useLanguage, type Message, type MessageKey } from "../i18n";
 
 const SUCCESS_MS = 4000;
@@ -47,7 +48,7 @@ export function useSaveToast(): SaveToast {
   return api;
 }
 
-function ToastItem({ toast }: { toast: Toast }) {
+function ToastItem({ toast, leaving, ref }: { toast: Toast; leaving: boolean; ref?: Ref<HTMLDivElement> }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const left = useRef(toast.failure ? FAILURE_MS : SUCCESS_MS);
@@ -65,7 +66,11 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   return (
     <div
+      ref={ref}
       className="ui-toast"
+      data-state={leaving ? "closed" : "open"}
+      // What is on its way out cannot be pressed a second time.
+      inert={leaving}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -96,14 +101,22 @@ export function Toaster() {
   useLanguage();
   const toast = useSyncExternalStore(subscribe, () => current);
   useEffect(() => () => publish(null), []);
-  const item = toast ? <ToastItem key={toast.id} toast={toast} /> : null;
+  // The last one stays at hand while it leaves. The next one replaces it at once.
+  const last = useRef(toast);
+  if (toast) last.current = toast;
+  const shown = last.current;
+  const item = shown ? (
+    <Presence key={shown.id} present={toast !== null}>
+      <ToastItem toast={shown} leaving={toast === null} />
+    </Presence>
+  ) : null;
   return (
     <div className="ui-toaster">
       <div role="status" aria-live="polite">
-        {toast && !toast.failure ? item : null}
+        {shown && !shown.failure ? item : null}
       </div>
       <div role="alert" aria-live="assertive">
-        {toast?.failure ? item : null}
+        {shown?.failure ? item : null}
       </div>
     </div>
   );

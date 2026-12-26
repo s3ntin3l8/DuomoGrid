@@ -37,7 +37,7 @@
 
 .lp-tabs { min-width: 0; }
 .lp-tabs .ui-tabs-panel { display: grid; gap: var(--space-4); }
-.lp-tabs .ui-tabs-panel[data-state="inactive"] { display: none; }
+.lp-tabs .ui-tabs-panel[hidden] { display: none; }
 .lp-tabs .block { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); min-width: 0; }
 .lp-tabs .flags { margin: 0; padding: var(--space-4); background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .lp-tabs .cols { align-items: start; }

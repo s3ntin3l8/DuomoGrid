@@ -246,7 +246,8 @@ dl { margin: 0; }
 .plans .shot { width: 100%; text-align: left; }
 .plans .shot img { width: 100%; height: 160px; object-fit: contain; display: block; background: var(--sheet); }
 .plans .shot span:not(.image-box) { display: block; padding: 4px 6px; font-size: 13px; color: var(--muted); }
-.lightbox { position: fixed; inset: 0; background: color-mix(in srgb, var(--scrim) 82%, transparent); display: grid; place-items: center; z-index: 50; padding: 16px; }
+/* Over the dialog's scrim: the two together are as dark as a photo needs. */
+.lightbox { flex: 1; min-height: 0; overflow: auto; background: color-mix(in srgb, var(--scrim) 55%, transparent); display: grid; place-items: center; padding: 16px; }
 .lightbox figure { margin: 0; max-width: min(1100px, 100%); display: grid; gap: 8px; justify-items: center; }
 .lightbox img { max-width: 100%; max-height: 74vh; background: var(--sheet); }
 .lightbox figcaption { color: var(--on-band); font-size: 14px; }

@@ -231,7 +231,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           }
         />
       </div>
-      <ListingViewer row={row} />
+      <ListingViewer key={row.id} row={row} />
       {props.detailFailed ? <Failed compact title={t("load.details")} onRetry={() => props.onRetryDetail?.()} /> : null}
       <Tabs
         className="lp-tabs"

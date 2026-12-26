@@ -14,6 +14,10 @@
   outline-offset: 2px;
 }
 
+/* A pressed button gives a little. A map pin is left out: scaling would also scale the offset that places it. */
+button { transition: var(--motion-press); }
+button:active:not(:disabled, [aria-disabled="true"], .maplibregl-marker) { scale: 0.98; }
+
 .ui-button {
   border: 1px solid transparent;
   border-radius: var(--radius-control);
@@ -67,6 +71,11 @@
 }
 .ui-tabs-tab[data-state="active"] { color: var(--cedar); border-bottom-color: var(--cedar); }
 .ui-tabs-panel { padding-top: var(--space-4); }
+.ui-tabs-panel[data-state="active"] { animation: var(--motion-fade); }
+/* One place for every panel: the one being left fades out over the one coming in. */
+.ui-tabs-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ui-tabs-panels > .ui-tabs-panel { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.ui-tabs-panels > .ui-tabs-panel[data-state="inactive"] { animation: var(--motion-fade-out); }
 .ui-tabs-bar > .ui-tabs-list { min-width: 0; }
 
 .ui-scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--scrim) 60%, transparent); }
@@ -230,15 +239,22 @@
   }
 }
 
+/* Overlays come and go. Radix keeps a closing one in the page until its animation has ended. */
+.ui-scrim[data-state="open"], .ui-dialog[data-state="open"], .ui-full[data-state="open"] { animation: var(--motion-overlay-in); }
+.ui-scrim[data-state="closed"], .ui-dialog[data-state="closed"], .ui-full[data-state="closed"] { animation: var(--motion-overlay-out); }
+.ui-popover[data-state="open"], .ui-toast[data-state="open"] { animation: var(--motion-pop-in); }
+.ui-popover[data-state="closed"], .ui-toast[data-state="closed"] { animation: var(--motion-pop-out); }
+@media (max-width: 759px) {
+  .ui-dialog[data-state="open"] { animation: var(--motion-sheet-in); }
+  .ui-dialog[data-state="closed"] { animation: var(--motion-sheet-out); }
+}
+
 /* Loading placeholders: a light sweep over `--track`. */
 .skeleton {
   display: block;
   border-radius: var(--radius-control);
   background: linear-gradient(100deg, var(--track) 40%, var(--sunk) 50%, var(--track) 60%) 100% 0 / 300% 100% var(--track);
   animation: var(--motion-shimmer);
-}
-@keyframes shimmer {
-  to { background-position: 0 0; }
 }
 .sk-lines { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
 .sk-line { height: var(--space-3); }
@@ -283,9 +299,6 @@ button[aria-busy="true"]::after {
   animation: var(--motion-spin);
 }
 .ui-button:disabled[aria-busy="true"] { opacity: 0.7; }
-@keyframes spin {
-  to { rotate: 1turn; }
-}
 
 /* A thumbnail that did not load: the whole box asks for it again. */
 .image-retry { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 1px dashed var(--line-strong); border-radius: inherit; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-body); cursor: pointer; }

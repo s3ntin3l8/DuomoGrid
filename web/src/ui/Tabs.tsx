@@ -1,5 +1,5 @@
 import * as Radix from "@radix-ui/react-tabs";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cx } from "./cx";
 
 type TabName = { id: string; label: ReactNode };
@@ -21,15 +21,20 @@ type TabsProps = {
 /**
  * Tabs that move with the arrow keys. Only the open tab's content is rendered. With `panel`, one panel serves every
  * tab and stays mounted across a switch, for tabs that only filter what is already there; it needs `value`.
+ * Otherwise the panels lie in one place, so the one being left can fade out, inert, while the next one fades in.
  */
 export function Tabs(props: TabsProps) {
   const { tabs, label, value, defaultValue, onValueChange, className, aside } = props;
+  const [ownValue, setOwnValue] = useState(defaultValue ?? tabs[0]?.id ?? "");
+  const current = value ?? ownValue;
   return (
     <Radix.Root
       className={cx("ui-tabs", className)}
-      value={value}
-      defaultValue={defaultValue ?? tabs[0]?.id}
-      onValueChange={onValueChange}
+      value={current}
+      onValueChange={(next) => {
+        setOwnValue(next);
+        onValueChange?.(next);
+      }}
     >
       <div className="ui-tabs-bar">
         <Radix.List className="ui-tabs-list" aria-label={label}>
@@ -46,11 +51,13 @@ export function Tabs(props: TabsProps) {
           {props.panel}
         </Radix.Content>
       ) : (
-        props.tabs.map((tab) => (
-          <Radix.Content key={tab.id} value={tab.id} className="ui-tabs-panel">
-            {tab.content}
-          </Radix.Content>
-        ))
+        <div className="ui-tabs-panels">
+          {props.tabs.map((tab) => (
+            <Radix.Content key={tab.id} value={tab.id} className="ui-tabs-panel" inert={tab.id !== current}>
+              {tab.content}
+            </Radix.Content>
+          ))}
+        </div>
       )}
     </Radix.Root>
   );

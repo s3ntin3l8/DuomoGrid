@@ -1,10 +1,11 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
 import { useRoute } from "./route";
 import { StoredImage } from "./StoredImage";
-import { closeInAddress, openInAddress, useBackToClose } from "./ui/backToClose";
+import { closeInAddress, openInAddress } from "./ui/backToClose";
+import { Dialog } from "./ui/Dialog";
 import { Failed } from "./ui/LoadState";
 
 type Image = DeskListing["listing"]["images"][number];
@@ -20,60 +21,67 @@ function fromPortal(images: Viewed[]): boolean {
 }
 
 /** The household's own photos. The portal's pictures open in `listing/Viewer.tsx`. */
-export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; index: number }; onClose: () => void; onStep: (by: number) => void }) {
+export function Lightbox({
+  open,
+  shown = true,
+  onClose,
+  onStep,
+}: {
+  open: { list: Viewed[]; index: number };
+  /** False while it leaves. */
+  shown?: boolean;
+  onClose: () => void;
+  onStep: (by: number) => void;
+}) {
   const image = open.list[open.index];
-  useBackToClose(true, onClose);
-  // The focus goes back to the thumbnail, also from the Close button that leaves with the box.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    return () => opener?.focus();
-  }, []);
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") onStep(-1);
-      if (event.key === "ArrowRight") onStep(1);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, onStep]);
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "ArrowLeft") onStep(-1);
+    if (event.key === "ArrowRight") onStep(1);
+  }
   if (!image) return null;
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={image.caption ?? t("gallery.image")} onClick={onClose}>
-      <figure onClick={(event) => event.stopPropagation()}>
-        <Picture image={image} />
-        <figcaption>
-          {image.caption ? `${image.caption} · ` : ""}
-          {t("gallery.position", { number: open.index + 1, total: open.list.length })}
-        </figcaption>
-        <div className="row-actions">
-          <button className="quiet" type="button" onClick={() => onStep(-1)} disabled={open.list.length < 2}>
-            {t("gallery.previous")}
-          </button>
-          <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
-            {t("gallery.next")}
-          </button>
-          {image.url ? (
-            <a href={image.url} target="_blank" rel="noreferrer noopener">
-              {t("gallery.original")}
-            </a>
-          ) : null}
-          <button className="primary" type="button" onClick={onClose}>
-            {t("gallery.close")}
-          </button>
-        </div>
-      </figure>
-    </div>
+    <Dialog full open={shown} onOpenChange={onClose} title={image.caption ?? t("gallery.image")} onKeyDown={onKeyDown}>
+      <div className="lightbox" onClick={onClose}>
+        <figure onClick={(event) => event.stopPropagation()}>
+          <Picture image={image} />
+          <figcaption>
+            {image.caption ? `${image.caption} · ` : ""}
+            {t("gallery.position", { number: open.index + 1, total: open.list.length })}
+          </figcaption>
+          <div className="row-actions">
+            <button className="quiet" type="button" onClick={() => onStep(-1)} disabled={open.list.length < 2}>
+              {t("gallery.previous")}
+            </button>
+            <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
+              {t("gallery.next")}
+            </button>
+            {image.url ? (
+              <a href={image.url} target="_blank" rel="noreferrer noopener">
+                {t("gallery.original")}
+              </a>
+            ) : null}
+            <button className="primary" type="button" onClick={onClose}>
+              {t("gallery.close")}
+            </button>
+          </div>
+        </figure>
+      </div>
+    </Dialog>
   );
 }
 
 /**
- * One commit after it is asked for. A link can name the viewer and the assistant at once; the viewer lies on top, so
- * it has to mount after the panel: back, Escape and the drawing order below 1200 px all go by who came last.
+ * With `wait`, a moment after it is asked for. A link can name the viewer and the assistant at once; the viewer lies on
+ * top, so it has to mount after the panel: back, Escape and the drawing order below 1200 px all go by who came last.
+ * The panel stays mounted while closed and takes several commits to appear, so this waits for a timer, not a commit.
  */
-function After({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+function After({ wait, children }: { wait: boolean; children: ReactNode }) {
+  const [ready, setReady] = useState(!wait);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setReady(true));
+    return () => clearTimeout(timer);
+  }, [ready]);
   return ready ? children : null;
 }
 
@@ -90,15 +98,22 @@ function OpenedViewer(props: Omit<ComponentProps<typeof Viewer>, "returnFocus">)
 
 /** The full-screen viewer, when the address names a picture the listing has. */
 export function ListingViewer({ row }: { row: DeskListing }) {
-  const { photo } = useRoute().route;
+  const { photo, ask } = useRoute().route;
   const all = row.listing.images;
   const photos = all.filter((image) => image.kind === "photo").length;
   const plans = all.filter((image) => image.kind === "floorplan").length;
-  if (!photo || photo > photos + plans) return null;
-  const start: ViewerStart = photo > photos ? { kind: "floorplan", index: photo - photos - 1 } : { kind: "photo", index: photo - 1 };
+  const named = photo && photo <= photos + plans ? photo : null;
+  // It stays after the name has left the address, so that it can leave; `times` starts each opening afresh.
+  const [viewing, setViewing] = useState<{ photo: number; open: boolean; times: number } | null>(null);
+  if (named ? !viewing?.open || viewing.photo !== named : viewing?.open) {
+    setViewing(named ? { photo: named, open: true, times: (viewing?.times ?? 0) + 1 } : { ...viewing!, open: false });
+  }
+  if (!viewing) return null;
+  const start: ViewerStart =
+    viewing.photo > photos ? { kind: "floorplan", index: viewing.photo - photos - 1 } : { kind: "photo", index: viewing.photo - 1 };
   return (
-    <After>
-      <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
+    <After key={viewing.times} wait={ask === true}>
+      <OpenedViewer open={viewing.open} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
     </After>
   );
 }

@@ -201,6 +201,35 @@ describe("viewings and deadlines of a listing", () => {
     expect(host.querySelector(".lp-next")).toBeNull();
   });
 
+  it.each(["escape", "keep"])("deletes nothing when the confirmation is left by %s", async (way) => {
+    events = [{ id: "e1", kind: "deadline", startsAt: "2027-01-09", allDay: true, durationMinutes: null, note: "", title: null }];
+    await mount("#/listing/a/visit");
+    await click(button(t("events.delete"), items()[0]));
+    const dialog = document.querySelector('[role="dialog"]')!;
+    if (way === "keep") await click(button(t("events.keep"), dialog));
+    else await act(async () => { dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await settle(); });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(writes).toEqual([]);
+    expect(items()).toHaveLength(1);
+  });
+
+  it("repeats a refused deletion, and then empties the form that was editing the entry", async () => {
+    events = [{ id: "e1", kind: "deadline", startsAt: "2027-01-09", allDay: true, durationMinutes: null, note: "Sign", title: null }];
+    await mount("#/listing/a/visit");
+    await click(button(t("events.edit")));
+    expect(note().value).toBe("Sign");
+    refuse = "No";
+    await click(button(t("events.delete"), items()[0]));
+    await click(button(t("events.delete"), document.querySelector('[role="dialog"]')!));
+    expect(items()).toHaveLength(1);
+    expect(note().value).toBe("Sign");
+    refuse = null;
+    await click(button(t("toast.retry")));
+    expect(items()).toEqual([]);
+    expect(note().value).toBe("");
+    expect(button(t("events.cancel"))).toBeUndefined();
+  });
+
   it("keeps what was typed when the server refuses", async () => {
     await mount("#/listing/a/visit");
     refuse = "Duration must be 5 to 1440 minutes, or empty.";

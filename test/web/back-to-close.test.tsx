@@ -162,6 +162,41 @@ describe("back closes the top overlay", () => {
     expect(depth()).toBe(0);
   });
 
+  // At desktop width the panel lies under the viewer, so the order the two mount in must not matter.
+  it.each([["photo", "ask"], ["ask", "photo"]] as const)(
+    "closes the viewer of a link first and keeps the panel beside it, %s mounted first",
+    async (first, second) => {
+      let open = { ask: true, photo: true };
+      function Named({ name }: { name: "ask" | "photo" }) {
+        const [isOpen, setOpen] = useState(true);
+        open = { ...open, [name]: isOpen };
+        useEffect(() => {
+          const read = () => setOpen(window.location.hash.includes(`${name}=`));
+          window.addEventListener("hashchange", read);
+          return () => window.removeEventListener("hashchange", read);
+        }, []);
+        useBackToClose(isOpen, () => closeInAddress(name), name, name === "ask");
+        return null;
+      }
+      await run(() => (window.location.hash = `${ADDRESS}?ask=1&photo=3`));
+      await mount(
+        <>
+          <Named name={first} />
+          <Named name={second} />
+        </>,
+      );
+      await rest();
+      expect(depth()).toBe(2);
+      await back();
+      expect(open).toEqual({ ask: true, photo: false });
+      expect(window.location.hash).toBe(`${ADDRESS}?ask=1`);
+      await back();
+      expect(open).toEqual({ ask: false, photo: false });
+      expect(window.location.hash).toBe(ADDRESS);
+      expect(depth()).toBe(0);
+    },
+  );
+
   it("goes past the entry it left behind when the screen changed under an overlay", async () => {
     await run(() => set.panel(true));
     await run(() => (window.location.hash = "#/compare"));

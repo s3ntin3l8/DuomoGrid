@@ -28,7 +28,7 @@ type Mark = {
   duomoPushed?: AddressKey[];
 };
 
-type Overlay = { close: () => void; key?: AddressKey; entry: boolean };
+type Overlay = { close: () => void; key?: AddressKey; under?: boolean; entry: boolean };
 
 /** Open overlays, the top one last. */
 let stack: Overlay[] = [];
@@ -333,15 +333,20 @@ function split(overlay: Overlay): void {
     stamp();
     window.history.replaceState(window.history.state, "", bare);
     push(full, overlay.key, keys);
+  } else if (overlay.under && stack.some((other) => other.key && other.key === mark()?.duomoOwn && other !== overlay)) {
+    // The first entry belongs to the lower overlay, also when the upper one asked for it.
+    window.history.replaceState({ ...mark()!, duomoOwn: overlay.key }, "");
   }
   overlay.entry = true;
 }
 
-function register(close: () => void, key?: AddressKey): () => void {
+function register(close: () => void, key?: AddressKey, under?: boolean): () => void {
   if (key && !queryOf(window.location.hash).has(key)) return () => {};
   shown = window.location.hash;
-  const overlay: Overlay = { close, key, entry: !key };
-  stack.push(overlay);
+  const overlay: Overlay = { close, key, under, entry: !key };
+  // What lies under the others goes to the bottom, whichever of them mounted first.
+  if (under) stack.unshift(overlay);
+  else stack.push(overlay);
   if (key) whenStill(() => split(overlay));
   later();
   return () => {
@@ -390,11 +395,15 @@ export function leaveOverlays(then: () => void): void {
 
 /**
  * Makes back close an overlay while it is `open`. With `key` the overlay is one the address names, and `onClose`
- * has to take the name out (`closeInAddress`).
+ * has to take the name out (`closeInAddress`). `under` is for one drawn beneath the others, such as a panel beside
+ * the page: back closes it last.
  */
-export function useBackToClose(open: boolean, onClose: () => void, key?: AddressKey): void {
+export function useBackToClose(open: boolean, onClose: () => void, key?: AddressKey, under = false): void {
   const latest = useRef(onClose);
   latest.current = onClose;
+  // Read when it opens: a window that changes width keeps the order it has.
+  const lower = useRef(under);
+  lower.current = under;
   // An overlay that stays open after a back takes a new entry.
   const [again, setAgain] = useState(0);
   useEffect(() => {
@@ -402,6 +411,6 @@ export function useBackToClose(open: boolean, onClose: () => void, key?: Address
     return register(() => {
       latest.current();
       setAgain((count) => count + 1);
-    }, key);
+    }, key, lower.current);
   }, [open, key, again]);
 }

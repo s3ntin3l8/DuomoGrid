@@ -49,6 +49,9 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
   const [error, setError] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [offerVisit, setOfferVisit] = useState(false);
+  /** The entry asked about. It outlives its row, so the dialog can leave after the row has gone. */
+  const [asked, setAsked] = useState<{ listing: string; id: string; entry: string } | null>(null);
+  const [removing, setRemoving] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const toast = useSaveToast();
   const now = Date.now();
@@ -94,6 +97,26 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
       .finally(() => setBusy(false));
   }
 
+  function remove(target: { listing: string; id: string; entry: string }) {
+    setRemoving(true);
+    void actions
+      .remove(target.id)
+      .then(() => {
+        setEditing((current) => {
+          if (current?.id !== target.id) return current;
+          setDraft(EMPTY);
+          setError(null);
+          return null;
+        });
+        toast.done({ key: "events.deleted" });
+      })
+      .catch(() => toast.failed({ retry: () => remove(target) }))
+      .finally(() => {
+        setRemoving(false);
+        setAsked((current) => (current?.id === target.id ? null : current));
+      });
+  }
+
   function item(event: ListingEvent) {
     const entry = `${name(event)}, ${eventWhen(event)}`;
     const length = event.allDay ? t("events.allDay") : event.durationMinutes ? t("events.minutes", { count: event.durationMinutes }) : null;
@@ -116,14 +139,18 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
           >
             {t("events.edit")}
           </Button>
-          <DeleteEvent
-            entry={entry}
+          <Button
+            variant="quiet"
+            aria-label={t("events.deleteOf", { entry })}
             disabled={busy}
-            onDelete={async () => {
-              await actions.remove(event.id);
-              if (editing?.id === event.id) fill(null);
+            onClick={(clicked) => {
+              // A click does not focus a button in every browser, and the dialog gives the focus back to what had it.
+              clicked.currentTarget.focus();
+              setAsked({ listing: row.id, id: event.id, entry });
             }}
-          />
+          >
+            {t("events.delete")}
+          </Button>
         </div>
       </li>
     );
@@ -203,47 +230,22 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
           ) : null}
         </div>
       </form>
+      <Dialog
+        open={asked?.listing === row.id}
+        onOpenChange={() => setAsked(null)}
+        title={t("events.deleteConfirm", { entry: asked?.entry ?? "" })}
+        description={t("events.deleteNote")}
+        actions={
+          <>
+            <Button variant="quiet" disabled={removing} onClick={() => setAsked(null)}>
+              {t("events.keep")}
+            </Button>
+            <Button variant="danger" disabled={removing} aria-busy={removing || undefined} onClick={() => asked && remove(asked)}>
+              {t("events.delete")}
+            </Button>
+          </>
+        }
+      />
     </section>
-  );
-}
-
-function DeleteEvent({ entry, disabled, onDelete }: { entry: string; disabled: boolean; onDelete: () => Promise<void> }) {
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const toast = useSaveToast();
-
-  function remove() {
-    setBusy(true);
-    void onDelete()
-      .then(() => toast.done({ key: "events.deleted" }))
-      .catch(() => toast.failed({ retry: remove }))
-      .finally(() => {
-        setBusy(false);
-        setConfirming(false);
-      });
-  }
-
-  return (
-    <Dialog
-      open={confirming}
-      onOpenChange={setConfirming}
-      trigger={
-        <Button variant="quiet" aria-label={t("events.deleteOf", { entry })} disabled={disabled}>
-          {t("events.delete")}
-        </Button>
-      }
-      title={t("events.deleteConfirm", { entry })}
-      description={t("events.deleteNote")}
-      actions={
-        <>
-          <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
-            {t("events.keep")}
-          </Button>
-          <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
-            {t("events.delete")}
-          </Button>
-        </>
-      }
-    />
   );
 }
