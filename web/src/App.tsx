@@ -25,7 +25,6 @@ import {
   type AiSettingsPublic,
   type AiSettingsUpdate,
   type Assumptions,
-  type Comment,
   type DeskListing,
   type ListingPatch,
   type MarketSnapshot,
@@ -52,7 +51,8 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useEventOrder } from "./eventOrder";
-import { DeskHousehold, useOpinionWrites, withComments, withPendingRatings, type RowChange, type ServerCount } from "./opinions";
+import { DeskHousehold, useOpinionWrites, withPendingRatings, type Queue, type RowChange } from "./opinions";
+import { opinionsOf, stampsOf } from "./opinionRevisions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters, type Voters } from "./filters";
@@ -116,7 +116,8 @@ export function App() {
   const [token, setToken] = useState(storedToken);
   const [authed, setAuthed] = useState(Boolean(storedToken()));
   const [session, setSession] = useState<Session>("checking");
-  const [rows, setRows] = useState<DeskListing[]>([]);
+  // As the server has them. `rows`, further down, is what is shown.
+  const [stored, setRows] = useState<DeskListing[]>([]);
   const [assumptions, setAssumptions] = useState<Assumptions | null>(null);
   const [market, setMarket] = useState<MarketSnapshot | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
@@ -146,8 +147,8 @@ export function App() {
   // The listings whose detail read failed, and a count that asks again.
   const [detailFailed, setDetailFailed] = useState<Record<string, boolean>>({});
   const [detailAttempt, setDetailAttempt] = useState(0);
-  // How the latest read of a listing's comments alone failed.
-  const [threadFailed, setThreadFailed] = useState<Record<string, Failure | undefined>>({});
+  // How the latest read of a listing's comments alone failed, and the revision it was to bring.
+  const [threadFailed, setThreadFailed] = useState<Record<string, { failure: Failure; revision: number } | undefined>>({});
   const unreachable = useUnreachable();
   useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
@@ -198,7 +199,10 @@ export function App() {
   const peopleRead = useRef(0);
   // The question of who this is, opened by a rating or a comment.
   const [choosing, setChoosing] = useState(false);
-  const ratings = useRef(new Map()).current;
+  const ratings = useRef(new Map<string, Queue>()).current;
+  // The presses still on their way are drawn over the rows, so a press or its answer renders them again.
+  const [presses, setPresses] = useState(0);
+  const rows = useMemo(() => stored.map((row) => withPendingRatings(row, ratings)), [stored, presses]);
   // `null` until read, so the settings card never offers to write over a list it has not seen.
   const [places, setPlaces] = useState<Place[] | null>(null);
   const placesRead = useRef(0);
@@ -283,7 +287,7 @@ export function App() {
     const merges = new Map(list.map((row) => [row.id, eventOrder.merge(row.id, sent)]));
     setRows((current) => {
       const held = new Map(current.map((row) => [row.id, row]));
-      return list.map((row) => withPendingRatings(merges.get(row.id)!(row, held.get(row.id)), ratings));
+      return list.map((row) => merges.get(row.id)!(row, held.get(row.id)));
     });
   }
 
@@ -390,12 +394,12 @@ export function App() {
     sessionStorage.setItem(PICKS_KEY, JSON.stringify(picked));
   }, [picked]);
 
-  const routed = routeId ? rows.find((row) => row.id === routeId) : undefined;
+  const routed = routeId ? stored.find((row) => row.id === routeId) : undefined;
   if (routed || lastShown.current?.id !== routeId) lastShown.current = routed ?? null;
-  const gone = routed ? null : lastShown.current;
+  const gone = routed || !lastShown.current ? null : withPendingRatings(lastShown.current, ratings);
   // An address that names a listing shows that one or none, never another.
   const active = routeId
-    ? (routed ?? gone)
+    ? (rows.find((row) => row.id === routeId) ?? gone)
     : lastId === ""
       ? null
       : (rows.find((row) => row.id === lastId) ?? visible[0] ?? null);
@@ -454,10 +458,9 @@ export function App() {
       if (taken) {
         const merge = eventOrder.merge(shownId, sent);
         setRows((current) => current.map((item) => (item.id === shownId ? merge(fresh, item) : item)));
-        threadArrived(shownId, sent);
-      }
+      } else takeOpinions(shownId, fresh);
       // A save overtook this read, so what it looked up is read again for the listing as it is now.
-      else if (olderThanSave(shownId, sent)) {
+      if (!taken && olderThanSave(shownId, sent)) {
         asked.current.delete(key);
         setDetailAttempt((held) => held + 1);
       }
@@ -477,7 +480,7 @@ export function App() {
   useEffect(() => {
     if (!shownId || !authed || !unreadComments) return;
     setThreadFailed((held) => ({ ...held, [shownId]: undefined }));
-    void readOpinions(shownId);
+    void readOpinions(shownId, active.opinionRevision);
   }, [shownId, unreadComments, authed]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
@@ -491,10 +494,10 @@ export function App() {
       asked.current.add(key);
       const sent = ++requests.current;
       void withMissed(id, loadListing(token, id), (fresh) => {
-        if (!takeDetail(id, sent) || fresh.id !== id) return;
+        if (fresh.id !== id) return;
+        if (!takeDetail(id, sent)) return takeOpinions(id, fresh);
         const merge = eventOrder.merge(id, sent);
         setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
-        threadArrived(id, sent);
       })
         // The column keeps the list's figures, and the next visit asks again.
         .catch(() => asked.current.delete(key));
@@ -541,9 +544,13 @@ export function App() {
       asked.current.clear();
       const taken = new Map<string, (held: DeskListing | undefined) => DeskListing>();
       for (const [id, { sent, found }] of details) {
-        if (found?.id !== id || !takeDetail(id, sent)) continue;
+        if (found?.id !== id) continue;
+        if (!takeDetail(id, sent)) {
+          // A later read of the rest is shown. This one's ratings and comments can still be the newer ones.
+          taken.set(id, (held) => (held ? { ...held, ...opinionsOf(found, held) } : found));
+          continue;
+        }
         const merge = eventOrder.merge(id, sent);
-        threadArrived(id, sent);
         taken.set(id, (held) => merge(found, held));
       }
       for (const row of list) {
@@ -555,7 +562,7 @@ export function App() {
         const byId = new Map(current.map((item) => [item.id, item]));
         return list.map((row) => {
           const held = byId.get(row.id);
-          return withPendingRatings(taken.get(row.id)?.(held) ?? held ?? row, ratings);
+          return taken.get(row.id)?.(held) ?? held ?? row;
         });
       });
       setLoadedAt(new Date());
@@ -571,9 +578,9 @@ export function App() {
     people: people?.people ?? [],
     me,
     ask: () => setChoosing(true),
-    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite, () => ++requests.current),
-    threadFailure: (id: string) => threadFailed[id],
-    reread: readOpinions,
+    ...useOpinionWrites(token, me, ratings, () => setPresses((held) => held + 1), changeRow, commentWrite),
+    threadFailure,
+    reread: (id: string) => readOpinions(id, threadFailed[id]?.revision ?? 0),
   };
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
@@ -623,7 +630,7 @@ export function App() {
     reading.current.set(id, reads.add(missed));
     try {
       const answer = await request;
-      take(withPendingRatings(missed.reduce((row, change) => change(row), answer), ratings));
+      take(missed.reduce((row, change) => change(row), answer));
     } finally {
       reads.delete(missed);
     }
@@ -639,13 +646,11 @@ export function App() {
     replaced.current.set(id, ++requests.current);
     const merge = eventOrder.merge(id, sent);
     writeRows((current) => current.map((row) => (row.id === id ? merge(updated, row) : row)));
-    threadArrived(id, sent);
   }
 
-  /** `onScreen` differs from `change` where what holds for the row shown need not hold for an answer on its way. */
-  function changeRow(id: string, change: RowChange, onScreen: RowChange = change) {
+  function changeRow(id: string, change: RowChange) {
     reading.current.get(id)?.forEach((missed) => missed.push(change));
-    writeRows((current) => current.map((row) => (row.id === id ? onScreen(row) : row)));
+    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
   }
 
   /** A viewing or deadline the server has taken. */
@@ -665,35 +670,34 @@ export function App() {
     showRows((current) => current.map((row) => (row.id === id ? { ...row, events, nextEvent } : row)));
   }
 
-  function commentWrite(id: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) {
-    const later = server ? eventOrder.takeCount(id, server.sent) : false;
-    eventOrder.wroteComment(id);
-    changeRow(id, (row) => withComments(row, change, server), (row) => withComments(row, change, server, later));
-    // Answers and reads cross on the way, so only a read sent from now on can say what the thread and count are.
-    if (server) void readOpinions(id);
+  function commentWrite(id: string, change: RowChange, revision?: number) {
+    changeRow(id, change);
+    // The reply brings the count but not what others wrote meanwhile, so the thread is read again.
+    if (revision !== undefined) void readOpinions(id, revision);
   }
 
-  /** Comments read by request `sent` are shown: a failure they make good needs no retry. */
-  function threadArrived(id: string, sent: number) {
-    if (eventOrder.tookThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: undefined }));
+  /** Takes only the ratings and comments of an answer, and only the parts it is newer for. */
+  function takeOpinions(id: string, fresh: DeskListing) {
+    showRows((current) => current.map((row) => (row.id === id ? { ...row, ...opinionsOf(fresh, row) } : row)));
   }
 
-  /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
-  async function readOpinions(id: string) {
-    const sent = ++requests.current;
-    eventOrder.needThread(id, sent);
+  /** A failure is shown for as long as the thread it was to bring has not arrived by another way. */
+  function threadFailure(id: string): Failure | undefined {
+    const held = threadFailed[id];
+    const row = held && (rows.find((item) => item.id === id) ?? gone);
+    if (!held || !row || (row.comments && stampsOf(row).thread.read >= held.revision)) return undefined;
+    return held.failure;
+  }
+
+  /** Reads the ratings and comments again, which are to be of `revision` or later. Only they are taken, as with the viewings. */
+  async function readOpinions(id: string, revision: number) {
     try {
-      await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
-        if (eventOrder.takeOpinions(id, sent)) {
-          showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
-          threadArrived(id, sent);
-        }
-        // A newer answer overtook this one without bringing the comments, as a list does. Ask once more.
-        else if (eventOrder.lacksThread(id, sent)) void readOpinions(id);
+      await withMissed(id, loadListing(token, id), (fresh) => {
+        takeOpinions(id, fresh);
+        setThreadFailed((held) => (held[id] && fresh.opinionRevision >= held[id].revision ? { ...held, [id]: undefined } : held));
       });
     } catch (reason: unknown) {
-      // A newer read, asked for or arrived, speaks for the thread instead.
-      if (eventOrder.lacksThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
+      setThreadFailed((held) => ({ ...held, [id]: { failure: failed(reason), revision: Math.max(revision, held[id]?.revision ?? 0) } }));
     }
   }
 

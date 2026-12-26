@@ -5,6 +5,7 @@ import { currentPerson } from "../auth/person.js";
 import type { getDb } from "../db/client.js";
 import { comments, listings, reactions } from "../db/schema.js";
 import { now } from "../services/clock.js";
+import { bumpOpinionRevision, readOpinionRevision } from "../services/opinion-revision.js";
 
 /** The longest comment, counted in characters rather than UTF-16 units. */
 const BODY_MAX = 2000;
@@ -14,7 +15,7 @@ export type ReactionView = { personId: string; value: ReactionValue; updatedAt: 
 export type CommentView = { id: string; personId: string; body: string; createdAt: string; updatedAt: string };
 
 /** Listing id to what the household said about it. */
-export type Opinions = { reactions: Map<string, ReactionView[]>; comments: Map<string, CommentView[]> };
+export type Opinions = { reactions: Map<string, ReactionView[]>; comments: Map<string, CommentView[]>; revision: number };
 
 function byListing<T extends { listingId: string }>(rows: T[]): Map<string, Omit<T, "listingId">[]> {
   const map = new Map<string, Omit<T, "listingId">[]>();
@@ -28,10 +29,12 @@ function byListing<T extends { listingId: string }>(rows: T[]): Map<string, Omit
 
 /** Every rating and comment, read once per response. Each listing's lists are oldest first. */
 export function readOpinions(db: ReturnType<typeof getDb>): Opinions {
-  return {
-    reactions: byListing(db.select().from(reactions).orderBy(asc(reactions.updatedAt), sql`rowid`).all()),
-    comments: byListing(db.select().from(comments).orderBy(asc(comments.createdAt), sql`rowid`).all()),
-  };
+  // One transaction, so the revision is that of exactly these rows.
+  return db.transaction((tx) => ({
+    reactions: byListing(tx.select().from(reactions).orderBy(asc(reactions.updatedAt), sql`rowid`).all()),
+    comments: byListing(tx.select().from(comments).orderBy(asc(comments.createdAt), sql`rowid`).all()),
+    revision: readOpinionRevision(tx),
+  }));
 }
 
 function fieldOf(body: unknown, key: string): unknown {
@@ -89,9 +92,19 @@ export async function reactionsRoute(app: FastifyInstance) {
     return comment;
   }
 
+  type Tx = Parameters<Parameters<typeof app.db.transaction>[0]>[0];
+
+  /** A write of a rating or comment and its revision, which are stored together or not at all. */
+  function write<T extends object>(change: (tx: Tx) => T): T & { opinionRevision: number } {
+    return app.db.transaction((tx) => {
+      const answer = change(tx);
+      return { ...answer, opinionRevision: bumpOpinionRevision(tx) };
+    });
+  }
+
   /** Sent with every write that changes it, as a desk without the thread cannot count for itself. */
-  function commentCount(listingId: string): number {
-    return app.db.select({ total: sql<number>`count(*)` }).from(comments).where(eq(comments.listingId, listingId)).get()!.total;
+  function commentCount(tx: Tx, listingId: string): number {
+    return tx.select({ total: sql<number>`count(*)` }).from(comments).where(eq(comments.listingId, listingId)).get()!.total;
   }
 
   app.put<{ Params: { id: string } }>("/listings/:id/reaction", async (request, reply) => {
@@ -100,9 +113,12 @@ export async function reactionsRoute(app: FastifyInstance) {
     if (personId === null) return reply;
     const value = fieldOf(request.body, "value");
     if (value === null) {
-      app.db.delete(reactions).where(and(eq(reactions.listingId, listingId), eq(reactions.personId, personId))).run();
+      const answer = write((tx) => {
+        tx.delete(reactions).where(and(eq(reactions.listingId, listingId), eq(reactions.personId, personId))).run();
+        return { reaction: null };
+      });
       app.notify.rated(listingId, personId, null);
-      return { reaction: null };
+      return answer;
     }
     if (!isReactionValue(value)) return reply.code(400).send({ error: "value: expected like, unsure, no or null." });
     const updatedAt = now().toISOString();
@@ -111,14 +127,16 @@ export async function reactionsRoute(app: FastifyInstance) {
       .from(reactions)
       .where(and(eq(reactions.listingId, listingId), eq(reactions.personId, personId)))
       .get();
-    app.db
-      .insert(reactions)
-      .values({ listingId, personId, value, updatedAt })
-      .onConflictDoUpdate({ target: [reactions.listingId, reactions.personId], set: { value, updatedAt } })
-      .run();
+    const answer = write((tx) => {
+      tx.insert(reactions)
+        .values({ listingId, personId, value, updatedAt })
+        .onConflictDoUpdate({ target: [reactions.listingId, reactions.personId], set: { value, updatedAt } })
+        .run();
+      return { reaction: { personId, value, updatedAt } };
+    });
     // The same rating again is no change, and leaves one still waiting alone.
     if (before?.value !== value) app.notify.rated(listingId, personId, value);
-    return { reaction: { personId, value, updatedAt } };
+    return answer;
   });
 
   app.post<{ Params: { id: string } }>("/listings/:id/comments", async (request, reply) => {
@@ -129,9 +147,12 @@ export async function reactionsRoute(app: FastifyInstance) {
     if ("error" in parsed) return reply.code(400).send(parsed);
     const createdAt = now().toISOString();
     const comment: CommentView = { id: crypto.randomUUID(), personId, body: parsed.value, createdAt, updatedAt: createdAt };
-    app.db.insert(comments).values({ ...comment, listingId }).run();
+    const answer = write((tx) => {
+      tx.insert(comments).values({ ...comment, listingId }).run();
+      return { ...comment, commentCount: commentCount(tx, listingId) };
+    });
     app.notify.commented(personId, listingId, comment.body);
-    return reply.code(201).send({ ...comment, commentCount: commentCount(listingId) });
+    return reply.code(201).send(answer);
   });
 
   app.patch<{ Params: { id: string; commentId: string } }>("/listings/:id/comments/:commentId", async (request, reply) => {
@@ -141,14 +162,18 @@ export async function reactionsRoute(app: FastifyInstance) {
     if ("error" in parsed) return reply.code(400).send(parsed);
     const { listingId: _listingId, ...view } = current;
     const changed: CommentView = { ...view, body: parsed.value, updatedAt: now().toISOString() };
-    app.db.update(comments).set({ body: changed.body, updatedAt: changed.updatedAt }).where(eq(comments.id, current.id)).run();
-    return changed;
+    return write((tx) => {
+      tx.update(comments).set({ body: changed.body, updatedAt: changed.updatedAt }).where(eq(comments.id, current.id)).run();
+      return changed;
+    });
   });
 
   app.delete<{ Params: { id: string; commentId: string } }>("/listings/:id/comments/:commentId", async (request, reply) => {
     const current = ownComment(request, reply, request.params.id, request.params.commentId);
     if (!current) return reply;
-    app.db.delete(comments).where(eq(comments.id, current.id)).run();
-    return { deleted: true, commentCount: commentCount(current.listingId) };
+    return write((tx) => {
+      tx.delete(comments).where(eq(comments.id, current.id)).run();
+      return { deleted: true, commentCount: commentCount(tx, current.listingId) };
+    });
   });
 }

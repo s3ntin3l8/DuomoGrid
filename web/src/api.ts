@@ -352,6 +352,10 @@ export type Valuation = {
   reason: "leasehold" | "standIn" | null;
 };
 
+/** `read`: the revision the part was read at. `at`: the newest revision of anything in it, writes made here included. */
+export type Stamp = { read: number; at: number };
+export type OpinionStamps = { reactions: Stamp; thread: Stamp; count: Stamp };
+
 export type DeskListing = {
   id: string;
   status: string;
@@ -459,6 +463,10 @@ export type DeskListing = {
   /** The desk's own, never sent by the server: comments written here while `comments` was not read. */
   posted?: Comment[];
   commentCount: number;
+  /** The server's revision of ratings and comments when this row was read. */
+  opinionRevision: number;
+  /** The desk's own: the revisions of the parts shown, where they are not all `opinionRevision`. */
+  opinionStamps?: OpinionStamps;
   analysis: {
     pricePerLivingM2: number | null;
     pricePerPlotM2: number | null;
@@ -805,7 +813,7 @@ export function dismissDuplicate(token: string, id: string, other: string) {
 /** The rating of whoever uses this device; `null` removes it. */
 /** `personId` is who pressed: a save that waits its turn must not count for whoever uses the device by then. */
 export function saveReaction(token: string, listingId: string, value: ReactionValue | null, personId: string) {
-  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, {
+  return request<{ reaction: Reaction | null; opinionRevision: number }>(token, `/listings/${listingId}/reaction`, {
     method: "PUT",
     body: JSON.stringify({ value }),
     headers: { "x-duomo-person": personId },
@@ -813,11 +821,11 @@ export function saveReaction(token: string, listingId: string, value: ReactionVa
 }
 
 export function addComment(token: string, listingId: string, body: string, personId: string) {
-  return request<Comment & { commentCount: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
+  return request<Comment & { commentCount: number; opinionRevision: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
 }
 
 export function saveComment(token: string, listingId: string, commentId: string, body: string, personId: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, {
+  return request<Comment & { opinionRevision: number }>(token, `/listings/${listingId}/comments/${commentId}`, {
     method: "PATCH",
     body: JSON.stringify({ body }),
     headers: { "x-duomo-person": personId },
@@ -825,7 +833,7 @@ export function saveComment(token: string, listingId: string, commentId: string,
 }
 
 export function removeComment(token: string, listingId: string, commentId: string, personId: string) {
-  return request<{ deleted: boolean; commentCount: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
+  return request<{ deleted: boolean; commentCount: number; opinionRevision: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */

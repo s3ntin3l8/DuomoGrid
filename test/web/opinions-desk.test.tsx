@@ -35,6 +35,17 @@ let failing: boolean;
 let removed: boolean;
 /** A second listing, "b", which has no land value. */
 let other: boolean;
+/** The server's revision of ratings and comments, and the state it counts. */
+let revision: number;
+let counted: string;
+
+/** A test changes `reactions` or `comments` as another device would, which raises the revision as the server does. */
+function revisionNow() {
+  const state = JSON.stringify([reactions, comments]);
+  if (state !== counted) revision += 1;
+  counted = state;
+  return revision;
+}
 let sent: { call: string; body: unknown }[];
 let host: HTMLDivElement;
 let root: Root;
@@ -52,7 +63,7 @@ function row(full: boolean) {
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: land,
     districtSaleBand: null, observations: [], events: full ? [] : null, attachments: full ? [] : null, attachmentCount: 0,
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
-    reactions, comments: full ? comments : null, commentCount: comments.length,
+    reactions, comments: full ? comments : null, commentCount: comments.length, opinionRevision: revisionNow(),
     priceHistory: { points: [], totalChangeEur: null, totalChangePct: null, reductions: 0, increases: 0, daysOnMarket: 1, lastChangeAt: null, startedBasis: "saved", startedAt: at },
   };
 }
@@ -73,21 +84,21 @@ function answer(address: string, method: string, person: string | undefined, bod
     const others = reactions.filter((item) => item.personId !== person);
     const reaction = body.value ? { personId: person!, value: body.value, updatedAt: at } : null;
     reactions = reaction ? [...others, reaction] : others;
-    return { reaction };
+    return { reaction, opinionRevision: revisionNow() };
   }
   if (path === "/listings/a/comments") {
     const comment = { id: `c${comments.length + 1}`, personId: person!, body: body.body!, createdAt: at, updatedAt: at };
     comments = [...comments, comment];
-    return { ...comment, commentCount: comments.length };
+    return { ...comment, commentCount: comments.length, opinionRevision: revisionNow() };
   }
   if (path.startsWith("/listings/a/comments/")) {
     const id = path.split("/").at(-1);
     if (method === "DELETE") {
       comments = comments.filter((item) => item.id !== id);
-      return { deleted: true, commentCount: comments.length };
+      return { deleted: true, commentCount: comments.length, opinionRevision: revisionNow() };
     }
     comments = comments.map((item) => (item.id === id ? { ...item, body: body.body! } : item));
-    return comments.find((item) => item.id === id);
+    return { ...comments.find((item) => item.id === id)!, opinionRevision: revisionNow() };
   }
   if (path.startsWith("/assumptions")) return { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: { fetchedAt: null }, suggestions: {} };
   if (path === "/places") return { places: [] };
@@ -172,6 +183,8 @@ beforeEach(() => {
   held = [];
   land = null;
   other = false;
+  revision = 0;
+  counted = "";
   persons = [];
   authors = [];
   sent = [];
@@ -1005,5 +1018,97 @@ describe("a comment read or count that could be lost", () => {
     await go("#/listing/a");
     expect(bodies()).toEqual(["Mine", "Ben's thought"]);
     expect(button(t("unreachable.retry"), section())).toBeUndefined();
+  });
+
+  const status = () => click(button(t("status.offer")));
+  /** Lets the answer at `index` of those waiting arrive. */
+  const arrive = (index: number) =>
+    act(async () => {
+      held.splice(index, 1)[0]!();
+      await settle();
+    });
+
+  it("counts a comment the server took after a reload and after the others were removed", async () => {
+    comments = [theirs, bens];
+    await mount();
+    await type(newComment(), "Mine");
+    const send = holdBeforeServer("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    await comeBack(31);
+    await go("#/");
+    expect(marks()).toContain("2 comments");
+    comments = [];
+    breakReads();
+    await send();
+    expect(marks()).toContain("1 comment");
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("does not bring an old thread back with a status save that answers late", async () => {
+    comments = [theirs];
+    await mount();
+    holding.add("PATCH /listings/a");
+    await status();
+    comments = [{ ...theirs, body: "Edited by Ben" }];
+    await comeBack(31);
+    holding.clear();
+    breakReads();
+    await post("Mine");
+    await release();
+    expect(bodies()).toEqual(["Edited by Ben", "Mine"]);
+  });
+
+  it("does not replay an acknowledged comment over a newer edit", async () => {
+    await mount();
+    holding.add("POST /listings/a/comments").add("PATCH /listings/a");
+    await post("Mine");
+    comments = [{ ...comments[0]!, body: "Changed elsewhere" }];
+    await status();
+    holding.clear();
+    breakReads();
+    await arrive(0);
+    await arrive(0);
+    expect(bodies()).toEqual(["Changed elsewhere"]);
+  });
+
+  it("does not replay an acknowledged rating over a newer one", async () => {
+    await mount();
+    holding.add("PUT /listings/a/reaction").add("PATCH /listings/a");
+    await rate(t("rating.like"));
+    reactions = [{ personId: "p1", value: "no", updatedAt: at }];
+    await status();
+    holding.clear();
+    await arrive(0);
+    await arrive(0);
+    expect(pressed()).toEqual([t("rating.no")]);
+  });
+
+  it("keeps the count when an older acknowledgement arrives after a newer one", async () => {
+    comments = [mine];
+    await mount();
+    holding.add("POST /listings/a/comments").add("DELETE /listings/a/comments/c1");
+    await click(button(t("comments.delete"), section()));
+    await click(button(t("comments.delete"), document.querySelector(".ui-dialog")!));
+    await post("Two");
+    await comeBack(31);
+    breakReads();
+    holding.clear();
+    await arrive(1);
+    await arrive(0);
+    // The closing dialog steps back in history, which under load can undo the first move to the list.
+    await vi.waitFor(async () => {
+      await go("#/");
+      expect(marks()).toContain("1 comment");
+    });
+  });
+
+  it("takes a newer answer to a request that left before the reload", async () => {
+    await mount();
+    const send = holdBeforeServer("PATCH /listings/a");
+    await status();
+    await comeBack(31);
+    comments = [bens];
+    await send();
+    expect(bodies()).toEqual(["Ben's thought"]);
   });
 });
