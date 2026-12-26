@@ -52,6 +52,9 @@
   --warn-soft: #f6ead9;
   --bad-soft: #f6e4e1;
   --info-soft: #e8edf1;
+  /* The printed summary: black on white, the same in both themes. */
+  --print-ink: #000000;
+  --print-paper: #ffffff;
   /* What covers a screen behind a dialog or the photo viewer, thinned where it is used. */
   --scrim: #1c1712;
   /* Only for what floats without a scrim: popover, menu, toast. */
@@ -84,6 +87,8 @@
   --warn-soft: #33290f;
   --bad-soft: #3a1e1c;
   --info-soft: #1e2731;
+  --print-ink: #000000;
+  --print-paper: #ffffff;
   --scrim: #000000;
   --shadow-float: 0 12px 32px rgb(0 0 0 / 50%);
 }
@@ -117,6 +122,8 @@
     --warn-soft: #f6ead9;
     --bad-soft: #f6e4e1;
     --info-soft: #e8edf1;
+    --print-ink: #000000;
+    --print-paper: #ffffff;
     --scrim: #1c1712;
     --shadow-float: 0 12px 32px rgb(0 0 0 / 22%);
   }

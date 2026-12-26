@@ -14,6 +14,7 @@ import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
 import { Overview } from "./Overview";
+import { PrintSummary } from "./PrintSummary";
 import { listingKind } from "./parts";
 import { Property } from "./Property";
 import { Questions } from "./Questions";
@@ -72,6 +73,8 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const [estimate, setEstimate] = useState<EstimateDraft>({});
   // A fact of the listing that the estimate asks for. It is corrected on the Property tab.
   const [fact, setFact] = useState<string | null>(null);
+  // The summary to print: whose it is, and which time it was asked for.
+  const [print, setPrint] = useState<{ id: string; run: number } | null>(null);
   const article = useRef<HTMLElement>(null);
   const { listing } = row;
   // The savers live on the page, so a save and what it shows outlive a change of tab.
@@ -156,6 +159,8 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           tabName(id as TabId)
         ),
     }));
+  // A purchase of a building. Until the detail response is there the facts read from the description are missing.
+  const printable = (kind === "home" || kind === "multi") && row.analysisInputs != null;
   const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
   useEffect(() => {
     if (!fact || shown !== "property") return;
@@ -178,6 +183,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           row={shownRow}
           onPass={() => status.change("pass")}
           onRemove={props.onRemove}
+          onPrint={printable ? () => setPrint((last) => ({ id: row.id, run: (last?.run ?? 0) + 1 })) : undefined}
         />
       </div>
       <header className="lp-header">
@@ -232,6 +238,9 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           {t("nav.askAssistant")}
         </button>
       </div>
+      {printable && print?.id === row.id ? (
+        <PrintSummary key={`${row.id}-${print.run}`} row={row} assumptions={props.assumptions ?? null} trial={trial} onDone={() => setPrint(null)} />
+      ) : null}
     </article>
   );
 }

@@ -20,7 +20,18 @@ function goesWith(row: DeskListing): string {
 }
 
 /** The header's menu. Removing asks in a dialog first, which also offers to pass instead. */
-export function RemoveMenu({ row, onPass, onRemove }: { row: DeskListing; onPass: () => void; onRemove: () => Promise<void> }) {
+export function RemoveMenu({
+  row,
+  onPass,
+  onRemove,
+  onPrint,
+}: {
+  row: DeskListing;
+  onPass: () => void;
+  onRemove: () => Promise<void>;
+  /** Without it the listing has no summary to print. */
+  onPrint?: () => void;
+}) {
   const [menu, setMenu] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,6 +60,18 @@ export function RemoveMenu({ row, onPass, onRemove }: { row: DeskListing; onPass
           </button>
         }
       >
+        {onPrint ? (
+          <button
+            className="quiet"
+            type="button"
+            onClick={() => {
+              setMenu(false);
+              onPrint();
+            }}
+          >
+            {t("print.menu")}
+          </button>
+        ) : null}
         <button
           className="quiet"
           type="button"
