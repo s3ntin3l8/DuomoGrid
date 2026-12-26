@@ -25,6 +25,7 @@ export const DEMO_LISTINGS = [
       { kind: "viewing", startsAt: "2026-09-19T08:00:00.000Z", durationMinutes: 30, note: "First look from outside." },
       { kind: "deadline", startsAt: "2026-10-09", allDay: true, note: "Send the financing confirmation." },
     ],
+    reactions: ["unsure", "no"],
     body: {
       ...scout(900000001),
       title: "Bright three-room flat with balcony",
@@ -139,6 +140,12 @@ export const DEMO_LISTINGS = [
       // Borrowed: the demo's town has no index of its own.
       rentIndex: { id: "musterstadt-demo", options: ["good-location", "fitted-kitchen"] },
     },
+    // By the person's position in the demo's household.
+    reactions: ["like", "like"],
+    comments: [
+      [1, "The garden is bigger than it looks in the photos."],
+      [0, "I like the layout.\nThe road might be loud, let us listen at the viewing."],
+    ],
     body: {
       source: "immowelt",
       externalId: "demo-house",

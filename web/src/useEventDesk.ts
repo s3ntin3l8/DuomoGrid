@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { addEvent, loadEvents, loadListing, removeEvent, saveEvent, type DeskListing, type ListingEvent, type UpcomingEvent } from "./api";
+import { useCallback, useRef, useState } from "react";
+import { addEvent, loadEvents, removeEvent, saveEvent, type DeskListing, type ListingEvent, type UpcomingEvent } from "./api";
 import { isOver, sortEvents } from "./berlin";
 import type { EventActions } from "./listing/Events";
+import type { RowChange } from "./opinions";
 
 /** The row after one of its events was written or removed, until the server's own answer arrives. */
 function changed(row: DeskListing, id: string, saved: ListingEvent | null): DeskListing {
@@ -14,13 +15,16 @@ function changed(row: DeskListing, id: string, saved: ListingEvent | null): Desk
 }
 
 /** The writes of viewings and deadlines, and the list of what is coming up. */
-export function useEventDesk(token: string, setRows: Dispatch<SetStateAction<DeskListing[]>>) {
+export function useEventDesk(
+  token: string,
+  writeEvent: (listingId: string, change: RowChange) => void,
+  readEvents: (listingId: string) => Promise<void>,
+) {
   /** Null until it has been read. */
   const [upcoming, setUpcoming] = useState<UpcomingEvent[] | null>(null);
   const [upcomingFailed, setFailed] = useState(false);
-  // A later read wins, for the list and for each listing.
+  // A later read wins.
   const listRead = useRef(0);
-  const rowReads = useRef(new Map<string, number>());
 
   const loadUpcoming = useCallback(async (nextToken: string) => {
     const read = ++listRead.current;
@@ -37,17 +41,9 @@ export function useEventDesk(token: string, setRows: Dispatch<SetStateAction<Des
 
   function actions(listingId: string): EventActions {
     function apply(id: string, saved: ListingEvent | null) {
-      setRows((current) => current.map((row) => (row.id === listingId ? changed(row, id, saved) : row)));
-      const read = (rowReads.current.get(listingId) ?? 0) + 1;
-      rowReads.current.set(listingId, read);
+      writeEvent(listingId, (row) => changed(row, id, saved));
       // The write worked, so a read that fails now is not a failed save.
-      void loadListing(token, listingId)
-        .then((fresh) => {
-          if (rowReads.current.get(listingId) !== read) return;
-          // Only what this write moved: a status saved meanwhile must not be turned back.
-          setRows((current) => current.map((row) => (row.id === listingId ? { ...row, events: fresh.events, nextEvent: fresh.nextEvent } : row)));
-        })
-        .catch(() => {});
+      void readEvents(listingId).catch(() => {});
       void loadUpcoming(token);
     }
     return {

@@ -1,7 +1,9 @@
-import type { Ref } from "react";
+import { useContext, type Ref } from "react";
 import type { DeskListing } from "./api";
 import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel, plain } from "./format";
 import { t } from "./i18n";
+import { OpinionMarks } from "./OpinionMarks";
+import { DeskHousehold } from "./opinions";
 import { PriceTrend } from "./PriceTrend";
 import { formatRoute } from "./route";
 import { ScoreBadge } from "./ScoreBadge";
@@ -67,7 +69,7 @@ function PriceMove({ row }: { row: DeskListing }) {
   return <small className={tone ? `sl-move ${tone}` : "sl-move"}>{text}</small>;
 }
 
-/** What comes next and where an offer stands. Ratings and comments join once a row carries them. */
+/** What comes next and where an offer stands. */
 function marks(row: DeskListing): string[] {
   const found: string[] = [];
   const event = row.nextEvent;
@@ -104,6 +106,7 @@ export function ShortlistRow({
   ref?: Ref<HTMLLIElement>;
 }) {
   const next = marks(row);
+  const household = useContext(DeskHousehold);
   const note = row.notes.split("\n").map((line) => line.trim()).find(Boolean);
   return (
     <li
@@ -136,6 +139,7 @@ export function ShortlistRow({
             ))}
           </span>
         ) : null}
+        <OpinionMarks row={row} people={household?.people ?? []} />
       </span>
       <ScoreBadge row={row} />
     </li>

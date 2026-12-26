@@ -3,6 +3,7 @@ import type { DeskListing, Flag } from "../api";
 import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eventWhen, withPercent } from "../format";
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
+import { Rating } from "./Rating";
 import { cashToMoveIn, listingKind, money, stated } from "./parts";
 
 const SEVERITY: Flag["severity"][] = ["bad", "warn", "good", "info"];
@@ -140,6 +141,7 @@ export function VerdictCard({
   const next = row.nextEvent;
   return (
     <aside className="lp-card" aria-label={t("listing.verdictCard")}>
+      <Rating row={row} />
       <div className="lp-verdict">
         {kind === "rent" || kind === "plot" ? (
           <p className="lp-unscored">{t(kind === "rent" ? "kind.rentNotScored" : "kind.plotNotScored")}</p>

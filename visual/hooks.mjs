@@ -24,7 +24,7 @@ export async function beforeScene({ context, page, scene }) {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
   // The device knows its person, except where the desk is meant to ask.
-  if (scene.name !== "who-is-this") {
+  if (scene.name !== "who-is-this" && scene.name !== "listing-rate-who") {
     await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
   }
   if (scene.name.endsWith("-german")) {

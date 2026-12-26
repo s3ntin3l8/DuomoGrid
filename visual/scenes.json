@@ -298,6 +298,22 @@
       "settle": ".lp-header"
     },
     {
+      "name": "listing-rate-who",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": ["light"],
+      "steps": [
+        {"click": "[role=\"tab\"]:has-text(\"Everything\")"},
+        {"click": ".sl-title:has-text(\"Detached house with garden\")"},
+        {"click": ".lp-rate button:text-is(\"Like\")"}
+      ],
+      "settle": ".ui-dialog"
+    },
+    {
       "name": "listing-house",
       "path": "/",
       "viewports": [

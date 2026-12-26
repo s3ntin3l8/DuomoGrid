@@ -171,6 +171,15 @@ describe("the comparison in German", () => {
   });
 });
 
+/** Types into a field as a person does, so the form hears of it. */
+async function typeInto(field: HTMLInputElement | null | undefined, value: string) {
+  await act(async () => {
+    if (!field) throw new Error("Nothing to type into");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 describe("the listing page in German", () => {
   const detail = (listing: DeskListing, onCorrect = vi.fn(async () => {}), onRemove = vi.fn(async () => {})) => (
     <EveryTab row={listing} onCorrect={onCorrect} onRemove={onRemove} aiConfigured={true} onExtractAi={vi.fn(async () => Promise.reject("no"))} onLoadInquiry={vi.fn(async () => Promise.reject("no"))} />
@@ -230,10 +239,10 @@ describe("the listing page in German", () => {
     await render(detail(row("a", { description: { object: "Ruhige Lage." } as never }), onCorrect));
     const form = host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null;
     const rooms = form?.querySelector<HTMLInputElement>('input[name="rooms"]');
-    if (rooms) Object.assign(rooms, { type: "text", value: "viele" });
+    await typeInto(rooms, "viele");
     await submit(form);
     expect(host.textContent).toContain("Zimmer muss eine Zahl oder leer sein.");
-    if (rooms) rooms.value = "3";
+    await typeInto(rooms, "4");
     await submit(form);
     expect(host.textContent).toContain("Speichern nicht möglich.");
     expect(onCorrect).toHaveBeenCalledTimes(1);
@@ -467,6 +476,7 @@ describe("the desk's messages in German", () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
     await openTab("Objekt");
     const form = host.querySelector<HTMLInputElement>('input[name="rooms"]')?.closest("form") ?? null;
+    await typeInto(form?.querySelector('input[name="rooms"]'), "4");
     await submit(form);
     expect(host.textContent).toContain("Anfrage fehlgeschlagen (502).");
     await remove();

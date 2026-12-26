@@ -450,6 +450,8 @@ export type DeskListing = {
   reactions: Reaction[];
   /** Oldest first. Null on the list. */
   comments: Comment[] | null;
+  /** The desk's own, never sent by the server: comments written here while `comments` was not read. */
+  posted?: Comment[];
   commentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
@@ -786,20 +788,29 @@ export function removeListing(token: string, id: string) {
 }
 
 /** The rating of whoever uses this device; `null` removes it. */
-export function saveReaction(token: string, listingId: string, value: ReactionValue | null) {
-  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, { method: "PUT", body: JSON.stringify({ value }) });
+/** `personId` is who pressed: a save that waits its turn must not count for whoever uses the device by then. */
+export function saveReaction(token: string, listingId: string, value: ReactionValue | null, personId: string) {
+  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, {
+    method: "PUT",
+    body: JSON.stringify({ value }),
+    headers: { "x-duomo-person": personId },
+  });
 }
 
-export function addComment(token: string, listingId: string, body: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+export function addComment(token: string, listingId: string, body: string, personId: string) {
+  return request<Comment & { commentCount: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
 }
 
-export function saveComment(token: string, listingId: string, commentId: string, body: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, { method: "PATCH", body: JSON.stringify({ body }) });
+export function saveComment(token: string, listingId: string, commentId: string, body: string, personId: string) {
+  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ body }),
+    headers: { "x-duomo-person": personId },
+  });
 }
 
-export function removeComment(token: string, listingId: string, commentId: string) {
-  return request<{ deleted: boolean }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE" });
+export function removeComment(token: string, listingId: string, commentId: string, personId: string) {
+  return request<{ deleted: boolean; commentCount: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */

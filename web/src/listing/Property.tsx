@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
 import { eur, num, propertyLabel, when, parseNumber, plain } from "../format";
@@ -43,7 +43,7 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
       <section className="block">
         <h3>{t("detail.correct")}</h3>
         <p className="meta">{t("detail.correctNote")}</p>
-        <CorrectForm row={row} states={states} onCorrect={onCorrect} />
+        <CorrectForm key={row.id} row={row} states={states} onCorrect={onCorrect} />
       </section>
     </>
   );
@@ -123,12 +123,67 @@ const PROPERTY_OPTIONS = ["apartment", "house", "land", "multi", "other"] as con
 
 const ENERGY_OPTIONS = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
 
-function readNumber(value: FormDataEntryValue | null, label: string): number | null {
-  const text = String(value ?? "").trim();
+function readNumber(value: string, label: string): number | null {
+  const text = value.trim();
   if (!text) return null;
   const parsed = parseNumber(text);
   if (parsed === undefined) throw new Error(t("correct.notNumber", { label }));
   return parsed;
+}
+
+type Field =
+  | "city"
+  | "district"
+  | "state"
+  | "propertyType"
+  | "livingAreaM2"
+  | "plotAreaM2"
+  | "rooms"
+  | "yearBuilt"
+  | "energyClass"
+  | "priceEur";
+
+/** The text of each field that differs from what is saved. */
+type Drafts = Partial<Record<Field, string>>;
+
+/** The fields as the saved listing fills them. */
+function savedFields(listing: DeskListing["listing"]): Record<Field, string> {
+  const number = (value: number | null | undefined) => (value == null ? "" : plain(value));
+  return {
+    city: listing.city,
+    district: listing.district ?? "",
+    state: listing.state ?? "",
+    propertyType: listing.propertyType,
+    livingAreaM2: number(listing.livingAreaM2),
+    plotAreaM2: number(listing.plotAreaM2),
+    rooms: number(listing.rooms),
+    yearBuilt: String(listing.yearBuilt ?? ""),
+    energyClass: listing.energyClass ?? "",
+    priceEur: number(listing.priceEur),
+  };
+}
+
+/** Only what was typed, so nothing saved elsewhere is overwritten with what these fields showed before. */
+function patchOf(drafts: Drafts): ListingPatch {
+  const body: ListingPatch = {};
+  const { city, district, state, propertyType, energyClass } = drafts;
+  if (city !== undefined) body.city = city;
+  if (district !== undefined) body.district = district;
+  if (state !== undefined) body.state = state || null;
+  if (propertyType !== undefined) body.propertyType = propertyType;
+  if (energyClass !== undefined) body.energyClass = energyClass || null;
+  const numbers = [
+    ["livingAreaM2", "correct.livingAreaName"],
+    ["plotAreaM2", "correct.plotAreaName"],
+    ["rooms", "correct.rooms"],
+    ["yearBuilt", "correct.yearBuilt"],
+    ["priceEur", "correct.priceName"],
+  ] as const;
+  for (const [name, label] of numbers) {
+    const typed = drafts[name];
+    if (typed !== undefined) body[name] = readNumber(typed, t(label));
+  }
+  return body;
 }
 
 function CorrectForm({
@@ -140,60 +195,86 @@ function CorrectForm({
   states: StateOption[];
   onCorrect: (body: ListingPatch) => Promise<void>;
 }) {
-  const listing = row.listing;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const toast = useSaveToast();
-  function send(body: ListingPatch) {
-    setBusy(true);
+  // Only the typed fields are held; the others follow the saved listing, also after another device changed it.
+  const [drafts, setDrafts] = useState<Drafts>({});
+  // For a retry from the toast, which has to send what the fields hold then.
+  const latest = useRef(drafts);
+  latest.current = drafts;
+  const sending = useRef<Drafts>({});
+  const saved = savedFields(row.listing);
+  const value = (name: Field) => drafts[name] ?? saved[name];
+
+  function change(name: Field, text: string) {
+    setDrafts((current) => {
+      const next = { ...current };
+      // What is saved now is no change, unless a save under way is about to replace it.
+      if (text === saved[name] && sending.current[name] === undefined) delete next[name];
+      else next[name] = text;
+      return next;
+    });
+  }
+
+  function send() {
+    const sent = latest.current;
+    let body: ListingPatch;
+    try {
+      body = patchOf(sent);
+    } catch (reason: unknown) {
+      setError(reason instanceof Error ? reason.message : t("correct.failed"));
+      return;
+    }
     setError("");
+    if (Object.keys(body).length === 0) return void toast.done({ key: "toast.saved" });
+    setBusy(true);
+    sending.current = sent;
     void onCorrect(body)
-      .then(() => toast.done({ key: "toast.saved" }))
+      .then(() => {
+        // What was saved follows the listing again. A field typed in since stays.
+        setDrafts((current) => {
+          const next = { ...current };
+          for (const name of Object.keys(sent) as Field[]) if (next[name] === sent[name]) delete next[name];
+          return next;
+        });
+        toast.done({ key: "toast.saved" });
+      })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : t("correct.failed"));
-        toast.failed({ retry: () => send(body) });
+        toast.failed({ retry: send });
       })
-      .finally(() => setBusy(false));
+      .finally(() => {
+        sending.current = {};
+        setBusy(false);
+      });
   }
+
+  const input = (name: Field) => ({
+    name,
+    value: value(name),
+    onChange: (event: { target: { value: string } }) => change(name, event.target.value),
+  });
+
   return (
     <form
-      key={`${row.id}:${row.updatedAt}`}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        let body: ListingPatch;
-        try {
-          body = {
-            city: String(data.get("city") ?? ""),
-            district: String(data.get("district") ?? ""),
-            state: String(data.get("state") ?? "") || null,
-            propertyType: String(data.get("propertyType") ?? ""),
-            livingAreaM2: readNumber(data.get("livingAreaM2"), t("correct.livingAreaName")),
-            plotAreaM2: readNumber(data.get("plotAreaM2"), t("correct.plotAreaName")),
-            rooms: readNumber(data.get("rooms"), t("correct.rooms")),
-            yearBuilt: readNumber(data.get("yearBuilt"), t("correct.yearBuilt")),
-            energyClass: String(data.get("energyClass") ?? "") || null,
-            priceEur: readNumber(data.get("priceEur"), t("correct.priceName")),
-          };
-        } catch (reason: unknown) {
-          setError(reason instanceof Error ? reason.message : t("correct.failed"));
-          return;
-        }
-        send(body);
+        send();
       }}
     >
       <div className="facts">
         <label>
           {t("correct.city")}
-          <input name="city" defaultValue={listing.city} />
+          <input {...input("city")} />
         </label>
         <label>
           {t("correct.district")}
-          <input name="district" defaultValue={listing.district ?? ""} />
+          <input {...input("district")} />
         </label>
         <label>
           {t("correct.state")}
-          <select name="state" defaultValue={listing.state ?? ""}>
+          <select {...input("state")}>
             <option value="">{t("correct.unknown")}</option>
             {states.map((state) => (
               <option key={state.id} value={state.id}>
@@ -204,7 +285,7 @@ function CorrectForm({
         </label>
         <label>
           {t("correct.type")}
-          <select name="propertyType" defaultValue={listing.propertyType}>
+          <select {...input("propertyType")}>
             {PROPERTY_OPTIONS.map((id) => (
               <option key={id} value={id}>
                 {propertyLabel(id)}
@@ -214,23 +295,23 @@ function CorrectForm({
         </label>
         <label>
           {t("correct.livingArea")}
-          <input name="livingAreaM2" inputMode="decimal" defaultValue={listing.livingAreaM2 == null ? "" : plain(listing.livingAreaM2)} />
+          <input {...input("livingAreaM2")} inputMode="decimal" />
         </label>
         <label>
           {t("correct.plotArea")}
-          <input name="plotAreaM2" inputMode="decimal" defaultValue={listing.plotAreaM2 == null ? "" : plain(listing.plotAreaM2)} />
+          <input {...input("plotAreaM2")} inputMode="decimal" />
         </label>
         <label>
           {t("correct.rooms")}
-          <input name="rooms" inputMode="decimal" defaultValue={listing.rooms == null ? "" : plain(listing.rooms)} />
+          <input {...input("rooms")} inputMode="decimal" />
         </label>
         <label>
           {t("correct.yearBuilt")}
-          <input name="yearBuilt" type="number" step="1" defaultValue={listing.yearBuilt ?? ""} />
+          <input {...input("yearBuilt")} type="number" step="1" />
         </label>
         <label>
           {t("correct.energyClass")}
-          <select name="energyClass" defaultValue={listing.energyClass ?? ""}>
+          <select {...input("energyClass")}>
             <option value="">{t("correct.none")}</option>
             {ENERGY_OPTIONS.map((item) => (
               <option key={item} value={item}>
@@ -241,7 +322,7 @@ function CorrectForm({
         </label>
         <label>
           {t("correct.price")}
-          <input name="priceEur" inputMode="decimal" defaultValue={listing.priceEur == null ? "" : plain(listing.priceEur)} />
+          <input {...input("priceEur")} inputMode="decimal" />
         </label>
       </div>
       {error ? <p className="error">{error}</p> : null}
