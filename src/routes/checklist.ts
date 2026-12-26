@@ -33,7 +33,7 @@ export async function checklistRoute(app: FastifyInstance) {
     const row = listingOf(request.params.id);
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const ctx = presenter.context();
-    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, true);
     const listing = presented.listing as ListingInput;
     // The same items the agent's inquiry is drafted from.
     const inquiry = buildDueDiligenceInquiry({

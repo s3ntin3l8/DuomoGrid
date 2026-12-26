@@ -9,6 +9,7 @@ import {
   loadListingInquiry,
   loadListings,
   loadPeople,
+  loadPlaces,
   loadSession,
   rememberToken,
   removeListing,
@@ -25,6 +26,7 @@ import {
   type ListingPatch,
   type MarketSnapshot,
   type PeopleResponse,
+  type Place,
   type StateOption,
   type Suggestions,
   addChecklistItem,
@@ -46,6 +48,8 @@ import { useNumberStyle } from "./format";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { PeopleSettings, PersonBar } from "./People";
+import { DeskPlaces } from "./places";
+import { PlacesSettings } from "./PlacesSettings";
 import { formatRoute, useRoute } from "./route";
 import { isUnreachable, resetReachability, useUnreachable } from "./reachability";
 import { Settings } from "./Settings";
@@ -73,6 +77,9 @@ function storedPicks(): string[] {
     return [];
   }
 }
+
+/** One array, so the map does not redraw its squares on every render before the places are read. */
+const NO_PLACES: Place[] = [];
 
 type Session = "checking" | "token" | "proxy";
 
@@ -129,6 +136,21 @@ export function App() {
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
   const peopleRead = useRef(0);
+  // `null` until read, so the settings card never offers to write over a list it has not seen.
+  const [places, setPlaces] = useState<Place[] | null>(null);
+  const placesRead = useRef(0);
+
+  /** The household's places, read on their own like the people. A later read wins. */
+  async function reloadPlaces(nextToken: string) {
+    const read = ++placesRead.current;
+    let next: Place[] | null = null;
+    try {
+      next = (await loadPlaces(nextToken)).places;
+    } catch {
+      /* Distances and the settings card stay away until a later read works. */
+    }
+    if (read === placesRead.current && Array.isArray(next)) setPlaces(next);
+  }
 
   /** The household, read on its own: without it the desk works as before. A later read wins. */
   async function reloadPeople(nextToken: string) {
@@ -144,6 +166,7 @@ export function App() {
 
   async function refresh(nextToken: string) {
     void reloadPeople(nextToken);
+    void reloadPlaces(nextToken);
     const [list, model, aiModel] = await Promise.all([
       loadListings(nextToken),
       loadAssumptions(nextToken),
@@ -250,6 +273,11 @@ export function App() {
       .sort((left, right) => (shownScore(right) ?? -1) - (shownScore(left) ?? -1));
   }, [rows, offer]);
   const visible = useMemo(() => offered.filter((row) => status === "all" || row.status === status), [offered, status]);
+
+  // The card writes the whole list, so it starts from what another device may have changed.
+  useEffect(() => {
+    if (screen === "settings" && loaded) void reloadPlaces(token);
+  }, [screen]);
 
   // Read again on opening the screen: a viewing may have been added on another device.
   useEffect(() => {
@@ -523,6 +551,19 @@ export function App() {
               onForgetToken={lock}
               people={people ? <PeopleSettings token={token} data={people} onChanged={() => reloadPeople(token)} /> : null}
               calendar={<CalendarFeed token={token} />}
+              places={
+                places ? (
+                  <PlacesSettings
+                    token={token}
+                    places={places}
+                    onChanged={async () => {
+                      await reloadPlaces(token);
+                      // The rows carry the distances. The save worked, so a list that cannot be read is not a failed save.
+                      void reloadList().catch(loadFailed);
+                    }}
+                  />
+                ) : null
+              }
               model={
                 aiSettings ? (
                   <AiSettingsForm
@@ -627,5 +668,9 @@ export function App() {
     </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.
-  return <DeskToken.Provider value={session === "proxy" ? "" : token}>{desk}</DeskToken.Provider>;
+  return (
+    <DeskToken.Provider value={session === "proxy" ? "" : token}>
+      <DeskPlaces.Provider value={places ?? NO_PLACES}>{desk}</DeskPlaces.Provider>
+    </DeskToken.Provider>
+  );
 }

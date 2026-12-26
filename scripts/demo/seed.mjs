@@ -59,10 +59,23 @@ async function seedPeople(app) {
   }
 }
 
+/** Invented places around the demo's town. */
+const DEMO_HOUSEHOLD_PLACES = [
+  { name: "Alex's work", latitude: 48.3655, longitude: 10.8855 },
+  { name: "Sam's work", latitude: 48.4302, longitude: 10.9012 },
+];
+
+/** The visual check's merge base may not know `/places` yet. */
+async function seedPlaces(app) {
+  const response = await app.inject({ method: "PUT", url: "/places", headers, payload: { places: DEMO_HOUSEHOLD_PLACES } });
+  if (response.statusCode !== 404 && response.statusCode >= 300) throw new Error(`Demo PUT /places failed: ${response.statusCode} ${response.body}`);
+}
+
 export async function seedDemo(app) {
   const restore = useCountedIds();
   try {
     await seedPeople(app);
+    await seedPlaces(app);
     await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
     for (const listing of DEMO_LISTINGS) {
       let id = "";

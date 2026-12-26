@@ -26,6 +26,7 @@ import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
 import { peopleRoute } from "./routes/people.js";
+import { placesRoute } from "./routes/places.js";
 
 /** `logStream` takes the log lines instead of stdout, for tests that read them. */
 export async function buildApp({ logStream }: { logStream?: { write(line: string): void } } = {}) {
@@ -106,6 +107,7 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
   await app.register(aiRoute);
   await app.register(mcpRoute);
   await app.register(peopleRoute);
+  await app.register(placesRoute);
 
   return app;
 }

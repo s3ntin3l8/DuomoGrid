@@ -535,6 +535,8 @@ export type DeskListing = {
     kind: "apartment" | "house" | "multi";
     group: "apartment" | "detached" | "terraced" | "smallMulti" | "largeMulti";
   } | null;
+  /** Straight lines to the household's places, in metres. `null` without a point. */
+  placeDistances: { placeId: string; meters: number }[] | null;
   /** Places from OpenStreetMap. `null` without a point, on the list, and until the detail route was asked. */
   nearby: Nearby | null;
 };
@@ -673,6 +675,18 @@ export function createCalendarFeed(token: string) {
 
 export function removeCalendarFeed(token: string) {
   return request<{ enabled: boolean }>(token, "/events/feed", { method: "DELETE" });
+}
+
+/** A place that matters to the household, such as where one of them works. */
+export type Place = { id: string; name: string; latitude: number; longitude: number };
+
+export function loadPlaces(token: string) {
+  return request<{ places: Place[] }>(token, "/places");
+}
+
+/** The whole list at once. An entry without an id is a new one. */
+export function savePlaces(token: string, places: (Omit<Place, "id"> & { id?: string })[]) {
+  return request<{ places: Place[] }>(token, "/places", { method: "PUT", body: JSON.stringify({ places }) });
 }
 
 export function loadListings(token: string) {

@@ -1,13 +1,14 @@
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { eur, perM2Text } from "./format";
 import { t, useLanguage } from "./i18n";
 import { clustersOf, pinLook, shownScore, splitByPoint, spreadOffsets, type MapView } from "./mapModel";
 import { PlacingBar } from "./PlacingBar";
 import { useTheme, type Theme } from "./theme";
+import { DeskPlaces } from "./places";
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -79,6 +80,16 @@ function tooltipNode(row: DeskListing): HTMLElement {
   return node;
 }
 
+/** One of the household's places: a small square, so it is never taken for a listing. */
+function placeElement(name: string): HTMLElement {
+  const element = document.createElement("div");
+  element.className = "map-place";
+  element.setAttribute("role", "img");
+  element.setAttribute("aria-label", t("places.marker", { name }));
+  element.title = name;
+  return element;
+}
+
 /** The point a listing is stored at, for a pin that is moved back after a failed save. */
 function previousPoint(rows: DeskListing[], id: string): [number, number] | null {
   const row = rows.find((item) => item.id === id);
@@ -118,6 +129,7 @@ export function ListingMap({
   const styled = useRef(theme);
   /** True once the map has loaded. `map.loaded()` is false again while a new style or tiles load. */
   const ready = useRef(false);
+  const places = useContext(DeskPlaces);
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, maplibregl.Marker>());
@@ -425,6 +437,21 @@ export function ListingMap({
     };
   }, [rows, spread, language, toggle, placingId]);
 
+  // Not part of the fit or the spread: the view and the pins belong to the listings.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const squares = places.map((place) => {
+      const square = new maplibregl.Marker({ element: placeElement(place.name) }).setLngLat([place.longitude, place.latitude]).addTo(map);
+      // MapLibre makes a marker focusable. There is nothing to do with this one.
+      square.getElement().tabIndex = -1;
+      // Right after the canvas, so every pin and overlay is drawn over it.
+      map.getCanvas().after(square.getElement());
+      return square;
+    });
+    return () => squares.forEach((square) => square.remove());
+  }, [places, language]);
+
   useEffect(() => {
     for (const [id, marker] of markers.current) marker.getElement().classList.toggle("on", id === selectedId);
     if (!selectedId) return;
@@ -494,7 +521,9 @@ export function ListingMap({
       <p className="map-legend">
         {/* One listing's own map has nothing to compare its pin with. */}
         {single ? null : <span>{t("map.legendScore")}</span>}
-        <span>{t("map.legendHollow")}</span>
+        {/* A map that only takes a point has no pin to explain. */}
+        {single && rows.length === 0 ? null : <span>{t("map.legendHollow")}</span>}
+        {places.length > 0 ? <span>{t("map.legendPlace")}</span> : null}
         {placing ? null : <span>{t("map.legendDrag")}</span>}
         <span>{t("map.tiles")}</span>
       </p>

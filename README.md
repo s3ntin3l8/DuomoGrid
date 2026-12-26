@@ -23,7 +23,7 @@ make dev
 npm run dev:web
 ```
 
-The desk on port 5173 proxies `/listings`, `/assumptions`, `/events`, `/auth`, `/ai`, `/mcp` and `/people` to port 3000. Paste the ingest token once; it stays in this browser. A deployed desk whose server reports proxy auth does not ask.
+The desk on port 5173 proxies `/listings`, `/assumptions`, `/events`, `/auth`, `/ai`, `/mcp`, `/people` and `/places` to port 3000. Paste the ingest token once; it stays in this browser. A deployed desk whose server reports proxy auth does not ask.
 
 Without Docker:
 
@@ -37,6 +37,10 @@ SQLite defaults to `file:./data/app.db`.
 ## Who is who
 
 Name the people of the household under **Settings → People**, or in the question the desk asks on a device it does not know yet. The device remembers the choice; "Forget the token on this device" keeps it. Behind a sign-in proxy a person can be linked to the proxy's user name, which then wins over the device's choice. If two people share one proxy account, leave it unlinked. These names say who is who and nothing more: everyone with access can read and change everything.
+
+## Places
+
+Under **Settings → Places** you can keep up to eight places that matter to you, such as where each of you works: name one, then move the map until the crosshair is on it. There is no address search. A listing then shows how far it is from each, in Compare too, and the maps show the places as small squares. The distance is a straight line, not a route or a travel time, worked out on your server without any outside service; from an approximate point it reads "about". A listing without a point shows no distance. Places are not part of the score. As with any map view, the basemap tiles for the area you look at come from OpenFreeMap.
 
 ## Backup and restore
 

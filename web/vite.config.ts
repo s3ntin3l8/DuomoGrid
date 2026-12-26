@@ -16,6 +16,7 @@ export default defineConfig({
       "/ai": "http://127.0.0.1:3000",
       "/mcp": "http://127.0.0.1:3000",
       "/people": "http://127.0.0.1:3000",
+      "/places": "http://127.0.0.1:3000",
     },
   },
   build: {

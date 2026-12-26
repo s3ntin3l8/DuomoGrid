@@ -28,6 +28,8 @@ import { rentIndexEstimate } from "../domain/valuation/rent-index.js";
 import { valuationOf } from "../domain/valuation/index.js";
 import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
 import { now as today } from "../services/clock.js";
+import { placeDistances, type Place } from "../domain/places.js";
+import { readPlaces } from "../services/places-store.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -407,6 +409,7 @@ export function createListingPresenter(db: DbInstance) {
     copied: CopyMap,
     dated: Map<string, ListingEvent[]>,
     filed: Map<string, AttachmentView[]>,
+    places: Place[],
     full = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
@@ -524,13 +527,15 @@ export function createListingPresenter(db: DbInstance) {
       bodenrichtwert,
       bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,
+      // Straight lines to the household's places. Shown only; no score reads them.
+      placeDistances: placeDistances(point, places),
       // Filled by the detail and PATCH routes, which own the lookup.
       nearby: null as NearbyView | null,
     };
   }
 
   function context() {
-    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db) };
+    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db), places: readPlaces(db) };
   }
 
   return {
@@ -613,7 +618,7 @@ export async function listingsRoute(app: FastifyInstance) {
       .select()
       .from(listings)
       .all()
-      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments));
+      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places));
   });
 
   app.get<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
@@ -621,7 +626,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, true);
     return { ...detail, nearby: nearby.ensure(stored) };
   });
 
@@ -727,7 +732,7 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
     return { ...detail, nearby: nearby.view(stored) };
   });
@@ -812,7 +817,7 @@ export async function listingsRoute(app: FastifyInstance) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const fresh = context();
       reply.code(200);
-      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments) };
+      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments, fresh.places) };
     }
     // Only another non-empty list retires copies. A save without images, or with all of them refused, removes nothing.
     if (listing.images.length > 0) app.images.prune(id, listing.images.map((image) => image.url));
@@ -848,7 +853,7 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const ctx = context();
     reply.code(created ? 201 : 200);
-    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments) };
+    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places) };
     // Not awaited: the save answers before any image is downloaded.
     app.images.sync(id);
     return response;
