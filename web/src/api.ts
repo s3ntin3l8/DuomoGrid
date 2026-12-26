@@ -744,8 +744,8 @@ export function loadListings(token: string) {
   return request<DeskListing[]>(token, "/listings");
 }
 
-export function loadListing(token: string, id: string) {
-  return request<DeskListing>(token, `/listings/${id}`);
+export function loadListing(token: string, id: string, retryLookups = false) {
+  return request<DeskListing>(token, `/listings/${id}${retryLookups ? "?retry=lookups" : ""}`);
 }
 
 export type ListingPatch = {

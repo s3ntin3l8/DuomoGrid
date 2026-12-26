@@ -142,7 +142,7 @@ function PlaceRow({
   onRemove: () => void;
 }) {
   const [name, setName] = useState(place.name);
-  const [pressed, press] = usePressed<"rename">(busy);
+  const [pressed, press] = usePressed<"rename" | "remove">(busy);
   return (
     <div className="person-row place-row">
       <form
@@ -163,7 +163,16 @@ function PlaceRow({
         <Button variant="quiet" disabled={busy} aria-label={t("places.moveNamed", { name: place.name })} onClick={onMove}>
           {t("places.move")}
         </Button>
-        <Button variant="quiet" disabled={busy} aria-label={t("people.removeNamed", { name: place.name })} onClick={onRemove}>
+        <Button
+          variant="quiet"
+          disabled={busy}
+          aria-busy={pressed === "remove" || undefined}
+          aria-label={t("people.removeNamed", { name: place.name })}
+          onClick={() => {
+            press("remove");
+            onRemove();
+          }}
+        >
           {t("people.remove")}
         </Button>
       </div>

@@ -51,7 +51,7 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
       {list.loadFailed ? <Failed compact title={t("checklist.loadFailed")} onRetry={() => store.load(api, listingId)} /> : null}
       {list.items === null ? (
         <LoadState
-          load={{ loaded: false, pending: !list.loadFailed, failure: null }}
+          load={{ loaded: false, pending: list.open && !list.loadFailed, failure: null }}
           title={t("checklist.loadFailed")}
           onRetry={() => {}}
           placeholder={<FieldsSkeleton />}
@@ -159,7 +159,7 @@ function AddEntry({ listingId, api, list }: { listingId: string; api: ChecklistA
           onChange={(event) => store.setText(listingId, event.target.value)}
         />
       </label>
-      <Button type="submit" disabled={list.adding || !list.text.trim()}>
+      <Button type="submit" disabled={list.adding || !list.text.trim()} aria-busy={list.adding || undefined}>
         {t("checklist.add")}
       </Button>
       {list.addFailed ? (

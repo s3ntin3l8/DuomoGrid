@@ -417,7 +417,7 @@ export function App() {
 
   /** Reads the places and travel times again. Only they are taken over, as the hooks that fill them do. */
   async function retryLookups(id: string) {
-    const fresh = await loadListing(token, id);
+    const fresh = await loadListing(token, id, true);
     setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes } : row)));
   }
 

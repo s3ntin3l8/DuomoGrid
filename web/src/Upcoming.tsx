@@ -25,12 +25,14 @@ export function Upcoming({ events, failed, onRetry }: { events: UpcomingEvent[] 
   return (
     <section className="up">
       <h1 className="mark">{t("upcoming.title")}</h1>
-      {failed && events !== null ? <p className="error">{t("upcoming.failed")}</p> : null}
+      {/* A later read that failed leaves the events on screen. */}
+      {failed && events !== null ? <Failed compact title={t("load.upcoming")} onRetry={onRetry} /> : null}
       {events === null && failed ? (
         <Failed title={t("load.upcoming")} onRetry={onRetry} />
-      ) : (
+      ) : events === null ? (
+        // Only while there is nothing yet: an empty wrapper would still take a gap in the column.
         <LoadState
-          load={{ loaded: events !== null, pending: events === null, failure: null }}
+          load={{ loaded: false, pending: true, failure: null }}
           title={t("load.upcoming")}
           onRetry={onRetry}
           placeholder={
@@ -40,7 +42,7 @@ export function Upcoming({ events, failed, onRetry }: { events: UpcomingEvent[] 
             </div>
           }
         />
-      )}
+      ) : null}
       {events?.length === 0 ? <p className="meta">{t("upcoming.none")}</p> : null}
       {[...days].map(([day, entries]) => (
         <div key={day} className="up-day">

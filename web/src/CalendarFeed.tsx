@@ -52,7 +52,7 @@ export function CalendarFeed({ token }: { token: string }) {
       <h2>{t("calendar.title")}</h2>
       <p className="meta">{t("calendar.intro")}</p>
       {/* A later read that failed leaves the last answer on screen. */}
-      {feed.failure && enabled !== null ? <Failed compact title={t("calendar.loadFailed")} onRetry={feed.retry} /> : null}
+      {feed.failure && enabled !== null ? <Failed compact title={t("calendar.loadFailed")} busy={feed.pending} onRetry={feed.retry} /> : null}
       {enabled === null ? (
         <LoadState load={feed} compact title={t("calendar.loadFailed")} onRetry={feed.retry} placeholder={<FieldsSkeleton rows={1} />} />
       ) : (

@@ -110,7 +110,9 @@ export function createNearbyLookup(app: FastifyInstance) {
   }
 
   /** The answer for a detail request. A missing or old cache is looked up after this returns. */
-  function ensure(row: Row): NearbyView | null {
+  function ensure(row: Row, retry = false): NearbyView | null {
+    // Asked for by hand: the point is not held back after its last failure.
+    if (retry && row.latitude != null && row.longitude != null) failedUntil.delete(pointKey({ latitude: row.latitude, longitude: row.longitude }));
     const known = view(row);
     if (known || row.latitude == null || row.longitude == null) return known;
     const point = { latitude: row.latitude, longitude: row.longitude };

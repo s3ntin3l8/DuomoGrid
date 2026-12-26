@@ -71,7 +71,7 @@ export function Location({
         )}
       </section>
       {/* The row's own point, not the one under way: distances and places belong to what the server has stored. */}
-      <PlaceDistances row={row} />
+      <PlaceDistances row={row} failure={false} />
       {row.travelTimes?.status === "failed" ? <Failed compact title={t("travel.failed")} onRetry={() => onRetryLookups?.()} /> : null}
       <Nearby row={row} onRetry={onRetryLookups} />
     </>

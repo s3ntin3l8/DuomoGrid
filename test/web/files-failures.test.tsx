@@ -285,3 +285,26 @@ describe("the parts below", () => {
     expect((await preparePhoto(original)).body).toBe(original);
   });
 });
+
+describe("our photos that could not be read", () => {
+  it("share one retry outside the thumbnail buttons, which reads them again without opening the viewer", async () => {
+    attachment = async () => new Response("", { status: 500 });
+    await mount();
+    await settle();
+    expect(section().querySelector("button button")).toBeNull();
+    expect(section().querySelectorAll(".load-failed")).toHaveLength(1);
+    attachment = async () => new Response("bytes");
+    await press(button(t("unreachable.retry"), ".lp-files .load-failed"));
+    expect(section().querySelectorAll(".lp-photos img")).toHaveLength(2);
+    expect(section().querySelector(".load-failed")).toBeNull();
+    expect(document.querySelector(".lightbox")).toBeNull();
+  });
+});
+
+describe("the closed checklist", () => {
+  it("does not mark the Visit tab busy, as it asks for nothing", async () => {
+    await mount();
+    expect(host.querySelector(".cl")).not.toBeNull();
+    expect(host.querySelector('.cl [aria-busy="true"]')).toBeNull();
+  });
+});

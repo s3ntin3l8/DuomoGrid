@@ -6,6 +6,7 @@ import {
 } from "./api";
 import { loadLanguage, t } from "./i18n";
 import { Failed, failed, type Failure } from "./ui/LoadState";
+import { usePressed } from "./ui/usePressed";
 
 const LISTING_PROMPTS = ["chat.prompt.negotiate", "chat.prompt.risks", "chat.prompt.rates", "chat.prompt.questions"] as const;
 
@@ -27,6 +28,7 @@ export function ChatPanel({
   const [toolHistory, setToolHistory] = useState<Record<number, { name: string; summary: string }[]>>({});
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pressed, press] = usePressed<string>(busy);
   const [error, setError] = useState("");
   const [failedAt, setFailedAt] = useState<Failure | null>(null);
 
@@ -111,7 +113,11 @@ export function ChatPanel({
             type="button"
             className="chip"
             disabled={busy}
-            onClick={() => void submitPrompt(prompt)}
+            aria-busy={pressed === prompt || undefined}
+            onClick={() => {
+              press(prompt);
+              void submitPrompt(prompt);
+            }}
           >
             {prompt}
           </button>
@@ -170,7 +176,7 @@ export function ChatPanel({
           />
         </label>
         <div className="row-actions" style={{ marginTop: 8 }}>
-          <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={busy || undefined}>
+          <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={(busy && pressed === null) || undefined}>
             {t("chat.ask")}
           </button>
           {messages.length > 0 ? (

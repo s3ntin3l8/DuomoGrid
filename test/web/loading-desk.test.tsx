@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
 import { resetReachability } from "../../web/src/reachability";
 import { Market } from "../../web/src/assumptions/Market";
-import { Button } from "../../web/src/ui/Button";
+import { ChatPanel } from "../../web/src/Chat";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
@@ -132,19 +132,22 @@ describe("the map's code failing to load", () => {
 });
 
 describe("a waiting button", () => {
-  it("is disabled and keeps its width", async () => {
+  it("is disabled, busy and unchanged in text while its request is on the way", async () => {
+    vi.stubGlobal("fetch", () => new Promise<Response>(() => {}));
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
-    // jsdom lays nothing out, so a width stands for the text in the flow: a label that is swapped or dropped changes it.
-    const width = () => host.querySelector("button")!.textContent!.length * 8;
-    const render = (busy: boolean) => run(() => root.render(<Button disabled={busy} aria-busy={busy || undefined}>Read again</Button>), 0);
-    await render(false);
-    const before = width();
-    await render(true);
-    const button = host.querySelector("button")!;
-    expect(button.disabled).toBe(true);
-    expect(button.getAttribute("aria-busy")).toBe("true");
-    expect(width()).toBe(before);
+    await run(() => root.render(<ChatPanel token="t" active={null} aiConfigured onOpenAiSettings={vi.fn()} />), 0);
+    const chip = host.querySelector<HTMLButtonElement>("button.chip")!;
+    const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    // jsdom lays nothing out: an unchanged text is what keeps the width, and `ui.css` draws the spinner over it.
+    const text = chip.textContent;
+    await run(() => chip.click(), 0);
+    expect(chip.disabled).toBe(true);
+    expect(chip.getAttribute("aria-busy")).toBe("true");
+    expect(chip.textContent).toBe(text);
+    // Only the pressed button shows that it waits.
+    expect(submit.disabled).toBe(true);
+    expect(submit.getAttribute("aria-busy")).toBeNull();
   });
 });
 

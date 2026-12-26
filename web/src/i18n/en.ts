@@ -920,7 +920,6 @@ export const en = {
   "upcoming.today": "Today",
   "upcoming.tomorrow": "Tomorrow",
   "upcoming.none": "Nothing coming up.",
-  "upcoming.failed": "Could not load what is coming up.",
   "upcoming.map": "Show on OpenStreetMap",
   "event.other": "Event",
   "nearby.title": "Nearby",

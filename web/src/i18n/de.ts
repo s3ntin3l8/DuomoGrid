@@ -927,7 +927,6 @@ export const de: Record<keyof typeof en, string> = {
   "upcoming.today": "Heute",
   "upcoming.tomorrow": "Morgen",
   "upcoming.none": "Nichts steht an.",
-  "upcoming.failed": "Die Termine konnten nicht geladen werden.",
   "upcoming.map": "Auf OpenStreetMap zeigen",
   "event.other": "Termin",
   "nearby.title": "In der Nähe",

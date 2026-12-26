@@ -146,6 +146,22 @@ describe("places near a listing", () => {
     }
   });
 
+  it("looks a failed point up again at once when the retry is asked for", async () => {
+    const { app, request, create, settled } = await setup();
+    try {
+      request.mockImplementation(async () => new Response("busy", { status: 504 }));
+      const id = await create("810");
+      expect((await settled(id)).nearby.status).toBe("failed");
+      request.mockImplementation(async () => new Response(ANSWER));
+      const retried = (await app.inject({ method: "GET", url: `/listings/${id}?retry=lookups`, headers })).json();
+      expect(retried.nearby.status).toBe("pending");
+      expect((await settled(id)).nearby.status).toBe("ready");
+      expect(request).toHaveBeenCalledTimes(2);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("stores nothing after a first failure", async () => {
     const { app, request, create, stored, settled } = await setup();
     try {

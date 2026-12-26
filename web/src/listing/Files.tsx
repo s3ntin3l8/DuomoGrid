@@ -10,6 +10,7 @@ import { DeskToken, StoredImage } from "../StoredImage";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Field } from "../ui/Field";
+import { Failed } from "../ui/LoadState";
 import { useSaveToast } from "../ui/Toast";
 import { addUploads, dismissUpload, retryUpload, useUploads, type Upload } from "../uploads";
 
@@ -119,6 +120,13 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
   const uploads = useUploads(row.id);
   const save = useSaveFile(token);
   const [viewing, setViewing] = useState<number | null>(null);
+  /** How to load again each photo that did not come. */
+  const [gone, setGone] = useState(new Map<string, () => void>());
+  const lost = (id: string) => (retry: () => void) => setGone((held) => new Map(held).set(id, retry));
+  const again = () => {
+    gone.forEach((retry) => retry());
+    setGone(new Map());
+  };
   const [renaming, setRenaming] = useState<{ file: Attachment; name: string } | null>(null);
   const [deleting, setDeleting] = useState<Attachment | null>(null);
   const [busy, setBusy] = useState(false);
@@ -228,7 +236,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
           {photos.map((file, index) => (
             <li key={file.id}>
               <button type="button" className="shot" aria-label={file.name} onClick={() => setViewing(index)}>
-                <StoredImage copyPath={views[index].copyPath} url="" alt="" goneText={t("files.gone")} retry />
+                <StoredImage copyPath={views[index].copyPath} url="" alt="" goneText={t("files.gone")} onGone={lost(file.id)} />
               </button>
               <span className="lp-file-name">{file.name}</span>
               <span className="lp-file-actions">
@@ -256,6 +264,8 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
           ))}
         </ul>
       ) : null}
+      {/* One box outside the thumbnails: a button cannot hold another. */}
+      {photos.some((file) => gone.has(file.id)) ? <Failed compact title={t("files.gone")} onRetry={again} /> : null}
       {viewing != null && views[viewing] ? (
         <Lightbox
           open={{ list: views, index: viewing }}
