@@ -23,6 +23,7 @@ import {
   type AiSettingsPublic,
   type AiSettingsUpdate,
   type Assumptions,
+  type Comment,
   type DeskListing,
   type ListingPatch,
   type MarketSnapshot,
@@ -49,7 +50,7 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useEventOrder } from "./eventOrder";
-import { DeskHousehold, useOpinionWrites, type RowChange } from "./opinions";
+import { DeskHousehold, useOpinionWrites, withComments, type RowChange } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
@@ -272,7 +273,10 @@ export function App() {
   /** The list as it answered request `sent`. */
   function showList(list: DeskListing[], sent: number) {
     const merges = new Map(list.map((row) => [row.id, eventOrder.merge(row.id, sent)]));
-    setRows((current) => list.map((row) => merges.get(row.id)!(row, current.find((held) => held.id === row.id))));
+    setRows((current) => {
+      const held = new Map(current.map((row) => [row.id, row]));
+      return list.map((row) => merges.get(row.id)!(row, held.get(row.id)));
+    });
   }
 
   /** A read that failed. A server that is not answering is the banner's to say. */
@@ -453,6 +457,12 @@ export function App() {
       });
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token, detailAttempt]);
 
+  // An answer older than the comments on show leaves them unread on a listing that is otherwise complete.
+  const unreadComments = active?.descriptionFindings != null && active.comments === null && (active.commentCount ?? 0) > 0;
+  useEffect(() => {
+    if (shownId && authed && unreadComments) void readOpinions(shownId).catch(() => {});
+  }, [shownId, unreadComments, authed]);
+
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
   const unread = screen === "compare" ? compared.filter((row) => row.listing.offer === "buy" && !row.analysisInputs) : [];
   const unreadStamps = unread.map((row) => `${row.id}:${row.updatedAt}`).join(" ");
@@ -522,12 +532,13 @@ export function App() {
         const merge = eventOrder.merge(row.id, listSent);
         taken.set(row.id, (held) => merge(row, held));
       }
-      setRows((current) =>
-        list.map((row) => {
-          const held = current.find((item) => item.id === row.id);
+      setRows((current) => {
+        const byId = new Map(current.map((item) => [item.id, item]));
+        return list.map((row) => {
+          const held = byId.get(row.id);
           return taken.get(row.id)?.(held) ?? held ?? row;
-        }),
-      );
+        });
+      });
       setLoadedAt(new Date());
       setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
     } catch (reason: unknown) {
@@ -541,7 +552,7 @@ export function App() {
     people: people?.people ?? [],
     me,
     ask: () => setChoosing(true),
-    ...useOpinionWrites(token, me, ratings, changeRow),
+    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite),
   };
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
@@ -629,6 +640,25 @@ export function App() {
     const { events, nextEvent } = await loadListing(token, id);
     if (!eventOrder.take(id, sent)) return;
     showRows((current) => current.map((row) => (row.id === id ? { ...row, events, nextEvent } : row)));
+  }
+
+  function commentWrite(id: string) {
+    const sent = ++requests.current;
+    return (change: (comments: Comment[]) => Comment[]) => {
+      // A row read since the write left may or may not have it, so its count is asked for.
+      const read = eventOrder.opinionsSince(id, sent);
+      changeRow(id, (row) => withComments(row, change, !read));
+      if (read) void readOpinions(id).catch(() => {});
+    };
+  }
+
+  /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
+  async function readOpinions(id: string) {
+    const sent = ++requests.current;
+    await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
+      if (!eventOrder.takeOpinions(id, sent)) return;
+      showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
+    });
   }
 
   function changeFiles(id: string, change: FileChange) {

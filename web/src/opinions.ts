@@ -13,10 +13,11 @@ export function withReaction(row: DeskListing, personId: string, reaction: React
 }
 
 /** A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost. */
-export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[]): DeskListing {
+export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], counted = true): DeskListing {
   const known = row.comments ?? row.posted ?? [];
   const next = change(known);
-  const commentCount = (row.commentCount ?? 0) + next.length - known.length;
+  // Without the thread, a count read since the write left may include it already: `counted` is false then.
+  const commentCount = (row.commentCount ?? 0) + (row.comments || counted ? next.length - known.length : 0);
   return row.comments ? { ...row, comments: next, commentCount } : { ...row, posted: next, commentCount };
 }
 
@@ -45,6 +46,8 @@ export function useOpinionWrites(
   me: string | null,
   queues: Map<string, Queue>,
   change: (listingId: string, change: RowChange) => void,
+  /** Called as a comment write leaves; what it returns applies the server's answer. */
+  commentWrite: (listingId: string) => (change: (comments: Comment[]) => Comment[]) => void,
 ): Pick<Household, "rate" | "add" | "edit" | "remove"> {
   const toast = useSaveToast();
 
@@ -95,20 +98,24 @@ export function useOpinionWrites(
 
   return {
     rate,
+    // Each carries the person the screen shows, as a rating does.
     add: (listingId, body) =>
       write(async () => {
-        const saved = await addComment(token, listingId, body);
-        change(listingId, (row) => withComments(row, (list) => [...list.filter((item) => item.id !== saved.id), saved]));
+        const apply = commentWrite(listingId);
+        const saved = await addComment(token, listingId, body, me ?? "");
+        apply((list) => [...list.filter((item) => item.id !== saved.id), saved]);
       }),
     edit: (listingId, commentId, body) =>
       write(async () => {
-        const saved = await saveComment(token, listingId, commentId, body);
-        change(listingId, (row) => withComments(row, (list) => list.map((item) => (item.id === saved.id ? saved : item))));
+        const apply = commentWrite(listingId);
+        const saved = await saveComment(token, listingId, commentId, body, me ?? "");
+        apply((list) => list.map((item) => (item.id === saved.id ? saved : item)));
       }),
     remove: (listingId, commentId) =>
       write(async () => {
-        await removeComment(token, listingId, commentId);
-        change(listingId, (row) => withComments(row, (list) => list.filter((item) => item.id !== commentId)));
+        const apply = commentWrite(listingId);
+        await removeComment(token, listingId, commentId, me ?? "");
+        apply((list) => list.filter((item) => item.id !== commentId));
       }),
   };
 }

@@ -21,12 +21,14 @@ let people: { id: string; name: string; login: null }[];
 let reactions: { personId: string; value: Value; updatedAt: string }[];
 let comments: Said[];
 let title: string;
+let status: string;
 let district: string;
 let city: string;
 /** Calls such as "GET /listings" whose answer waits for `release`. */
 let holding: Set<string>;
 let held: (() => void)[];
 let persons: (string | undefined)[];
+let authors: (string | undefined)[];
 let updatedAt: string;
 let land: { status: string; zone?: string; eurPerM2?: number; stichtag?: string } | null;
 let failing: boolean;
@@ -45,7 +47,7 @@ const listing = () =>
 
 function row(full: boolean) {
   return {
-    id: "a", status: "open", notes: "", offer: null, passReason: null, nextEvent: null, coverUrl: null, coverCopyPath: null,
+    id: "a", status, notes: "", offer: null, passReason: null, nextEvent: null, coverUrl: null, coverCopyPath: null,
     createdAt: at, updatedAt, listing: listing(), analysis: analyze(listing(), DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: land,
     districtSaleBand: null, observations: [], events: full ? [] : null, attachments: full ? [] : null, attachmentCount: 0,
@@ -160,6 +162,7 @@ beforeEach(() => {
   reactions = [];
   comments = [];
   title = "Home";
+  status = "open";
   updatedAt = at;
   failing = false;
   removed = false;
@@ -170,6 +173,7 @@ beforeEach(() => {
   land = null;
   other = false;
   persons = [];
+  authors = [];
   sent = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -177,6 +181,7 @@ beforeEach(() => {
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     sent.push({ call: `${method} ${path}`, body });
     if (path === "/listings/a/reaction") persons.push(headers["x-duomo-person"]);
+    if (path.startsWith("/listings/a/comments")) authors.push(headers["x-duomo-person"]);
     // The answer is made now and may only arrive later, as a slow network does.
     const response =
       failing && method !== "GET"
@@ -689,5 +694,104 @@ describe("answers that arrive late", () => {
     await comeBack(31);
     expect(host.textContent).toContain(t("app.removedElsewhere"));
     expect(button(t("map.place"))).toBeUndefined();
+  });
+});
+
+describe("a status changed on another device", () => {
+  const changed = async (next: string, seconds: number) => {
+    status = next;
+    updatedAt = `2026-10-02T09:00:${seconds}.000Z`;
+    await comeBack(seconds * 2);
+  };
+  const note = () => host.querySelector<HTMLTextAreaElement>(".lp-verdict textarea, .detail textarea")!;
+  const labelled = (label: string) => host.querySelector(`[aria-label="${label}"]`);
+
+  async function failToAddNote() {
+    status = "pass";
+    await mount();
+    failing = true;
+    await type(note(), "Too loud");
+    await act(async () => {
+      note().focus();
+      note().blur();
+      await settle();
+    });
+    failing = false;
+  }
+
+  it("keeps an unsaved pass note, to save from where the status is now", async () => {
+    await failToAddNote();
+    await changed("open", 31);
+    expect(host.textContent).toContain(t("decide.unsaved"));
+    expect(note().value).toBe("Too loud");
+    await changed("pass", 62);
+    expect(note().value).toBe("Too loud");
+    await changed("visit", 93);
+    await click(labelled(t("decide.saveNamed", { name: t("decide.note") })));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ notes: "Too loud" });
+  });
+
+  it("lets the unsaved note be dropped", async () => {
+    await failToAddNote();
+    await changed("open", 31);
+    await click(labelled(t("decide.discardNamed", { name: t("decide.note") })));
+    expect(host.textContent).not.toContain(t("decide.unsaved"));
+  });
+});
+
+describe("ratings and comments read while something else was on its way", () => {
+  const theirs = { id: "c1", personId: "p2", body: "Nice balcony", createdAt: at, updatedAt: at };
+  const benSpeaks = () => {
+    comments = [theirs];
+    reactions = [{ personId: "p2", value: "like", updatedAt: at }];
+  };
+
+  it("keeps them when an older status save answers", async () => {
+    await mount();
+    holding.add("PATCH /listings/a");
+    await click(button(t("status.offer")));
+    benSpeaks();
+    await comeBack(31);
+    await release();
+    expect(section().textContent).toContain("Nice balcony");
+    expect(views()[1]).toBe(`Ben: ${t("rating.state.like")}`);
+  });
+
+  it("reads the comments again when the older save answers after the list was read alone", async () => {
+    await mount();
+    holding.add("PATCH /listings/a");
+    await click(button(t("status.offer")));
+    benSpeaks();
+    await go("#/");
+    await comeBack(31);
+    await release();
+    expect(marks()).toContain("1 comment");
+    await go("#/listing/a");
+    expect(section().textContent).toContain("Nice balcony");
+  });
+
+  it("counts a comment once when the list was read before its save answered", async () => {
+    await mount();
+    holding.add("POST /listings/a/comments");
+    await type(newComment(), "Mine");
+    await click(button(t("comments.add"), section()));
+    await go("#/");
+    await comeBack(31);
+    expect(marks()).toContain("1 comment");
+    await release();
+    expect(marks()).toContain("1 comment");
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("writes a comment as the person on screen, though another tab chose somebody else", async () => {
+    await mount();
+    localStorage.setItem("duomo.person", "p2");
+    await type(newComment(), "Mine");
+    await click(button(t("comments.add"), section()));
+    await click(button(t("comments.edit"), section()));
+    await click(button(t("comments.save"), section()));
+    await click(button(t("comments.delete"), section()));
+    await click(button(t("comments.delete"), document.querySelector(".ui-dialog")!));
+    expect(authors).toEqual(["p1", "p1", "p1"]);
   });
 });

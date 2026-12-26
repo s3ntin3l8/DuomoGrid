@@ -408,3 +408,25 @@ describe("a superseded event read", () => {
     expect(items()).toHaveLength(2);
   });
 });
+
+describe("a first detail read that answers after a viewing was added", () => {
+  it("keeps the next viewing on the verdict card", async () => {
+    const release: (() => void)[] = [];
+    let details = 0;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const response = await server(path, init);
+      if (path !== "/listings/a") return response;
+      if (++details > 1) return new Response(JSON.stringify({ error: "Busy." }), { status: 500 });
+      await new Promise<void>((resolve) => release.push(resolve));
+      return response;
+    });
+    await mount("#/listing/a/visit");
+    await add("2027-01-09");
+    await act(async () => {
+      release[0]!();
+      await settle();
+    });
+    expect(items()).toHaveLength(1);
+    expect(host.querySelector(".lp-next")).not.toBeNull();
+  });
+});

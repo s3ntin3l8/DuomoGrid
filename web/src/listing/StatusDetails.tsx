@@ -3,6 +3,7 @@ import type { Assumptions, DeskListing, ListingPatch } from "../api";
 import { eur, num, parseNumber, withPercent } from "../format";
 import { loadLanguage, t } from "../i18n";
 import { Chip } from "../ui/Chip";
+import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
 import { useSaveToast } from "../ui/Toast";
 import { useAutoSave } from "../ui/useAutoSave";
@@ -129,7 +130,35 @@ function monthly(row: DeskListing, priceEur: number, assumptions: Assumptions | 
   return { amount: eur(found.eur), known: found.complete ? null : t("detail.knownSoFar"), limit };
 }
 
-function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: Assumptions | null; onPatch: Patch }) {
+/** Typed text whose field went away with a change of status, to save or to drop. */
+function Unsaved({ label, field, multiline, type }: { label: string; field: ReturnType<typeof useDraft<unknown>>; multiline?: boolean; type?: string }) {
+  const id = useId();
+  // A save under way says nothing yet. It comes back here if it fails.
+  if (field.draft == null || field.saving) return null;
+  const input = { id, className: "ui-field-input", value: field.draft, "aria-describedby": `${id}-hint` };
+  const change = (event: { target: { value: string } }) => field.change(event.target.value);
+  return (
+    <div className="ui-field">
+      <label className="ui-field-label" htmlFor={id}>
+        {label}
+      </label>
+      {multiline ? <textarea {...input} onChange={change} /> : <input {...input} type={type} onChange={change} />}
+      <p className={field.error ? "ui-field-error" : "ui-field-hint"} id={`${id}-hint`} role="status">
+        {field.error === "invalid" ? t("decide.unsavedInvalid") : t("decide.unsaved")}
+      </p>
+      <div className="row-actions">
+        <Button variant="quiet" aria-label={t("decide.saveNamed", { name: label })} onClick={field.commit}>
+          {t("comments.save")}
+        </Button>
+        <Button variant="quiet" aria-label={t("decide.discardNamed", { name: label })} onClick={field.clear}>
+          {t("comments.discard")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Offer({ shown, row, assumptions, onPatch }: { shown: boolean; row: DeskListing; assumptions: Assumptions | null; onPatch: Patch }) {
   const offer = row.offer;
   const asking = row.listing.priceEur;
   const amount = useDraft(offer?.eur ?? null, readAmount, (offerEur) => onPatch({ offerEur }));
@@ -177,8 +206,16 @@ function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: A
           .filter(Boolean)
           .join(" · ");
 
+  const counterShown = shown && answer.value.answer === "countered";
+  const left = [
+    shown ? null : <Unsaved key="amount" label={t("decide.yourOffer")} field={amount} />,
+    shown ? null : <Unsaved key="madeOn" label={t("decide.madeOn")} field={madeOn} type="date" />,
+    counterShown ? null : <Unsaved key="counter" label={t("decide.counter")} field={counter} />,
+  ];
+  if (!shown) return <>{left}</>;
+
   return (
-    <>
+    <div className="lp-details">
       <div className="lp-pair">
         <Field
           label={t("decide.yourOffer")}
@@ -216,7 +253,7 @@ function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: A
           answer.change({ answer: next, counterEur: next === "countered" ? answer.value.counterEur : null });
         }}
       />
-      {answer.value.answer === "countered" ? (
+      {counterShown ? (
         <Field
           label={t("decide.counter")}
           inputMode="numeric"
@@ -237,13 +274,14 @@ function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: A
           })}
         </p>
       ) : null}
-    </>
+      {left}
+    </div>
   );
 }
 
 const NOTES_MAX = 4000;
 
-function Pass({ row, notes, onPatch }: { row: DeskListing; notes: string; onPatch: Patch }) {
+function Pass({ shown, row, notes, onPatch }: { shown: boolean; row: DeskListing; notes: string; onPatch: Patch }) {
   const reason = useAutoSave({
     value: row.passReason,
     save: async (passReason) => void (await onPatch({ passReason })),
@@ -259,8 +297,9 @@ function Pass({ row, notes, onPatch }: { row: DeskListing; notes: string; onPatc
     (next) => onPatch({ notes: next }),
   );
   const id = useId();
+  if (!shown) return <Unsaved label={t("decide.note")} field={note} multiline />;
   return (
-    <>
+    <div className="lp-details">
       <Choices
         label={t("decide.why")}
         className="lp-reasons"
@@ -287,7 +326,7 @@ function Pass({ row, notes, onPatch }: { row: DeskListing; notes: string; onPatc
           {note.error === "failed" ? t("toast.failed") : note.error === "invalid" ? t("decide.notesFull") : t("decide.noteHint")}
         </p>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -307,29 +346,19 @@ export function StatusDetails({
   /** Opens the viewings. Without it, there is no such section to point to. */
   onVisit?: () => void;
 }) {
-  if (row.status === "visit" && onVisit) {
-    return (
-      <p className="meta lp-visit">
-        {t("decide.visitHint")}{" "}
-        <button type="button" className="quiet" onClick={onVisit}>
-          {t("decide.visitOpen")}
-        </button>
-      </p>
-    );
-  }
-  if (row.status === "offer" && row.listing.offer === "buy") {
-    return (
-      <div className="lp-details">
-        <Offer row={row} assumptions={assumptions} onPatch={onPatch} />
-      </div>
-    );
-  }
-  if (row.status === "pass") {
-    return (
-      <div className="lp-details">
-        <Pass row={row} notes={notes} onPatch={onPatch} />
-      </div>
-    );
-  }
-  return null;
+  // The offer and the pass note stay mounted whatever the status, so another device changing it drops no typed text.
+  return (
+    <>
+      {row.status === "visit" && onVisit ? (
+        <p className="meta lp-visit">
+          {t("decide.visitHint")}{" "}
+          <button type="button" className="quiet" onClick={onVisit}>
+            {t("decide.visitOpen")}
+          </button>
+        </p>
+      ) : null}
+      {row.listing.offer === "buy" ? <Offer shown={row.status === "offer"} row={row} assumptions={assumptions} onPatch={onPatch} /> : null}
+      <Pass shown={row.status === "pass"} row={row} notes={notes} onPatch={onPatch} />
+    </>
+  );
 }

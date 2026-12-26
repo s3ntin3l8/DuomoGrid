@@ -1046,6 +1046,10 @@ export const de: Record<keyof typeof en, string> = {
   "decide.note": "Notiz",
   "decide.noteHint": "Wird an die Notizen des Angebots angehängt.",
   "decide.notesFull": "Die Notizen wären länger als 4000 Zeichen.",
+  "decide.unsaved": "Der Status wurde geändert, bevor dies gespeichert war.",
+  "decide.unsavedInvalid": "Der Status wurde geändert, bevor dies gespeichert war, und so lässt es sich nicht speichern.",
+  "decide.saveNamed": "Speichern: {name}",
+  "decide.discardNamed": "Verwerfen: {name}",
   "decide.visitHint": "Besichtigungen und Fristen stehen unter „Besichtigung“.",
   "decide.visitOpen": "Besichtigung planen",
 

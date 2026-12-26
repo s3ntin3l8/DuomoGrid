@@ -797,16 +797,20 @@ export function saveReaction(token: string, listingId: string, value: ReactionVa
   });
 }
 
-export function addComment(token: string, listingId: string, body: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+export function addComment(token: string, listingId: string, body: string, personId: string) {
+  return request<Comment>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
 }
 
-export function saveComment(token: string, listingId: string, commentId: string, body: string) {
-  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, { method: "PATCH", body: JSON.stringify({ body }) });
+export function saveComment(token: string, listingId: string, commentId: string, body: string, personId: string) {
+  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ body }),
+    headers: { "x-duomo-person": personId },
+  });
 }
 
-export function removeComment(token: string, listingId: string, commentId: string) {
-  return request<{ deleted: boolean }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE" });
+export function removeComment(token: string, listingId: string, commentId: string, personId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */

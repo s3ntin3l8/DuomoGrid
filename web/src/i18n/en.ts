@@ -1039,6 +1039,10 @@ export const en = {
   "decide.note": "Note",
   "decide.noteHint": "Added to the listing's notes.",
   "decide.notesFull": "The notes would be longer than 4000 characters.",
+  "decide.unsaved": "The status changed before this was saved.",
+  "decide.unsavedInvalid": "The status changed before this was saved, and it cannot be saved as it is.",
+  "decide.saveNamed": "Save: {name}",
+  "decide.discardNamed": "Discard: {name}",
   "decide.visitHint": "Viewings and deadlines are under Visit.",
   "decide.visitOpen": "Plan a viewing",
 
