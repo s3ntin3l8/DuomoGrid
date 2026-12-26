@@ -50,7 +50,7 @@ The server can copy the database, the image copies and your own files to another
 
 With Docker Compose:
 
-1. Create a directory outside the data volume, ideally on another disk, and give it to the container's user: `sudo chown 1000:1000 /path/on/another/disk`.
+1. Create a directory outside the data volume, ideally on another disk, give it to the container's user, and keep other accounts on the host out of it, since the server creates files there with the default umask: `sudo chown 1000:1000 /path/on/another/disk && sudo chmod 700 /path/on/another/disk`.
 2. In `docker-compose.yml` (or your override file), uncomment the mount `- /path/on/another/disk:/backups` and put your path in it.
 3. Set `BACKUP_DIR=/backups` in `.env`, then run `docker compose up -d`.
 
@@ -74,10 +74,15 @@ This replaces the current data with the copy you choose. The names are UTC times
    docker compose run --rm --no-deps api sh -c '
      rm -f /app/data/app.db-journal /app/data/app.db-wal /app/data/app.db-shm &&
      cp /backups/duomogrid-<UTC time>.db /app/data/app.db &&
-     mkdir -p /app/data/images /app/data/attachments &&
-     if [ -d /backups/files/images ]; then cp -R /backups/files/images/. /app/data/images/; fi &&
-     if [ -d /backups/files/attachments ]; then cp -R /backups/files/attachments/. /app/data/attachments/; fi'
+     images="${IMAGE_DIR:-/app/data/images}" attachments="${ATTACHMENT_DIR:-/app/data/attachments}" &&
+     mkdir -p "$images" "$attachments" &&
+     saved="/backups/files/$(basename "$images")" &&
+     if [ -d "$saved" ]; then cp -R "$saved/." "$images/"; fi &&
+     saved="/backups/files/$(basename "$attachments")" &&
+     if [ -d "$saved" ]; then cp -R "$saved/." "$attachments/"; fi'
    ```
+
+   The command takes a custom `IMAGE_DIR` or `ATTACHMENT_DIR` from `.env`; the backup's folder for each is named after the last part of its path.
 
 4. Make sure `.env` has the same `DB_ENCRYPTION_KEY` as before.
 5. Start the server: `docker compose start api`. Migrations bring an older copy up to date.

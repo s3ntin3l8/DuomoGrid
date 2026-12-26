@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 /** A labelled input. The hint and the error are read out with it. */
 export function Field({

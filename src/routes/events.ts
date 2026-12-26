@@ -19,7 +19,7 @@ export async function eventsRoute(app: FastifyInstance) {
   installIngestGuard(app, "/listings");
   installIngestGuard(app, "/events");
 
-  const listingExists = (id: string) => app.db.select().from(listings).where(eq(listings.id, id)).all().length > 0;
+  const listingExists = (id: string) => app.db.select({ id: listings.id }).from(listings).where(eq(listings.id, id)).all().length > 0;
 
   const eventOf = (listingId: string, eventId: string) =>
     app.db
@@ -66,7 +66,11 @@ export async function eventsRoute(app: FastifyInstance) {
     const from = raw === undefined ? berlinDayStart(berlinDate(today())).toISOString() : parseInstant(raw);
     if (!from) return reply.code(400).send({ error: "from must be a date and time with a time zone." });
     const since = new Date(from);
-    const byId = new Map(app.db.select().from(listings).all().map((row) => [row.id, row]));
+    const rows = app.db
+      .select({ id: listings.id, title: listings.title, city: listings.city, street: listings.street })
+      .from(listings)
+      .all();
+    const byId = new Map(rows.map((row) => [row.id, row]));
     return readEvents(app.db)
       .filter((event) => !isOver(event, since))
       .map((event) => {

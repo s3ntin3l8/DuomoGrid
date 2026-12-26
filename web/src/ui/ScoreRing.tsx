@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { scoreBand } from "../format";
 import { t } from "../i18n";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 /**
  * A score with its verdict words. Without a score (a rental, a plot) there is no number.

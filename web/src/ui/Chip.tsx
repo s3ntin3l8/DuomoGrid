@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 /** A toggle. The caller holds the state. */
 export function Chip({

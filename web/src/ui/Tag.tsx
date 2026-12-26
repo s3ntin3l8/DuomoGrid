@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 export type Tone = "neutral" | "good" | "warn" | "bad" | "info";
 
