@@ -60,6 +60,17 @@ ROWS.push(
   { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780 }), rentComparison: { rentCount: 3, medianColdRentEur: 800, horizon: HORIZON } } as never,
 );
 
+// A renovation budget, on the two kinds with their own cost blocks.
+function budgeted(id: string, partial: Record<string, unknown>) {
+  const base = row(id, partial);
+  return { ...base, renovationEur: 40000, analysis: analyze(base.listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026, worksEur: 40000 }) };
+}
+
+ROWS.push(
+  budgeted("plot-works", { propertyType: "land", priceEur: 172000, plotAreaM2: 640 }),
+  budgeted("multi-works", { propertyType: "multi", priceEur: 900000, livingAreaM2: 300, coldRentEur: 3000 }),
+);
+
 let host: HTMLDivElement;
 let root: Root;
 let patches: { path: string; body: unknown }[];
@@ -182,6 +193,20 @@ describe("a multi-family house", () => {
     await mount("#/listing/multi/costs");
     expect(headings()).toEqual(["1 · Buying costs", "2 · Financing", "3 · Running costs", "4 · What comes in and what goes out", "Renovation"]);
     expect(panel()).toContain("From your own pocket");
+  });
+});
+
+describe("a renovation budget", () => {
+  it("is part of a plot's total", async () => {
+    await mount("#/listing/plot-works/costs");
+    expect(panel()).toContain("Land with buying costs and renovation");
+    expect(panel()).toContain("€40,000");
+  });
+
+  it("is listed with a multi-family house's buying costs", async () => {
+    await mount("#/listing/multi-works/costs");
+    expect(panel()).toContain("Renovation budget");
+    expect(panel()).toContain("€40,000");
   });
 });
 

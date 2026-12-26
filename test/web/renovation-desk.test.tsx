@@ -119,6 +119,15 @@ describe("the renovation budget on the Costs tab", () => {
     expect(panel().textContent).toContain("money that does not come back");
   });
 
+  it("saves on Enter", async () => {
+    await run(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), "25000");
+      field().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await run(() => void field().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    expect(patches).toEqual([{ renovationEur: 25000 }]);
+  });
+
   it("clears it with an empty field", async () => {
     works = 80000;
     await remount();

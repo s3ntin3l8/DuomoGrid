@@ -72,4 +72,12 @@ describe("renovation budget over the API", () => {
     await executeAgentTool(deps, "update_listing", { id, renovationEur: null });
     expect((await read()).renovationEur).toBeNull();
   });
+
+  it("is not set by MCP to anything but a positive number or null", async () => {
+    const deps = { db: app.db, encryption: app.encryption, envConfig: app.config };
+    const refused = await executeAgentTool(deps, "update_listing", { id, renovationEur: -1 });
+    expect(refused.result).toHaveProperty("error");
+    expect(refused.summary).toContain("Invalid listing update");
+    expect((await read()).renovationEur).toBeNull();
+  });
 });
