@@ -32,13 +32,14 @@ afterEach(() => {
 });
 
 describe("the settings cards", () => {
-  it("shows three cards, a list that jumps to each, and a way to the assumptions", async () => {
+  it("shows four cards, a list that jumps to each, and a way to the assumptions", async () => {
     await render("token");
-    expect(titles()).toEqual(["Language model", "Use from other tools", "This desk"]);
+    expect(titles()).toEqual(["Language model", "Use from other tools", "This desk", "Phone and browser"]);
     expect([...host.querySelectorAll(".settings-nav a")].map((link) => link.getAttribute("href"))).toEqual([
       "#/settings/model",
       "#/settings/tools",
       "#/settings/desk",
+      "#/settings/phone-and-browser",
       "#/assumptions",
     ]);
     expect(host.querySelector('.settings-links a[href="#/assumptions"]')).not.toBeNull();

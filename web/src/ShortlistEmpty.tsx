@@ -31,9 +31,16 @@ export function ShortlistEmpty({ wide }: { wide: boolean }) {
           </li>
         ))}
       </ol>
-      <a className="ui-button ui-button-quiet sl-empty-action" href={formatRoute({ screen: "assumptions" })}>
-        {t("empty.assumptions")}
-      </a>
+      <div className="sl-empty-actions">
+        {wide ? (
+          <a className="ui-button ui-button-primary sl-empty-action" href={formatRoute({ screen: "settings", section: "phone-and-browser" })}>
+            {t("empty.extension")}
+          </a>
+        ) : null}
+        <a className="ui-button ui-button-quiet sl-empty-action" href={formatRoute({ screen: "assumptions" })}>
+          {t("empty.assumptions")}
+        </a>
+      </div>
     </div>
   );
 }
