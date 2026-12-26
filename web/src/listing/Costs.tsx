@@ -1,5 +1,5 @@
 import type { DeskListing } from "../api";
-import { eur, num } from "../format";
+import { eur, num, plain, withPercent } from "../format";
 import { t } from "../i18n";
 import { Line } from "./parts";
 
@@ -28,15 +28,15 @@ export function Costs({ row }: { row: DeskListing }) {
               <Line label={t("detail.price")} value={eur(listing.priceEur)} />
               {analysis.parkingEur != null ? (
                 <Line
-                  label={`${t("detail.parking", { spaces: analysis.parkingSpaces ?? "", unit: eur(analysis.parkingUnitEur) })}${analysis.parkingSpacesAssumed ? t("detail.parkingAssumed") : ""}`}
+                  label={`${t("detail.parking", { spaces: analysis.parkingSpaces == null ? "" : plain(analysis.parkingSpaces), unit: eur(analysis.parkingUnitEur) })}${analysis.parkingSpacesAssumed ? t("detail.parkingAssumed") : ""}`}
                   value={eur(analysis.parkingEur)}
                 />
               ) : null}
-              <Line label={`${t("detail.transferTax")}${analysis.transferTaxPercent != null ? ` ${num(analysis.transferTaxPercent, 1)}%` : ""}`} value={eur(analysis.transferTaxEur)} />
+              <Line label={`${t("detail.transferTax")}${analysis.transferTaxPercent != null ? ` ${withPercent(num(analysis.transferTaxPercent, 1))}` : ""}`} value={eur(analysis.transferTaxEur)} />
               <Line label={t("detail.notary")} value={eur(analysis.notaryEur)} />
               <Line label={t("detail.landRegister")} value={eur(analysis.registerEur)} />
               <Line
-                label={`${t("detail.commission")}${analysis.commissionAssumed ? t("detail.commissionAssumed") : ""}${analysis.commissionPercent != null ? ` ${num(analysis.commissionPercent, 2)}%` : ""}`}
+                label={`${t("detail.commission")}${analysis.commissionAssumed ? t("detail.commissionAssumed") : ""}${analysis.commissionPercent != null ? ` ${withPercent(num(analysis.commissionPercent, 2))}` : ""}`}
                 value={eur(analysis.commissionEur)}
               />
               <Line label={t("detail.extraCosts")} value={eur(analysis.extraEur)} />
@@ -90,7 +90,7 @@ export function Costs({ row }: { row: DeskListing }) {
                 : t("detail.wholeNoRentNote")}
             </p>
           ) : null}
-          {analysis.grossYield != null ? <p className="note">{t("detail.grossYield", { yield: num(analysis.grossYield, 1) })}</p> : null}
+          {analysis.grossYield != null ? <p className="note">{t("detail.grossYield", { yield: withPercent(num(analysis.grossYield, 1)) })}</p> : null}
         </section>
     </div>
   );

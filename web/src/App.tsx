@@ -42,6 +42,7 @@ import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
+import { useNumberStyle } from "./format";
 import { failure, say, t, useLanguage, type Message } from "./i18n";
 import { shownScore } from "./mapModel";
 import { PeopleSettings, PersonBar } from "./People";
@@ -79,8 +80,9 @@ type Session = "checking" | "token" | "proxy";
 const UNSET_MESSAGE = "Ingest token is not configured.";
 
 export function App() {
-  // Renders the whole desk again when the language changes.
+  // Renders the whole desk again when the language or the way figures are written changes.
   useLanguage();
+  useNumberStyle();
   const [token, setToken] = useState(storedToken);
   const [authed, setAuthed] = useState(Boolean(storedToken()));
   const [session, setSession] = useState<Session>("checking");

@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { DeskListing } from "./api";
 import { changesSince, readLastVisit, seenNow, writeLastVisit, type Change, type LastVisit, type Model } from "./changes";
-import { eur, num } from "./format";
-import { loadLanguage, plural, t } from "./i18n";
+import { eur, monthDay, num, withPercent } from "./format";
+import { plural, t } from "./i18n";
 import { formatRoute } from "./route";
 import { Button } from "./ui/Button";
 import { Popover } from "./ui/Popover";
 
-function dayText(iso: string): string {
-  return new Intl.DateTimeFormat(loadLanguage() === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long" }).format(new Date(iso));
-}
-
 function figure(change: Change & { kind: "market" }, value: number): string {
-  return change.key === "interest" ? `${num(value, 2)} %` : `${eur(value, 3)}/kWh`;
+  return change.key === "interest" ? withPercent(num(value, 2), true) : `${eur(value, 3)}/kWh`;
 }
 
 /** The headline of an entry and the line under it. */
@@ -73,7 +69,7 @@ export function Changes({ rows, model, since, onSeen }: { rows: DeskListing[]; m
       <div className="changes">
         <div className="changes-head">
           <h2>{t("changes.title")}</h2>
-          <span>{dayText(since.at)}</span>
+          <span>{monthDay(since.at)}</span>
         </div>
         <ul>
           {changes.map((change) => {

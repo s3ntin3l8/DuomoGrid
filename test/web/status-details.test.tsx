@@ -143,7 +143,7 @@ describe("what a status holds", () => {
     await mount();
     await enter(t("decide.yourOffer"), "270.000");
     expect(patches).toEqual([{ offerEur: 270000 }]);
-    expect(card().textContent).toContain(t("decide.underAsking", { percent: "10.0" }));
+    expect(card().textContent).toContain(t("decide.underAsking", { percent: "10.0%" }));
     expect(card().querySelector(".lp-at-offer")!.textContent).toContain(monthlyAt(270000));
     expect(card().querySelector(".lp-at-offer")!.textContent).toContain("€2,500");
     expect(card().textContent).toContain(t("decide.shownAs", { text: t("row.offer", { amount: eur(270000) }) }));

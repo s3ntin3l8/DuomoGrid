@@ -1,5 +1,5 @@
 import type { DeskListing } from "../api";
-import { eur, num } from "../format";
+import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 
 export function Value({ row, landPending, landMiss }: { row: DeskListing; landPending: boolean; landMiss: boolean }) {
@@ -84,7 +84,7 @@ function Cohort({ row }: { row: DeskListing }) {
   if (cohort.count < 2) {
     return <p className="note">{t("cohort.none", { city: listing.city || t("cohort.thisPlace") })}</p>;
   }
-  const delta = cohort.deltaPct == null ? "" : t(cohort.deltaPct > 0 ? "cohort.above" : "cohort.below", { pct: num(Math.abs(cohort.deltaPct), 0) });
+  const delta = cohort.deltaPct == null ? "" : t(cohort.deltaPct > 0 ? "cohort.above" : "cohort.below", { pct: withPercent(num(Math.abs(cohort.deltaPct), 0)) });
   return (
     <>
       <p className="note">

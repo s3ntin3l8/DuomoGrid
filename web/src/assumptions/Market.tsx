@@ -1,5 +1,5 @@
 import type { MarketSnapshot } from "../api";
-import { when } from "../format";
+import { fixed, num, when, withPercent } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
 import { between, type Draft } from "./draft";
@@ -8,7 +8,7 @@ import { Field } from "./fields";
 export function marketSummary(market: MarketSnapshot): string {
   const rate = market.rates?.secured10yPercent;
   if (rate == null) return t("summary.notAvailable");
-  return `${rate.toFixed(2)} % · ${t("summary.readOn", { date: when(market.fetchedAt) })}`;
+  return `${withPercent(fixed(rate, 2), true)} · ${t("summary.readOn", { date: when(market.fetchedAt) })}`;
 }
 
 export function Market({
@@ -52,7 +52,7 @@ function RatesPanel({ market }: { market: MarketSnapshot }) {
   const oil = market.oil ? (
     <p className="meta">
       {t("rates.oil", {
-        price: market.oil.eurPer1000Litres.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        price: num(market.oil.eurPer1000Litres, 2),
         date: market.oil.asOf,
         source: market.oil.source,
       })}
@@ -69,20 +69,20 @@ function RatesPanel({ market }: { market: MarketSnapshot }) {
   return (
     <div className="fields">
       <div className="pair">
-        <Readout label={t("rates.secured")} value={rates.secured10yPercent != null ? `${rates.secured10yPercent.toFixed(2)} %` : "—"} />
-        <Readout label={t("rates.unsecured")} value={rates.unsecured10yPercent != null ? `${rates.unsecured10yPercent.toFixed(2)} %` : "—"} />
-        <Readout label={t("rates.allNew")} value={rates.allNewPercent != null ? `${rates.allNewPercent.toFixed(2)} %` : "—"} />
-        <Readout label={t("rates.existing")} value={rates.floatingPercent != null ? `${rates.floatingPercent.toFixed(2)} %` : "—"} />
-        <Readout label={t("rates.spread")} value={rates.spreadPercent != null ? `${rates.spreadPercent.toFixed(2)} %` : "—"} />
+        <Readout label={t("rates.secured")} value={rates.secured10yPercent != null ? withPercent(fixed(rates.secured10yPercent, 2), true) : "—"} />
+        <Readout label={t("rates.unsecured")} value={rates.unsecured10yPercent != null ? withPercent(fixed(rates.unsecured10yPercent, 2), true) : "—"} />
+        <Readout label={t("rates.allNew")} value={rates.allNewPercent != null ? withPercent(fixed(rates.allNewPercent, 2), true) : "—"} />
+        <Readout label={t("rates.existing")} value={rates.floatingPercent != null ? withPercent(fixed(rates.floatingPercent, 2), true) : "—"} />
+        <Readout label={t("rates.spread")} value={rates.spreadPercent != null ? withPercent(fixed(rates.spreadPercent, 2), true) : "—"} />
         <Readout
           label={t("rates.energyPrices")}
           value={
             market.energy
               ? [
                   market.energy.electricityEurPerKwh != null
-                    ? t("rates.power", { price: (market.energy.electricityEurPerKwh * 100).toFixed(1) })
+                    ? t("rates.power", { price: fixed(market.energy.electricityEurPerKwh * 100, 1) })
                     : null,
-                  market.energy.gasEurPerKwh != null ? t("rates.gas", { price: (market.energy.gasEurPerKwh * 100).toFixed(1) }) : null,
+                  market.energy.gasEurPerKwh != null ? t("rates.gas", { price: fixed(market.energy.gasEurPerKwh * 100, 1) }) : null,
                 ]
                   .filter(Boolean)
                   .join(" · ") || t("rates.nonePublished")
@@ -103,7 +103,7 @@ function RatesPanel({ market }: { market: MarketSnapshot }) {
       {oil}
       {rates.history.length > 1 ? (
         <p className="meta">
-          {t("rates.recent", { points: rates.history.map((point) => `${point.period} ${point.percent.toFixed(2)} %`).join(" · ") })}
+          {t("rates.recent", { points: rates.history.map((point) => `${point.period} ${withPercent(fixed(point.percent, 2), true)}`).join(" · ") })}
         </p>
       ) : null}
       <p className="meta">

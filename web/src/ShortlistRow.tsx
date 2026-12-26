@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { DeskListing } from "./api";
-import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel } from "./format";
+import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel, plain } from "./format";
 import { t } from "./i18n";
 import { PriceTrend } from "./PriceTrend";
 import { formatRoute } from "./route";
@@ -18,7 +18,7 @@ function facts(row: DeskListing): string {
     [district, city].filter(Boolean).join(", "),
     propertyLabel(propertyType),
     size,
-    rooms != null ? t("detail.rooms", { rooms }) : null,
+    rooms != null ? t("detail.rooms", { rooms: plain(rooms) }) : null,
   ]
     .filter(Boolean)
     .join(" · ");

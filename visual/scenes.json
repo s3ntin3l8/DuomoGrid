@@ -833,6 +833,19 @@
       "settle": ".settings-card form"
     },
     {
+      "name": "shortlist-german-numbers",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sl-row"
+    },
+    {
       "name": "toast-saved",
       "path": "/#/settings",
       "viewports": [

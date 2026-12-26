@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
-import { eur, num, propertyLabel, when } from "../format";
+import { eur, num, propertyLabel, when, parseNumber, plain } from "../format";
 import { t } from "../i18n";
 import { useSaveToast } from "../ui/Toast";
 import { heatingText, Line } from "./parts";
@@ -66,8 +66,8 @@ function Facts({ row }: { row: DeskListing }) {
   const add = (label: string, value: string | null | undefined) => {
     if (value) lines.push([label, value]);
   };
-  add(t("facts.bedrooms"), listing.bedrooms != null ? String(listing.bedrooms) : null);
-  add(t("facts.bathrooms"), listing.bathrooms != null ? String(listing.bathrooms) : null);
+  add(t("facts.bedrooms"), listing.bedrooms != null ? plain(listing.bedrooms) : null);
+  add(t("facts.bathrooms"), listing.bathrooms != null ? plain(listing.bathrooms) : null);
   add(t("facts.parking"), parkingText(listing));
   add(t("facts.floor"), listing.floor);
   add(t("facts.condition"), listing.condition);
@@ -119,8 +119,8 @@ const ENERGY_OPTIONS = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
 function readNumber(value: FormDataEntryValue | null, label: string): number | null {
   const text = String(value ?? "").trim();
   if (!text) return null;
-  const parsed = Number(text);
-  if (!Number.isFinite(parsed)) throw new Error(t("correct.notNumber", { label }));
+  const parsed = parseNumber(text);
+  if (parsed === undefined) throw new Error(t("correct.notNumber", { label }));
   return parsed;
 }
 
@@ -207,15 +207,15 @@ function CorrectForm({
         </label>
         <label>
           {t("correct.livingArea")}
-          <input name="livingAreaM2" type="number" step="any" defaultValue={listing.livingAreaM2 ?? ""} />
+          <input name="livingAreaM2" inputMode="decimal" defaultValue={listing.livingAreaM2 == null ? "" : plain(listing.livingAreaM2)} />
         </label>
         <label>
           {t("correct.plotArea")}
-          <input name="plotAreaM2" type="number" step="any" defaultValue={listing.plotAreaM2 ?? ""} />
+          <input name="plotAreaM2" inputMode="decimal" defaultValue={listing.plotAreaM2 == null ? "" : plain(listing.plotAreaM2)} />
         </label>
         <label>
           {t("correct.rooms")}
-          <input name="rooms" type="number" step="any" defaultValue={listing.rooms ?? ""} />
+          <input name="rooms" inputMode="decimal" defaultValue={listing.rooms == null ? "" : plain(listing.rooms)} />
         </label>
         <label>
           {t("correct.yearBuilt")}
@@ -234,7 +234,7 @@ function CorrectForm({
         </label>
         <label>
           {t("correct.price")}
-          <input name="priceEur" type="number" step="any" defaultValue={listing.priceEur ?? ""} />
+          <input name="priceEur" inputMode="decimal" defaultValue={listing.priceEur == null ? "" : plain(listing.priceEur)} />
         </label>
       </div>
       {error ? <p className="error">{error}</p> : null}

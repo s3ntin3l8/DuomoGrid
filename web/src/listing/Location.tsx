@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import type { DeskListing } from "../api";
+import { coordinates } from "../format";
 import { t } from "../i18n";
 import { MapSkeleton } from "../Skeleton";
 import { Nearby } from "./Nearby";
@@ -40,7 +41,7 @@ export function Location({
         <p>{place || t("detail.noPlace")}</p>
         {street || placed ? (
           <p className="meta">
-            {[street, point ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}${point.approximate ? t("detail.approximate") : ""}` : null]
+            {[street, point ? `${coordinates(point.latitude, point.longitude)}${point.approximate ? t("detail.approximate") : ""}` : null]
               .filter(Boolean)
               .join(" · ")}
             {placed ? (

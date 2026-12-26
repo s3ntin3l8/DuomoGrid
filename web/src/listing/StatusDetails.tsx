@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import type { Assumptions, DeskListing, ListingPatch } from "../api";
-import { eur, num } from "../format";
-import { t } from "../i18n";
+import { eur, num, parseNumber, withPercent } from "../format";
+import { loadLanguage, t } from "../i18n";
 import { Chip } from "../ui/Chip";
 import { Field } from "../ui/Field";
 import { useSaveToast } from "../ui/Toast";
@@ -16,10 +16,8 @@ const REASONS = ["price", "condition", "location", "gone", "other"] as const;
 
 /** Whole euros, with or without the separators of either language. "" clears; undefined is not an amount. */
 export function readAmount(text: string): number | null | undefined {
-  const bare = text.replace(/[\s€]/g, "");
-  if (!bare) return null;
-  if (!/^(\d+|\d{1,3}([.,]\d{3})+)$/.test(bare)) return undefined;
-  const value = Number(bare.replace(/[.,]/g, ""));
+  const value = parseNumber(text, { whole: true });
+  if (value == null) return value;
   return Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
 
@@ -159,7 +157,10 @@ function Offer({ row, assumptions, onPatch }: { row: DeskListing; assumptions: A
       ? null
       : offered === asking
         ? t("decide.atAsking")
-        : t(offered < asking ? "decide.underAsking" : "decide.overAsking", { percent: num((Math.abs(asking - offered) / asking) * 100, 1) });
+        : t(offered < asking ? "decide.underAsking" : "decide.overAsking", {
+            // The German sentence sets the sign apart in either number style.
+            percent: withPercent(num((Math.abs(asking - offered) / asking) * 100, 1), loadLanguage() === "de"),
+          });
 
   const typedCounter = counter.draft == null ? undefined : readAmount(counter.draft);
   const countered = typedCounter === undefined ? (offer?.counterEur ?? null) : typedCounter;
