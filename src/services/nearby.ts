@@ -8,11 +8,11 @@ import { listings } from "../db/schema.js";
 import { AMENITY_CATEGORIES, overpassQuery, readOverpass, type Place, type PlacesByCategory } from "../domain/amenities.js";
 import type { GeoPoint } from "../domain/distance.js";
 import { samePoint } from "../domain/merge.js";
+import { readCapped } from "../domain/read-capped.js";
 import { now as today } from "./clock.js";
 
 const QUERY_TIMEOUT_S = 20;
 const CLIENT_TIMEOUT_MS = 25_000;
-const MAX_BYTES = 5 * 1024 * 1024;
 const FRESH_MS = 90 * 24 * 60 * 60 * 1000;
 const RETRY_MS = 5 * 60 * 1000;
 
@@ -48,19 +48,6 @@ function viewOf(status: NearbyView["status"], stored: Stored | null): NearbyView
   return { status, fetchedAt: stored.fetchedAt, categories };
 }
 
-async function readCapped(response: Response): Promise<string> {
-  if (!response.body) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const chunk of response.body) {
-    size += chunk.byteLength;
-    // Leaving the loop cancels the download.
-    if (size > MAX_BYTES) throw new Error("Overpass answer is too large.");
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
-
 export async function fetchPlaces(endpoint: string, point: GeoPoint, signal: AbortSignal): Promise<PlacesByCategory> {
   const response = await fetch(endpoint, {
     method: "POST",
@@ -70,7 +57,7 @@ export async function fetchPlaces(endpoint: string, point: GeoPoint, signal: Abo
     signal: AbortSignal.any([signal, AbortSignal.timeout(CLIENT_TIMEOUT_MS)]),
   });
   if (!response.ok) throw new Error(`Overpass lookup failed (${response.status}).`);
-  return readOverpass(JSON.parse(await readCapped(response)), point);
+  return readOverpass(JSON.parse(await readCapped(response, "Overpass")), point);
 }
 
 export function createNearbyLookup(app: FastifyInstance) {

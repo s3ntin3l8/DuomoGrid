@@ -101,16 +101,19 @@ describe("reading the travel times", () => {
   const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
   const pending = (): TravelTimes => ({ status: "pending", items: [] });
 
-  it("asks once more after a pending answer, and not a third time", async () => {
+  it("asks again for as long as the answer is pending, and no longer", async () => {
     vi.useFakeTimers();
-    const request = answers(pending());
+    const request = answers(pending(), ready);
     await render(<Shown first={row(pending())} />);
     await wait(10_000);
     expect(request).not.toHaveBeenCalled();
     await wait(1_000);
     expect(request).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toBe("pending");
+    await wait(11_000);
+    expect(host.textContent).toBe("ready");
     await wait(60_000);
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
   });
 
   it("reads at once after a write that answered without them", async () => {

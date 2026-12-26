@@ -31,6 +31,11 @@ describe("travel times client", () => {
     await expect(failed).rejects.toMatchObject({ status: 429, message: "openrouteservice request failed (429)." });
   });
 
+  it("stops reading an answer that is too large", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(5 * 1024 * 1024 + 1))));
+    await expect(fetchDurations(service, "car", home, places, new AbortController().signal)).rejects.toThrow("too large");
+  });
+
   it("accepts only finite, non-negative durations, and null as no route", () => {
     expect(readDurations({ durations: [[0, null]] }, 2)).toEqual([0, null]);
     for (const bad of [null, {}, { durations: [] }, { durations: [[1]] }, { durations: [[1, -2]] }, { durations: [[1, "2"]] }]) {

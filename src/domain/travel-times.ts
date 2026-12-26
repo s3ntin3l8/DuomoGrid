@@ -1,4 +1,5 @@
 import type { GeoPoint } from "./distance.js";
+import { readCapped } from "./read-capped.js";
 
 /** The ways of travel that are asked about, and openrouteservice's profile for each. */
 export const TRAVEL_MODES = ["car", "bicycle", "foot"] as const;
@@ -51,5 +52,5 @@ export async function fetchDurations(
     signal: AbortSignal.any([signal, AbortSignal.timeout(TRAVEL_TIMEOUT_MS)]),
   });
   if (!response.ok) throw new TravelServiceError(response.status);
-  return readDurations(await response.json(), destinations.length);
+  return readDurations(JSON.parse(await readCapped(response, "openrouteservice")), destinations.length);
 }
