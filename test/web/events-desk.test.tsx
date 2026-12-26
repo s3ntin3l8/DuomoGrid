@@ -309,3 +309,34 @@ describe("Berlin time", () => {
     expect(soon("deadline", "2027-01-05")).toBe("in 3 days");
   });
 });
+
+describe("the read after an event was written", () => {
+  it.each([
+    ["before", ["GET", "PATCH"]],
+    ["after", ["PATCH", "GET"]],
+  ])("keeps what a later save returned, answering %s it", async (_order, order) => {
+    await mount("#/listing/a/visit");
+    const release: Record<string, () => void> = {};
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const response = await server(path, init);
+      if (path === "/listings/a") {
+        await new Promise<void>((resolve) => {
+          release[init?.method ?? "GET"] = resolve;
+        });
+      }
+      return response;
+    });
+    await type(field("date"), "2027-01-09");
+    await submit();
+    events = [...events, { id: "other", kind: "viewing", startsAt: "2027-01-10", allDay: true, durationMinutes: null, note: "Other device", title: null }];
+    await click(button(t("events.setVisit")));
+    for (const method of order) {
+      await act(async () => {
+        release[method]!();
+        await settle();
+      });
+    }
+    expect(items()).toHaveLength(2);
+    expect(host.textContent).toContain("Other device");
+  });
+});

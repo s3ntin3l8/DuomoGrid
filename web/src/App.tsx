@@ -170,7 +170,7 @@ export function App() {
     if (shown && typeof action === "function") lastShown.current = action([shown]).find((row) => row.id === shown.id) ?? shown;
     setRows(action);
   }, []);
-  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, changeRow);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, changeRow, readRow);
   const [people, setPeople] = useState<PeopleResponse | null>(null);
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
@@ -577,6 +577,17 @@ export function App() {
 
   function changeRow(id: string, change: RowChange) {
     reading.current.get(id)?.forEach((missed) => missed.push(change));
+    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
+  }
+
+  /**
+   * Reads a row again for some of its fields. Unlike a change, this snapshot is never replayed onto another
+   * answer, and it is dropped when a read sent later or a save is already shown.
+   */
+  async function readRow(id: string, take: (fresh: DeskListing) => RowChange) {
+    const sent = ++detailsSent.current;
+    const change = take(await loadListing(token, id));
+    if (olderThanSave(id, sent) || sent < (detailShown.current.get(id) ?? 0)) return;
     writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
   }
 

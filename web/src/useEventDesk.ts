@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { addEvent, loadEvents, loadListing, removeEvent, saveEvent, type DeskListing, type ListingEvent, type UpcomingEvent } from "./api";
+import { addEvent, loadEvents, removeEvent, saveEvent, type DeskListing, type ListingEvent, type UpcomingEvent } from "./api";
 import { isOver, sortEvents } from "./berlin";
 import type { EventActions } from "./listing/Events";
 import type { RowChange } from "./opinions";
@@ -15,7 +15,11 @@ function changed(row: DeskListing, id: string, saved: ListingEvent | null): Desk
 }
 
 /** The writes of viewings and deadlines, and the list of what is coming up. */
-export function useEventDesk(token: string, changeRow: (listingId: string, change: RowChange) => void) {
+export function useEventDesk(
+  token: string,
+  changeRow: (listingId: string, change: RowChange) => void,
+  readRow: (listingId: string, take: (fresh: DeskListing) => RowChange) => Promise<void>,
+) {
   /** Null until it has been read. */
   const [upcoming, setUpcoming] = useState<UpcomingEvent[] | null>(null);
   const [upcomingFailed, setFailed] = useState(false);
@@ -42,13 +46,10 @@ export function useEventDesk(token: string, changeRow: (listingId: string, chang
       const read = (rowReads.current.get(listingId) ?? 0) + 1;
       rowReads.current.set(listingId, read);
       // The write worked, so a read that fails now is not a failed save.
-      void loadListing(token, listingId)
-        .then((fresh) => {
-          if (rowReads.current.get(listingId) !== read) return;
-          // Only what this write moved: a status saved meanwhile must not be turned back.
-          changeRow(listingId, (row) => ({ ...row, events: fresh.events, nextEvent: fresh.nextEvent }));
-        })
-        .catch(() => {});
+      void readRow(listingId, (fresh) => (row) =>
+        // Only what this write moved: a status saved meanwhile must not be turned back.
+        rowReads.current.get(listingId) === read ? { ...row, events: fresh.events, nextEvent: fresh.nextEvent } : row,
+      ).catch(() => {});
       void loadUpcoming(token);
     }
     return {
