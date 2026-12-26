@@ -41,7 +41,7 @@ export function PinCard({
       }}
     >
       <div className="pin-card-head">
-        {row.coverUrl ? <StoredImage className="sl-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : null}
+        {row.coverUrl ? <StoredImage className="sl-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" retry="mark" /> : null}
         <div className="pin-card-text">
           <strong>{listing.title}</strong>
           <span className="pin-card-price">{priceText(row)}</span>

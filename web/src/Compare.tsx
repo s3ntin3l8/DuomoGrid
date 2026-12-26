@@ -248,7 +248,7 @@ function ColumnHead({ row, onRemove }: { row: DeskListing; onRemove: () => void 
     <>
       <span className="cmp-head-line">
         {row.coverUrl ? (
-          <StoredImage className="cmp-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" />
+          <StoredImage className="cmp-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" retry="mark" />
         ) : (
           <span className="cmp-thumb" />
         )}
