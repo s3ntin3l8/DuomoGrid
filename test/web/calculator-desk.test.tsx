@@ -21,10 +21,11 @@ const LISTING = {
 const SAVED: Assumptions = { ...DEFAULT_ASSUMPTIONS, monthlyBudgetEur: 1650 };
 
 function row(assumptions: Assumptions, full: boolean) {
+  const listing = { ...LISTING, ...extra };
   return {
-    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing: LISTING,
-    analysis: analyze(LISTING, assumptions, { nowYear: 2026 }),
-    analysisInputs: full ? { listing: LISTING, market: { nowYear: 2026 } } : null,
+    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing,
+    analysis: analyze(listing, assumptions, { nowYear: 2026 }),
+    analysisInputs: full ? { listing, market: { nowYear: 2026 } } : null,
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null, observations: [],
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
@@ -37,6 +38,9 @@ let root: Root;
 let puts: Assumptions[];
 let detailFails: boolean;
 let saved: Assumptions;
+let extra: Partial<ListingInput>;
+/** What the next requests answer with a 500, by method and path. */
+let failing: string[];
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 const run = (step: () => void) =>
@@ -48,11 +52,15 @@ const run = (step: () => void) =>
 beforeEach(async () => {
   detailFails = false;
   saved = SAVED;
+  extra = {};
+  failing = [];
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem("duomo.token", "test-token");
   puts = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+    const request = `${init?.method ?? "GET"} ${path}`;
+    if (failing.includes(request)) return new Response("{}", { status: 500 });
     if (path === "/listings/a" && detailFails) return new Response("{}", { status: 500 });
     if (init?.method === "PUT" && path === "/assumptions") {
       saved = JSON.parse(String(init.body)) as Assumptions;
@@ -184,5 +192,90 @@ describe("the calculator", () => {
     expect(puts[0]!.termYears).toBeLessThan(SAVED.termYears);
     expect(figures()).toEqual(tried);
     expect(button("Back to your assumptions")).toBeUndefined();
+  });
+});
+
+const running = () => host.querySelector(".calc-running")!.textContent;
+const confirm = async () => {
+  await press("Make these my assumptions");
+  await run(() => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((found) => found.textContent === "Make these my assumptions")!.click());
+};
+const toastButton = (name: string) => [...document.querySelectorAll("button")].find((found) => found.textContent === name)!;
+
+describe("the calculator's other cases", () => {
+  it("lists a house's own upkeep, its leasehold and the parking space", async () => {
+    extra = { propertyType: "house", condoFeeEur: null, leasehold: true, groundRentEur: 120, parkingPriceEur: 20000, parkingSpaces: null };
+    await remount();
+    for (const label of ["Ground rent", "Maintenance", "Property tax", "Insurance"]) expect(running()).toContain(label);
+    expect(running()).not.toContain("Condo fee");
+    expect(host.querySelector(".calc-buying")!.textContent).toContain("not a buying cost");
+  });
+
+  it("calls the running costs partial while the ground rent is not stated", async () => {
+    extra = { leasehold: true, groundRentEur: null };
+    await remount();
+    expect(running()).toContain("Running costs, known so far");
+    expect(host.querySelector(".calc-band")!.textContent).toContain("Known so far");
+  });
+
+  it("says there is no limit when none is set", async () => {
+    saved = { ...SAVED, monthlyBudgetEur: null };
+    await remount();
+    expect(host.querySelector(".calc-band")!.textContent).toContain("No limit set");
+  });
+
+  it("offers nothing to try without an asking price", async () => {
+    extra = { priceEur: null };
+    await remount();
+    expect(panel().querySelector('input[type="range"]')).toBeNull();
+    expect(host.querySelector(".calc-financing")!.textContent).not.toContain("Make these my assumptions");
+  });
+
+  it("saves nothing when the confirmation is cancelled", async () => {
+    await press("3%");
+    await press("Make these my assumptions");
+    await run(() => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((found) => found.textContent === "Cancel")!.click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(puts).toEqual([]);
+  });
+
+  it("retries a failed save, and undoes it", async () => {
+    await press("3%");
+    failing = ["PUT /assumptions"];
+    await confirm();
+    expect(puts).toEqual([]);
+    failing = [];
+    await run(() => toastButton("Retry").click());
+    expect(puts).toHaveLength(1);
+    await run(() => toastButton("Undo").click());
+    expect(puts).toHaveLength(2);
+    expect(puts[1]!.termYears).toBe(SAVED.termYears);
+  });
+
+  it("keeps the trial when the list cannot be read after a save", async () => {
+    await press("3%");
+    failing = ["GET /listings"];
+    await confirm();
+    expect(puts).toHaveLength(1);
+    expect(button("Back to your assumptions")).toBeDefined();
+  });
+});
+
+describe("the calculator's keys and unknown figures", () => {
+  it("goes to the end with End and leaves other keys alone", async () => {
+    await key(1, "End");
+    expect(slider(1).value).toBe("7");
+    await key(1, "a");
+    const altered = new KeyboardEvent("keydown", { key: "Home", altKey: true, bubbles: true, cancelable: true });
+    await run(() => void slider(1).dispatchEvent(altered));
+    expect([slider(1).value, altered.defaultPrevented]).toEqual(["7", false]);
+  });
+
+  it("marks an unstated condo fee and says when the limit is exceeded", async () => {
+    extra = { condoFeeEur: null };
+    saved = { ...SAVED, monthlyBudgetEur: 100 };
+    await remount();
+    expect(running()).toContain("Condo feenot stated");
+    expect(host.querySelector(".calc-band")!.textContent).toContain("Over your limit");
   });
 });

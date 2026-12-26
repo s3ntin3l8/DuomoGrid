@@ -32,6 +32,7 @@ describe("repayment and term", () => {
 
   it("divides 100 by the repayment without interest", () => {
     expect(repaymentToTermYears(0, 4)).toBe(25);
+    expect(repaymentToTermYears(3.6, 0)).toBe(Infinity);
   });
 
   it("matches the monthly payment of loan × (interest + repayment) / 12", () => {
