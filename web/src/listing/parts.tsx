@@ -22,6 +22,9 @@ export function listingKind(listing: DeskListing["listing"]): ListingKind {
 }
 
 /** Deposit and the first warm month. Unknown when either is. */
+/** What the analysis read: the listing with the facts from its description filled in. */
+export const stated = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
+
 export function cashToMoveIn(listing: DeskListing["listing"]): number | null {
   return listing.depositEur == null || listing.warmRentEur == null ? null : listing.depositEur + listing.warmRentEur;
 }

@@ -3,7 +3,7 @@ import type { DeskListing } from "../api";
 import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
-import { cashToMoveIn, Line } from "./parts";
+import { cashToMoveIn, Line, stated } from "./parts";
 import "./calc.css";
 
 /** The Costs tab of a rental, a plot and a multi-family house. A figure the response does not carry gets no line. */
@@ -77,12 +77,9 @@ function contractText(contract: string | null): string | null {
   return contract;
 }
 
-/** What the analysis read: the listing with the facts from its description filled in. */
-const stated = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
-
 export function RentCosts({ row, budget }: { row: DeskListing; budget: number | null }) {
   const { listing, analysis, rentComparison } = row;
-  const cold = listing.coldRentEur ?? listing.priceEur;
+  const cold = stated(row).coldRentEur ?? listing.priceEur;
   const warm = listing.warmRentEur;
   // A warm rent says what comes on top. Without one, only the single parts that are known are listed.
   const extras: Entry[] =

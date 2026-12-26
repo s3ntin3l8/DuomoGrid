@@ -54,6 +54,7 @@ const HORIZON = {
 
 ROWS.push(
   filled("multi-text", { propertyType: "multi", priceEur: 900000, livingAreaM2: 300, coldRentEur: 3000 }, { condoFeeEur: 250, leasehold: true, groundRentEur: 90 }),
+  filled("rent-text", { offer: "rent", livingAreaM2: 61 }, { coldRentEur: 690 }),
   filled("plot-text", { propertyType: "land", priceEur: 172000, plotAreaM2: 640 }, { leasehold: true, groundRentEur: 85 }),
   { ...row("plot-land", { propertyType: "land", priceEur: 9000, plotAreaM2: 640 }), bodenrichtwert: { status: "published", zone: "1", eurPerM2: 12.5, stichtag: null } } as never,
   { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780 }), rentComparison: { rentCount: 3, medianColdRentEur: 800, horizon: HORIZON } } as never,
@@ -189,6 +190,12 @@ describe("figures from elsewhere in the response", () => {
     await mount("#/listing/multi-text/costs");
     expect(panel()).toContain("Condo fee€250");
     expect(panel()).toContain("Ground rent€90");
+  });
+
+  it("shows the cold rent read from a rental's description", async () => {
+    await mount("#/listing/rent-text/costs");
+    expect(text(".lp-card")).toContain("Cold rent€690");
+    expect(panel()).toContain("Cold rent€690");
   });
 
   it("lists the ground rent read from a plot's description", async () => {

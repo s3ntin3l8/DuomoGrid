@@ -3,7 +3,7 @@ import type { DeskListing, Flag } from "../api";
 import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eventWhen, withPercent } from "../format";
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
-import { cashToMoveIn, listingKind, money } from "./parts";
+import { cashToMoveIn, listingKind, money, stated } from "./parts";
 
 const SEVERITY: Flag["severity"][] = ["bad", "warn", "good", "info"];
 
@@ -79,7 +79,7 @@ function homeFigures(row: DeskListing, budgetEur: number | null): FigureProps[] 
 function rentFigures(row: DeskListing): (FigureProps | null)[] {
   const { listing, analysis } = row;
   return [
-    known(t("detail.coldRent"), listing.priceEur, eur, changeSub(row)),
+    known(t("detail.coldRent"), stated(row).coldRentEur ?? listing.priceEur, eur, changeSub(row)),
     known(t("compare.perM2"), analysis.rentPerM2, (value) => perM2Text(false, value)!, { sub: perM2Sub(row) }),
     known(t("detail.warmRent"), listing.warmRentEur, eur),
     known(t("kind.toMoveIn"), cashToMoveIn(listing), eur, { sub: t("kind.toMoveInSub") }),
