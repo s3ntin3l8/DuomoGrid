@@ -76,6 +76,21 @@ const schema = {
       type: "string",
       default: "https://overpass-api.de/api/interpreter",
     },
+    // Phone notifications through ntfy. An http(s) base URL; empty turns them off.
+    NTFY_URL: {
+      type: "string",
+      default: "",
+    },
+    // Bearer token for that server, when it asks for one.
+    NTFY_TOKEN: {
+      type: "string",
+      default: "",
+    },
+    // Where the desk is reached, for a tap on a notification.
+    PUBLIC_URL: {
+      type: "string",
+      default: "",
+    },
     // openrouteservice, for the travel times to the household's places. Off without a key.
     ORS_API_KEY: {
       type: "string",
@@ -214,6 +229,9 @@ declare module "fastify" {
       INGEST_TOKEN: string;
       TRUSTED_AUTH_HEADER: string;
       OVERPASS_URL: string;
+      NTFY_URL: string;
+      NTFY_TOKEN: string;
+      PUBLIC_URL: string;
       ORS_API_KEY: string;
       ORS_URL: string;
       AI_PROVIDER: "none" | "openai" | "anthropic";

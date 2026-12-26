@@ -48,6 +48,22 @@ Under **Settings → Places** you can keep up to eight places that matter to you
 
 Each person can rate a saved listing and comment on it, apart from the shared notes. `PUT /listings/:id/reaction` takes `{"value": "like" | "unsure" | "no" | null}`; `null` removes your rating. `POST /listings/:id/comments` takes `{"body": "..."}` (1 to 2000 characters of plain text), and `PATCH` and `DELETE /listings/:id/comments/:commentId` change and remove your own comment. A write counts for whoever uses the device (see **Who is who**) and is refused until that is known; a script names the person in the `X-Duomo-Person` header. Editing only your own comments prevents mistakes, it is not access control. `GET /listings` returns every rating and the number of comments, `GET /listings/:id` the comments too. Neither changes the score. A re-save keeps them, and deleting a listing or a person removes them. The desk does not show them yet.
 
+## Phone notifications
+
+Each person can hear on their phone what the other did, through [ntfy](https://ntfy.sh), which has apps for Android and iPhone and can be self-hosted. It is off until the server has `NTFY_URL`.
+
+1. Set `NTFY_URL` in `.env` to the base address of an ntfy server, for example `https://ntfy.sh`, and restart. Anything but an `http(s)` address stops the server at boot. Set `NTFY_TOKEN` if that server asks for a bearer token, and `PUBLIC_URL` to the desk's address so that a tap on a notification opens it.
+2. In the desk, under **Settings → People**, turn notifications on for yourself.
+3. In the ntfy app, subscribe to the topic shown there (add your own server first, if it is not ntfy.sh), then press **Send a test**.
+
+You are told about a new saved home, another person's rating (only the last change within a minute) or comment, and a price that is at least 1 percent lower than the last saved one. Your own actions send you nothing. A save from the extension or the apps usually names nobody, so everybody hears it. A notification that cannot be delivered is tried twice, logged without the topic or token, and dropped; the save or comment is not affected.
+
+**Privacy.** Listing titles, people's names, prices and the first 100 characters of a comment pass through the ntfy server. A topic is long and random, but on a public server anyone who knows it can read it, so keep it to yourself. Turning notifications off deletes the topic; turning them on again makes a new one.
+
+**Self-hosted ntfy and iPhone.** Set `upstream-base-url: "https://ntfy.sh"` in your ntfy server's configuration, otherwise notifications reach an iPhone late (see [ntfy's iOS notes](https://docs.ntfy.sh/config/#ios-instant-notifications)).
+
+`PATCH /people/:id` with `{"notifications": true | false}` does the same as the switch, and `POST /people/me/notify-test` as the button.
+
 ## Backup and restore
 
 The server can copy the database, the image copies and your own files to another directory every day, while it keeps running. It is off until `BACKUP_DIR` is set, because a backup inside the data volume protects against little.

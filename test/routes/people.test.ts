@@ -56,7 +56,7 @@ describe("/people", () => {
 
     expect((await patch(id, { name: "Ada L." })).json()).toEqual({ id, name: "Ada L.", login: "ada" });
     expect((await patch(id, { login: null })).json()).toEqual({ id, name: "Ada L.", login: null });
-    expect((await list(bearer)).people).toEqual([{ id, name: "Ada L.", login: null }]);
+    expect((await list(bearer)).people).toEqual([{ id, name: "Ada L.", login: null, notifications: false }]);
 
     const removed = await app.inject({ method: "DELETE", url: `/people/${id}`, headers: bearer });
     expect(removed.json()).toEqual({ deleted: true });

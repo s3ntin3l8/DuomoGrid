@@ -19,6 +19,8 @@ export const people = sqliteTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     login: text("login"),
+    // The person's ntfy topic, which is its secret. Null means no notifications.
+    ntfyTopic: text("ntfy_topic"),
     createdAt: text("created_at").notNull(),
   },
   (table) => [

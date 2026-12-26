@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
+import { currentPerson } from "../auth/person.js";
 import {
   isAiConfigured,
   normalizeAiSettings,
@@ -799,9 +800,10 @@ export async function listingsRoute(app: FastifyInstance) {
     const listing = parsed.listing;
     const now = today().toISOString();
     const existing = findExisting(app.db.select().from(listings).all(), listing);
+    const latestPrice = existing ? (prices().get(existing.id) ?? null) : null;
     const merged = mergeIngest(existing, listing, parsed.provided, {
       updateOnly,
-      latestPrice: existing ? (prices().get(existing.id) ?? null) : null,
+      latestPrice,
       seenPrices: existing ? pricesSeen(existing.id) : 0,
       now,
       newId: crypto.randomUUID(),
@@ -830,6 +832,12 @@ export async function listingsRoute(app: FastifyInstance) {
         app.db.update(listings).set(merged.row).where(eq(listings.id, id)).run();
         if (observation) app.db.insert(observations).values(observation).run();
       }
+    }
+    // Who saved is told nothing. The extension and the apps usually send no person, so everybody hears it.
+    const actorId = currentPerson(app, request)?.person.id ?? null;
+    if (merged.kind === "insert") app.notify.listingSaved(actorId, merged.row.title);
+    else if (existing && latestPrice != null && observation?.priceEur != null) {
+      app.notify.priceDown(actorId, updateOnly ? existing.title : listing.title, latestPrice, observation.priceEur);
     }
     if (updateOnly) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];

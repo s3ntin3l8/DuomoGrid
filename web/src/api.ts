@@ -665,7 +665,15 @@ export function loadSession() {
   return request<AuthSession>("", "/auth/session", { signal: AbortSignal.timeout(3000) });
 }
 
-export type Person = { id: string; name: string; login: string | null };
+export type Person = {
+  id: string;
+  name: string;
+  login: string | null;
+  notifications?: boolean;
+  /** Only on the current person: their ntfy topic, and the server to subscribe on (`null` when notifications are off). */
+  ntfyTopic?: string | null;
+  ntfyUrl?: string | null;
+};
 
 export type PeopleResponse = {
   people: Person[];
@@ -682,12 +690,16 @@ export function addPerson(token: string, name: string) {
   return request<Person>(token, "/people", { method: "POST", body: JSON.stringify({ name }) });
 }
 
-export function savePerson(token: string, id: string, body: { name?: string; login?: string | null }) {
+export function savePerson(token: string, id: string, body: { name?: string; login?: string | null; notifications?: boolean }) {
   return request<Person>(token, `/people/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 }
 
 export function removePerson(token: string, id: string) {
   return request<{ deleted: boolean }>(token, `/people/${id}`, { method: "DELETE" });
+}
+
+export function sendTestNotification(token: string) {
+  return request<{ queued: boolean }>(token, "/people/me/notify-test", { method: "POST" });
 }
 
 export function loadCalendarFeed(token: string) {

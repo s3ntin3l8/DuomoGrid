@@ -95,7 +95,7 @@ request showed or named in its marker.
   shutdown), `images` (decorates `app.images`, stops downloads before the DB closes; `IMAGE_DIR`,
   by default `images` next to the SQLite file), `attachments` (decorates `app.attachments` and removes unfinished uploads;
   `ATTACHMENT_DIR`, by default `attachments` next to the SQLite file), `backup` (decorates `app.backup`, null unless `BACKUP_DIR` is set;
-  stops a running backup before the DB closes).
+  stops a running backup before the DB closes), `notify` (decorates `app.notify`; drops waiting and running notifications before the DB closes).
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
@@ -106,7 +106,7 @@ request showed or named in its marker.
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
   (GET/PUT/DELETE the owner's Mietspiegel tables), `reactions` (each person's rating under `/listings/:id/reaction`, comments under `/listings/:id/comments`), `people`
-  (the household's names; `src/auth/person.ts` says who a request counts as, which attributes and never authorizes),
+  (the household's names and each person's notification switch and test; `src/auth/person.ts` says who a request counts as, which attributes and never authorizes),
   and `places` (GET/PUT the household's important places as one list, kept in `settings.key = "places"`).
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
@@ -133,6 +133,7 @@ request showed or named in its marker.
   `listings.nearby_json`. The rules are in the skill.
 - **Travel times** (`src/services/travel-times.ts`): the openrouteservice lookup behind `GET /listings/:id` and its cache in
   the `travel_times` table. The rules are in the skill.
+- **Notifications** (`src/services/notify.ts`): publishes to each person's ntfy topic when `NTFY_URL` is set. The rules are in the skill.
 - **Attachments** (`src/services/attachment-store.ts`): the household's own photos and PDFs. The rules are in the skill.
 - **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
   `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
