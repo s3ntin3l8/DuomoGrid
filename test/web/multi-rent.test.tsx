@@ -89,7 +89,10 @@ describe("each month for a multi-family house", () => {
   });
 
   it("gives an apartment the calculator, without the building's lines", () => {
-    act(() => root.render(<EveryTab row={row("apartment", 4000)} />));
+    const full = row("apartment", 4000);
+    // The calculator needs the facts that only the detail response carries.
+    full.analysisInputs = { listing: full.listing as unknown as NonNullable<DeskListing["analysisInputs"]>["listing"], market: {} };
+    act(() => root.render(<EveryTab row={full} />));
     const text = host.textContent ?? "";
     expect(text).toContain("Each month, all in");
     expect(text).not.toContain("Whole building");

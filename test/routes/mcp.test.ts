@@ -176,6 +176,8 @@ describe("routes/mcp", () => {
     const patchData = JSON.parse(patchCall.json().result.content[0].text as string);
     expect(patchData.status).toBe("visit");
     expect(patchData.notes).toBe("Check roof reserve");
+    // The desk's calculator inputs are not sent to a model.
+    expect(patchData).not.toHaveProperty("analysisInputs");
 
     // 7. resources/list & resources/read
     const resList = await app.inject({
@@ -257,6 +259,7 @@ describe("routes/mcp", () => {
     });
     expect(getCall.statusCode).toBe(200);
     expect(JSON.parse(getCall.json().result.content[0].text as string).id).toBe(id1);
+    expect(JSON.parse(getCall.json().result.content[0].text as string)).not.toHaveProperty("analysisInputs");
 
     const getAssumptionsCall = await app.inject({
       method: "POST",

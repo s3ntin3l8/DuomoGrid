@@ -35,6 +35,8 @@ function row(assumptions: Assumptions, full: boolean) {
 let host: HTMLDivElement;
 let root: Root;
 let puts: Assumptions[];
+let detailFails: boolean;
+let saved: Assumptions;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 const run = (step: () => void) =>
@@ -44,28 +46,41 @@ const run = (step: () => void) =>
   });
 
 beforeEach(async () => {
+  detailFails = false;
+  saved = SAVED;
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem("duomo.token", "test-token");
   puts = [];
-  let assumptions = SAVED;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+    if (path === "/listings/a" && detailFails) return new Response("{}", { status: 500 });
     if (init?.method === "PUT" && path === "/assumptions") {
-      assumptions = JSON.parse(String(init.body)) as Assumptions;
-      puts.push(assumptions);
+      saved = JSON.parse(String(init.body)) as Assumptions;
+      puts.push(saved);
     }
-    const body = path === "/listings" ? [row(assumptions, false)]
-      : path === "/listings/a" ? row(assumptions, true)
-      : path === "/assumptions" ? { assumptions, states: [], market: { rates: null, energy: null, oil: null, note: null }, suggestions: { interest: null, notary: null, register: null, commission: null } }
+    const body = path === "/listings" ? [row(saved, false)]
+      : path === "/listings/a" ? row(saved, true)
+      : path === "/assumptions" ? { assumptions: saved, states: [], market: { rates: null, energy: null, oil: null, note: null }, suggestions: { interest: null, notary: null, register: null, commission: null } }
       : path === "/ai/settings" ? null
       : { mode: "token" };
     return new Response(JSON.stringify(body), { status: 200 });
   });
+  await mount();
+});
+
+async function mount() {
   window.history.replaceState(null, "", "#/listing/a/costs");
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   await run(() => root.render(<App />));
-});
+}
+
+/** Opens the desk again, after a test changed what the server answers. */
+async function remount() {
+  act(() => root.unmount());
+  host.remove();
+  await mount();
+}
 
 afterEach(() => {
   act(() => root.unmount());
@@ -86,6 +101,8 @@ const move = (index: number, value: string) =>
     slider(index).dispatchEvent(new Event("input", { bubbles: true }));
   });
 const figures = () => ({ loan: line("Loan"), payment: line("Loan payment"), limit: limit() });
+const key = (index: number, name: string) =>
+  run(() => void slider(index).dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true })));
 const costsTab = () => host.querySelector('[role="tab"][aria-selected="true"]')!.textContent;
 
 describe("the calculator", () => {
@@ -94,6 +111,34 @@ describe("the calculator", () => {
     expect(slider(0).getAttribute("aria-valuetext")).toContain("€");
     expect(slider(1).getAttribute("aria-valuetext")).toBe("3.6%");
     expect(button("Back to your assumptions")).toBeUndefined();
+  });
+
+  it("holds saved figures that are off the step, and steps from them with the keys", async () => {
+    saved = { ...SAVED, interestPercent: 3.65, equityMode: "eur", equityEur: 61400 };
+    await remount();
+    // jsdom does not round a range value to its step as a browser does, so ask for no step at all.
+    expect([slider(0).step, slider(1).step]).toEqual(["any", "any"]);
+    expect([slider(0).value, slider(1).value]).toEqual(["61400", "3.65"]);
+
+    await key(1, "ArrowRight");
+    expect(slider(1).value).toBe("3.75");
+    expect(slider(1).getAttribute("aria-valuetext")).toBe("3.75%");
+    await key(1, "ArrowLeft");
+    expect(slider(1).value).toBe("3.65");
+    await key(0, "PageUp");
+    expect(slider(0).value).toBe("71400");
+    await key(0, "Home");
+    expect(slider(0).value).toBe("0");
+    // A drag lands on the step's grid.
+    await move(0, "150321");
+    expect(slider(0).value).toBe("150000");
+  });
+
+  it("shows the plain tables while the detail response is missing", async () => {
+    detailFails = true;
+    await remount();
+    expect(panel().querySelector(".calc")).toBeNull();
+    expect(panel().textContent).toContain("Each month");
   });
 
   it("changes loan, payment and limit with the equity slider, and goes back", async () => {

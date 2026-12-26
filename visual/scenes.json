@@ -431,7 +431,7 @@
           "click": "[role=tab]:text-is(\"Costs\")"
         }
       ],
-      "settle": "text=Each month >> nth=0"
+      "settle": ".calc-financing input[type=range]"
     },
     {
       "name": "listing-costs-apartment",
