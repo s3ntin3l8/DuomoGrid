@@ -1063,6 +1063,19 @@
       "settle": ".place-row"
     },
     {
+      "name": "settings-rent-indexes",
+      "path": "/#/settings/rent-indexes",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".rent-index-row"
+    },
+    {
       "name": "settings-place-point",
       "path": "/#/settings/places",
       "viewports": [

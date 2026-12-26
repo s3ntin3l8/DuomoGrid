@@ -84,6 +84,8 @@ The city, figures and percentages below are invented.
 
 ## Storing and using it
 
+The desk does this under **Settings** → **Rent indexes (Mietspiegel)** and on a listing's **Value** tab. The same over the API:
+
 ```sh
 curl -X PUT "$DUOMOGRID/rent-indexes/testhausen-2025" \
   -H "Authorization: Bearer $INGEST_TOKEN" -H "content-type: application/json" \

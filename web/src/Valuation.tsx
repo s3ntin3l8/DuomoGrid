@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { DeskListing, ListingPatch, Valuation as Estimate, ValuationMethod } from "./api";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { DeskListing, ListingPatch, RentIndex, Valuation as Estimate, ValuationMethod } from "./api";
 import { eur, upTo, withPercent } from "./format";
 import { t } from "./i18n";
+import { RentIndexPanel } from "./RentIndexPanel";
 import { formatRoute } from "./route";
 import { askingWording, disagrees, gaps, METHODS, rangeOf, type EstimateDraft, type Span, type Target } from "./valuationModel";
 import { ValuationForm } from "./ValuationForm";
@@ -16,10 +17,12 @@ export type ValuationProps = {
   onSave: (body: ListingPatch) => Promise<void>;
   /** Opens a fact of the listing where it is corrected. */
   onFact: (name: string) => void;
+  /** The owner's Mietspiegel tables. */
+  rentIndexes?: RentIndex[];
 };
 
 /** What the server estimates a purchase is worth. It is shown only; no score reads it. */
-export function Valuation({ row, draft, onDraft, onSave, onFact }: ValuationProps) {
+export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [] }: ValuationProps) {
   const { valuation, listing } = row;
   const [formOpen, setFormOpen] = useState(() => Object.keys(draft).length > 0);
   const [wanted, setWanted] = useState<string | null>(null);
@@ -53,7 +56,19 @@ export function Valuation({ row, draft, onDraft, onSave, onFact }: ValuationProp
           <Headline valuation={valuation} parkingEur={row.analysis.parkingEur} priceEur={listing.priceEur} />
           <ul className="estimate-methods">
             {METHODS.filter((method) => valuation[method]).map((method) => (
-              <Method key={method} method={method} valuation={valuation} onOpen={open} />
+              <Method key={method} method={method} valuation={valuation} onOpen={open}>
+                {method === "income" ? (
+                  <RentIndexPanel
+                    estimate={valuation.rentIndex}
+                    indexes={rentIndexes}
+                    stored={valuation.inputs.rentIndex?.value?.options ?? []}
+                    home={{ livingAreaM2: listing.livingAreaM2, yearBuilt: listing.yearBuilt ?? null, propertyType: listing.propertyType }}
+                    ownRent={valuation.inputs.rentEurPerM2.origin === "owner"}
+                    onSave={onSave}
+                    onOwnRent={() => open({ field: "rentEurPerM2" })}
+                  />
+                ) : null}
+              </Method>
             ))}
           </ul>
           <details className="estimate-form" open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}>
@@ -106,7 +121,17 @@ function Headline({ valuation, parkingEur, priceEur }: { valuation: Estimate; pa
   );
 }
 
-function Method({ method, valuation, onOpen }: { method: ValuationMethod; valuation: Estimate; onOpen: (target: Target) => void }) {
+function Method({
+  method,
+  valuation,
+  onOpen,
+  children,
+}: {
+  method: ValuationMethod;
+  valuation: Estimate;
+  onOpen: (target: Target) => void;
+  children?: ReactNode;
+}) {
   const result = valuation[method]!;
   const range = rangeOf(result);
   return (
@@ -138,6 +163,7 @@ function Method({ method, valuation, onOpen }: { method: ValuationMethod; valuat
           <ValuationSteps method={method} valuation={valuation} />
         </details>
       )}
+      {children}
     </li>
   );
 }

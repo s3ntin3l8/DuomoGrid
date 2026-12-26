@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
+import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, RentIndex, StateOption } from "../api";
 import type { ChecklistApi } from "../checklist";
 import { area, num, propertyLabel, statusLabel } from "../format";
 import { Gallery } from "../Gallery";
@@ -60,6 +60,8 @@ export type ListingPageProps = {
   onLoadInquiry?: (useLlm?: boolean) => Promise<DueDiligenceInquiry>;
   /** Changes this listing's own files. An upload may call it after the page is gone. */
   onFiles: (change: (files: Attachment[]) => Attachment[]) => void;
+  /** The owner's Mietspiegel tables, for the features of a home. */
+  rentIndexes?: RentIndex[];
 };
 
 export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }: ListingPageProps) {
@@ -117,6 +119,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         row={row}
         landPending={props.landPending}
         landMiss={props.landMiss}
+        rentIndexes={props.rentIndexes}
         draft={estimate}
         onDraft={setEstimate}
         onSave={props.onCorrect}

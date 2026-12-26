@@ -279,6 +279,8 @@ export type RentIndexEstimate = {
 } & (
   | {
       value: number;
+      /** For the whole living area. */
+      monthlyEur: number;
       baseEurPerM2: number;
       percentages: { group: string; groupLabel: string; key: string; label: string; percent: number }[];
       totalPercent: number;
@@ -701,6 +703,19 @@ export function loadPlaces(token: string) {
 /** The whole list at once. An entry without an id is a new one. */
 export function savePlaces(token: string, places: (Omit<Place, "id"> & { id?: string })[]) {
   return request<{ places: Place[] }>(token, "/places", { method: "PUT", body: JSON.stringify({ places }) });
+}
+
+export function loadRentIndexes(token: string) {
+  return request<RentIndex[]>(token, "/rent-indexes");
+}
+
+/** `body` is the file as read: the server checks it and says what is wrong. */
+export function putRentIndex(token: string, id: string, body: unknown) {
+  return request<RentIndex>(token, `/rent-indexes/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(body) });
+}
+
+export function removeRentIndex(token: string, id: string) {
+  return request<{ deleted: boolean }>(token, `/rent-indexes/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export function loadListings(token: string) {

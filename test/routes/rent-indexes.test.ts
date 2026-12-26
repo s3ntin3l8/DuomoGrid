@@ -76,6 +76,8 @@ describe("rent index routes", () => {
     expect([overlap.statusCode, overlap.json().error]).toEqual([400, "base[1]: overlaps base[0] for 90 to 100 m²."]);
     const gap = await put(app, { ...testhausen, base: [row(25, 90), row(100, 160)] });
     expect([gap.statusCode, gap.json().error]).toEqual([400, "base: gap: no row covers 90 to 100 m²."]);
+    // A refused file changes nothing that was stored.
+    expect(await list(app)).toEqual([{ ...testhausen, name: "Renamed" }]);
     const other = await app.inject({ method: "PUT", url: "/rent-indexes/other", headers, payload: testhausen });
     expect(other.statusCode).toBe(400);
 
@@ -113,7 +115,7 @@ describe("rent index on a listing", () => {
     await put(app, testhausen);
     const picked = await home.patch({ valuation: { rentIndex: { id: testhausen.id, options: ["good"] } } });
     expect(rentOf(picked.json())).toMatchObject({ value: 9.76, origin: "rentIndex", caveat: expect.stringContaining("Mietspiegel) of Testhausen") });
-    expect(picked.json().valuation.rentIndex).toMatchObject({ value: 9.76, borrowed: false, rentLevel: null, validFrom: "2025-01-01" });
+    expect(picked.json().valuation.rentIndex).toMatchObject({ value: 9.76, monthlyEur: 927, borrowed: false, rentLevel: null, validFrom: "2025-01-01" });
 
     const owned = await home.patch({ valuation: { rentEurPerM2: 13 } });
     expect(rentOf(owned.json())).toEqual({ value: 13, origin: "owner" });

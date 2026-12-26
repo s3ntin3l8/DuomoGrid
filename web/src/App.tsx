@@ -10,6 +10,7 @@ import {
   loadListings,
   loadPeople,
   loadPlaces,
+  loadRentIndexes,
   loadSession,
   rememberToken,
   removeListing,
@@ -27,6 +28,7 @@ import {
   type MarketSnapshot,
   type PeopleResponse,
   type Place,
+  type RentIndex,
   type StateOption,
   type Suggestions,
   addChecklistItem,
@@ -50,6 +52,7 @@ import { shownScore } from "./mapModel";
 import { PeopleSettings, PersonBar } from "./People";
 import { DeskPlaces } from "./places";
 import { PlacesSettings } from "./PlacesSettings";
+import { RentIndexSettings } from "./RentIndexSettings";
 import { formatRoute, useRoute } from "./route";
 import { isUnreachable, resetReachability, useUnreachable } from "./reachability";
 import { Settings } from "./Settings";
@@ -139,6 +142,21 @@ export function App() {
   // `null` until read, so the settings card never offers to write over a list it has not seen.
   const [places, setPlaces] = useState<Place[] | null>(null);
   const placesRead = useRef(0);
+  // `null` until read, as the places are.
+  const [rentIndexes, setRentIndexes] = useState<RentIndex[] | null>(null);
+  const rentIndexesRead = useRef(0);
+
+  /** The owner's Mietspiegel tables, read on their own like the places. A later read wins. */
+  async function reloadRentIndexes(nextToken: string) {
+    const read = ++rentIndexesRead.current;
+    let next: RentIndex[] | null = null;
+    try {
+      next = await loadRentIndexes(nextToken);
+    } catch {
+      /* The settings card and the features of a listing stay away until a later read works. */
+    }
+    if (read === rentIndexesRead.current && Array.isArray(next)) setRentIndexes(next);
+  }
 
   /** The household's places, read on their own like the people. A later read wins. */
   async function reloadPlaces(nextToken: string) {
@@ -167,6 +185,7 @@ export function App() {
   async function refresh(nextToken: string) {
     void reloadPeople(nextToken);
     void reloadPlaces(nextToken);
+    void reloadRentIndexes(nextToken);
     const [list, model, aiModel] = await Promise.all([
       loadListings(nextToken),
       loadAssumptions(nextToken),
@@ -565,6 +584,19 @@ export function App() {
                   />
                 ) : null
               }
+              rentIndexes={
+                rentIndexes ? (
+                  <RentIndexSettings
+                    token={token}
+                    indexes={rentIndexes}
+                    onChanged={async () => {
+                      await reloadRentIndexes(token);
+                      // Estimates follow the indexes. The save worked, so a list that cannot be read is not a failed save.
+                      void reloadList().catch(loadFailed);
+                    }}
+                  />
+                ) : null
+              }
               model={
                 aiSettings ? (
                   <AiSettingsForm
@@ -652,6 +684,7 @@ export function App() {
                 const updated = await extractListingWithAi(token, active.id);
                 setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
               }}
+              rentIndexes={rentIndexes ?? []}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
               onFiles={(change) => changeFiles(active.id, change)}
             />

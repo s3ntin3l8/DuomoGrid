@@ -31,6 +31,7 @@ const SECTIONS = [
   { id: "tools", title: "ai.mcpTitle" },
   { id: "people", title: "people.title" },
   { id: "places", title: "places.title" },
+  { id: "rent-indexes", title: "rentIndex.title" },
   { id: "desk", title: "desk.title" },
   { id: "phone-and-browser", title: "phone.title" },
 ] as const satisfies readonly { id: string; title: MessageKey }[];
@@ -58,6 +59,7 @@ export function Settings({
   people,
   calendar,
   places,
+  rentIndexes,
 }: {
   /** The card the address names. */
   section?: string;
@@ -71,8 +73,10 @@ export function Settings({
   calendar?: ReactNode;
   /** The household's places, once they have loaded. */
   places?: ReactNode;
+  /** The loaded rent indexes, once they have loaded. */
+  rentIndexes?: ReactNode;
 }) {
-  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people, places };
+  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people, places, "rent-indexes": rentIndexes };
   const shown = SECTIONS.filter((item) => !(item.id in content) || content[item.id]);
   const present = shown.some((item) => item.id === section);
 
@@ -112,6 +116,7 @@ export function Settings({
         {card("tools", <OtherTools />)}
         {people ? card("people", people) : null}
         {places ? card("places", places) : null}
+        {rentIndexes ? card("rent-indexes", rentIndexes) : null}
         {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
         {card("phone-and-browser", <PhoneAndBrowser />)}
       </div>

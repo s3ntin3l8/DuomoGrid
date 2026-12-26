@@ -75,3 +75,9 @@
   .settings-links { display: none; }
   .settings-nav .settings-nav-note { display: flex; }
 }
+
+/* A rent index before it is saved, and the stored ones. */
+.rent-index-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.rent-index-preview { display: grid; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; border-top: 1px solid var(--line-soft); padding-top: var(--space-3); }
+.rent-index-preview h3, .rent-index-preview p, .rent-index-preview ul { margin: 0; }
+.rent-index-preview ul { padding-left: var(--space-4); }

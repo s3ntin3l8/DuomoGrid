@@ -71,11 +71,50 @@ async function seedPlaces(app) {
   if (response.statusCode !== 404 && response.statusCode >= 300) throw new Error(`Demo PUT /places failed: ${response.statusCode} ${response.body}`);
 }
 
+/** An invented town with invented figures. No real Mietspiegel belongs in this repository. */
+const DEMO_RENT_INDEX = {
+  id: "musterstadt-demo",
+  name: "Invented Mietspiegel of Musterstadt",
+  state: "BY",
+  municipalities: ["Musterstadt"],
+  validFrom: "2025-01-01",
+  validUntil: "2027-12-31",
+  source: "Invented for the demo",
+  area: { min: 25, max: 180 },
+  base: [
+    { areaFrom: 25, areaTo: 90, eurPerM2: 10.5 },
+    { areaFrom: 90, areaTo: 180, eurPerM2: 9.4 },
+  ],
+  groups: [
+    { key: "type", label: "Type of home", choose: "one", options: [{ key: "house", label: "House", percent: 5, propertyTypes: ["house"] }] },
+    {
+      key: "location",
+      label: "Location",
+      choose: "one",
+      options: [
+        { key: "good-location", label: "Good location", percent: 7 },
+        { key: "simple-location", label: "Simple location", percent: -5 },
+      ],
+    },
+    {
+      key: "features",
+      label: "Features",
+      choose: "any",
+      options: [
+        { key: "fitted-kitchen", label: "Fitted kitchen", percent: 4 },
+        { key: "lift", label: "Lift", percent: 3 },
+      ],
+    },
+  ],
+  spread: { lowPercent: -15, highPercent: 15 },
+};
+
 export async function seedDemo(app) {
   const restore = useCountedIds();
   try {
     await seedPeople(app);
     await seedPlaces(app);
+    await call(app, "PUT", `/rent-indexes/${DEMO_RENT_INDEX.id}`, DEMO_RENT_INDEX);
     await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
     for (const listing of DEMO_LISTINGS) {
       let id = "";

@@ -134,6 +134,8 @@ export const DEMO_LISTINGS = [
       standardLevel: 3,
       modernisationPoints: 4,
       rentEurPerM2: 12.5,
+      // Borrowed: the demo's town has no index of its own.
+      rentIndex: { id: "musterstadt-demo", options: ["good-location", "fitted-kitchen"] },
     },
     body: {
       source: "immowelt",

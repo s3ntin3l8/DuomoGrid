@@ -273,6 +273,8 @@ export type RentPercentage = { group: string; groupLabel: string; key: string; l
 export type RentCalculation =
   | {
       value: number;
+      /** For the whole living area, to whole euros. */
+      monthlyEur: number;
       baseEurPerM2: number;
       percentages: RentPercentage[];
       totalPercent: number;
@@ -351,6 +353,7 @@ export function rentFromIndex(index: RentIndex, home: RentHome, chosen: readonly
   const { spread } = index;
   return {
     value: cents(rent),
+    monthlyEur: Math.round(cents(rent) * area),
     baseEurPerM2: row.eurPerM2,
     percentages,
     totalPercent: cents(totalPercent),
