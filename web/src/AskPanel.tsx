@@ -52,7 +52,7 @@ export function AskPanel({
   // State, not a ref: the panel's content mounts anew each time it opens.
   const [log, setLog] = useState<HTMLDivElement | null>(null);
   const scope = scopeFor(chat.wanted, active, compared);
-  useBackToClose(open, onClose, "ask");
+  useBackToClose(open, onClose, "ask", beside);
   const placeholder = {
     listing: t("ask.aboutListing"),
     compare: t("chat.askCompared"),
