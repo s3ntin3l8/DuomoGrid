@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { DeskListing, Flag } from "../api";
-import { area, eur, num, perM2Text, statusLabel, STATUSES, when, eventWhen, withPercent } from "../format";
+import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eventWhen, withPercent } from "../format";
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
 import { cashToMoveIn, listingKind, money } from "./parts";
@@ -88,7 +88,7 @@ function rentFigures(row: DeskListing): (FigureProps | null)[] {
 
 function plotFigures(row: DeskListing): (FigureProps | null)[] {
   const { listing, analysis, bodenrichtwert: land } = row;
-  let value = land?.status === "published" && land.eurPerM2 != null ? t("kind.landValue", { amount: eur(land.eurPerM2) }) : null;
+  let value = land?.status === "published" && land.eurPerM2 != null ? t("kind.landValue", { amount: eur(land.eurPerM2, landDigits(land.eurPerM2)) }) : null;
   if (value && listing.locationPrecision === "approximate") value += t("detail.approximate");
   const base = listing.priceEur == null ? null : listing.priceEur + (analysis.parkingEur ?? 0);
   const share = base && analysis.extraEur != null ? (analysis.extraEur / base) * 100 : null;

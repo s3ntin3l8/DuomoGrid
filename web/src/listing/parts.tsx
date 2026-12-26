@@ -13,7 +13,7 @@ export function Line({ label, value, total = false }: { label: ReactNode; value:
 }
 
 /** Which page a listing gets. A home bought to live in is the one the page was built for. */
-export type ListingKind = "rent" | "plot" | "multi" | "home";
+type ListingKind = "rent" | "plot" | "multi" | "home";
 
 export function listingKind(listing: DeskListing["listing"]): ListingKind {
   if (listing.offer === "rent") return "rent";

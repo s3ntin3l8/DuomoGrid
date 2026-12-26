@@ -40,6 +40,25 @@ const ROWS = [
   row("multi", { propertyType: "multi", priceEur: 1150000, livingAreaM2: 412, coldRentEur: 3890, yearBuilt: 1905 }),
 ];
 
+// Facts read from the description are only in `analysisInputs`, which the analysis ran on.
+function filled(id: string, partial: Record<string, unknown>, facts: Record<string, unknown>) {
+  const base = row(id, partial);
+  const listing = { ...base.listing, ...facts } as ListingInput;
+  return { ...base, analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }), analysisInputs: { listing, market: {} } };
+}
+
+const HORIZON = {
+  horizonYears: 15, unrecoverableBuyMonthlyEur: 910, averageRentMonthlyEur: 870, homeValueEur: 300000,
+  remainingDebtEur: 120000, netWealthBuyEur: 180000, netWealthRentEur: 150000, buyAdvantageEur: 30000,
+};
+
+ROWS.push(
+  filled("multi-text", { propertyType: "multi", priceEur: 900000, livingAreaM2: 300, coldRentEur: 3000 }, { condoFeeEur: 250, leasehold: true, groundRentEur: 90 }),
+  filled("plot-text", { propertyType: "land", priceEur: 172000, plotAreaM2: 640 }, { leasehold: true, groundRentEur: 85 }),
+  { ...row("plot-land", { propertyType: "land", priceEur: 9000, plotAreaM2: 640 }), bodenrichtwert: { status: "published", zone: "1", eurPerM2: 12.5, stichtag: null } } as never,
+  { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780 }), rentComparison: { rentCount: 3, medianColdRentEur: 800, horizon: HORIZON } } as never,
+);
+
 let host: HTMLDivElement;
 let root: Root;
 let patches: { path: string; body: unknown }[];
@@ -162,5 +181,29 @@ describe("a multi-family house", () => {
     await mount("#/listing/multi/costs");
     expect(headings()).toEqual(["1 · Buying costs", "2 · Financing", "3 · Running costs", "4 · What comes in and what goes out"]);
     expect(panel()).toContain("From your own pocket");
+  });
+});
+
+describe("figures from elsewhere in the response", () => {
+  it("lists the fees read from a multi-family house's description", async () => {
+    await mount("#/listing/multi-text/costs");
+    expect(panel()).toContain("Condo fee€250");
+    expect(panel()).toContain("Ground rent€90");
+  });
+
+  it("lists the ground rent read from a plot's description", async () => {
+    await mount("#/listing/plot-text/costs");
+    expect(panel()).toContain("Ground rent€85 / month");
+  });
+
+  it("keeps the decimals of a published land value", async () => {
+    await mount("#/listing/plot-land");
+    expect(text(".lp-card")).toContain("€12.5");
+  });
+
+  it("compares renting with buying when the response has a horizon", async () => {
+    await mount("#/listing/rent-buy/costs");
+    expect(headings()).toContain("3 · Rent this or buy something like it");
+    expect(panel()).toContain("€910");
   });
 });

@@ -77,6 +77,9 @@ function contractText(contract: string | null): string | null {
   return contract;
 }
 
+/** What the analysis read: the listing with the facts from its description filled in. */
+const stated = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
+
 export function RentCosts({ row, budget }: { row: DeskListing; budget: number | null }) {
   const { listing, analysis, rentComparison } = row;
   const cold = listing.coldRentEur ?? listing.priceEur;
@@ -86,7 +89,7 @@ export function RentCosts({ row, budget }: { row: DeskListing; budget: number | 
     warm != null && cold != null
       ? [{ label: t("kind.extras"), note: t("kind.advance"), value: warm > cold ? warm - cold : null }]
       : [
-          { label: t("kind.serviceCharges"), note: t("calc.stated"), value: listing.condoFeeEur },
+          { label: t("kind.serviceCharges"), note: t("calc.stated"), value: stated(row).condoFeeEur },
           { label: t("calc.heating"), note: t("calc.estimated"), value: analysis.monthlyHeating },
         ];
   const extraSum = sum(extras.map((entry) => entry.value));
@@ -198,8 +201,6 @@ function loanEntries({ analysis }: DeskListing): Entry[] {
   ];
 }
 
-const leasehold = (row: DeskListing) => row.listing.leasehold || Boolean(row.descriptionFindings?.filledFields?.includes("leasehold"));
-
 export function PlotCosts({ row }: { row: DeskListing }) {
   const { listing, analysis } = row;
   const open = analysis.flags.filter((flag) => flag.severity === "bad" || flag.severity === "warn");
@@ -222,7 +223,7 @@ export function PlotCosts({ row }: { row: DeskListing }) {
           <Block
             title={t("kind.financingLand")}
             note={t("kind.onAssumptions")}
-            entries={[...loanEntries(row), { label: t("detail.groundRent"), value: leasehold(row) ? listing.groundRentEur : null, text: perMonth }]}
+            entries={[...loanEntries(row), { label: t("detail.groundRent"), value: stated(row).leasehold ? stated(row).groundRentEur : null, text: perMonth }]}
           >
             <p className="note">{t("kind.landAlone")}</p>
           </Block>
@@ -248,11 +249,12 @@ export function PlotCosts({ row }: { row: DeskListing }) {
 }
 
 export function MultiCosts({ row }: { row: DeskListing }) {
-  const { listing, analysis } = row;
+  const { analysis } = row;
+  const { condoFeeEur, leasehold, groundRentEur } = stated(row);
   const running: Entry[] = [
     // Without a Hausgeld the analysis counts 0, which is no line of its own.
-    { label: t("detail.condoFee"), value: listing.condoFeeEur == null ? null : analysis.monthlyCondoFee },
-    { label: t("detail.groundRent"), value: leasehold(row) && listing.groundRentEur != null ? analysis.monthlyGroundRent : null },
+    { label: t("detail.condoFee"), value: condoFeeEur == null ? null : analysis.monthlyCondoFee },
+    { label: t("detail.groundRent"), value: leasehold && groundRentEur != null ? analysis.monthlyGroundRent : null },
     { label: t("detail.maintenance"), note: t("calc.estimated"), value: analysis.monthlyMaintenance },
     { label: t("detail.propertyTax"), note: t("calc.estimated"), value: analysis.monthlyPropertyTax },
     { label: t("detail.insurance"), note: t("calc.estimated"), value: analysis.monthlyInsurance },
