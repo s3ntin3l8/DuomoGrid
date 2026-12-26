@@ -347,7 +347,8 @@ describe("coming back to the page", () => {
     title = "Renamed";
     updatedAt = "2026-10-02T09:00:00.000Z";
     await comeBack(31);
-    expect(host.querySelector("h2")!.textContent).toBe("Renamed");
+    // The listing's title, whatever its level: a tab heads itself with a heading of its own.
+    expect(host.querySelector(".lp-header h1, .lp-header h2")!.textContent).toBe("Renamed");
     expect(city().value).toBe("Dresden");
     await click(button(t("correct.save")));
     expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Dresden" });
