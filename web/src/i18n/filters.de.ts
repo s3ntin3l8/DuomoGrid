@@ -1,0 +1,30 @@
+import type { filtersEn } from "./filters.en";
+
+/** The texts of searching, filtering and sorting, spread into `de.ts`. */
+export const filtersDe: Record<keyof typeof filtersEn, string> = {
+  "filters.search": "Titel, Adresse, Notizen suchen",
+  "filters.button": "Filter",
+  "filters.buttonCount": "Filter ({count})",
+  "filters.panel": "Filter und Sortierung",
+  "filters.sort": "Sortieren nach",
+  "filters.types": "Objektart",
+  "filters.towns": "Ort",
+  "filters.price": "Preis (EUR)",
+  "filters.living": "Wohnfläche (m²)",
+  "filters.plot": "Grundstücksfläche (m²)",
+  "filters.rooms": "Zimmer",
+  "filters.min": "Von",
+  "filters.max": "Bis",
+  "filters.notANumber": "Keine Zahl",
+  "filters.priceNeedsOffer": "Für den Preisfilter Kauf oder Miete wählen: Kaufpreis und Monatsmiete sind nicht vergleichbar.",
+  "filters.unknown.one": "{count} Angebot ausgelassen, weil ein Wert unbekannt ist.",
+  "filters.unknown.other": "{count} Angebote ausgelassen, weil ein Wert unbekannt ist.",
+  "filters.clear": "Alle zurücksetzen",
+  "sort.score": "Punktzahl",
+  "sort.saved": "Zuletzt gespeichert",
+  "sort.updated": "Zuletzt aktualisiert",
+  "sort.priceUp": "Preis, niedrigster zuerst",
+  "sort.priceDown": "Preis, höchster zuerst",
+  "sort.perM2": "Preis pro m²",
+  "sort.area": "Wohnfläche",
+};
