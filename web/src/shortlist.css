@@ -152,7 +152,8 @@
 .sl-empty li { display: flex; gap: var(--space-3); align-items: flex-start; }
 .sl-empty li small { display: block; color: var(--muted); font-size: var(--text-secondary); }
 .sl-step { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ink); border-radius: 50%; font-family: var(--font-title); font-weight: 600; }
-.sl-empty-action { justify-self: start; display: inline-flex; align-items: center; text-decoration: none; }
+.sl-empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.sl-empty-action { display: inline-flex; align-items: center; text-decoration: none; }
 .sl-map-empty { margin: auto; max-width: 280px; text-align: center; }
 
 @media (min-width: 760px) {

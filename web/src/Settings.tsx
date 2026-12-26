@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { copyText } from "./copy";
 import { NUMBER_SAMPLES, saveNumberStyle, useNumberStyle } from "./format";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
+import { PhoneAndBrowser } from "./PhoneAndBrowser";
 import { formatRoute } from "./route";
 import { saveThemeChoice, useThemeChoice } from "./theme";
 import { Button } from "./ui/Button";
@@ -31,6 +32,7 @@ const SECTIONS = [
   { id: "people", title: "people.title" },
   { id: "places", title: "places.title" },
   { id: "desk", title: "desk.title" },
+  { id: "phone-and-browser", title: "phone.title" },
 ] as const satisfies readonly { id: string; title: MessageKey }[];
 
 type SectionId = (typeof SECTIONS)[number]["id"];
@@ -111,6 +113,7 @@ export function Settings({
         {people ? card("people", people) : null}
         {places ? card("places", places) : null}
         {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
+        {card("phone-and-browser", <PhoneAndBrowser />)}
       </div>
     </div>
   );
