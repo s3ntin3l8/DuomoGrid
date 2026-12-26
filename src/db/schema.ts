@@ -103,6 +103,8 @@ export const listings = sqliteTable("listings", {
   renovationEur: real("renovation_eur"),
   // What the owner knows for the value estimate and the exposé does not say. Only PATCH writes it.
   valuationJson: text("valuation_json"),
+  // The main listing this one is the same home as. Only the duplicate routes write it; a re-save leaves it.
+  duplicateOf: text("duplicate_of"),
   notes: text("notes").notNull().default(""),
   status: text("status").notNull().default("open"),
   createdAt: text("created_at").notNull(),
@@ -255,4 +257,18 @@ export const travelTimes = sqliteTable(
     fetchedAt: text("fetched_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.listingId, table.placeId, table.mode] })],
+);
+
+/** Pairs a person said are different homes. The two ids are stored in sorted order. */
+export const duplicateDismissals = sqliteTable(
+  "duplicate_dismissals",
+  {
+    firstId: text("first_id")
+      .notNull()
+      .references(() => listings.id),
+    secondId: text("second_id")
+      .notNull()
+      .references(() => listings.id),
+  },
+  (table) => [primaryKey({ columns: [table.firstId, table.secondId] })],
 );

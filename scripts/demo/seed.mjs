@@ -11,6 +11,12 @@ async function call(app, method, url, payload) {
   return response.json();
 }
 
+/** The visual check seeds the merge base with this file too, and an older server has no links. */
+async function linkAsSame(app, id, of) {
+  const response = await app.inject({ method: "PUT", url: `/listings/${id}/duplicate`, headers, payload: { of } });
+  if (response.statusCode >= 300 && response.statusCode !== 404) throw new Error(`Demo link failed: ${response.statusCode} ${response.body}`);
+}
+
 /** A one-colour picture stands in for a viewing photo, and a stub for a document. */
 const DEMO_FILES = [
   {
@@ -140,6 +146,7 @@ export async function seedDemo(app) {
     await seedPlaces(app);
     await call(app, "PUT", `/rent-indexes/${DEMO_RENT_INDEX.id}`, DEMO_RENT_INDEX);
     await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
+    const ids = new Map();
     for (const listing of DEMO_LISTINGS) {
       let id = "";
       for (const { at, ...change } of listing.saves) {
@@ -147,6 +154,8 @@ export async function seedDemo(app) {
         process.env.DEMO_NOW = at;
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
+      ids.set(listing.body.title, id);
+      if (listing.sameAs) await linkAsSame(app, id, ids.get(listing.sameAs));
       if (listing.body.title === FILES_OF) {
         await addFiles(app, id);
         // Looked up in the background, so the Location tab shows the places when it is first opened.

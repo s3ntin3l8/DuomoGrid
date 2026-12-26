@@ -105,7 +105,7 @@ request showed or named in its marker.
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
-  (GET/PUT/DELETE the owner's Mietspiegel tables), `reactions` (each person's rating under `/listings/:id/reaction`, comments under `/listings/:id/comments`), `people`
+  (GET/PUT/DELETE the owner's Mietspiegel tables), `duplicates` (PUT `/listings/:id/duplicate` and its `/dismiss`, the same home saved twice), `reactions` (each person's rating under `/listings/:id/reaction`, comments under `/listings/:id/comments`), `people`
   (the household's names and each person's notification switch and test; `src/auth/person.ts` says who a request counts as, which attributes and never authorizes),
   and `places` (GET/PUT the household's important places as one list, kept in `settings.key = "places"`).
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.
@@ -117,7 +117,7 @@ request showed or named in its marker.
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `amenities` (the categories of places nearby, the Overpass query and the reading of its answer), `distance` (haversine),
-  `places` (the household's places and each listing's straight-line distance to them),
+  `duplicates` (which saved rows may be the same home), `places` (the household's places and each listing's straight-line distance to them),
   `travel-times` (the openrouteservice matrix request and its parser),
   `read-capped` (an outside service's answer, read up to 5 MB),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
@@ -157,6 +157,7 @@ request showed or named in its marker.
   takes `listingId` or up to four `listingIds` as context.
   The estimated value is on the Value tab (`Valuation.tsx`, with `ValuationForm.tsx` and `ValuationSteps.tsx`; its pure parts, such as the share, floor area, level and points helpers, are `valuationModel.ts`).
   The Mietspiegel is loaded on a Settings card (`RentIndexSettings.tsx`) and a home's features are chosen under the income value (`RentIndexPanel.tsx`); their pure parts are `rentIndexModel.ts`. The desk shows the server's figures and calculates no rent.
+  Suggestions and links between listings of the same home are `listing/Duplicates.tsx`, above the tabs.
   Ratings (`listing/Rating.tsx`, at the top of the verdict card), comments (`listing/Comments.tsx`, below the tabs) and the row's marks (`OpinionMarks.tsx`) read one context, `opinions.ts`; `returnReload.ts` reads the list again when the page becomes visible.
   The viewing checklist (`listing/Checklist.tsx`, state in `checklist.ts`) and the household's files are on the Visit tab (`listing/Files.tsx`); their upload queue is `uploads.ts`. A listing is `web/src/listing/`: `ListingPage.tsx` (header, cover, verdict card, tabs) and one file per tab, with the tab in the address. The portal's photos and floor plans open full screen in `listing/Viewer.tsx`. Every screen has a hash address (`web/src/route.ts`, one table, no router library; `?photo=<n>` and `?ask=1` after it name the viewer and the assistant panel). Back closes the top overlay: `ui/backToClose.ts` keeps one history entry per open overlay (`ui/Dialog.tsx` and the assistant panel use it, popovers and menus do not, except the filter panel), and `navigate` leaves the overlays before it changes the screen. `web/src/Shell.tsx` is the
   navigation around them (`#/upcoming`, `web/src/Upcoming.tsx`, is reached from the shortlist's bar; viewings and deadlines are written in `web/src/listing/Events.tsx`, and event times are Berlin time through `web/src/berlin.ts`) (styled in `shell.css`: bottom bar under 760 px, rail to 1199 px, top bar from 1200 px). Colours, type, radii,

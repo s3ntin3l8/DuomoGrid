@@ -11,6 +11,8 @@ import {
   loadPeople,
   loadPlaces,
   loadRentIndexes,
+  linkDuplicate,
+  dismissDuplicate,
   loadSession,
   rememberToken,
   removeListing,
@@ -101,6 +103,11 @@ type Session = "checking" | "token" | "proxy";
 
 /** The guard's answer on a server without `INGEST_TOKEN`. Any other 503 is a server that is not answering. */
 const UNSET_MESSAGE = "Ingest token is not configured.";
+
+/** A pick whose listing is gone, or is linked to another one, would still take one of the places. */
+function keptPicks(picked: string[], list: DeskListing[]): string[] {
+  return picked.filter((id) => list.some((row) => row.id === id && !row.duplicateOf));
+}
 
 export function App() {
   // Renders the whole desk again when the language or the way figures are written changes.
@@ -250,8 +257,7 @@ export function App() {
     setTyped("");
     setLoaded(true);
     setLoadedAt(new Date());
-    // A pick whose listing is gone would still take one of the places.
-    setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+    setPicked((current) => keptPicks(current, list));
     setAssumptions(model.assumptions);
     setStates(model.states);
     setMarket(model.market);
@@ -269,7 +275,7 @@ export function App() {
     asked.current.clear();
     showList(list, sent);
     setLoadedAt(new Date());
-    setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+    setPicked((current) => keptPicks(current, list));
   }
 
   /** The list as it answered request `sent`. */
@@ -350,8 +356,10 @@ export function App() {
     };
   }, [session, authed, token]);
 
+  /** The homes to show: a listing linked to another is the same home as that one. */
+  const homes = useMemo(() => rows.filter((row) => !row.duplicateOf), [rows]);
   /** Every filter but the status tab, in the chosen order. The status tabs count these. */
-  const offered = useMemo(() => applyFilters(rows, { ...filters, status: "all" }, places ?? NO_PLACES), [rows, filters, places]);
+  const offered = useMemo(() => applyFilters(homes, { ...filters, status: "all" }, places ?? NO_PLACES), [homes, filters, places]);
   const visible = useMemo(() => offered.filter((row) => filters.status === "all" || row.status === filters.status), [offered, filters.status]);
   useEffect(() => saveFilters(filters), [filters]);
 
@@ -547,7 +555,7 @@ export function App() {
         });
       });
       setLoadedAt(new Date());
-      setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+      setPicked((current) => keptPicks(current, list));
     } catch (reason: unknown) {
       loadFailed(reason);
     }
@@ -685,6 +693,29 @@ export function App() {
     }
   }
 
+  /** A link changes several rows and their medians, so they are all read again. */
+  async function writeDuplicate(write: () => Promise<unknown>) {
+    try {
+      await write();
+    } catch {
+      toast.failed();
+      return;
+    }
+    written.current += 1;
+    toast.saved();
+    await reloadOnReturn();
+  }
+
+  const duplicateActions = {
+    link: (id: string, of: string | null) =>
+      writeDuplicate(async () => {
+        await linkDuplicate(token, id, of);
+        // A linked listing is no longer on the list, so it cannot stay picked for comparing.
+        if (of) setPicked((current) => current.filter((item) => item !== id));
+      }),
+    dismiss: (id: string, other: string) => writeDuplicate(() => dismissDuplicate(token, id, other)),
+  };
+
   function changeFiles(id: string, change: FileChange) {
     changeRow(id, (row) => withFiles(row, change));
   }
@@ -811,8 +842,9 @@ export function App() {
           load={deskLoad}
           onReload={retry}
           removed={lastId === ""}
-          total={rows.length}
-          rows={rows}
+          total={homes.length}
+          rows={homes}
+          saved={rows}
           model={model}
           lastVisit={lastVisit}
           offered={offered}
@@ -950,7 +982,7 @@ export function App() {
             />
           ) : null}
           {screen === "compare" && compared.length >= 2 ? (
-            <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} onAsk={(opener) => ask("compare", opener)} />
+            <Compare rows={compared} saved={homes} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} onAsk={(opener) => ask("compare", opener)} />
           ) : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
@@ -998,7 +1030,10 @@ export function App() {
                   await removeListing(token, id);
                   // Removed here, so there is nothing to hold on to.
                   lastShown.current = null;
-                  writeRows((current) => current.filter((row) => row.id !== id));
+                  // Listings linked to it are listings of their own again, as the server has them.
+                  writeRows((current) =>
+                    current.filter((row) => row.id !== id).map((row) => (row.duplicateOf === id ? { ...row, duplicateOf: null } : row)),
+                  );
                   setPicked((current) => current.filter((item) => item !== id));
                   setLastId("");
                   void loadUpcoming(token);
@@ -1033,6 +1068,8 @@ export function App() {
                 await withMissed(active.id, extractListingWithAi(token, active.id), (updated) => replaceRow(active.id, updated, sent));
               }}
               rentIndexes={rentIndexes ?? []}
+              others={rows}
+              duplicates={duplicateActions}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}
               onFiles={(change) => changeFiles(active.id, change)}
             />

@@ -12,6 +12,17 @@ export type CohortRow = {
   coldRentEur: number | null;
 };
 
+/**
+ * The rows a listing is compared with. A linked listing is the same home as its main one, so it is in no other
+ * listing's sample, and its main listing is not in its own.
+ */
+export function cohortRows<T extends { id: string; duplicateOf: string | null }>(
+  subject: { id: string; duplicateOf: string | null },
+  rows: readonly T[],
+): T[] {
+  return rows.filter((row) => row.id === subject.id || (row.duplicateOf == null && row.id !== subject.duplicateOf));
+}
+
 export function median(values: number[]): number | null {
   if (!values.length) return null;
   const sorted = [...values].sort((left, right) => left - right);
