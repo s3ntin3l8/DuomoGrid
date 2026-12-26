@@ -155,7 +155,7 @@ The address is the key: anyone who has it can read the feed, and nothing else. I
 - **Android, with Google Calendar:** on a computer, open Google Calendar and choose **Other calendars → + → From URL**. The calendar then appears on the phone once it is ticked for sync there. Google fetches the feed from **Google's servers**, so the desk needs a public address, and changes can take many hours to arrive. Google Calendar may ignore the reminders in a subscribed feed.
 - **Android, without Google:** an app that subscribes on the phone itself, such as ICSx⁵, reads the feed directly, so the desk only has to be reachable from the phone.
 
-Behind forward-auth, `/calendar/` must bypass it, because a calendar app cannot sign in. Everything else must not. With Traefik, add one more router for the host with `PathPrefix(`/calendar/`)`, no forward-auth middleware, the same identity-header strip as the other routers, and a priority above the forward-auth router.
+Behind forward-auth, `/calendar/` must bypass it, because a calendar app cannot sign in. Everything else must not. With Traefik, add one more router for the host with ``PathPrefix(`/calendar/`)``, no forward-auth middleware, the same identity-header strip as the other routers, and a priority above the forward-auth router.
 
 ## Your own photos and documents
 

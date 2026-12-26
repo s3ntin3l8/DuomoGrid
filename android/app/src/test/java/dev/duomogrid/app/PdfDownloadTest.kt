@@ -94,6 +94,15 @@ class PdfDownloadTest {
     }
 
     @Test
+    fun keepsNothingLongerThanTheLimit() {
+        fun capped(maxBytes: Long) =
+            PdfDownload(server, "secret", maxBytes) { url -> Answer(url, 200, "application/pdf") }.fetch(path, id, folder.root)
+        assertNull(capped(7))
+        assertEquals(emptyList<String>(), File(folder.root, SharedCache.PDF).list()!!.toList())
+        assertEquals("%PDF-1.7", capped(8)!!.readText())
+    }
+
+    @Test
     fun prunesOnlyWhatIsOlderThanADay() {
         val now = 10L * 24 * 60 * 60 * 1000
         val old = SharedCache.newFile(folder.root, SharedCache.CAMERA, "old.jpg").apply { writeText("x") }
