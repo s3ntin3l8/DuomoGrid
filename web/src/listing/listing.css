@@ -42,6 +42,7 @@
 .lp-tabs .flags { margin: 0; padding: var(--space-4); background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .lp-tabs .cols { align-items: start; }
 .lp-actions { display: none; }
+.lp-ask { min-height: var(--control-min); border-radius: var(--radius-control); }
 
 /* The household's own files. */
 .lp-files { display: grid; gap: var(--space-3); }
@@ -67,7 +68,7 @@
   .lp-header h2 { font-size: 26px; }
   .lp-lead { flex-direction: column; align-items: stretch; }
   .lp-cover, .lp-card { flex: none; }
-  .lp-decide .lp-accent { display: none; }
+  .lp-decide .lp-accent, .lp-decide .lp-ask { display: none; }
   .lp-tabs .ui-tabs-list { border-bottom: 0; gap: var(--space-2); }
   .lp-tabs .ui-tabs-tab { border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); padding: var(--space-2) var(--space-4); }
   .lp-tabs .ui-tabs-tab[data-state="active"] { background: var(--ink); border-color: var(--ink); color: var(--on-solid); }

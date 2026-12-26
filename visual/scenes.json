@@ -1065,6 +1065,61 @@
       "settle": "text=Changed less often"
     },
     {
+      "name": "listing-ask",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button:text-is(\"Ask the assistant\") >> visible=true"
+        }
+      ],
+      "settle": ".ask-panel input"
+    },
+    {
+      "name": "compare-ask",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
+        },
+        {
+          "click": "input[aria-label=\"Compare Detached house with garden\"]"
+        },
+        {
+          "click": "nav a[href=\"#/compare\"]"
+        },
+        {
+          "click": "button:text-is(\"Ask the assistant\") >> visible=true"
+        }
+      ],
+      "settle": ".ask-panel input"
+    },
+    {
       "name": "assistant",
       "path": "/#/ask",
       "viewports": [

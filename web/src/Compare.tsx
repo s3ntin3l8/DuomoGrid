@@ -51,9 +51,11 @@ type Props = {
   assumptions: Assumptions | null;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Opens the assistant about these listings. */
+  onAsk?: (opener: HTMLElement) => void;
 };
 
-export function Compare({ rows, saved, assumptions, onAdd, onRemove }: Props) {
+export function Compare({ rows, saved, assumptions, onAdd, onRemove, onAsk }: Props) {
   const wide = useWide();
   const places = useContext(DeskPlaces);
   const [trial, setTrial] = useState<Trial | null>(null);
@@ -94,6 +96,11 @@ export function Compare({ rows, saved, assumptions, onAdd, onRemove }: Props) {
           <Button variant="quiet" disabled={rows.length >= MAX_COMPARED} onClick={() => setAdding(true)}>
             {t("compare.add")}
           </Button>
+          {onAsk ? (
+            <Button variant="quiet" onClick={(event) => onAsk(event.currentTarget)}>
+              {t("nav.askAssistant")}
+            </Button>
+          ) : null}
         </div>
       </header>
 

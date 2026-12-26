@@ -42,7 +42,8 @@ export type ListingPageProps = {
   onClearPoint: () => Promise<void> | void;
   /** Sets the point: a placed or dragged pin, and a cleared point put back. */
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
-  onAsk: () => void;
+  /** Opens the assistant about this listing. `opener` takes the focus back. */
+  onAsk: (opener: HTMLElement) => void;
   /** Opens the map to place a listing that has no point. */
   onPlace?: () => void;
   /** What a trial figure is worked out with. */
@@ -216,6 +217,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           budgetEur={props.budgetEur ?? null}
           onStatus={status.change}
           onQuestions={() => onTab("questions")}
+          onAsk={props.onAsk}
           details={
             props.onDetails ? (
               <StatusDetails
@@ -241,7 +243,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         <button className="lp-accent" type="button" onClick={() => onTab("questions")}>
           {t("inquiry.title")}
         </button>
-        <button className="quiet" type="button" onClick={props.onAsk}>
+        <button className="quiet" type="button" onClick={(event) => props.onAsk(event.currentTarget)}>
           {t("nav.askAssistant")}
         </button>
       </div>
