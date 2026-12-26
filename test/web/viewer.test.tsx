@@ -101,7 +101,7 @@ describe("the viewer", () => {
   });
 
   it("opens on the third photo with its position", async () => {
-    await render(<Viewer title="Home" images={pictures("photo", 4)} start={{ kind: "photo", index: 2 }} onClose={() => undefined} />);
+    await render(<Viewer title="Home" images={pictures("photo", 4)} start={{ kind: "photo", index: 2 }} onClose={() => undefined} returnFocus={{ current: null }} />);
     expect(position()).toBe("3 of 4");
     expect(shownImage()).toContain("photo-3");
   });

@@ -256,6 +256,20 @@ describe("back and forward around the overlays", () => {
     expect(panel()).toBeNull();
   });
 
+  it("reads a back before it has stopped waiting as the user's", async () => {
+    await mount("#/listing/a");
+    await click(asker());
+    await run(() => {
+      (panel()?.querySelector(".ui-close") as HTMLElement).click();
+      window.location.hash = "#/settings";
+    });
+    await back();
+    expect(window.location.hash).toBe("#/listing/a");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(window.location.hash).toBe("#/listing/a");
+    expect(panel()).toBeNull();
+  });
+
   it("gives the heading the focus after a viewer that a link opened on the same page", async () => {
     await mount("#/listing/a");
     await click(cover());

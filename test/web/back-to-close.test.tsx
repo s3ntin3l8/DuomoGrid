@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeInAddress, openInAddress, useBackToClose } from "../../web/src/ui/backToClose";
 import { Dialog } from "../../web/src/ui/Dialog";
@@ -128,6 +128,33 @@ describe("back closes the top overlay", () => {
     await run(() => closeInAddress("ask"));
     expect(window.location.hash).toBe(ADDRESS);
     expect(shown.dialog).toBe(true);
+    expect(depth()).toBe(1);
+    await back();
+    expect(shown.dialog).toBe(false);
+    expect(window.location.hash).toBe(ADDRESS);
+    expect(depth()).toBe(0);
+  });
+
+  it("keeps an addressed viewer open when the panel under it is closed", async () => {
+    function Named({ name }: { name: "ask" | "photo" }) {
+      const [open, setOpen] = useState(true);
+      shown[name === "ask" ? "panel" : "dialog"] = open;
+      useEffect(() => {
+        const read = () => setOpen(window.location.hash.includes(`${name}=`));
+        window.addEventListener("hashchange", read);
+        return () => window.removeEventListener("hashchange", read);
+      }, []);
+      useBackToClose(open, () => closeInAddress(name), name);
+      return null;
+    }
+    await run(() => openInAddress("ask", "1"));
+    await mount(<Named name="ask" />);
+    await run(() => openInAddress("photo", "3"));
+    await mount(<Named name="photo" />);
+    expect(depth()).toBe(2);
+    await run(() => closeInAddress("ask"));
+    expect(shown).toEqual({ panel: false, dialog: true });
+    expect(window.location.hash).toBe(`${ADDRESS}?photo=3`);
     expect(depth()).toBe(1);
     await back();
     expect(shown.dialog).toBe(false);

@@ -14,6 +14,8 @@ export type AddressKey = "photo" | "ask";
 const ADDRESS_KEYS: AddressKey[] = ["photo", "ask"];
 /** How long our own way back gets to arrive after a new address got in between. */
 const DROPPED_MS = 250;
+/** Where the tab keeps `abandoned` across a reload. */
+const LEFT_KEY = "duomo.left";
 
 type Mark = {
   duomoAt: number;
@@ -30,14 +32,18 @@ type Overlay = { close: () => void; key?: AddressKey; entry: boolean };
 
 /** Open overlays, the top one last. */
 let stack: Overlay[] = [];
+/** A parameter and value of the address. */
+type Named = [AddressKey, string];
+
 /**
  * A `history.go` of our own on its way to entry `to`; its `popstate` is not the user pressing back. `goal` is an
- * address that was opened while it was under way, which has to be gone back to.
+ * address that was opened while it was under way, which has to be gone back to. `carry` names the overlays that stay
+ * open, so that the entry it lands on names them too.
  */
-let travelling: { to: number; keep: boolean; goal?: number } | null = null;
+let travelling: { to: number; keep: boolean; carry: Named[]; goal?: number } | null = null;
 let waiting: (() => void)[] = [];
 /** Entries under a screen the desk has since left. Landing on one goes on past it. */
-const abandoned = new Set<string>();
+const abandoned = new Set<string>(readLeft());
 /** Parameters of overlays that closed under another one; the entries underneath still name them. */
 const dropped = new Set<AddressKey>();
 /** The number and the overlay entries of the current history entry. */
@@ -46,6 +52,23 @@ let chain: string[] = [];
 /** The address on screen, which a `popstate` has already left. */
 let shown = "";
 let made = 0;
+
+function readLeft(): string[] {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(LEFT_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+function abandon(ids: string[]): void {
+  ids.forEach((id) => abandoned.add(id));
+  try {
+    window.sessionStorage.setItem(LEFT_KEY, JSON.stringify([...abandoned]));
+  } catch {
+    // Without storage they are known until the next reload.
+  }
+}
 
 const state = () => window.history.state as Partial<Mark> | null;
 const mark = (): Mark | null => (typeof state()?.duomoDepth === "number" ? (state() as Mark) : null);
@@ -92,8 +115,8 @@ function keptByAddress(): number {
   return pushed().filter((key) => query.has(key) && !stack.some((overlay) => overlay.key === key)).length;
 }
 
-function travel(steps: number, keep = true): void {
-  travelling = { to: at + steps, keep };
+function travel(steps: number, keep = true, carry: Named[] = []): void {
+  travelling = { to: at + steps, keep, carry };
   window.history.go(steps);
 }
 
@@ -128,6 +151,23 @@ function push(address: string, key?: AddressKey, keys: AddressKey[] = key ? [key
   shown = window.location.hash;
 }
 
+/**
+ * Names the overlays that stay open in the entry the desk has landed on, when it was the closed overlay's own. In one
+ * step with taking that one's name out, so that no address in between closes them.
+ */
+function restore(carry: Named[]): void {
+  const query = queryOf(window.location.hash);
+  const missing = carry.filter(([key]) => !query.has(key) && stack.some((overlay) => overlay.key === key));
+  if (!missing.length) return;
+  const keys = missing.map(([key]) => key);
+  let hash = window.location.hash;
+  for (const key of dropped) hash = withParam(hash, key, null);
+  for (const [key, value] of missing) hash = withParam(hash, key, value);
+  const kept = pushed().filter((key) => !dropped.has(key) && !keys.includes(key));
+  window.history.replaceState({ ...mark()!, duomoOwn: keys.at(-1), duomoPushed: [...kept, ...keys] }, "");
+  replaceAddress(hash);
+}
+
 /** Takes the parameters of closed overlays out of the entry the desk has landed on. */
 function strip(): void {
   if (depth() === 0) {
@@ -147,7 +187,14 @@ function reconcile(): void {
   const query = queryOf(window.location.hash);
   const extra = depth() - stack.filter((overlay) => overlay.entry && (!overlay.key || query.has(overlay.key))).length;
   if (extra < 0) for (let step = extra; step < 0; step += 1) push(window.location.hash);
-  else if (extra - keptByAddress() > 0) travel(keptByAddress() - extra);
+  else if (extra - keptByAddress() > 0) {
+    const carry = ADDRESS_KEYS.filter((key) => query.has(key) && stack.some((overlay) => overlay.key === key));
+    travel(
+      keptByAddress() - extra,
+      true,
+      carry.map((key): Named => [key, query.get(key)!]),
+    );
+  }
 }
 
 /** Closes what is open because the screen under it is gone. An overlay named in the address goes with the address. */
@@ -162,7 +209,7 @@ function closeAll(): void {
  * after a jump through the history they may still be the newest ones, and stay as they are.
  */
 function leftScreen(newAddress: boolean): void {
-  if (newAddress) chain.forEach((id) => abandoned.add(id));
+  if (newAddress) abandon(chain);
   chain = mark()?.duomoChain ?? [];
   dropped.clear();
   closeAll();
@@ -182,27 +229,37 @@ function onPopState(): void {
   shown = window.location.hash;
   const fresh = stamp();
   const here = mark();
-  if (travelling) {
-    const trip = travelling;
-    if (fresh) {
-      // An address was opened before our own way back arrived, which is still to come.
-      trip.goal = at;
-      leftScreen(true);
-      // A browser may drop the traversal instead. It is not waited for long: the next back would be taken for it.
-      setTimeout(() => travelling === trip && arrived(), DROPPED_MS);
-      return;
-    }
-    if (trip.goal != null && trip.goal !== at) {
-      travel(trip.goal - at, false);
-      return;
-    }
-    chain = here?.duomoChain ?? [];
-    travelling = null;
-    strip();
-    if (trip.keep) keepPath(before);
-    arrived();
+  const trip = travelling;
+  if (!trip) return onMove(before, from, fresh, here);
+  if (fresh) {
+    // An address was opened before our own way back arrived, which is still to come.
+    trip.goal = at;
+    leftScreen(true);
+    // A browser may drop the traversal instead. It is not waited for long: the next back would be taken for it.
+    setTimeout(() => travelling === trip && arrived(), DROPPED_MS);
     return;
   }
+  if (trip.goal != null && at !== trip.to) {
+    // Not where ours was going: the browser dropped it, and this is the user.
+    travelling = null;
+    onMove(before, from, fresh, here);
+    if (!travelling) arrived();
+    return;
+  }
+  if (trip.goal != null && trip.goal !== at) {
+    travel(trip.goal - at, false);
+    return;
+  }
+  chain = here?.duomoChain ?? [];
+  travelling = null;
+  restore(trip.carry);
+  strip();
+  if (trip.keep) keepPath(before);
+  arrived();
+}
+
+/** A move through the history, or to a new address, that is not our own. */
+function onMove(before: string, from: number, fresh: boolean, here: Mark | null): void {
   const id = here?.duomoChain.at(-1);
   if (id && abandoned.has(id)) {
     // On past it, the way the user was going.
