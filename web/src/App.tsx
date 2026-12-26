@@ -55,7 +55,7 @@ import { useEventOrder } from "./eventOrder";
 import { DeskHousehold, useOpinionWrites, withComments, withPendingRatings, type RowChange, type ServerCount } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
-import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
+import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters, type Voters } from "./filters";
 import { failure, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 import { PeopleSettings, PersonBar, PersonChoice } from "./People";
 import { DeskPlaces } from "./places";
@@ -358,8 +358,12 @@ export function App() {
 
   /** The homes to show: a listing linked to another is the same home as that one. */
   const homes = useMemo(() => rows.filter((row) => !row.duplicateOf), [rows]);
+  const voters = useMemo<Voters | null>(
+    () => (people ? { people: people.people.map((person) => person.id), me: people.me?.id ?? null } : null),
+    [people],
+  );
   /** Every filter but the status tab, in the chosen order. The status tabs count these. */
-  const offered = useMemo(() => applyFilters(homes, { ...filters, status: "all" }, places ?? NO_PLACES), [homes, filters, places]);
+  const offered = useMemo(() => applyFilters(homes, { ...filters, status: "all" }, places ?? NO_PLACES, voters), [homes, filters, places, voters]);
   const visible = useMemo(() => offered.filter((row) => filters.status === "all" || row.status === filters.status), [offered, filters.status]);
   useEffect(() => saveFilters(filters), [filters]);
 
@@ -743,7 +747,7 @@ export function App() {
   /** Widens the filters that would keep a listing off the map. */
   function reveal(id: string) {
     const row = rows.find((item) => item.id === id);
-    if (row) setFilters((current) => revealing(row, current));
+    if (row) setFilters((current) => revealing(row, current, voters));
   }
 
   function place(id: string) {
@@ -850,6 +854,7 @@ export function App() {
           offered={offered}
           visible={visible}
           filters={filters}
+          voters={voters}
           onFilters={setFilters}
           picked={picked}
           onPick={togglePick}

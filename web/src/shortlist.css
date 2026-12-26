@@ -13,6 +13,7 @@
 .filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
 .filters legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--text-secondary); color: var(--muted); }
 .filters p { margin: 0; }
+.filters select { width: 100%; }
 .filters-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .filters-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .sl-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
