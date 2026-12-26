@@ -10,6 +10,8 @@ import { loggingPlugin, redactUrl, serializeRequest } from "./plugins/logging.js
 import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
 import { imagesPlugin } from "./plugins/images.js";
+import { notifyPlugin } from "./plugins/notify.js";
+import { assertNtfyUrl } from "./services/notify.js";
 import { backupPlugin } from "./plugins/backup.js";
 import { attachmentsPlugin } from "./plugins/attachments.js";
 import { rootRoute } from "./routes/root.js";
@@ -58,6 +60,7 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
   await app.register(envPlugin);
   try {
     assertTrustedAuthHeader(app.config.TRUSTED_AUTH_HEADER);
+    assertNtfyUrl(app.config.NTFY_URL);
   } catch (err) {
     await app.close();
     throw err;
@@ -66,6 +69,7 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
   await app.register(sensible);
   await app.register(securityPlugin);
   await app.register(dbPlugin);
+  await app.register(notifyPlugin);
   await app.register(imagesPlugin);
   await app.register(attachmentsPlugin);
   await app.register(backupPlugin);

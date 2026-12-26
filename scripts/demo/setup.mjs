@@ -14,6 +14,12 @@ export const DEMO_PERSON_ID = "00000000-0000-4000-8000-000000000001";
 /** Not a real host. `blockOutgoingRequests` answers it itself with invented places. */
 export const DEMO_OVERPASS_URL = "http://overpass.demo.invalid/api/interpreter";
 
+/** Not a real host: nothing is delivered, the demo's blocked `fetch` fails every publish. */
+export const DEMO_NTFY_URL = "https://ntfy.demo.invalid";
+
+/** Invented, and fixed so the settings look the same on every run. */
+export const DEMO_NTFY_TOPIC = "duomo-demo-topic-not-a-real-one";
+
 /** Not a real host either: `blockOutgoingRequests` answers it with invented travel times. */
 export const DEMO_ORS_URL = "http://openrouteservice.demo.invalid";
 
@@ -97,6 +103,9 @@ export function demoEnv(dir) {
     // Not a key: the demo answers its own stub host.
     ORS_API_KEY: "demo-key", // pragma: allowlist secret
     ORS_URL: DEMO_ORS_URL,
+    NTFY_URL: DEMO_NTFY_URL,
+    NTFY_TOKEN: "",
+    PUBLIC_URL: "",
     DEMO_NOW,
   };
 }

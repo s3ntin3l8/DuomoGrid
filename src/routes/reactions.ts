@@ -96,15 +96,23 @@ export async function reactionsRoute(app: FastifyInstance) {
     const value = fieldOf(request.body, "value");
     if (value === null) {
       app.db.delete(reactions).where(and(eq(reactions.listingId, listingId), eq(reactions.personId, personId))).run();
+      app.notify.rated(listingId, personId, null);
       return { reaction: null };
     }
     if (!isReactionValue(value)) return reply.code(400).send({ error: "value: expected like, unsure, no or null." });
     const updatedAt = now().toISOString();
+    const before = app.db
+      .select({ value: reactions.value })
+      .from(reactions)
+      .where(and(eq(reactions.listingId, listingId), eq(reactions.personId, personId)))
+      .get();
     app.db
       .insert(reactions)
       .values({ listingId, personId, value, updatedAt })
       .onConflictDoUpdate({ target: [reactions.listingId, reactions.personId], set: { value, updatedAt } })
       .run();
+    // The same rating again is no change, and leaves one still waiting alone.
+    if (before?.value !== value) app.notify.rated(listingId, personId, value);
     return { reaction: { personId, value, updatedAt } };
   });
 
@@ -117,6 +125,7 @@ export async function reactionsRoute(app: FastifyInstance) {
     const createdAt = now().toISOString();
     const comment: CommentView = { id: crypto.randomUUID(), personId, body: parsed.value, createdAt, updatedAt: createdAt };
     app.db.insert(comments).values({ ...comment, listingId }).run();
+    app.notify.commented(personId, listingId, comment.body);
     return reply.code(201).send(comment);
   });
 

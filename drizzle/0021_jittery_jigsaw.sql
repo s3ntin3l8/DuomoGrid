@@ -1,0 +1,1 @@
+ALTER TABLE `people` ADD `ntfy_topic` text;

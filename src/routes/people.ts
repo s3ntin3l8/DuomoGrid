@@ -1,9 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { installIngestGuard, trustedIdentity } from "../auth/guard.js";
 import { currentPerson, type Person } from "../auth/person.js";
 import { comments, people, reactions } from "../db/schema.js";
 import { now } from "../services/clock.js";
+import { newTopic } from "../services/notify.js";
 
 /** The longest name a person may have, counted in characters rather than UTF-16 units. */
 const NAME_MAX = 40;
@@ -56,8 +57,14 @@ export async function peopleRoute(app: FastifyInstance) {
 
   app.get("/people", async (request) => {
     const me = currentPerson(app, request);
+    const topics = new Map(app.db.select({ id: people.id, topic: people.ntfyTopic }).from(people).all().map((row) => [row.id, row.topic]));
     return {
-      people: all(),
+      people: all().map((person) => {
+        const topic = topics.get(person.id) ?? null;
+        const view = { ...person, notifications: topic !== null };
+        // The topic is the secret that reads a person's notifications, so only that person is told it.
+        return person.id === me?.person.id ? { ...view, ntfyTopic: topic, ntfyUrl: app.config.NTFY_URL || null } : view;
+      }),
       me: me ? { id: me.person.id, basis: me.basis } : null,
       proxyLogin: trustedIdentity(app, request),
     };
@@ -87,8 +94,27 @@ export async function peopleRoute(app: FastifyInstance) {
     if ("error" in login) return reply.code(400).send(login);
     const conflict = taken(name.value, login.value, current.id);
     if (conflict) return reply.code(409).send({ error: conflict });
+    if (body.notifications !== undefined && typeof body.notifications !== "boolean") {
+      return reply.code(400).send({ error: "notifications: expected true or false." });
+    }
     app.db.update(people).set({ name: name.value, login: login.value }).where(eq(people.id, current.id)).run();
+    // Turning them on again keeps the topic the phone is subscribed to.
+    if (body.notifications === true) {
+      app.db.update(people).set({ ntfyTopic: newTopic() }).where(and(eq(people.id, current.id), isNull(people.ntfyTopic))).run();
+    } else if (body.notifications === false) {
+      app.db.update(people).set({ ntfyTopic: null }).where(eq(people.id, current.id)).run();
+    }
     return { id: current.id, name: name.value, login: login.value };
+  });
+
+  app.post("/people/me/notify-test", async (request, reply) => {
+    const me = currentPerson(app, request);
+    if (!me) return reply.code(400).send({ error: "Choose who is using this device first." });
+    if (!app.notify.enabled) return reply.code(409).send({ error: "Notifications are off on the server: NTFY_URL is not set." });
+    const row = app.db.select({ topic: people.ntfyTopic }).from(people).where(eq(people.id, me.person.id)).get();
+    if (!row?.topic) return reply.code(409).send({ error: "Turn notifications on first." });
+    app.notify.test(row.topic);
+    return reply.code(202).send({ queued: true });
   });
 
   app.delete<{ Params: { id: string } }>("/people/:id", async (request, reply) => {

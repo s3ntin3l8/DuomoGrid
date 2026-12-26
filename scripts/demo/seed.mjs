@@ -1,7 +1,7 @@
 // Saves the demo's listings through the server's own routes, so the demo shows exactly what a real save produces.
 import { Buffer } from "node:buffer";
 import { DEMO_ASSUMPTIONS, DEMO_LISTINGS } from "./listings.mjs";
-import { DEMO_NOW, DEMO_PEOPLE, DEMO_TOKEN } from "./setup.mjs";
+import { DEMO_NOW, DEMO_NTFY_TOPIC, DEMO_PEOPLE, DEMO_PERSON_ID, DEMO_TOKEN } from "./setup.mjs";
 
 const headers = { authorization: `Bearer ${DEMO_TOKEN}` };
 
@@ -59,6 +59,16 @@ async function seedPeople(app) {
   }
 }
 
+/**
+ * Set in the database, because the server only makes random topics and the pictures must not change between runs.
+ * Last, so the seed's own saves publish nothing. The visual check's merge base may not have the column yet.
+ */
+function seedNotifications(app) {
+  const columns = app.db.$client.prepare("PRAGMA table_info(people)").all();
+  if (!columns.some((column) => column.name === "ntfy_topic")) return;
+  app.db.$client.prepare("UPDATE people SET ntfy_topic = ? WHERE id = ?").run(DEMO_NTFY_TOPIC, DEMO_PERSON_ID);
+}
+
 /** Invented places around the demo's town. */
 const DEMO_HOUSEHOLD_PLACES = [
   { name: "Alex's work", latitude: 48.3655, longitude: 10.8855 },
@@ -94,6 +104,7 @@ export async function seedDemo(app) {
       if (listing.valuation) await call(app, "PATCH", `/listings/${id}`, { valuation: listing.valuation });
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes, ...listing.offer });
     }
+    seedNotifications(app);
   } finally {
     process.env.DEMO_NOW = DEMO_NOW;
     restore();

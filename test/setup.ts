@@ -28,6 +28,10 @@ process.env.ATTACHMENT_DIR = tmpAttachments;
 process.env.OVERPASS_URL = "";
 // The same for the travel times: a developer's key must not turn them on.
 process.env.ORS_API_KEY = "";
+// And for notifications.
+process.env.NTFY_URL = "";
+process.env.NTFY_TOKEN = "";
+process.env.PUBLIC_URL = "";
 
 beforeEach(() => {
   vi.stubGlobal(

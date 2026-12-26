@@ -1,41 +1,15 @@
 import { useState, type FormEvent } from "react";
-import { addPerson, ApiError, rememberPerson, removePerson, savePerson, storedPerson, type PeopleResponse, type Person } from "./api";
-import { failure, say, t, type Message } from "./i18n";
+import { addPerson, rememberPerson, removePerson, savePerson, storedPerson, type PeopleResponse, type Person } from "./api";
+import { say, t } from "./i18n";
+import { NotificationSettings } from "./NotificationSettings";
 import { Button } from "./ui/Button";
 import { Chip } from "./ui/Chip";
 import { Dialog } from "./ui/Dialog";
 import { Field } from "./ui/Field";
-import { useSaveToast } from "./ui/Toast";
+import { useWrite } from "./useWrite";
 import "./people.css";
 
 type Changed = () => Promise<void>;
-
-/**
- * One write of the household, reported through the toast. A refusal the field can explain (a name that
- * is taken or too long) is shown there instead.
- */
-function useWrite(onChanged: Changed) {
-  const toast = useSaveToast();
-  const [busy, setBusy] = useState(false);
-  const [refused, setRefused] = useState<Message | null>(null);
-  async function write(action: () => Promise<void>): Promise<boolean> {
-    setBusy(true);
-    setRefused(null);
-    try {
-      await action();
-      await onChanged();
-      return true;
-    } catch (reason: unknown) {
-      if (reason instanceof ApiError && (reason.status === 400 || reason.status === 409)) {
-        setRefused(failure(reason, "toast.failed"));
-      } else toast.failed({ retry: () => void write(action) });
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-  return { write, busy, refused, toast };
-}
 
 function choose(id: string, onChanged: Changed) {
   rememberPerson(id);
@@ -123,6 +97,11 @@ export function PeopleSettings({ token, data, onChanged }: { token: string; data
         </div>
       ) : null}
       <AddPerson token={token} onChanged={onChanged} />
+      {mine ? (
+        <NotificationSettings key={mine.id} token={token} person={mine} onChanged={onChanged} />
+      ) : people.length > 0 ? (
+        <p className="meta">{t("notify.who")}</p>
+      ) : null}
     </>
   );
 }

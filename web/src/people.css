@@ -15,3 +15,5 @@
 .settings-card .person-add { display: flex; }
 .person-add .ui-field { flex: 1; min-width: 160px; }
 .person-row { display: grid; gap: var(--space-2); border-top: 1px solid var(--line-soft); padding-top: var(--space-3); }
+.notify-topic { overflow-wrap: anywhere; }
+.person-row p { margin: 0; }
