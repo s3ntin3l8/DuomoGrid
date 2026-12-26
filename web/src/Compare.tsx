@@ -409,12 +409,14 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
 /** A bought house without a Hausgeld has none, which is not one the exposé left out. */
 function condoCell(item: DeskListing): Cell {
   const { offer, propertyType, condoFeeEur } = item.listing;
-  // The analysis also holds a fee read from the description, and then "none" would be wrong.
-  if (offer === "buy" && condoFeeEur == null && !item.analysis.monthlyCondoFee) {
-    if (propertyType === "house") return { text: t("compare.noCondoHouse") };
-    if (propertyType === "multi") return { text: t("compare.noCondoMulti") };
+  // The analysis also holds a fee read from the description. Its 0 for a home with none is not one.
+  const fee = condoFeeEur ?? (item.analysis.monthlyCondoFee || null);
+  if (offer === "buy" && fee == null) {
+    // No fee is the lowest there is, so it is ranked as 0.
+    if (propertyType === "house") return { text: t("compare.noCondoHouse"), rank: 0 };
+    if (propertyType === "multi") return { text: t("compare.noCondoMulti"), rank: 0 };
   }
-  return cell(condoFeeEur, (value) => t("detail.perMonth", { amount: eur(value) }));
+  return cell(fee, (value) => t("detail.perMonth", { amount: eur(value) }));
 }
 
 /** The straight-line distance to one of the household's places, and how long the way takes. A home without a point says so. */

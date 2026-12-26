@@ -316,6 +316,19 @@ describe("the comparison's wording for what a home lacks", () => {
     expect(host.querySelector(".cmp-legend")!.textContent).toContain("loan or cold rent");
   });
 
+  it("shows a fee the analysis read from the description", async () => {
+    const read = { propertyType: "house", offer: "buy", priceEur: 289000, livingAreaM2: 78, city: "Darmstadt", state: "HE", condoFeeEur: 310, features: [], details: [] } as unknown as ListingInput;
+    changes = { a: { listing: { propertyType: "house", condoFeeEur: null }, analysis: analyze(read, ASSUMPTIONS, { nowYear: 2026 }) } };
+    await mount();
+    expect(values("Condo fee")[0]).toBe("€310 / month");
+  });
+
+  it("ranks a house's lack of a fee as the lowest", async () => {
+    changes = { a: { listing: { propertyType: "house", condoFeeEur: null } }, b: { listing: { condoFeeEur: 250 } } };
+    await mount();
+    expect(values("Condo fee")).toEqual(["None, it is a house Lowest", "€250 / month", "€310 / month"]);
+  });
+
   it("asks for no detail of a rental", async () => {
     const asked: string[] = [];
     const answer = globalThis.fetch;
