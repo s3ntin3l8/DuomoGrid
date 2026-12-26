@@ -17,15 +17,14 @@ function changed(row: DeskListing, id: string, saved: ListingEvent | null): Desk
 /** The writes of viewings and deadlines, and the list of what is coming up. */
 export function useEventDesk(
   token: string,
-  changeRow: (listingId: string, change: RowChange) => void,
-  readRow: (listingId: string, take: (fresh: DeskListing) => RowChange) => Promise<void>,
+  writeEvent: (listingId: string, change: RowChange) => void,
+  readEvents: (listingId: string) => Promise<void>,
 ) {
   /** Null until it has been read. */
   const [upcoming, setUpcoming] = useState<UpcomingEvent[] | null>(null);
   const [upcomingFailed, setFailed] = useState(false);
-  // A later read wins, for the list and for each listing.
+  // A later read wins.
   const listRead = useRef(0);
-  const rowReads = useRef(new Map<string, number>());
 
   const loadUpcoming = useCallback(async (nextToken: string) => {
     const read = ++listRead.current;
@@ -42,14 +41,9 @@ export function useEventDesk(
 
   function actions(listingId: string): EventActions {
     function apply(id: string, saved: ListingEvent | null) {
-      changeRow(listingId, (row) => changed(row, id, saved));
-      const read = (rowReads.current.get(listingId) ?? 0) + 1;
-      rowReads.current.set(listingId, read);
+      writeEvent(listingId, (row) => changed(row, id, saved));
       // The write worked, so a read that fails now is not a failed save.
-      void readRow(listingId, (fresh) => (row) =>
-        // Only what this write moved: a status saved meanwhile must not be turned back.
-        rowReads.current.get(listingId) === read ? { ...row, events: fresh.events, nextEvent: fresh.nextEvent } : row,
-      ).catch(() => {});
+      void readEvents(listingId).catch(() => {});
       void loadUpcoming(token);
     }
     return {

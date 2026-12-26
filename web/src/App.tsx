@@ -48,6 +48,7 @@ import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
+import { useEventOrder } from "./eventOrder";
 import { DeskHousehold, useOpinionWrites, type RowChange } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
@@ -162,15 +163,25 @@ export function App() {
   const written = useRef(0);
   // The listing on show stays on screen when a reload finds it removed elsewhere, with whatever was typed into it.
   const lastShown = useRef<DeskListing | null>(null);
-  /** A change to the rows that the server takes too: a reload already under way is then out of date. */
-  const writeRows = useCallback((action: SetStateAction<DeskListing[]>) => {
-    written.current += 1;
+  /** Changes the rows and the copy kept of the listing on screen. */
+  const showRows = useCallback((action: SetStateAction<DeskListing[]>) => {
     // A save may answer after its listing has left the rows. The copy on screen takes it too, or the text is lost.
     const shown = lastShown.current;
     if (shown && typeof action === "function") lastShown.current = action([shown]).find((row) => row.id === shown.id) ?? shown;
     setRows(action);
   }, []);
-  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, changeRow, readRow);
+  /** A change to the rows that the server takes too: a reload already under way is then out of date. */
+  const writeRows = useCallback(
+    (action: SetStateAction<DeskListing[]>) => {
+      written.current += 1;
+      showRows(action);
+    },
+    [showRows],
+  );
+  // Requests for a row are numbered as they are sent.
+  const requests = useRef(0);
+  const eventOrder = useEventOrder(requests);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, writeEvent, readEvents);
   const [people, setPeople] = useState<PeopleResponse | null>(null);
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
@@ -228,10 +239,11 @@ export function App() {
     void reloadPlaces(nextToken);
     void reloadRentIndexes(nextToken);
     const ai = reloadAi(nextToken);
+    const sent = ++requests.current;
     const [list, model] = await Promise.all([loadListings(nextToken), loadAssumptions(nextToken), ai]);
     // The list is light again, so rows must ask for their detail again.
     asked.current.clear();
-    setRows(list);
+    showList(list, sent);
     setTyped("");
     setLoaded(true);
     setLoadedAt(new Date());
@@ -248,12 +260,19 @@ export function App() {
   /** The list again after the assumptions changed, so every score is current. A later read wins. */
   async function reloadList() {
     const read = ++listRead.current;
+    const sent = ++requests.current;
     const list = await loadListings(token);
     if (read !== listRead.current) return;
     asked.current.clear();
-    setRows(list);
+    showList(list, sent);
     setLoadedAt(new Date());
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+  }
+
+  /** The list as it answered request `sent`. */
+  function showList(list: DeskListing[], sent: number) {
+    const merges = new Map(list.map((row) => [row.id, eventOrder.merge(row.id, sent)]));
+    setRows((current) => list.map((row) => merges.get(row.id)!(row, current.find((held) => held.id === row.id))));
   }
 
   /** A read that failed. A server that is not answering is the banner's to say. */
@@ -381,8 +400,7 @@ export function App() {
   const asked = useRef(new Set<string>());
   // Changes made while a read or save of a row is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<RowChange[]>>());
-  // Detail reads are numbered as they are sent. An answer to one sent before the read a row already shows is dropped.
-  const detailsSent = useRef(0);
+  // An answer to a detail read sent before the one a row already shows is dropped.
   const detailShown = useRef(new Map<string, number>());
   // The latest land value lookup of a row. Only its answer says whether that row is still waiting or came back without.
   const landAsked = useRef(new Map<string, number>());
@@ -411,11 +429,14 @@ export function App() {
     if (shownNeedsLand) setLandLookup(shownId, "pending");
     const retry = retryAsked.current;
     retryAsked.current = false;
-    const sent = ++detailsSent.current;
+    const sent = ++requests.current;
     if (shownNeedsLand) landAsked.current.set(shownId, sent);
     void withMissed(shownId, loadListing(token, shownId, retry), (fresh) => {
       const taken = takeDetail(shownId, sent);
-      if (taken) setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
+      if (taken) {
+        const merge = eventOrder.merge(shownId, sent);
+        setRows((current) => current.map((item) => (item.id === shownId ? merge(fresh, item) : item)));
+      }
       // A save overtook this read, so what it looked up is read again for the listing as it is now.
       else if (olderThanSave(shownId, sent)) {
         asked.current.delete(key);
@@ -441,10 +462,11 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
-      const sent = ++detailsSent.current;
+      const sent = ++requests.current;
       void withMissed(id, loadListing(token, id), (fresh) => {
-        if (!takeDetail(id, sent)) return;
-        setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
+        if (!takeDetail(id, sent) || fresh.id !== id) return;
+        const merge = eventOrder.merge(id, sent);
+        setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
       })
         // The column keeps the list's figures, and the next visit asks again.
         .catch(() => asked.current.delete(key));
@@ -479,21 +501,31 @@ export function App() {
       const readDetails = (ids: string[]) =>
         Promise.all(
           ids.map(async (id) => {
-            const sent = ++detailsSent.current;
+            const sent = ++requests.current;
             details.set(id, { sent, found: await loadListing(token, id).catch(() => null) });
           }),
         );
+      const listSent = ++requests.current;
       const [list] = await Promise.all([loadListings(token), readDetails(onScreen.current)]);
       // Somebody may have gone to another listing meanwhile. Only its detail is missing; the list is not read twice.
       for (let missing; (missing = onScreen.current.filter((id) => !details.has(id))).length; ) await readDetails(missing);
       if (read !== listRead.current || writes !== written.current) return;
       asked.current.clear();
-      const taken = new Map<string, DeskListing>();
-      for (const [id, { sent, found }] of details) if (found?.id === id && takeDetail(id, sent)) taken.set(id, found);
+      const taken = new Map<string, (held: DeskListing | undefined) => DeskListing>();
+      for (const [id, { sent, found }] of details) {
+        if (found?.id !== id || !takeDetail(id, sent)) continue;
+        const merge = eventOrder.merge(id, sent);
+        taken.set(id, (held) => merge(found, held));
+      }
+      for (const row of list) {
+        if (details.has(row.id)) continue;
+        const merge = eventOrder.merge(row.id, listSent);
+        taken.set(row.id, (held) => merge(row, held));
+      }
       setRows((current) =>
         list.map((row) => {
-          if (!details.has(row.id)) return row;
-          return taken.get(row.id) ?? current.find((held) => held.id === row.id) ?? row;
+          const held = current.find((item) => item.id === row.id);
+          return taken.get(row.id)?.(held) ?? held ?? row;
         }),
       );
       setLoadedAt(new Date());
@@ -566,13 +598,15 @@ export function App() {
   }
 
   async function mutate(id: string, body: ListingPatch) {
-    await withMissed(id, saveListing(token, id, body), (updated) => replaceRow(id, updated));
+    const sent = ++requests.current;
+    await withMissed(id, saveListing(token, id, body), (updated) => replaceRow(id, updated, sent));
   }
 
   /** A save that answers with the whole row. Detail reads sent before this answer are older than it. */
-  function replaceRow(id: string, updated: DeskListing) {
-    replaced.current.set(id, ++detailsSent.current);
-    writeRows((current) => current.map((row) => (row.id === id ? updated : row)));
+  function replaceRow(id: string, updated: DeskListing, sent: number) {
+    replaced.current.set(id, ++requests.current);
+    const merge = eventOrder.merge(id, sent);
+    writeRows((current) => current.map((row) => (row.id === id ? merge(updated, row) : row)));
   }
 
   function changeRow(id: string, change: RowChange) {
@@ -580,15 +614,21 @@ export function App() {
     writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
   }
 
+  /** A viewing or deadline the server has taken. */
+  function writeEvent(id: string, change: RowChange) {
+    eventOrder.wrote(id);
+    changeRow(id, change);
+  }
+
   /**
-   * Reads a row again for some of its fields. Unlike a change, this snapshot is never replayed onto another
-   * answer, and it is dropped when a read sent later or a save is already shown.
+   * Reads the viewings and deadlines again. Only they are taken, as a status saved meanwhile must not be turned
+   * back, and nothing is replayed onto them. A read is not a write, so a reload under way still counts.
    */
-  async function readRow(id: string, take: (fresh: DeskListing) => RowChange) {
-    const sent = ++detailsSent.current;
-    const change = take(await loadListing(token, id));
-    if (olderThanSave(id, sent) || sent < (detailShown.current.get(id) ?? 0)) return;
-    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
+  async function readEvents(id: string) {
+    const sent = ++requests.current;
+    const { events, nextEvent } = await loadListing(token, id);
+    if (!eventOrder.take(id, sent)) return;
+    showRows((current) => current.map((row) => (row.id === id ? { ...row, events, nextEvent } : row)));
   }
 
   function changeFiles(id: string, change: FileChange) {
@@ -929,7 +969,8 @@ export function App() {
               onRetryLookups={() => retryLookups(active.id)}
               aiConfigured={Boolean(aiSettings?.configured)}
               onExtractAi={async () => {
-                await withMissed(active.id, extractListingWithAi(token, active.id), (updated) => replaceRow(active.id, updated));
+                const sent = ++requests.current;
+                await withMissed(active.id, extractListingWithAi(token, active.id), (updated) => replaceRow(active.id, updated, sent));
               }}
               rentIndexes={rentIndexes ?? []}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}

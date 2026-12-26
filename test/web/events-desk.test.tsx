@@ -340,3 +340,71 @@ describe("the read after an event was written", () => {
     expect(host.textContent).toContain("Other device");
   });
 });
+
+/** Holds the answers of the given requests, each as the server saw things when it was asked. */
+function holdAnswers(holds: (method: string, path: string) => boolean) {
+  const held: { method: string; release: () => Promise<void> }[] = [];
+  vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const response = await server(path, init);
+    if (holds(method, path)) {
+      await new Promise<void>((resolve) => {
+        held.push({
+          method,
+          release: () =>
+            act(async () => {
+              resolve();
+              await settle();
+            }),
+        });
+      });
+    }
+    return response;
+  });
+  return held;
+}
+
+const elsewhere = () => {
+  events = [...events, { id: "other", kind: "viewing", startsAt: "2027-01-10", allDay: true, durationMinutes: null, note: "Other device", title: null }];
+};
+
+async function add(date: string) {
+  await type(field("date"), date);
+  await submit();
+}
+
+describe("a status saved before an event was written", () => {
+  it.each([
+    ["the event read first", [1, 0]],
+    ["the status save first", [0, 1]],
+  ])("keeps the newer viewings with %s", async (_order, order) => {
+    await mount("#/listing/a/visit");
+    await add("2027-01-09");
+    const held = holdAnswers((_method, path) => path === "/listings/a");
+    await click(button(t("events.setVisit")));
+    elsewhere();
+    await add("2027-01-11");
+    for (const index of order) await held[index]!.release();
+    expect(items()).toHaveLength(3);
+    expect(host.textContent).toContain("Other device");
+  });
+});
+
+describe("a superseded event read", () => {
+  it("does not make the desk drop the reload of what changed elsewhere", async () => {
+    await mount("#/listing/a/visit");
+    const held = holdAnswers((method, path) => method === "GET" && path === "/listings/a");
+    await add("2027-01-09");
+    await add("2027-01-11");
+    status = "offer";
+    vi.setSystemTime(new Date("2027-01-02T09:01:00Z"));
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await settle();
+    });
+    expect(held).toHaveLength(3);
+    for (const index of [0, 2, 1]) await held[index]!.release();
+    expect(button(t("status.offer"))?.getAttribute("aria-pressed")).toBe("true");
+    expect(items()).toHaveLength(2);
+  });
+});
