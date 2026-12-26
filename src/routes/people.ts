@@ -3,7 +3,6 @@ import type { FastifyInstance } from "fastify";
 import { installIngestGuard, trustedIdentity } from "../auth/guard.js";
 import { currentPerson, type Person } from "../auth/person.js";
 import { comments, people, reactions } from "../db/schema.js";
-import { bumpOpinionRevision } from "./reactions.js";
 import { now } from "../services/clock.js";
 import { newTopic } from "../services/notify.js";
 
@@ -123,7 +122,6 @@ export async function peopleRoute(app: FastifyInstance) {
     const removed = app.db.transaction((tx) => {
       tx.delete(reactions).where(eq(reactions.personId, id)).run();
       tx.delete(comments).where(eq(comments.personId, id)).run();
-      bumpOpinionRevision(tx);
       return tx.delete(people).where(eq(people.id, id)).run().changes;
     });
     if (removed === 0) return reply.code(404).send({ error: "Person not found." });

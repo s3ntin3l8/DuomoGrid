@@ -13,32 +13,24 @@ export function withReaction(row: DeskListing, personId: string, reaction: React
   return { ...row, reactions: reaction ? [...others, reaction] : others };
 }
 
-/** The revision the comment count of a row comes from. */
-export const countedAt = (row: DeskListing) => row.countedAt ?? row.opinionRevision;
-
-/** The server's count, and its revision, as it answered a comment added or removed. */
-export type ServerCount = { total: number; revision: number };
+/** The server's count as it answered the comment added or removed by request `sent`. */
+export type ServerCount = { total: number; sent: number; removed?: boolean };
 
 /**
  * A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost.
- * A count read at the answer's revision or later has this write in it, and perhaps newer ones, so it stays.
+ * An answer whose request left after the count on show arrived is `later` and is taken as it is. Any other can be
+ * older than that count, so an added comment never lowers it and a removed one never raises it. The read that follows
+ * such a write settles it.
  */
-export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], server?: ServerCount): DeskListing {
-  const next = change(row.comments ?? row.posted ?? []);
-  const count = server && server.revision > countedAt(row) ? { commentCount: server.total, countedAt: server.revision } : {};
-  return row.comments ? { ...row, ...count, comments: next } : { ...row, ...count, posted: next };
-}
-
-/** The server's answer `next`, keeping the ratings and comments of `held` where those were read later. */
-export function keepNewerOpinions(next: DeskListing, held: DeskListing): DeskListing {
-  const row = next.opinionRevision < held.opinionRevision ? { ...next, reactions: held.reactions, opinionRevision: held.opinionRevision } : next;
-  const age = countedAt(next) - countedAt(held);
-  // A list row has no comments, which is how it is told from a detail. At the same revision the held ones still hold.
-  if (age > 0 || (age === 0 && next.comments !== null)) return row;
-  const none = held.commentCount === 0 && !held.posted?.length;
-  // Comments not held are read again, rather than taken from the older answer.
-  const comments = held.comments ?? (none ? [] : null);
-  return { ...row, commentCount: held.commentCount, countedAt: countedAt(held), posted: held.posted, comments };
+export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], server?: ServerCount, later = false): DeskListing {
+  const known = row.comments ?? row.posted ?? [];
+  const next = change(known);
+  const held = row.commentCount ?? 0;
+  // Without the thread, the row's count may include this write already or not, so it is not counted up here.
+  const counted = row.comments || !server ? held + next.length - known.length : held;
+  const bounded = server ? (server.removed ? Math.min : Math.max)(counted, server.total) : counted;
+  const commentCount = server && later ? server.total : bounded;
+  return row.comments ? { ...row, comments: next, commentCount } : { ...row, posted: next, commentCount };
 }
 
 export type Household = {
@@ -81,6 +73,8 @@ export function useOpinionWrites(
   change: (listingId: string, change: RowChange) => void,
   /** Applies the server's answer to a comment write; `server` comes with those that change the count. */
   commentWrite: (listingId: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) => void,
+  /** Numbers a request as it leaves, among the desk's reads. */
+  stamp: () => number,
 ): Pick<Household, "rate" | "add" | "edit" | "remove"> {
   const toast = useSaveToast();
 
@@ -137,8 +131,9 @@ export function useOpinionWrites(
     // Each carries the person the screen shows, as a rating does.
     add: (listingId, body) =>
       write(async () => {
-        const { commentCount, opinionRevision, ...saved } = await addComment(token, listingId, body, me ?? "");
-        commentWrite(listingId, (list) => [...list.filter((item) => item.id !== saved.id), saved], { total: commentCount, revision: opinionRevision });
+        const sent = stamp();
+        const { commentCount, ...saved } = await addComment(token, listingId, body, me ?? "");
+        commentWrite(listingId, (list) => [...list.filter((item) => item.id !== saved.id), saved], { total: commentCount, sent });
       }),
     edit: (listingId, commentId, body) =>
       write(async () => {
@@ -147,8 +142,9 @@ export function useOpinionWrites(
       }),
     remove: (listingId, commentId) =>
       write(async () => {
-        const { commentCount, opinionRevision } = await removeComment(token, listingId, commentId, me ?? "");
-        commentWrite(listingId, (list) => list.filter((item) => item.id !== commentId), { total: commentCount, revision: opinionRevision });
+        const sent = stamp();
+        const { commentCount } = await removeComment(token, listingId, commentId, me ?? "");
+        commentWrite(listingId, (list) => list.filter((item) => item.id !== commentId), { total: commentCount, sent, removed: true });
       }),
   };
 }

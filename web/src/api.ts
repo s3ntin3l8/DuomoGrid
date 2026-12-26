@@ -453,10 +453,6 @@ export type DeskListing = {
   /** The desk's own, never sent by the server: comments written here while `comments` was not read. */
   posted?: Comment[];
   commentCount: number;
-  /** The server's revision of ratings and comments that this row was read at. */
-  opinionRevision: number;
-  /** The desk's own: a later revision that `commentCount` comes from, after a write here. */
-  countedAt?: number;
   analysis: {
     pricePerLivingM2: number | null;
     pricePerPlotM2: number | null;
@@ -802,7 +798,7 @@ export function saveReaction(token: string, listingId: string, value: ReactionVa
 }
 
 export function addComment(token: string, listingId: string, body: string, personId: string) {
-  return request<Comment & { commentCount: number; opinionRevision: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
+  return request<Comment & { commentCount: number }>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "x-duomo-person": personId } });
 }
 
 export function saveComment(token: string, listingId: string, commentId: string, body: string, personId: string) {
@@ -814,7 +810,7 @@ export function saveComment(token: string, listingId: string, commentId: string,
 }
 
 export function removeComment(token: string, listingId: string, commentId: string, personId: string) {
-  return request<{ deleted: boolean; commentCount: number; opinionRevision: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
+  return request<{ deleted: boolean; commentCount: number }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE", headers: { "x-duomo-person": personId } });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */
