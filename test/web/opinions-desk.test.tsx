@@ -798,6 +798,7 @@ describe("ratings and comments read while something else was on its way", () => 
 
 describe("a comment read or count that could be lost", () => {
   const theirs = { id: "c0", personId: "p2", body: "Nice balcony", createdAt: at, updatedAt: at };
+  const mine = { id: "c1", personId: "p1", body: "First", createdAt: at, updatedAt: at };
   /** Holds one call back from the server, and hands on what would send it there. */
   function holdBeforeServer(call: string) {
     const server = globalThis.fetch;
@@ -864,5 +865,73 @@ describe("a comment read or count that could be lost", () => {
     await release();
     await go("#/");
     expect(marks()).toContain("1 comment");
+  });
+
+  const bens = { id: "cb", personId: "p2", body: "Ben's thought", createdAt: at, updatedAt: at };
+  const bodies = () => [...section().querySelectorAll(".lp-comment-body")].map((found) => found.textContent);
+
+  it("does not lower the count, or lose a comment, when an older acknowledgement arrives after a reload", async () => {
+    await mount();
+    await type(newComment(), "Mine");
+    holding.add("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    comments = [...comments, bens];
+    await go("#/");
+    await comeBack(31);
+    await release();
+    expect(marks()).toContain("2 comments");
+  });
+
+  it("reads the thread again when somebody posted before the server took one's own", async () => {
+    await mount();
+    await type(newComment(), "Mine");
+    const send = holdBeforeServer("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    await comeBack(31);
+    comments = [bens];
+    await type(newComment(), "Half a thought");
+    await send();
+    expect(bodies()).toEqual(["Ben's thought", "Mine"]);
+    expect(newComment().value).toBe("Half a thought");
+    await go("#/");
+    expect(marks()).toContain("2 comments");
+  });
+
+  it.each(["sent", "reversed"])("keeps the count when two acknowledgements arrive in %s order", async (order) => {
+    comments = [mine];
+    await mount();
+    holding.add("POST /listings/a/comments").add("DELETE /listings/a/comments/c1");
+    await type(newComment(), "Two");
+    await click(button(t("comments.add"), section()));
+    await click(button(t("comments.delete"), section()));
+    await click(button(t("comments.delete"), document.querySelector(".ui-dialog")!));
+    if (order === "reversed") held.reverse();
+    await release();
+    expect(bodies()).toEqual(["Two"]);
+    // The closing dialog steps back in history, which under load can undo the first move to the list.
+    await vi.waitFor(async () => {
+      await go("#/");
+      expect(marks()).toContain("1 comment");
+    });
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("keeps the thread and offers a retry when the read after a comment fails", async () => {
+    await mount();
+    await type(newComment(), "Mine");
+    const server = globalThis.fetch;
+    let broken = true;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      broken && path === "/listings/a" ? new Response("{}", { status: 500 }) : server(path, init),
+    );
+    await click(button(t("comments.add"), section()));
+    expect(bodies()).toEqual(["Mine"]);
+    await type(newComment(), "Half a thought");
+    broken = false;
+    comments = [...comments, bens];
+    await click(button(t("unreachable.retry"), section()));
+    expect(bodies()).toEqual(["Mine", "Ben's thought"]);
+    expect(button(t("unreachable.retry"), section())).toBeUndefined();
+    expect(newComment().value).toBe("Half a thought");
   });
 });

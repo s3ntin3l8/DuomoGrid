@@ -54,12 +54,10 @@ export function Comments({ row }: { row: DeskListing }) {
   return (
     <section className="block lp-comments">
       <h3>{t("comments.title")}</h3>
-      {unread ? (
-        failed ? (
-          <Failed compact title={t("load.part", { name: t("comments.title") })} failure={failed} onRetry={() => household.reread(row.id)} />
-        ) : (
-          <FieldsSkeleton rows={1} />
-        )
+      {failed ? (
+        <Failed compact title={t("load.part", { name: t("comments.title") })} failure={failed} onRetry={() => household.reread(row.id)} />
+      ) : unread ? (
+        <FieldsSkeleton rows={1} />
       ) : null}
       {row.comments?.length === 0 ? <p className="meta">{t("comments.none")}</p> : null}
       {comments?.length ? (

@@ -38,6 +38,8 @@ export function useEventOrder(sent: RefObject<number>) {
   return {
     take,
     takeOpinions: (id: string, number: number) => newer(opinions.current, id, number),
+    /** Whether no ratings and comments newer than `number` are shown yet. */
+    currentOpinions: (id: string, number: number) => number >= (opinions.current.get(id) ?? 0),
     /** A comment write the server has acknowledged: a list read sent before now may not have it. */
     wroteComment: (id: string) => {
       commented.current.set(id, ++sent.current);

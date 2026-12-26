@@ -13,13 +13,21 @@ export function withReaction(row: DeskListing, personId: string, reaction: React
   return { ...row, reactions: reaction ? [...others, reaction] : others };
 }
 
-/** A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost. */
-export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], serverCount?: number): DeskListing {
+/** The server's count as it answered a comment added or removed. Another write may have overtaken it. */
+export type ServerCount = { total: number; removed?: boolean };
+
+/**
+ * A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost.
+ * An answer can be older than the count on show, so an added comment never lowers it and a removed one never raises
+ * it. The read that follows such a write settles it.
+ */
+export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[], server?: ServerCount): DeskListing {
   const known = row.comments ?? row.posted ?? [];
   const next = change(known);
-  const counted = (row.commentCount ?? 0) + next.length - known.length;
-  // Without the thread, the row's count may include this write already or not. The server's says.
-  const commentCount = row.comments ? counted : (serverCount ?? counted);
+  const held = row.commentCount ?? 0;
+  // Without the thread, the row's count may include this write already or not, so it is not counted up here.
+  const counted = row.comments || !server ? held + next.length - known.length : held;
+  const commentCount = server ? (server.removed ? Math.min : Math.max)(counted, server.total) : counted;
   return row.comments ? { ...row, comments: next, commentCount } : { ...row, posted: next, commentCount };
 }
 
@@ -51,8 +59,8 @@ export function useOpinionWrites(
   me: string | null,
   queues: Map<string, Queue>,
   change: (listingId: string, change: RowChange) => void,
-  /** Applies the server's answer to a comment write; `count` comes with those that change it. */
-  commentWrite: (listingId: string, change: (comments: Comment[]) => Comment[], count?: number) => void,
+  /** Applies the server's answer to a comment write; `server` comes with those that change the count. */
+  commentWrite: (listingId: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) => void,
 ): Pick<Household, "rate" | "add" | "edit" | "remove"> {
   const toast = useSaveToast();
 
@@ -107,7 +115,7 @@ export function useOpinionWrites(
     add: (listingId, body) =>
       write(async () => {
         const { commentCount, ...saved } = await addComment(token, listingId, body, me ?? "");
-        commentWrite(listingId, (list) => [...list.filter((item) => item.id !== saved.id), saved], commentCount);
+        commentWrite(listingId, (list) => [...list.filter((item) => item.id !== saved.id), saved], { total: commentCount });
       }),
     edit: (listingId, commentId, body) =>
       write(async () => {
@@ -117,7 +125,7 @@ export function useOpinionWrites(
     remove: (listingId, commentId) =>
       write(async () => {
         const { commentCount } = await removeComment(token, listingId, commentId, me ?? "");
-        commentWrite(listingId, (list) => list.filter((item) => item.id !== commentId), commentCount);
+        commentWrite(listingId, (list) => list.filter((item) => item.id !== commentId), { total: commentCount, removed: true });
       }),
   };
 }

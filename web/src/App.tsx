@@ -50,7 +50,7 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useEventOrder } from "./eventOrder";
-import { DeskHousehold, useOpinionWrites, withComments, type RowChange } from "./opinions";
+import { DeskHousehold, useOpinionWrites, withComments, type RowChange, type ServerCount } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
@@ -528,6 +528,8 @@ export function App() {
       const taken = new Map<string, (held: DeskListing | undefined) => DeskListing>();
       for (const [id, { sent, found }] of details) {
         if (found?.id !== id || !takeDetail(id, sent)) continue;
+        // This read brought the thread, so an earlier one that failed needs no retry.
+        setThreadFailed((held) => ({ ...held, [id]: undefined }));
         const merge = eventOrder.merge(id, sent);
         taken.set(id, (held) => merge(found, held));
       }
@@ -648,9 +650,11 @@ export function App() {
     showRows((current) => current.map((row) => (row.id === id ? { ...row, events, nextEvent } : row)));
   }
 
-  function commentWrite(id: string, change: (comments: Comment[]) => Comment[], count?: number) {
+  function commentWrite(id: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) {
     eventOrder.wroteComment(id);
-    changeRow(id, (row) => withComments(row, change, count));
+    changeRow(id, (row) => withComments(row, change, server));
+    // Answers and reads cross on the way, so only a read sent from now on can say what the thread and count are.
+    if (server) void readOpinions(id);
   }
 
   /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
@@ -660,11 +664,14 @@ export function App() {
       await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
         const taken = eventOrder.takeOpinions(id, sent);
         // A newer read is shown instead. Should that one have had no comments, they can still be asked for.
-        setThreadFailed((held) => ({ ...held, [id]: taken ? undefined : failed(null) }));
+        const shown = lastShown.current;
+        const unread = !taken && !(shown?.id === id && shown.comments);
+        setThreadFailed((held) => ({ ...held, [id]: unread ? failed(null) : undefined }));
         if (taken) showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
       });
     } catch (reason: unknown) {
-      setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
+      // A newer read that did arrive leaves nothing to retry.
+      if (eventOrder.currentOpinions(id, sent)) setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
     }
   }
 
