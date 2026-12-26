@@ -99,6 +99,9 @@ async function show(data: DeskListing) {
 async function choosePrint() {
   await run(() => button("More actions")!.click());
   await run(() => button("Print summary")!.click());
+  // The print timer is scheduled by an effect that may only run when `act` ends.
+  await run(() => {});
+  expect(print).toHaveBeenCalledTimes(1);
 }
 
 describe("print summary", () => {
@@ -106,7 +109,6 @@ describe("print summary", () => {
     await show(row());
     expect(summary()).toBeNull();
     await choosePrint();
-    expect(print).toHaveBeenCalledTimes(1);
     expect(summary()!.textContent).toContain(TITLE);
     expect(summary()!.textContent).toContain("Musterweg 1, 64283 Darmstadt");
     const [buying, financing, month] = [...summary()!.querySelectorAll(".ps-cols section")] as HTMLElement[];
