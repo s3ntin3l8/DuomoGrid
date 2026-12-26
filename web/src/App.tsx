@@ -134,8 +134,8 @@ export function App() {
   const [partFailures, setPartFailures] = useState<Partial<Record<Part, Failure>>>({});
   const partFailed = (part: Part, failure: Failure | null) => setPartFailures((held) => ({ ...held, [part]: failure ?? undefined }));
   const aiRead = useRef(0);
-  // The detail read that failed, and a count that asks for it again.
-  const [detailFailedId, setDetailFailedId] = useState<string | null>(null);
+  // The listings whose detail read failed, and a count that asks again.
+  const [detailFailed, setDetailFailed] = useState<Record<string, boolean>>({});
   const [detailAttempt, setDetailAttempt] = useState(0);
   const unreachable = useUnreachable();
   useEffect(() => resetReachability, []);
@@ -148,8 +148,10 @@ export function App() {
   const chat = useConversation();
   const askOpener = useRef<HTMLElement | null>(null);
   const routeId = screen === "listing" ? (route.id ?? null) : null;
-  const [landPendingId, setLandPendingId] = useState<string | null>(null);
-  const [landMissId, setLandMissId] = useState<string | null>(null);
+  // Each listing's latest land value lookup, so that one listing's answer never clears another's card.
+  const [landLookups, setLandLookups] = useState<Record<string, "pending" | "miss">>({});
+  const setLandLookup = (id: string, state?: "pending" | "miss") =>
+    setLandLookups(({ [id]: _, ...others }) => (state ? { ...others, [id]: state } : others));
   const model = assumptions && suggestions ? { assumptions, suggestions } : null;
   const lastVisit = useLastVisit(model, loaded && model != null);
   const toast = useSaveToast();
@@ -168,7 +170,7 @@ export function App() {
     if (shown && typeof action === "function") lastShown.current = action([shown]).find((row) => row.id === shown.id) ?? shown;
     setRows(action);
   }, []);
-  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, writeRows);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, changeRow);
   const [people, setPeople] = useState<PeopleResponse | null>(null);
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
@@ -384,9 +386,12 @@ export function App() {
   const detailShown = useRef(new Map<string, number>());
   // The latest land value lookup of a row. Only its answer says whether that row is still waiting or came back without.
   const landAsked = useRef(new Map<string, number>());
-  /** Records that the read numbered `sent` is shown, unless one sent after it already is. */
+  // When a save last replaced a whole row, in the same numbering.
+  const replaced = useRef(new Map<string, number>());
+  const olderThanSave = (id: string, sent: number) => sent < (replaced.current.get(id) ?? 0);
+  /** Records that the read numbered `sent` is shown, unless a later read or save already is. */
   function takeDetail(id: string, sent: number) {
-    if (sent < (detailShown.current.get(id) ?? 0)) return false;
+    if (olderThanSave(id, sent) || sent < (detailShown.current.get(id) ?? 0)) return false;
     detailShown.current.set(id, sent);
     return true;
   }
@@ -402,11 +407,8 @@ export function App() {
     const key = `${shownId}:${shownStamp}`;
     if (asked.current.has(key)) return;
     asked.current.add(key);
-    setDetailFailedId((current) => (current === shownId ? null : current));
-    if (shownNeedsLand) {
-      setLandPendingId(shownId);
-      setLandMissId((current) => (current === shownId ? null : current));
-    }
+    setDetailFailed((held) => ({ ...held, [shownId]: false }));
+    if (shownNeedsLand) setLandLookup(shownId, "pending");
     const retry = retryAsked.current;
     retryAsked.current = false;
     const sent = ++detailsSent.current;
@@ -414,17 +416,19 @@ export function App() {
     void withMissed(shownId, loadListing(token, shownId, retry), (fresh) => {
       const taken = takeDetail(shownId, sent);
       if (taken) setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
+      // A save overtook this read, so what it looked up is read again for the listing as it is now.
+      else if (olderThanSave(shownId, sent)) {
+        asked.current.delete(key);
+        setDetailAttempt((held) => held + 1);
+      }
       if (!shownNeedsLand || landAsked.current.get(shownId) !== sent) return;
-      setLandPendingId((current) => (current === shownId ? null : current));
       // A dropped answer says nothing about the value. The card only shows while the row is without one.
-      if (!taken || fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
+      setLandLookup(shownId, !taken || fresh.bodenrichtwert?.status === "unknown" ? "miss" : undefined);
     })
       .catch(() => {
         asked.current.delete(key);
-        if (shownNeedsFull) setDetailFailedId(shownId);
-        if (!shownNeedsLand || landAsked.current.get(shownId) !== sent) return;
-        setLandPendingId((current) => (current === shownId ? null : current));
-        setLandMissId(shownId);
+        if (shownNeedsFull) setDetailFailed((held) => ({ ...held, [shownId]: true }));
+        if (shownNeedsLand && landAsked.current.get(shownId) === sent) setLandLookup(shownId, "miss");
       });
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token, detailAttempt]);
 
@@ -562,9 +566,13 @@ export function App() {
   }
 
   async function mutate(id: string, body: ListingPatch) {
-    await withMissed(id, saveListing(token, id, body), (updated) =>
-      writeRows((current) => current.map((row) => (row.id === id ? updated : row))),
-    );
+    await withMissed(id, saveListing(token, id, body), (updated) => replaceRow(id, updated));
+  }
+
+  /** A save that answers with the whole row. Detail reads sent before this answer are older than it. */
+  function replaceRow(id: string, updated: DeskListing) {
+    replaced.current.set(id, ++detailsSent.current);
+    writeRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
   function changeRow(id: string, change: RowChange) {
@@ -903,16 +911,14 @@ export function App() {
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
               // The map cannot place a listing that is gone, and going there would drop what was typed.
               onPlace={gone ? undefined : () => place(active.id)}
-              landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
-              landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
-              detailFailed={detailFailedId === active.id && active.descriptionFindings == null}
+              landPending={landLookups[active.id] === "pending" && active.bodenrichtwert?.status === "unknown"}
+              landMiss={landLookups[active.id] === "miss" && active.bodenrichtwert?.status === "unknown"}
+              detailFailed={detailFailed[active.id] && active.descriptionFindings == null}
               onRetryDetail={retryDetail}
               onRetryLookups={() => retryLookups(active.id)}
               aiConfigured={Boolean(aiSettings?.configured)}
               onExtractAi={async () => {
-                await withMissed(active.id, extractListingWithAi(token, active.id), (updated) =>
-                  writeRows((current) => current.map((row) => (row.id === active.id ? updated : row))),
-                );
+                await withMissed(active.id, extractListingWithAi(token, active.id), (updated) => replaceRow(active.id, updated));
               }}
               rentIndexes={rentIndexes ?? []}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}

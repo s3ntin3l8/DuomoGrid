@@ -31,6 +31,8 @@ let updatedAt: string;
 let land: { status: string; zone?: string; eurPerM2?: number; stichtag?: string } | null;
 let failing: boolean;
 let removed: boolean;
+/** A second listing, "b", which has no land value. */
+let other: boolean;
 let sent: { call: string; body: unknown }[];
 let host: HTMLDivElement;
 let root: Root;
@@ -57,7 +59,9 @@ function row(full: boolean) {
 function answer(address: string, method: string, person: string | undefined, body: { value?: Value | null; body?: string }) {
   const path = address.split("?")[0]!;
   if (path === "/people" && method === "GET") return { people, me: person ? { id: person, basis: "device" } : null, proxyLogin: null };
-  if (path === "/listings") return removed ? [] : [row(false)];
+  const second = (full: boolean) => ({ ...row(full), id: "b", bodenrichtwert: { status: "unknown" } });
+  if (path === "/listings") return removed ? [] : [row(false), ...(other ? [second(false)] : [])];
+  if (path === "/listings/b") return second(true);
   if (path === "/listings/a" && method === "DELETE") {
     removed = true;
     return { deleted: true };
@@ -164,6 +168,7 @@ beforeEach(() => {
   holding = new Set();
   held = [];
   land = null;
+  other = false;
   persons = [];
   sent = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
@@ -391,6 +396,47 @@ describe("answers that arrive late", () => {
     expect(host.textContent).toContain("900");
     await release();
     expect(host.textContent).toContain("900");
+  });
+
+  it("keeps a correction saved while a retried land value was still on its way", async () => {
+    await retryDuringReload();
+    // Only the list arrives. The retried answer, made before the correction, is still on its way.
+    await act(async () => {
+      held.shift()!();
+      await settle();
+    });
+    await go("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    city = "Dresden";
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    // The saved row is complete, so nothing asks for a newer detail by itself.
+    land = null;
+    await click(button(t("correct.save")));
+    holding.clear();
+    await act(async () => {
+      held.splice(0).forEach((resolve) => resolve());
+      await settle();
+    });
+    expect(field("city").value).toBe("Dresden");
+    expect(host.textContent).not.toContain("Leipzig");
+  });
+
+  it("keeps one listing's failed land value card when another listing's older answer arrives", async () => {
+    other = true;
+    await retryDuringReload();
+    await act(async () => {
+      held.shift()!();
+      await settle();
+    });
+    holding.delete("GET /listings");
+    // A newer read shows the value while the retry is still out.
+    await comeBack(62);
+    expect(host.textContent).toContain("900");
+    land = { status: "unknown" };
+    await go("#/listing/b/value");
+    expect(button(t("unreachable.retry"))).toBeDefined();
+    await release();
+    expect(button(t("unreachable.retry"))).toBeDefined();
   });
 
   it("keeps the detail of a listing opened while the list was being read", async () => {
