@@ -9,7 +9,7 @@ import { ListingMap } from "../../web/src/Map";
 import { DeskPlaces } from "../../web/src/places";
 
 /** jsdom has no WebGL, so the map is a stand-in that keeps its markers in a box of their own. */
-const fake = vi.hoisted(() => ({ canvas: null as HTMLElement | null }));
+const fake = vi.hoisted(() => ({ canvas: null as HTMLElement | null, click: null as ((event: unknown) => void) | null }));
 vi.mock("maplibre-gl", () => ({
   setWorkerUrl: () => {},
   NavigationControl: class {},
@@ -22,7 +22,9 @@ vi.mock("maplibre-gl", () => ({
       return fake.canvas;
     }
     addControl() {}
-    on() {}
+    on(type: string, listener: (event: unknown) => void) {
+      if (type === "click") fake.click = listener;
+    }
     off() {}
     once() {}
     loaded = () => false;
@@ -56,12 +58,13 @@ const places: Place[] = [{ id: "a", name: "Work", latitude: 48.3, longitude: 10.
 describe("the household's places on the map", () => {
   it("draws a square under the pins that cannot be focused, and takes it away again", async () => {
     const host = document.createElement("div");
+    const onSelect = vi.fn();
     const root = createRoot(host);
     const show = (list: Place[]) =>
       act(async () =>
         root.render(
           <DeskPlaces.Provider value={list}>
-            <ListingMap rows={[]} selectedId={null} onSelect={() => {}} onMove={() => {}} />
+            <ListingMap rows={[]} selectedId={null} onSelect={onSelect} onMove={() => {}} />
           </DeskPlaces.Provider>,
         ),
       );
@@ -72,6 +75,12 @@ describe("the household's places on the map", () => {
     expect(square.getAttribute("aria-label")).toBe("Your place: Work");
     expect(square.tabIndex).toBe(-1);
     expect(host.textContent).toContain("Square: one of your places");
+
+    // A click on the square does not close the open card; one on the bare map does.
+    fake.click!({ originalEvent: { target: square } });
+    expect(onSelect).not.toHaveBeenCalled();
+    fake.click!({ originalEvent: { target: fake.canvas } });
+    expect(onSelect).toHaveBeenCalledWith(null);
 
     await show([]);
     expect(square.isConnected).toBe(false);

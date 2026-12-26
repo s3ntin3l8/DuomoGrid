@@ -305,9 +305,9 @@ export function App() {
   const visible = useMemo(() => offered.filter((row) => filters.status === "all" || row.status === filters.status), [offered, filters.status]);
   useEffect(() => saveFilters(filters), [filters]);
 
-  // The card writes the whole list, so it starts from what another device may have changed.
+  // The card writes the whole list, so it starts from what another device may have changed. The rows carry the distances.
   useEffect(() => {
-    if (screen === "settings" && loaded) void reloadPlaces(token);
+    if (screen === "settings" && loaded) void reloadPlaces(token).then(reloadList).catch(loadFailed);
   }, [screen]);
 
   // Read again on opening the screen: a viewing may have been added on another device.

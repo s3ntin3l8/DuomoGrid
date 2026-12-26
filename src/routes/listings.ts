@@ -391,6 +391,7 @@ export function createListingPresenter(db: DbInstance) {
   /**
    * `full` adds the long description, the detail pairs and the findings read from the description.
    * The list leaves them out, but analysis sees the same input either way, so a score never depends on which route asked.
+   * `"findings"` is `full` without the maximum offer and the valuation, for a caller that reads neither.
    */
   function present(
     row: ListingRow,
@@ -402,7 +403,7 @@ export function createListingPresenter(db: DbInstance) {
     filed: Map<string, AttachmentView[]>,
     places: Place[],
     voiced: Opinions,
-    full = false,
+    full: boolean | "findings" = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
     const input = asInput(row, priceEur);
@@ -490,9 +491,9 @@ export function createListingPresenter(db: DbInstance) {
       // The listing carries the facts read from the description, which `listing` above does not.
       analysisInputs: full ? { listing: { ...analysed, description: null, details: [], images: [] }, market } : null,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
-      maxOffer: full ? maxOffer(analysed, model, market) : null,
+      maxOffer: full === true ? maxOffer(analysed, model, market) : null,
       // An estimate for display only, and only for one listing at a time.
-      valuation: full
+      valuation: full === true
         ? valuationOf(
             { ...analysed, id: row.id, approximate: precisionOf(row.locationPrecision) === "approximate" },
             {

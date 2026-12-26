@@ -258,6 +258,11 @@ describe("placing a listing on the map", () => {
     await key(fake.canvas!, "ArrowRight");
     await key(fake.canvas!, "ArrowUp", { shiftKey: true });
     expect(fake.pans).toEqual([[10, 0], [0, -100]]);
+    // A modified arrow is the browser's.
+    await key(fake.canvas!, "ArrowLeft", { altKey: true });
+    await key(fake.canvas!, "ArrowLeft", { ctrlKey: true });
+    await key(fake.canvas!, "ArrowLeft", { metaKey: true });
+    expect(fake.pans).toHaveLength(2);
 
     const fits = fake.fits;
     await press("Set point here");

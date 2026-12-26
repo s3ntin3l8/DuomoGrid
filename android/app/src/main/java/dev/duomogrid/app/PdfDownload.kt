@@ -2,6 +2,8 @@ package dev.duomogrid.app
 
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -23,6 +25,9 @@ object PdfRequest {
     }
 }
 
+/** The server's own limit for an upload (`ATTACHMENT_MAX_BYTES`). */
+private const val MAX_PDF_BYTES = 25L * 1024 * 1024
+
 /**
  * `GET <server><path>` with the bearer token, into the cache. Redirects are not followed, so the token reaches the
  * paired server and nothing else. The token is never logged, put in a URL or written to a file.
@@ -30,9 +35,10 @@ object PdfRequest {
 class PdfDownload(
     private val server: String,
     private val token: String,
+    private val maxBytes: Long = MAX_PDF_BYTES,
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) {
-    /** The stored file, or null when the server did not hand out a PDF. [path] has passed [PdfRequest]. */
+    /** The stored file, or null when the server did not hand out a PDF of at most [maxBytes]. [path] has passed [PdfRequest]. */
     fun fetch(path: String, attachmentId: String, cacheDir: File): File? {
         var temporary: File? = null
         var conn: HttpURLConnection? = null
@@ -45,16 +51,31 @@ class PdfDownload(
             conn.setRequestProperty("Authorization", "Bearer $token")
             val type = conn.contentType?.substringBefore(';')?.trim()
             if (conn.responseCode != 200 || !type.equals("application/pdf", ignoreCase = true)) return null
+            if (conn.contentLengthLong > maxBytes) return null
             val target = SharedCache.newFile(cacheDir, SharedCache.PDF, "$attachmentId.pdf")
             val part = File.createTempFile("download", ".part", target.parentFile)
             temporary = part
-            conn.inputStream.use { input -> part.outputStream().use { input.copyTo(it) } }
+            val whole = conn.inputStream.use { input -> part.outputStream().use { copyCapped(input, it) } }
+            if (!whole) return null
             if (part.renameTo(target)) target else null
         } catch (e: IOException) {
             null
         } finally {
             temporary?.delete()
             conn?.disconnect()
+        }
+    }
+
+    /** False as soon as [input] turns out longer than [maxBytes]; the length header may be missing or wrong. */
+    private fun copyCapped(input: InputStream, output: OutputStream): Boolean {
+        val buffer = ByteArray(16 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return true
+            total += read
+            if (total > maxBytes) return false
+            output.write(buffer, 0, read)
         }
     }
 }

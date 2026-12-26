@@ -230,7 +230,9 @@ export function ListingMap({
     // A click on a pin chooses it, one on the bare map lets go. MapLibre sends none after a drag.
     map.on("click", (event) => {
       if (placingRef.current) return;
-      const target = event.originalEvent.target as Node;
+      const target = event.originalEvent.target as Element;
+      // A place's square has nothing to choose, and it is not the bare map.
+      if (target.closest?.(".map-place")) return;
       const hit = [...markers.current].find(([, marker]) => marker.getElement().contains(target));
       if (hit) toggle(hit[0]);
       else onSelectRef.current(null);
@@ -490,6 +492,8 @@ export function ListingMap({
   function panByKey(event: KeyboardEvent<HTMLDivElement>) {
     const map = mapRef.current;
     if (!placing || !map || event.target !== map.getCanvas()) return;
+    // Alt+Left is the browser's Back. MapLibre ignores a modified arrow too.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const step = event.shiftKey ? PLACE_STEP * 10 : PLACE_STEP;
     const deltas: Record<string, [number, number]> = {
       ArrowUp: [0, -step],
