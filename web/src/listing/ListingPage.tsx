@@ -156,8 +156,12 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
   useEffect(() => {
     if (!fact || shown !== "property") return;
-    article.current?.querySelector<HTMLElement>(`[name="${fact}"]`)?.focus();
-    setFact(null);
+    // The tab's content mounts after this effect, so the field is there a task later.
+    const timer = setTimeout(() => {
+      article.current?.querySelector<HTMLElement>(`[name="${fact}"]`)?.focus();
+      setFact(null);
+    });
+    return () => clearTimeout(timer);
   }, [fact, shown]);
 
   return (

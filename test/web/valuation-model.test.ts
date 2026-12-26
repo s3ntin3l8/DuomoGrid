@@ -100,7 +100,18 @@ describe("what is saved", () => {
   });
 });
 
+describe("an emptied choice", () => {
+  it("is sent as null", () => {
+    expect(valuationPatch({ kind: "" })).toEqual({ patch: { kind: null }, invalid: [] });
+  });
+});
+
 describe("gaps", () => {
+  it("asks only for what a remaining life lacks", () => {
+    const inputs = { age: { value: 20 }, modernisationPoints: { value: 4 } } as unknown as Valuation["inputs"];
+    expect(gaps(["remainingLifeYears"], inputs)).toEqual([]);
+  });
+
   it("names each need once and where it is entered", () => {
     const inputs = { age: { value: null }, modernisationPoints: { value: null } } as unknown as Valuation["inputs"];
     const missing = ["landValueEur", "landValueEurPerM2", "remainingLifeYears", "level", "constructionCostIndex", "age", "plotAreaM2"];
