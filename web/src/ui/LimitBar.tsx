@@ -1,6 +1,6 @@
 import { eur } from "../format";
 import { t } from "../i18n";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 /** `value` is null when the amount is unknown. It is never drawn or counted as 0. */
 export type LimitPart = { label: string; value: number | null };

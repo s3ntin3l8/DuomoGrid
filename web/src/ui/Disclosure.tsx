@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { cx } from "./Button";
+import { cx } from "./cx";
 
 /**
  * A collapsible section whose closed header shows a summary. The content stays mounted while

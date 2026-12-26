@@ -10,6 +10,7 @@ import {
   type HouseKind,
   type Storeys,
 } from "./tables.js";
+import { roundToThousand } from "./round.js";
 
 export type { Attic, HouseKind, Storeys } from "./tables.js";
 
@@ -205,6 +206,6 @@ export function costValue(input: CostInput): CostResult {
     preliminaryEur: roundEuro(preliminary),
     marketFactor: factor,
     marketFactorSource: ownFactor == null ? "taxTable" : "owner",
-    value: Math.round((preliminary * factor) / 1000) * 1000,
+    value: roundToThousand(preliminary * factor),
   };
 }
