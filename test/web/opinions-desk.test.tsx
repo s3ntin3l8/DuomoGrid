@@ -521,6 +521,50 @@ describe("answers that arrive late", () => {
     expect(section().querySelector(".lp-comment-body")?.textContent).toBe("Half a thought");
   });
 
+  it("keeps a comment posted on a removed listing whose detail never arrived", async () => {
+    holding.add("GET /listings/a");
+    await mount();
+    // Only the first read of the detail waits.
+    holding.delete("GET /listings/a");
+    await type(newComment(), "Half a thought");
+    holding.add("POST /listings/a/comments");
+    await click(button(t("comments.add")));
+    removed = true;
+    await comeBack(31);
+    await release();
+    expect(host.textContent).toContain(t("app.removedElsewhere"));
+    expect(newComment().value).toBe("");
+    expect(section().querySelector(".lp-comment-body")?.textContent).toBe("Half a thought");
+  });
+
+  it.each([
+    ["comment", "correction"],
+    ["correction", "comment"],
+  ])("keeps a comment posted after a correction was sent, the %s answering first", async (first) => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    holding.add("PATCH /listings/a").add("POST /listings/a/comments");
+    city = "Dresden";
+    await click(button(t("correct.save")));
+    await type(newComment(), "Half a thought");
+    await click(button(t("comments.add")));
+    removed = true;
+    await comeBack(31);
+    // Held in the order sent: the correction, then the comment.
+    const answers = first === "comment" ? [held[1]!, held[0]!] : [held[0]!, held[1]!];
+    held = [];
+    holding.clear();
+    for (const answer of answers) {
+      await act(async () => {
+        answer();
+        await settle();
+      });
+    }
+    expect(field("city").value).toBe("Dresden");
+    expect(newComment().value).toBe("");
+    expect(section().querySelector(".lp-comment-body")?.textContent).toBe("Half a thought");
+  });
+
   it("offers no placing on the map for a listing removed elsewhere", async () => {
     await mount("#/listing/a/location");
     expect(button(t("map.place"))).toBeDefined();

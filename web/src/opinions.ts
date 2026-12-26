@@ -12,11 +12,12 @@ export function withReaction(row: DeskListing, personId: string, reaction: React
   return { ...row, reactions: reaction ? [...others, reaction] : others };
 }
 
-/** A list row has no comments until its detail is read; there only the count moves. */
+/** A list row has no comments until its detail is read. Until then `posted` holds the ones written here, so none is lost. */
 export function withComments(row: DeskListing, change: (comments: Comment[]) => Comment[]): DeskListing {
-  const known = row.comments ?? [];
+  const known = row.comments ?? row.posted ?? [];
   const next = change(known);
-  return { ...row, comments: row.comments ? next : row.comments, commentCount: (row.commentCount ?? 0) + next.length - known.length };
+  const commentCount = (row.commentCount ?? 0) + next.length - known.length;
+  return row.comments ? { ...row, comments: next, commentCount } : { ...row, posted: next, commentCount };
 }
 
 export type Household = {

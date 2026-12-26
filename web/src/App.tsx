@@ -377,7 +377,7 @@ export function App() {
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
-  // Changes made while a detail read is on its way. Its answer may be older than they are.
+  // Changes made while a read or save of a row is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<RowChange[]>>());
   // Set by Try again, so that the next read also starts a failed lookup over.
   const retryAsked = useRef(false);
@@ -396,27 +396,21 @@ export function App() {
       setLandPendingId(shownId);
       setLandMissId((current) => (current === shownId ? null : current));
     }
-    const missed: RowChange[] = [];
-    const reads = reading.current.get(shownId) ?? new Set();
-    reading.current.set(shownId, reads.add(missed));
     const retry = retryAsked.current;
     retryAsked.current = false;
-    void loadListing(token, shownId, retry)
-      .then((answer) => {
-        const fresh = missed.reduce((row, change) => change(row), answer);
-        setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
-        if (!shownNeedsLand) return;
-        setLandPendingId((current) => (current === shownId ? null : current));
-        if (fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
-      })
+    void withMissed(shownId, loadListing(token, shownId, retry), (fresh) => {
+      setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
+      if (!shownNeedsLand) return;
+      setLandPendingId((current) => (current === shownId ? null : current));
+      if (fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
+    })
       .catch(() => {
         asked.current.delete(key);
         if (shownNeedsFull) setDetailFailedId(shownId);
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
         setLandMissId(shownId);
-      })
-      .finally(() => reads.delete(missed));
+      });
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token, detailAttempt]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
@@ -428,17 +422,11 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
-      const missed: RowChange[] = [];
-      const reads = reading.current.get(id) ?? new Set();
-      reading.current.set(id, reads.add(missed));
-      void loadListing(token, id)
-        .then((answer) => {
-          const fresh = missed.reduce((row, change) => change(row), answer);
-          setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
-        })
+      void withMissed(id, loadListing(token, id), (fresh) => {
+        setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
+      })
         // The column keeps the list's figures, and the next visit asks again.
-        .catch(() => asked.current.delete(key))
-        .finally(() => reads.delete(missed));
+        .catch(() => asked.current.delete(key));
     }
   }, [unreadStamps, authed, token]);
 
@@ -534,9 +522,26 @@ export function App() {
     }
   }
 
+  /**
+   * Hands on the server's snapshot of one row with the changes made while it was on its way. `take` runs in the
+   * same step, so no other answer can get in between and be overwritten.
+   */
+  async function withMissed(id: string, request: Promise<DeskListing>, take: (fresh: DeskListing) => void) {
+    const missed: RowChange[] = [];
+    const reads = reading.current.get(id) ?? new Set();
+    reading.current.set(id, reads.add(missed));
+    try {
+      const answer = await request;
+      take(missed.reduce((row, change) => change(row), answer));
+    } finally {
+      reads.delete(missed);
+    }
+  }
+
   async function mutate(id: string, body: ListingPatch) {
-    const updated = await saveListing(token, id, body);
-    writeRows((current) => current.map((row) => (row.id === id ? updated : row)));
+    await withMissed(id, saveListing(token, id, body), (updated) =>
+      writeRows((current) => current.map((row) => (row.id === id ? updated : row))),
+    );
   }
 
   function changeRow(id: string, change: RowChange) {
@@ -882,8 +887,9 @@ export function App() {
               onRetryLookups={() => retryLookups(active.id)}
               aiConfigured={Boolean(aiSettings?.configured)}
               onExtractAi={async () => {
-                const updated = await extractListingWithAi(token, active.id);
-                writeRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
+                await withMissed(active.id, extractListingWithAi(token, active.id), (updated) =>
+                  writeRows((current) => current.map((row) => (row.id === active.id ? updated : row))),
+                );
               }}
               rentIndexes={rentIndexes ?? []}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}

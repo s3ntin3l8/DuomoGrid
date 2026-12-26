@@ -20,8 +20,10 @@ export function Comments({ row }: { row: DeskListing }) {
   const field = useId();
   if (!household) return null;
   const { me, ask, add } = household;
-  const comments = row.comments ?? null;
-  const orphans = comments ? Object.entries(edits).filter(([id]) => !comments.some((comment) => comment.id === id)) : [];
+  const comments = row.comments ?? row.posted ?? null;
+  // Only the whole thread can say that a comment is gone.
+  const orphans = row.comments ? Object.entries(edits).filter(([id]) => !row.comments!.some((comment) => comment.id === id)) : [];
+  const unread = !row.comments && (row.commentCount ?? 0) > (row.posted?.length ?? 0);
 
   function setEdit(id: string, change: (current: string | null) => string | null) {
     setEdits((current) => {
@@ -47,8 +49,8 @@ export function Comments({ row }: { row: DeskListing }) {
   return (
     <section className="block lp-comments">
       <h3>{t("comments.title")}</h3>
-      {comments === null && (row.commentCount ?? 0) > 0 ? <FieldsSkeleton rows={1} /> : null}
-      {comments?.length === 0 ? <p className="meta">{t("comments.none")}</p> : null}
+      {unread ? <FieldsSkeleton rows={1} /> : null}
+      {row.comments?.length === 0 ? <p className="meta">{t("comments.none")}</p> : null}
       {comments?.length ? (
         <ul>
           {comments.map((comment) => (

@@ -450,6 +450,8 @@ export type DeskListing = {
   reactions: Reaction[];
   /** Oldest first. Null on the list. */
   comments: Comment[] | null;
+  /** The desk's own, never sent by the server: comments written here while `comments` was not read. */
+  posted?: Comment[];
   commentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
