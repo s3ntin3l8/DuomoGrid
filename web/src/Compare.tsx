@@ -161,6 +161,7 @@ export function Compare({ rows, saved, assumptions, onAdd, onRemove }: Props) {
           ))}
         </table>
       </div>
+      {shown.some((row) => row.analysis.worksEur != null) ? <p className="note">{t("renovation.note")}</p> : null}
       {visible.some((group) => group.key === "location") ? <TravelNote rows={shown} /> : null}
       {differences && visible.length === 0 ? <p className="note">{t("compare.allEqual")}</p> : null}
 
@@ -334,6 +335,16 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
           return deposit == null ? NOT_STATED() : { text: t("compare.deposit", { amount: eur(deposit) }) };
         }),
         amount("fees", "compare.ofThatFees", (item) => (item.listing.offer === "rent" ? NOT_APPLICABLE : cell(item.analysis.extraEur, money))),
+        // Only there with a budget among them. A smaller one is no better, so nothing is ranked.
+        ...(rows.some((item) => item.analysis.worksEur != null)
+          ? [
+              row("works", "compare.ofThatWorks", (item) => {
+                if (item.listing.offer === "rent") return NOT_APPLICABLE;
+                const works = item.analysis.worksEur;
+                return { text: works == null ? t("renovation.none") : eur(works) };
+              }),
+            ]
+          : []),
       ],
     },
     {

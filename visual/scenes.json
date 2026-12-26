@@ -575,6 +575,30 @@
       "settle": ".calc-financing input[type=range]"
     },
     {
+      "name": "listing-costs-renovation",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Top floor flat in need of work\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": ".calc-financing input[type=range]"
+    },
+    {
       "name": "listing-costs-trial",
       "path": "/",
       "viewports": [

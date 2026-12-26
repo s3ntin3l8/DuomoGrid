@@ -25,7 +25,7 @@ function row(id: string, full: boolean) {
   } as unknown as ListingInput;
   return {
     id, status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", createdAt: "2026-01-01", listing,
-    analysis: analyze(listing, ASSUMPTIONS, { nowYear: 2026 }),
+    analysis: analyze(listing, ASSUMPTIONS, { nowYear: 2026, worksEur: rest.renovationEur as number | undefined }),
     analysisInputs: full ? { listing, market: { nowYear: 2026 } } : null,
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null, observations: [],
@@ -108,6 +108,16 @@ afterEach(() => {
 
 describe("the comparison", () => {
   beforeEach(mount);
+
+  it("gives a renovation budget its own row and says what it does", async () => {
+    expect(values("Of that, renovation")).toEqual([]);
+    changes = { b: { renovationEur: 80000 } };
+    act(() => root.unmount());
+    root = createRoot(host);
+    await mount();
+    expect(values("Of that, renovation")).toEqual(["None entered", "€80,000", "None entered"]);
+    expect(host.textContent).toContain("money that does not come back");
+  });
 
   it("tries another equity on every purchase column and the verdict, and saves nothing", async () => {
     const loans = values("Loan payment");

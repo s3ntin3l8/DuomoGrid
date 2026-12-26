@@ -105,7 +105,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
-    ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} />],
+    ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} onPatch={props.onCorrect} />],
     ["property", <Property row={row} states={props.states} onCorrect={props.onCorrect} />],
     ["text", hasSellerText(row) ? <SellerText row={row} aiConfigured={aiConfigured} onExtractAi={props.onExtractAi} /> : null],
     [

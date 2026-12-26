@@ -62,10 +62,12 @@ export type PurchaseSnapshot = {
 /** The day-one figures the rent comparison needs. All of them or none: an unknown cost is not 0. */
 export function purchaseOf(analysis: ReturnType<typeof analyze>): PurchaseSnapshot | null {
   const { cashToCloseEur, extraEur, loanEur, monthlyRunning } = analysis;
+  // Renovation money does not come back, so like the fees it is not part of the home's value.
+  const worksEur = analysis.worksEur ?? 0;
   if (cashToCloseEur == null || extraEur == null || loanEur == null || monthlyRunning == null) return null;
   return {
-    purchasePriceEur: cashToCloseEur - extraEur,
-    closingCostsEur: extraEur,
+    purchasePriceEur: cashToCloseEur - extraEur - worksEur,
+    closingCostsEur: extraEur + worksEur,
     equityPaidEur: cashToCloseEur - loanEur,
     loanEur,
     runningMonthlyEur: monthlyRunning,

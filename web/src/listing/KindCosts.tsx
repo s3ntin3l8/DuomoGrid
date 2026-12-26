@@ -186,6 +186,11 @@ function parkingEntry({ analysis }: DeskListing): Entry {
   };
 }
 
+/** The renovation budget, which carries no tax or fees. */
+function worksEntry({ analysis }: DeskListing): Entry {
+  return { label: t("renovation.line"), note: t("renovation.noFees"), value: analysis.worksEur };
+}
+
 /** The loan, and what it looks like once the fixed rate ends. */
 function loanEntries({ analysis }: DeskListing): Entry[] {
   const years = analysis.fixedYears;
@@ -201,12 +206,13 @@ function loanEntries({ analysis }: DeskListing): Entry[] {
 
 export function PlotCosts({ row }: { row: DeskListing }) {
   const { listing, analysis } = row;
+  const totalLabel = analysis.worksEur != null ? t("renovation.landWith") : t("kind.landTotal");
   const open = analysis.flags.filter((flag) => flag.severity === "bad" || flag.severity === "warn");
   return (
     <div className="calc">
       <Band
         figures={[
-          { label: t("kind.landTotal"), value: analysis.cashToCloseEur },
+          { label: totalLabel, value: analysis.cashToCloseEur },
           { label: t("calc.loanPayment"), value: analysis.monthlyDebt, text: perMonth },
         ]}
       />
@@ -215,8 +221,8 @@ export function PlotCosts({ row }: { row: DeskListing }) {
           <Block
             title={t("kind.buyingLand")}
             note={t("calc.buyingNote")}
-            entries={[{ label: t("detail.price"), value: listing.priceEur }, parkingEntry(row), ...buyingEntries(row)]}
-            totals={[{ label: t("kind.landTotal"), value: analysis.cashToCloseEur }]}
+            entries={[{ label: t("detail.price"), value: listing.priceEur }, parkingEntry(row), ...buyingEntries(row), worksEntry(row)]}
+            totals={[{ label: totalLabel, value: analysis.cashToCloseEur }]}
           />
           <Block
             title={t("kind.financingLand")}
@@ -277,7 +283,13 @@ export function MultiCosts({ row }: { row: DeskListing }) {
             note={t("calc.buyingNote")}
             entries={[...buyingEntries(row), parkingEntry(row)]}
             totals={[{ label: t("calc.buyingTotal"), value: analysis.extraEur }]}
-          />
+          >
+            {analysis.worksEur != null ? (
+              <dl>
+                <EntryLine entry={worksEntry(row) as Known} />
+              </dl>
+            ) : null}
+          </Block>
           <Block title={t("calc.financing")} note={t("kind.onAssumptions")} entries={loanEntries(row)}>
             {shortfall != null && shortfall > 0 ? <p className="note">{t("kind.shortfall", { amount: eur(shortfall) })}</p> : null}
           </Block>

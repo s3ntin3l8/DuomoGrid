@@ -228,6 +228,7 @@ export async function aiRoute(app: FastifyInstance) {
             condoFeeEur: detail.listing.condoFeeEur,
             score: detail.analysis.score,
             verdict: detail.analysis.verdict,
+            renovationEur: detail.renovationEur,
             cashToCloseEur: detail.analysis.cashToCloseEur,
             loanEur: detail.analysis.loanEur,
             monthlyDebt: detail.analysis.monthlyDebt,

@@ -26,6 +26,7 @@ export function Costs({ row }: { row: DeskListing }) {
             value={eur(analysis.commissionEur)}
           />
           <Line label={t("detail.extraCosts")} value={eur(analysis.extraEur)} />
+          {analysis.worksEur != null ? <Line label={t("renovation.line")} value={eur(analysis.worksEur)} /> : null}
           <Line label={t("detail.cashToClose")} value={eur(analysis.cashToCloseEur)} total />
           <Line label={t("detail.equity")} value={eur(analysis.equityEur)} />
           <Line label={t("detail.loan")} value={eur(analysis.loanEur)} />

@@ -25,7 +25,7 @@ export function readAmount(text: string): number | null | undefined {
  * A field that saves on leaving it. What was typed stays until the server has it, so a failed save
  * keeps the input. `stored` is the value the desk holds now.
  */
-function useDraft<T>(stored: T, parse: (text: string) => T | undefined, save: (next: T) => Promise<unknown>) {
+export function useDraft<T>(stored: T, parse: (text: string) => T | undefined, save: (next: T) => Promise<unknown>) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<"failed" | "invalid" | null>(null);
   const [saving, setSaving] = useState(false);

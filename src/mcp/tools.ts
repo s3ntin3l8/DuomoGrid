@@ -9,6 +9,7 @@ import {
 import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { purchaseOf, rentAgainstBuy } from "../domain/compare.js";
+import { readRenovation } from "../domain/renovation.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
 import { readValuationPatch } from "../domain/valuation/inputs.js";
@@ -163,6 +164,11 @@ const READ_TOOLS: AgentToolDef[] = [
           type: "number",
           description: "Override refurbishment year.",
         },
+        renovationEur: {
+          type: "number",
+          description:
+            "Override the renovation budget in EUR for a purchase (0 for none). It is added to cash to close and the loan, with no tax or fees on it.",
+        },
       },
     },
   },
@@ -217,7 +223,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), the owner's figures for the value estimate (valuation), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
+      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), the renovation budget (renovationEur), the owner's figures for the value estimate (valuation), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
     inputSchema: {
       type: "object",
       properties: {
@@ -252,6 +258,10 @@ const WRITE_TOOLS: AgentToolDef[] = [
         passReason: {
           type: ["string", "null"],
           enum: [...PASS_REASONS, null],
+        },
+        renovationEur: {
+          type: ["number", "null"],
+          description: "The owner's renovation budget in EUR, for purchases only. null clears it.",
         },
         valuation: {
           type: ["object", "null"],
@@ -431,6 +441,7 @@ export async function executeAgentTool(
       score: row.analysis.score,
       verdict: row.analysis.verdict,
       pricePerLivingM2: row.analysis.pricePerLivingM2,
+      worksEur: row.analysis.worksEur,
       cashToCloseEur: row.analysis.cashToCloseEur,
       monthlyTotal: row.analysis.monthlyTotal ?? row.analysis.monthlyPartial,
       monthlyComplete: row.analysis.monthlyTotal != null,
@@ -599,12 +610,16 @@ export async function executeAgentTool(
             now: today(),
           }),
           nowYear: today().getFullYear(),
+          worksEur: row.renovationEur,
         }
       : {};
 
     // A fuel the caller overrides did not come from the description.
-    const simulatedMarket =
-      typeof args.energySource === "string" ? { ...market, energySourceFromDescription: false } : market;
+    const simulatedMarket = {
+      ...market,
+      ...(typeof args.energySource === "string" ? { energySourceFromDescription: false } : {}),
+      ...(typeof args.renovationEur === "number" && args.renovationEur >= 0 ? { worksEur: args.renovationEur } : {}),
+    };
     const baselineAnalysis = analyze(baselineInput, ctx.model, market);
     const simulatedAnalysis = analyze(simulatedInput, simulatedAssumptions, simulatedMarket);
     const simulatedMaxOffer = maxOffer(simulatedInput, simulatedAssumptions, simulatedMarket);
@@ -636,6 +651,7 @@ export async function executeAgentTool(
         listingTitle: baselineInput.title,
         baseline: {
           priceEur: baselineInput.priceEur,
+          worksEur: baselineAnalysis.worksEur,
           cashToCloseEur: baselineAnalysis.cashToCloseEur,
           loanEur: baselineAnalysis.loanEur,
           monthlyDebt: baselineAnalysis.monthlyDebt,
@@ -650,6 +666,7 @@ export async function executeAgentTool(
           priceEur: simulatedInput.priceEur,
           interestPercent: simulatedAssumptions.interestPercent,
           equityEur: simulatedAnalysis.equityEur,
+          worksEur: simulatedAnalysis.worksEur,
           cashToCloseEur: simulatedAnalysis.cashToCloseEur,
           extraEur: simulatedAnalysis.extraEur,
           loanEur: simulatedAnalysis.loanEur,
@@ -708,6 +725,7 @@ export async function executeAgentTool(
       priceEur: row.listing.priceEur,
       livingAreaM2: row.listing.livingAreaM2,
       pricePerLivingM2: row.analysis.pricePerLivingM2,
+      worksEur: row.analysis.worksEur,
       cashToCloseEur: row.analysis.cashToCloseEur,
       loanEur: row.analysis.loanEur,
       monthlyDebt: row.analysis.monthlyDebt,
@@ -835,6 +853,13 @@ export async function executeAgentTool(
         summary: `Invalid listing update: ${offered.error}`,
       };
     }
+    const budgeted = readRenovation(args, row);
+    if (!budgeted.ok) {
+      return {
+        result: { error: budgeted.error },
+        summary: `Invalid listing update: ${budgeted.error}`,
+      };
+    }
     const valued = readValuationPatch(args, row);
     if (!valued.ok) {
       return {
@@ -866,6 +891,7 @@ export async function executeAgentTool(
           notes,
           status: nextStatus,
           ...offered.changes,
+          ...budgeted.changes,
           ...valued.changes,
           livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
           plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
