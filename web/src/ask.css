@@ -1,0 +1,57 @@
+/* The assistant panel: beside the page from 1200 px, over it below, a sheet on a phone. Tokens only. */
+
+.ask-panel {
+  position: fixed;
+  z-index: 51;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  color: var(--ink);
+  border-left: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float);
+}
+/* Under the page's own dialogs and popovers. */
+.ask-beside { z-index: 30; }
+.ask-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+.ask-title { flex: 1; margin: 0; font-family: var(--font-title); font-size: 20px; font-weight: 600; }
+.ask-panel .ask-scope { width: auto; min-width: 0; min-height: var(--control-min); border-radius: var(--radius-pill); }
+.ask-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); overflow-wrap: anywhere; }
+.ask-body .chat-log { max-height: none; margin: 0; padding: 0; overflow: visible; }
+.ask-body .prose { white-space: pre-wrap; }
+.ask-foot { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.ask-foot .note { margin: 0; }
+.ask-entry { display: flex; gap: var(--space-2); }
+.ask-panel .ask-entry input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-control); }
+.ask-entry button { min-height: 48px; border-radius: var(--radius-control); }
+.ask-starters { display: flex; gap: var(--space-2); overflow-x: auto; }
+.ask-starters .chip { flex: none; min-height: var(--control-min); border-color: var(--line-strong); border-radius: var(--radius-pill); }
+
+/* The page narrows beside the panel, and the toast stays with the page. */
+@media (min-width: 1200px) {
+  .frame[data-asking] { padding-right: 420px; }
+  body:has(.ask-beside) .ui-toaster { left: calc((100% - 420px) / 2); }
+}
+
+@media (max-width: 759px) {
+  .ask-panel {
+    top: auto;
+    left: 0;
+    bottom: var(--ask-keyboard, 0px);
+    width: 100%;
+    height: 75dvh;
+    max-height: calc(100dvh - var(--ask-keyboard, 0px));
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+}
+
+@media print {
+  .ask-panel { display: none; }
+  .frame[data-asking] { padding-right: 0; }
+}

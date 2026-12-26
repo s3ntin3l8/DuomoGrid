@@ -42,6 +42,9 @@ function sanitizeChatMessages(raw: unknown): ChatMessage[] | null {
   return out.length > 0 ? out : null;
 }
 
+/** As many as the desk compares. */
+const MAX_CONTEXT_LISTINGS = 4;
+
 const LANGUAGE_RULES = {
   en: "Answer in concise English (unless drafting a German question/message for a real-estate agent / Makler). Keep listing titles, addresses and quoted listing text as published.",
   de: "Answer in concise German. Keep listing titles, addresses and quoted listing text as published, and use the German terms a loan offer uses (Eigenkapital, Sollzins, Tilgung, Kaufnebenkosten).",
@@ -181,7 +184,7 @@ export async function aiRoute(app: FastifyInstance) {
     },
   );
 
-  app.post<{ Body: { messages?: unknown; listingId?: unknown; language?: unknown } }>(
+  app.post<{ Body: { messages?: unknown; listingId?: unknown; listingIds?: unknown; language?: unknown } }>(
     "/ai/chat",
     async (request, reply) => {
       const aiSettings = currentAiSettings();
@@ -206,41 +209,55 @@ export async function aiRoute(app: FastifyInstance) {
         typeof body.listingId === "string" && body.listingId.trim()
           ? body.listingId.trim()
           : null;
-      const ctx = presenter.context();
-      let activeContext = "";
-      if (listingId) {
-        const row = app.db.select().from(listings).where(eq(listings.id, listingId)).all()[0];
-        if (row) {
-          const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
-          activeContext = `\nActive listing context (ID: "${detail.id}"):\n${JSON.stringify({
-            id: detail.id,
-            title: detail.listing.title,
-            offer: detail.listing.offer,
-            city: detail.listing.city,
-            district: detail.listing.district,
-            propertyType: detail.listing.propertyType,
-            priceEur: detail.listing.priceEur,
-            livingAreaM2: detail.listing.livingAreaM2,
-            rooms: detail.listing.rooms,
-            yearBuilt: detail.listing.yearBuilt,
-            energyClass: detail.listing.energyClass,
-            energySource: detail.listing.energySource,
-            condoFeeEur: detail.listing.condoFeeEur,
-            score: detail.analysis.score,
-            verdict: detail.analysis.verdict,
-            renovationEur: detail.renovationEur,
-            cashToCloseEur: detail.analysis.cashToCloseEur,
-            loanEur: detail.analysis.loanEur,
-            monthlyDebt: detail.analysis.monthlyDebt,
-            monthlyTotal: detail.analysis.monthlyTotal,
-            monthlyPartial: detail.analysis.monthlyPartial,
-            remainingDebtEur: detail.analysis.remainingDebtEur,
-            maxOffer: detail.maxOffer,
-            flags: detail.analysis.flags,
-            descriptionFindings: detail.descriptionFindings,
-          })}`;
-        }
+      const listingIds = body.listingIds ?? [];
+      if (
+        !Array.isArray(listingIds) ||
+        listingIds.length > MAX_CONTEXT_LISTINGS ||
+        !listingIds.every((id): id is string => typeof id === "string")
+      ) {
+        return reply.code(400).send({ error: `listingIds must be a list of at most ${MAX_CONTEXT_LISTINGS} listing ids.` });
       }
+      const rowOf = (id: string) => app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
+      const listed = [...new Set(listingIds)].map(rowOf);
+      if (!listed.every(Boolean)) {
+        return reply.code(400).send({ error: "listingIds names a listing that does not exist." });
+      }
+
+      const ctx = presenter.context();
+      const contextOf = (heading: string, row: (typeof listed)[number]) => {
+        const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+        return `\n${heading} (ID: "${detail.id}"):\n${JSON.stringify({
+          id: detail.id,
+          title: detail.listing.title,
+          offer: detail.listing.offer,
+          city: detail.listing.city,
+          district: detail.listing.district,
+          propertyType: detail.listing.propertyType,
+          priceEur: detail.listing.priceEur,
+          livingAreaM2: detail.listing.livingAreaM2,
+          rooms: detail.listing.rooms,
+          yearBuilt: detail.listing.yearBuilt,
+          energyClass: detail.listing.energyClass,
+          energySource: detail.listing.energySource,
+          condoFeeEur: detail.listing.condoFeeEur,
+          score: detail.analysis.score,
+          verdict: detail.analysis.verdict,
+          renovationEur: detail.renovationEur,
+          cashToCloseEur: detail.analysis.cashToCloseEur,
+          loanEur: detail.analysis.loanEur,
+          monthlyDebt: detail.analysis.monthlyDebt,
+          monthlyTotal: detail.analysis.monthlyTotal,
+          monthlyPartial: detail.analysis.monthlyPartial,
+          remainingDebtEur: detail.analysis.remainingDebtEur,
+          maxOffer: detail.maxOffer,
+          flags: detail.analysis.flags,
+          descriptionFindings: detail.descriptionFindings,
+        })}`;
+      };
+      // `listingIds` puts several into the context, and then stands for `listingId`.
+      let activeContext = listed.map((row) => contextOf("Compared listing context", row)).join("");
+      const only = listed.length === 0 && listingId ? rowOf(listingId) : undefined;
+      if (only) activeContext = contextOf("Active listing context", only);
 
       const system = `You are DuomoGrid's real-estate analyst assistant.
 Rules:

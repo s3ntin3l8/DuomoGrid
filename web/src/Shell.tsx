@@ -32,10 +32,10 @@ const ENTRIES = [
 const WITHIN: Partial<Record<Screen, Screen>> = { map: "shortlist", assumptions: "settings" };
 
 /** The frame of every screen: the navigation, the bars that belong to the whole desk, and the screen. */
-export function Shell({ screen, bars, children }: { screen: Screen; bars?: ReactNode; children: ReactNode }) {
+export function Shell({ screen, bars, asking, children }: { screen: Screen; bars?: ReactNode; asking?: boolean; children: ReactNode }) {
   const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen;
   return (
-    <div className="frame" data-screen={screen}>
+    <div className="frame" data-screen={screen} data-asking={asking || undefined}>
       <header className="desk-bar">
         <span className="desk-brand mark">
           <span className="desk-brand-full">{t("app.name")}</span>

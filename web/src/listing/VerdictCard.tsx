@@ -115,6 +115,7 @@ export function VerdictCard({
   budgetEur,
   onStatus,
   onQuestions,
+  onAsk,
   details,
 }: {
   row: DeskListing;
@@ -122,6 +123,8 @@ export function VerdictCard({
   budgetEur: number | null;
   onStatus: (status: string) => void;
   onQuestions: () => void;
+  /** On a phone the listing's own bar has this button instead. */
+  onAsk: (opener: HTMLElement) => void;
   /** What the chosen status holds, under its buttons. */
   details?: ReactNode;
 }) {
@@ -168,6 +171,9 @@ export function VerdictCard({
         ) : null}
         <button className="lp-accent" type="button" onClick={onQuestions}>
           {t("listing.draftQuestions")}
+        </button>
+        <button className="quiet lp-ask" type="button" onClick={(event) => onAsk(event.currentTarget)}>
+          {t("nav.askAssistant")}
         </button>
       </div>
     </aside>

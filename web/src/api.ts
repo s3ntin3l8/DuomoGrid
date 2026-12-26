@@ -1011,7 +1011,7 @@ export function loadListingInquiry(token: string, id: string, useLlm = false) {
 
 export function sendChatMessage(
   token: string,
-  body: { messages: ChatMessage[]; listingId?: string | null; language: Language },
+  body: { messages: ChatMessage[]; listingId?: string | null; listingIds?: string[]; language: Language },
 ) {
   return request<ChatResponse>(token, "/ai/chat", {
     method: "POST",

@@ -40,7 +40,8 @@ import {
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
 import { useLastVisit } from "./ChangesButton";
-import { ChatPanel } from "./Chat";
+import { AskPanel } from "./AskPanel";
+import { ChatPanel, useConversation, type ScopeKind } from "./Chat";
 import { AssumptionsSections } from "./AssumptionsSkeleton";
 import { Compare, CompareSkeleton, MAX_COMPARED } from "./Compare";
 import { CalendarFeed } from "./CalendarFeed";
@@ -139,6 +140,11 @@ export function App() {
   // The listing whose point is being placed on the map.
   const [placingId, setPlacingId] = useState<string | null>(null);
   const wide = useWide();
+  // The assistant's conversation, and its panel beside a listing or a comparison.
+  const chat = useConversation();
+  const [asking, setAsking] = useState(false);
+  const askOpener = useRef<HTMLElement | null>(null);
+  useEffect(() => setAsking(false), [screen]);
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
@@ -429,6 +435,12 @@ export function App() {
   useNearby(showsDetail && authed ? active : null, token, setRows);
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
 
+  function ask(about: ScopeKind, opener: HTMLElement) {
+    askOpener.current = opener;
+    chat.setWanted(about);
+    setAsking(true);
+  }
+
   function open(id: string) {
     navigate({ screen: "listing", id });
   }
@@ -541,6 +553,8 @@ export function App() {
     setTyped("");
     setToken("");
     setAuthed(false);
+    setAsking(false);
+    chat.clear();
   }
 
   const deskLoad: Load = { loaded, failure: deskFailure, pending: !loaded && (retrying || !deskFailure) };
@@ -566,9 +580,12 @@ export function App() {
   const listed = screen === "shortlist" || screen === "map";
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
+  const panelShown = asking && ((screen === "listing" && active != null) || (screen === "compare" && loaded));
+
   const desk = (
     <Shell
       screen={screen}
+      asking={panelShown}
       bars={
         <>
           {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
@@ -706,6 +723,8 @@ export function App() {
             <ChatPanel
               token={token}
               active={active}
+              compared={compared}
+              conversation={chat}
               aiConfigured={aiSettings.configured}
               onOpenAiSettings={() => navigate({ screen: "settings" })}
             />
@@ -715,7 +734,7 @@ export function App() {
             <LoadState load={deskLoad} title={t("load.compare")} onRetry={retry} placeholder={<CompareSkeleton columns={Math.max(2, picked.length)} />} />
           ) : null}
           {screen === "compare" && compared.length >= 2 ? (
-            <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} />
+            <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} onAsk={(opener) => ask("compare", opener)} />
           ) : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
@@ -733,7 +752,7 @@ export function App() {
               // Changing tabs replaces the address, so back still leaves the listing in one step.
               onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
               budgetEur={assumptions?.monthlyBudgetEur ?? null}
-              onAsk={() => navigate({ screen: "ask" })}
+              onAsk={(opener) => ask("listing", opener)}
               onBack={() => navigate({ screen: "shortlist" })}
               assumptions={assumptions}
               onAssumptions={keepAssumptions}
@@ -801,6 +820,19 @@ export function App() {
           ) : null}
         </main>
       )}
+      {panelShown ? (
+        <AskPanel
+          token={token}
+          chat={chat}
+          active={screen === "listing" ? active : null}
+          compared={compared}
+          settings={aiSettings}
+          settingsFailure={partFailures.ai ?? null}
+          onRetrySettings={() => void reloadAi(token)}
+          onClose={() => setAsking(false)}
+          returnFocus={askOpener}
+        />
+      ) : null}
     </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.
