@@ -119,6 +119,7 @@ request showed or named in its marker.
   `amenities` (the categories of places nearby, the Overpass query and the reading of its answer), `distance` (haversine),
   `places` (the household's places and each listing's straight-line distance to them),
   `travel-times` (the openrouteservice matrix request and its parser),
+  `read-capped` (an outside service's answer, read up to 5 MB),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
