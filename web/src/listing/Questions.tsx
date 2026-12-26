@@ -17,7 +17,9 @@ export function Questions({
   inquiry: DueDiligenceInquiry | null;
   onInquiry: (inquiry: DueDiligenceInquiry) => void;
 }) {
-  const [busy, setBusy] = useState(false);
+  /** Which of the two buttons is waiting. */
+  const [asked, setAsked] = useState<"plain" | "llm" | null>(null);
+  const busy = asked != null;
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   if (!onLoadInquiry) return null;
@@ -31,7 +33,7 @@ export function Questions({
 
   function fetchInquiry(useLlm: boolean) {
     if (!onLoadInquiry) return;
-    setBusy(true);
+    setAsked(useLlm ? "llm" : "plain");
     setError("");
     setCopied(false);
     void onLoadInquiry(useLlm)
@@ -39,7 +41,7 @@ export function Questions({
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : t("inquiry.failed"));
       })
-      .finally(() => setBusy(false));
+      .finally(() => setAsked(null));
   }
 
   return (
@@ -54,18 +56,20 @@ export function Questions({
             className="chip"
             type="button"
             disabled={busy}
+            aria-busy={asked === "plain" || undefined}
             onClick={() => fetchInquiry(false)}
           >
-            {busy && !inquiry ? t("inquiry.building") : inquiry ? t("inquiry.refresh") : t("inquiry.draft")}
+            {inquiry ? t("inquiry.refresh") : t("inquiry.draft")}
           </button>
           {aiConfigured ? (
             <button
               className="chip"
               type="button"
               disabled={busy}
+              aria-busy={asked === "llm" || undefined}
               onClick={() => fetchInquiry(true)}
             >
-              {busy ? t("inquiry.tailoring") : t("inquiry.tailor")}
+              {t("inquiry.tailor")}
             </button>
           ) : null}
         </div>

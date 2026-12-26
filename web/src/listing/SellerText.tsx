@@ -83,9 +83,10 @@ function Findings({
             className="chip"
             type="button"
             disabled={busy}
+            aria-busy={busy || undefined}
             onClick={() => extract(onExtractAi)}
           >
-            {busy ? t("findings.extracting") : findings?.source === "llm" ? t("findings.reextract") : t("findings.extract")}
+            {findings?.source === "llm" ? t("findings.reextract") : t("findings.extract")}
           </button>
         ) : null}
       </div>

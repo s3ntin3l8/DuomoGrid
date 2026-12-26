@@ -81,7 +81,7 @@ export function GateToken({ error, typed, busy, onOpen }: TokenProps) {
               {t("gate.hint")}
             </p>
           </div>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
             {t("gate.open")}
           </Button>
         </form>
@@ -96,7 +96,7 @@ function GateNotice({ title, text, action, onAction, busy, quiet }: { title: str
       <Card className="gate-card">
         <h1>{title}</h1>
         <p className="gate-text">{text}</p>
-        <Button variant={quiet ? "quiet" : "primary"} disabled={busy} onClick={onAction}>
+        <Button variant={quiet ? "quiet" : "primary"} disabled={busy} aria-busy={busy || undefined} onClick={onAction}>
           {action}
         </Button>
       </Card>

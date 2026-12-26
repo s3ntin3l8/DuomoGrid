@@ -48,7 +48,7 @@ export function PlacingBar({
         {failed ? <p className="error" role="alert">{say(failed)}</p> : null}
       </div>
       <div className="placing-actions">
-        <Button disabled={disabled || saving} onClick={() => void set()}>{t("map.setPoint")}</Button>
+        <Button disabled={disabled || saving} aria-busy={saving || undefined} onClick={() => void set()}>{t("map.setPoint")}</Button>
         <Button variant="quiet" disabled={saving} onClick={onCancel}>{t("map.cancel")}</Button>
       </div>
     </section>

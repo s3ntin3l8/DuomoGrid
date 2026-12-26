@@ -1,15 +1,14 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LazyMap } from "./LazyMap";
 import { ApiError, savePlaces, type Place } from "./api";
 import { failure, say, t, type Message } from "./i18n";
 import { AREA_ZOOM, TOWN_ZOOM } from "./mapModel";
 import { PLACES_MAX } from "./places";
-import { MapSkeleton } from "./Skeleton";
 import { Button } from "./ui/Button";
 import { Field } from "./ui/Field";
 import { useSaveToast } from "./ui/Toast";
+import { usePressed } from "./ui/usePressed";
 import "./people.css";
-
-const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
 
 type Draft = Omit<Place, "id"> & { id?: string };
 /** Whose point the map is for: a saved place, or the one about to be added. */
@@ -112,19 +111,17 @@ export function PlacesSettings({ token, places, onChanged }: { token: string; pl
       )}
       {target ? (
         <div ref={map}>
-          <Suspense fallback={<MapSkeleton />}>
-            <ListingMap
-              key={target.id ?? "new"}
-              single
-              rows={[]}
-              selectedId={null}
-              onSelect={() => {}}
-              onMove={() => {}}
-              placing={{ id: target.id ?? "new", title: target.name, where: "", view }}
-              onPlace={setPoint}
-              onCancelPlacing={() => setTarget(null)}
-            />
-          </Suspense>
+          <LazyMap
+            key={target.id ?? "new"}
+            single
+            rows={[]}
+            selectedId={null}
+            onSelect={() => {}}
+            onMove={() => {}}
+            placing={{ id: target.id ?? "new", title: target.name, where: "", view }}
+            onPlace={setPoint}
+            onCancelPlacing={() => setTarget(null)}
+          />
         </div>
       ) : null}
     </>
@@ -145,17 +142,20 @@ function PlaceRow({
   onRemove: () => void;
 }) {
   const [name, setName] = useState(place.name);
+  const [pressed, press] = usePressed<"rename">(busy);
   return (
     <div className="person-row place-row">
       <form
         className="person-add"
         onSubmit={(event) => {
           event.preventDefault();
-          if (name.trim() && name.trim() !== place.name) onRename(name.trim());
+          if (!name.trim() || name.trim() === place.name) return;
+          press("rename");
+          onRename(name.trim());
         }}
       >
         <Field label={t("places.name", { name: place.name })} value={name} maxLength={40} onChange={(event) => setName(event.target.value)} />
-        <Button type="submit" variant="quiet" disabled={busy || !name.trim() || name.trim() === place.name}>
+        <Button type="submit" variant="quiet" disabled={busy || !name.trim() || name.trim() === place.name} aria-busy={pressed === "rename" || undefined}>
           {t("people.rename")}
         </Button>
       </form>

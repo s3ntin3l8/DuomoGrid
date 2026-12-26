@@ -108,7 +108,7 @@ export function RemoveMenu({
                 {t("detail.toPassed")}
               </Button>
             )}
-            <Button variant="danger" disabled={busy} onClick={remove}>
+            <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
               {t("detail.removeListing")}
             </Button>
           </>

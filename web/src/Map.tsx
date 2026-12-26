@@ -1,6 +1,7 @@
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { Failed } from "./ui/LoadState";
 import { useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { eur, perM2Text } from "./format";
@@ -107,6 +108,7 @@ export function ListingMap({
   onCancelPlacing,
   children,
   single = false,
+  onRetry,
 }: {
   rows: DeskListing[];
   /** The listing chosen in the list or on the map. Its pin is highlighted. */
@@ -122,6 +124,8 @@ export function ListingMap({
   children?: ReactNode;
   /** One listing's own small map: a fixed height, and no score in the legend. */
   single?: boolean;
+  /** Makes the map again after it could not be shown. */
+  onRetry?: () => void;
 }) {
   const language = useLanguage();
   const theme = useTheme();
@@ -502,7 +506,7 @@ export function ListingMap({
 
   return (
     <section className={single ? "map-panel single" : "map-panel"}>
-      {unavailable ? <p className="error">{t("map.unavailable", { message: unavailable })}</p> : null}
+      {unavailable ? <Failed compact title={t("map.unavailable", { message: unavailable })} onRetry={() => onRetry?.()} /> : null}
       {placing ? (
         <PlacingBar
           key={placing.id}

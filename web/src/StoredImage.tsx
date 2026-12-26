@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { t } from "./i18n";
 import { followImage, whenNear, type ImageSource, type Shown } from "./images";
+import { Button } from "./ui/Button";
 
 /** The token API calls send. Empty behind a sign-in proxy. */
 export const DeskToken = createContext("");
@@ -9,9 +11,13 @@ type Props = ImageSource & {
   className?: string;
   /** Shown when neither address works. Without it the box stays empty. */
   goneText?: string;
+  /** Offers "Try again" beside `goneText`. Not for a picture inside a button. */
+  retry?: boolean;
+  /** Says that neither address works, with a way to start over. */
+  onGone?: (retry: () => void) => void;
 };
 
-function Loader({ copyPath, url, alt, className, goneText, token }: Props & { token: string }) {
+function Loader({ copyPath, url, alt, className, goneText, retry, onGone, token, again }: Props & { token: string; again: () => void }) {
   const box = useRef<HTMLSpanElement>(null);
   const follow = useRef<ReturnType<typeof followImage> | null>(null);
   const [shown, setShown] = useState<Shown>("loading");
@@ -29,10 +35,19 @@ function Loader({ copyPath, url, alt, className, goneText, token }: Props & { to
     };
   }, [copyPath, url, token]);
 
+  useEffect(() => {
+    if (shown === "gone") onGone?.(again);
+  }, [shown]);
+
   if (typeof shown === "string") {
     return (
       <span ref={box} className={className ? `image-box ${className}` : "image-box"}>
         {shown === "gone" ? goneText : null}
+        {shown === "gone" && retry ? (
+          <Button variant="quiet" onClick={again}>
+            {t("unreachable.retry")}
+          </Button>
+        ) : null}
       </span>
     );
   }
@@ -51,5 +66,6 @@ function Loader({ copyPath, url, alt, className, goneText, token }: Props & { to
 /** Every image in the desk that React renders. A different image or token starts over. */
 export function StoredImage(props: Props) {
   const token = useContext(DeskToken);
-  return <Loader key={JSON.stringify([props.copyPath, props.url, token])} {...props} token={token} />;
+  const [attempt, setAttempt] = useState(0);
+  return <Loader key={JSON.stringify([props.copyPath, props.url, token, attempt])} {...props} token={token} again={() => setAttempt(attempt + 1)} />;
 }

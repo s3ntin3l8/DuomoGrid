@@ -99,6 +99,7 @@ describe("the calendar card", () => {
   it("says so when the state cannot be loaded", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
     await act(async () => root.render(<CalendarFeed token="other" />));
-    expect(host.querySelector("p.error")).not.toBeNull();
+    expect(host.querySelector(".load-failed")).not.toBeNull();
+    expect(button("Try again")).toBeDefined();
   });
 });

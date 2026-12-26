@@ -171,7 +171,7 @@ export function RentIndexSettings({ token, indexes, onChanged }: { token: string
             <Button variant="quiet" disabled={busy} onClick={() => setRemoving(null)}>
               {t("calendar.cancel")}
             </Button>
-            <Button variant="danger" disabled={busy} onClick={() => removing && void remove(removing)}>
+            <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={() => removing && void remove(removing)}>
               {t("people.remove")}
             </Button>
           </>
@@ -219,7 +219,7 @@ function Preview({
       ))}
       {replaces ? <p className="note">{t("rentIndex.replaces", { name: replaces })}</p> : null}
       <div className="row-actions">
-        <Button disabled={busy} onClick={onSave}>
+        <Button disabled={busy} onClick={onSave} aria-busy={busy || undefined}>
           {t(replaces ? "rentIndex.replace" : "rentIndex.save")}
         </Button>
         <Button variant="quiet" disabled={busy} onClick={onCancel}>

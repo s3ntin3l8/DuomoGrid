@@ -61,7 +61,9 @@ describe("the Nearby section", () => {
     ["pending", "nearby.pending"],
     ["failed", "nearby.failed"],
   ] as const)("says so while %s without places", (status, key) => {
-    expect(render(<Nearby row={row(none(status))} />).textContent).toBe(t("nearby.title") + t(key));
+    const text = render(<Nearby row={row(none(status))} />).textContent!;
+    expect(text.startsWith(t("nearby.title") + t(key))).toBe(true);
+    expect(text.includes(t("unreachable.retry"))).toBe(status === "failed");
   });
 
   it("keeps older places after a failure and dates them", () => {

@@ -256,3 +256,33 @@
 .sk-tabs { display: flex; gap: var(--space-3); }
 .sk-tab { width: 80px; height: var(--control-min); }
 .sk-map { flex: 1; min-height: 240px; border-radius: 0; }
+.sk-fields { display: grid; gap: var(--space-3); }
+
+/* What did not load. */
+.load-failed { display: grid; gap: var(--space-2); justify-items: start; }
+.load-failed h2, .load-failed p { margin: 0; }
+.load-failed h2 { font-family: var(--font-title); font-weight: 600; }
+.load-failed-part { margin: var(--space-2) 0; }
+
+/* A button that waits. Its label keeps its place, unseen, so the width does not change and it keeps its name. */
+button[aria-busy="true"] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+button[aria-busy="true"] > svg { opacity: 0; }
+button[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: var(--motion-spin);
+}
+.ui-button:disabled[aria-busy="true"] { opacity: 0.7; }
+@keyframes spin {
+  to { rotate: 1turn; }
+}

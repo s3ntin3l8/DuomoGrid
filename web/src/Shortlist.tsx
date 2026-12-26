@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { LazyMap } from "./LazyMap";
 import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
@@ -10,15 +11,15 @@ import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
-import { MapSkeleton, ShortlistSkeleton } from "./Skeleton";
+import { ShortlistSkeleton } from "./Skeleton";
 import { Chip } from "./ui/Chip";
+import { Failed, LoadState, type Load } from "./ui/LoadState";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
 import { useWide } from "./useWide";
 import { MAX_COMPARED } from "./Compare";
 import "./shortlist.css";
 
-const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
 
 /**
  * The shortlist. From 760 px the list stands beside the map and the two are linked; below that the list is alone and
@@ -27,7 +28,8 @@ const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.List
 export function Shortlist({
   mapRoute,
   loaded,
-  loading,
+  load,
+  onReload,
   removed,
   total,
   rows,
@@ -51,8 +53,9 @@ export function Shortlist({
 }: {
   mapRoute: boolean;
   loaded: boolean;
-  /** The first read is still on its way. */
-  loading: boolean;
+  /** The read of the listings, and how to repeat it. */
+  load: Load;
+  onReload: () => unknown;
   /** A listing was just removed, which the list alone would not say. */
   removed: boolean;
   total: number;
@@ -133,73 +136,75 @@ export function Shortlist({
             <ShortlistEmpty wide={wide} />
           ) : (
             <>
-              {loading ? <ShortlistSkeleton /> : null}
-              {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
-              <ul className="sl-rows">
-                {visible.map((row) => (
-                  <ShortlistRow
-                    key={row.id}
-                    ref={(node) => {
-                      if (node) items.current.set(row.id, node);
-                      else items.current.delete(row.id);
-                    }}
-                    row={row}
-                    selected={wide && row.id === selectedId}
-                    picked={picked.includes(row.id)}
-                    onPick={() => onPick(row.id)}
-                    onChoose={(how) => {
-                      if (wide) setChosen(row.id);
-                      else if (how === "press") onOpen(row.id);
-                    }}
-                  />
-                ))}
-              </ul>
-              {unplacedBlock}
+              <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
+                {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
+                <ul className="sl-rows">
+                  {visible.map((row) => (
+                    <ShortlistRow
+                      key={row.id}
+                      ref={(node) => {
+                        if (node) items.current.set(row.id, node);
+                        else items.current.delete(row.id);
+                      }}
+                      row={row}
+                      selected={wide && row.id === selectedId}
+                      picked={picked.includes(row.id)}
+                      onPick={() => onPick(row.id)}
+                      onChoose={(how) => {
+                        if (wide) setChosen(row.id);
+                        else if (how === "press") onOpen(row.id);
+                      }}
+                    />
+                  ))}
+                </ul>
+                {unplacedBlock}
+              </LoadState>
             </>
           )}
         </div>
       ) : null}
       {showMap ? (
         <div className="sl-map">
-          {empty ? (
+          {!showList && load.failure && !load.loaded ? (
+            // The map has its own address on a phone, so the failure is said here.
+            <Failed title={t("load.listings")} failure={load.failure} busy={load.pending} onRetry={onReload} />
+          ) : empty ? (
             <p className="ui-card sl-map-empty">{t("empty.map")}</p>
           ) : (
             <>
-              <Suspense fallback={<MapSkeleton />}>
-                <ListingMap
-                  rows={visible}
-                  selectedId={selectedId}
-                  onSelect={choosePin}
-                  onMove={onMove}
-                  placing={
-                    placing
-                      ? {
-                          id: placing.id,
-                          title: placing.listing.title,
-                          where: [placing.listing.street, placing.listing.city].filter(Boolean).join(", "),
-                          view: placingView(placing, rows),
-                        }
-                      : null
-                  }
-                  onPlace={async (latitude, longitude) => {
-                    if (!placing) return;
-                    await onSetPoint(placing.id, latitude, longitude);
-                    setChosen(placing.id);
-                  }}
-                  onCancelPlacing={onCancelPlacing}
-                >
-                  {selected ? (
-                    <PinCard
-                      row={selected}
-                      picked={picked.includes(selected.id)}
-                      full={picked.length >= MAX_COMPARED}
-                      onPick={() => onPick(selected.id)}
-                      onOpen={() => onOpen(selected.id)}
-                      onClose={() => setChosen(null)}
-                    />
-                  ) : null}
-                </ListingMap>
-              </Suspense>
+              <LazyMap
+                rows={visible}
+                selectedId={selectedId}
+                onSelect={choosePin}
+                onMove={onMove}
+                placing={
+                  placing
+                    ? {
+                        id: placing.id,
+                        title: placing.listing.title,
+                        where: [placing.listing.street, placing.listing.city].filter(Boolean).join(", "),
+                        view: placingView(placing, rows),
+                      }
+                    : null
+                }
+                onPlace={async (latitude, longitude) => {
+                  if (!placing) return;
+                  await onSetPoint(placing.id, latitude, longitude);
+                  setChosen(placing.id);
+                }}
+                onCancelPlacing={onCancelPlacing}
+              >
+                {selected ? (
+                  <PinCard
+                    row={selected}
+                    picked={picked.includes(selected.id)}
+                    full={picked.length >= MAX_COMPARED}
+                    onPick={() => onPick(selected.id)}
+                    onOpen={() => onOpen(selected.id)}
+                    onClose={() => setChosen(null)}
+                  />
+                ) : null}
+              </LazyMap>
               {showList || placing ? null : unplacedBlock}
             </>
           )}

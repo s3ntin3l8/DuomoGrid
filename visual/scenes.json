@@ -1428,6 +1428,71 @@
       "settle": "text=The server is not set up yet"
     },
     {
+      "name": "shortlist-failed",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".load-failed"
+    },
+    {
+      "name": "listing-failed",
+      "path": "/#/listing/any",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".load-failed"
+    },
+    {
+      "name": "assumptions-loading",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".assumptions .skeleton >> nth=0"
+    },
+    {
+      "name": "assumptions-failed",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".load-failed"
+    },
+    {
+      "name": "compare-loading",
+      "path": "/#/compare",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".cmp .skeleton >> nth=0"
+    },
+    {
       "name": "shortlist-loading",
       "path": "/",
       "viewports": [

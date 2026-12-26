@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import { FieldsSkeleton } from "../Skeleton";
 import type { DeskListing, EventInput, EventKind, ListingEvent } from "../api";
 import { berlinInputs, berlinInstant, isOver } from "../berlin";
 import { eventWhen } from "../format";
@@ -131,7 +132,7 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
   return (
     <section className="block ev">
       <h3>{t("events.title")}</h3>
-      {row.events === null ? <p className="meta">{t("events.loading")}</p> : null}
+      {row.events === null ? <FieldsSkeleton rows={1} /> : null}
       {row.events?.length === 0 ? <p className="meta">{t("events.none")}</p> : null}
       {upcoming.length > 0 ? (
         <>
@@ -192,7 +193,7 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
           </p>
         ) : null}
         <div className="ev-actions ev-wide">
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
             {editing ? t("events.save") : t("events.add")}
           </Button>
           {editing ? (
@@ -238,7 +239,7 @@ function DeleteEvent({ entry, disabled, onDelete }: { entry: string; disabled: b
           <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
             {t("events.keep")}
           </Button>
-          <Button variant="danger" disabled={busy} onClick={remove}>
+          <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
             {t("events.delete")}
           </Button>
         </>

@@ -98,7 +98,7 @@ export function Viewer({ title, images, start, onClose }: { title: string; image
               <div className="viewer-stage" ref={stage} tabIndex={-1} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                 {near.map((item) => (
                   <div key={list[item].url} className="viewer-slide" data-current={item === index} aria-hidden={item !== index}>
-                    <StoredImage copyPath={list[item].copyPath} url={list[item].url} alt={list[item].caption ?? ""} goneText={t("gallery.gone")} />
+                    <StoredImage copyPath={list[item].copyPath} url={list[item].url} alt={list[item].caption ?? ""} goneText={t("gallery.gone")} retry />
                   </div>
                 ))}
               </div>

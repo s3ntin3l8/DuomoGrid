@@ -46,9 +46,27 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name === "gate-unset") {
     await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Ingest token is not configured." }), status: 503 }));
   }
+  if (scene.name === "compare-loading") {
+    await context.addInitScript(() => window.sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b"])));
+  }
+  // A screen that is loading stays marked busy, and visual-kit waits for no such mark before it shoots.
+  /* global document, MutationObserver -- the script below runs in the page */
+  if (scene.name.endsWith("-loading")) {
+    await context.addInitScript(() => {
+      new MutationObserver(() => document.querySelectorAll('[aria-busy="true"]').forEach((node) => node.removeAttribute("aria-busy"))).observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["aria-busy"],
+      });
+    });
+  }
   // The read never answers, so the placeholders stay.
-  if (scene.name === "shortlist-loading" || scene.name === "listing-loading") {
+  if (["shortlist-loading", "listing-loading", "compare-loading", "assumptions-loading"].includes(scene.name)) {
     await context.route("**/listings", () => {});
+  }
+  if (["shortlist-failed", "listing-failed", "assumptions-failed"].includes(scene.name)) {
+    await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Could not read the database." }), status: 500 }));
   }
   if (scene.name === "unreachable") {
     await context.route(/\/listings\/[^/?]+$/, (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));

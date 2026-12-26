@@ -226,11 +226,17 @@ describe("rent indexes on the desk's settings screen", () => {
     expect(reads).toEqual({ indexes: before.indexes + 1, listings: before.listings + 1 });
   });
 
-  it("offers no card while they cannot be read", async () => {
+  it("says in the card that they cannot be read, and offers to try again", async () => {
     works = { indexes: false, listings: true };
     await open();
     expect(reads.indexes).toBeGreaterThan(0);
-    expect(host.textContent).not.toContain("Rent indexes (Mietspiegel)");
+    const card = host.querySelector("#settings-rent-indexes .load-failed")!;
+    expect(card.textContent).toContain("Rent indexes (Mietspiegel) did not load");
+    const before = reads.indexes;
+    works.indexes = true;
+    await click(card.querySelector("button")!);
+    expect(reads.indexes).toBeGreaterThan(before);
+    expect(host.querySelector("#settings-rent-indexes .load-failed")).toBeNull();
   });
 });
 

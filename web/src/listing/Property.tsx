@@ -246,8 +246,8 @@ function CorrectForm({
       </div>
       {error ? <p className="error">{error}</p> : null}
       <div className="row-actions">
-        <button className="primary" type="submit" disabled={busy}>
-          {busy ? t("common.saving") : t("correct.save")}
+        <button className="primary" type="submit" disabled={busy} aria-busy={busy || undefined}>
+          {t("correct.save")}
         </button>
       </div>
     </form>

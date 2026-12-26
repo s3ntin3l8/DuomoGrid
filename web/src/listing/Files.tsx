@@ -228,7 +228,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
           {photos.map((file, index) => (
             <li key={file.id}>
               <button type="button" className="shot" aria-label={file.name} onClick={() => setViewing(index)}>
-                <StoredImage copyPath={views[index].copyPath} url="" alt="" goneText={t("files.gone")} />
+                <StoredImage copyPath={views[index].copyPath} url="" alt="" goneText={t("files.gone")} retry />
               </button>
               <span className="lp-file-name">{file.name}</span>
               <span className="lp-file-actions">
@@ -301,7 +301,7 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
             <Button variant="quiet" disabled={busy} onClick={() => setDeleting(null)}>
               {t("files.cancel")}
             </Button>
-            <Button variant="danger" disabled={busy} onClick={() => deleting && remove(deleting)}>
+            <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={() => deleting && remove(deleting)}>
               {t("files.delete")}
             </Button>
           </>

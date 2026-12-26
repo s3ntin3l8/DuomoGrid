@@ -4,11 +4,13 @@ import { copyText } from "./copy";
 import { say, t } from "./i18n";
 import { Button } from "./ui/Button";
 import { useWrite } from "./useWrite";
+import { usePressed } from "./ui/usePressed";
 
 /** The current person's phone notifications, inside the People card. The topic is theirs alone. */
 export function NotificationSettings({ token, person, onChanged }: { token: string; person: Person; onChanged: () => Promise<void> }) {
   const { write, busy, refused, toast } = useWrite(onChanged);
   const topic = person.ntfyTopic;
+  const [pressed, press] = usePressed<"test">(busy);
 
   function turn(on: boolean) {
     void write(async () => {
@@ -41,12 +43,14 @@ export function NotificationSettings({ token, person, onChanged }: { token: stri
                 <Button
                   variant="quiet"
                   disabled={busy}
-                  onClick={() =>
+                  aria-busy={pressed === "test" || undefined}
+                  onClick={() => {
+                    press("test");
                     void write(async () => {
                       await sendTestNotification(token);
                       toast.done({ key: "notify.testSent" });
-                    })
-                  }
+                    });
+                  }}
                 >
                   {t("notify.test")}
                 </Button>

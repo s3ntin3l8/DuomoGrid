@@ -3,6 +3,8 @@ import { berlinInputs, daysUntil, eventDay } from "./berlin";
 import { longDay } from "./format";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
+import { FieldsSkeleton } from "./Skeleton";
+import { Failed, LoadState } from "./ui/LoadState";
 import "./upcoming.css";
 
 function dayTitle(event: UpcomingEvent, now: number): string {
@@ -13,7 +15,7 @@ function dayTitle(event: UpcomingEvent, now: number): string {
 }
 
 /** Every coming viewing and deadline, by day. */
-export function Upcoming({ events, failed }: { events: UpcomingEvent[] | null; failed: boolean }) {
+export function Upcoming({ events, failed, onRetry }: { events: UpcomingEvent[] | null; failed: boolean; onRetry: () => Promise<void> }) {
   const now = Date.now();
   const days = new Map<string, UpcomingEvent[]>();
   for (const event of events ?? []) {
@@ -23,8 +25,22 @@ export function Upcoming({ events, failed }: { events: UpcomingEvent[] | null; f
   return (
     <section className="up">
       <h1 className="mark">{t("upcoming.title")}</h1>
-      {failed ? <p className="error">{t("upcoming.failed")}</p> : null}
-      {events === null && !failed ? <p className="meta">{t("events.loading")}</p> : null}
+      {failed && events !== null ? <p className="error">{t("upcoming.failed")}</p> : null}
+      {events === null && failed ? (
+        <Failed title={t("load.upcoming")} onRetry={onRetry} />
+      ) : (
+        <LoadState
+          load={{ loaded: events !== null, pending: events === null, failure: null }}
+          title={t("load.upcoming")}
+          onRetry={onRetry}
+          placeholder={
+            <div role="status">
+              <span className="ui-hidden">{t("skeleton.fields")}</span>
+              <FieldsSkeleton />
+            </div>
+          }
+        />
+      )}
       {events?.length === 0 ? <p className="meta">{t("upcoming.none")}</p> : null}
       {[...days].map(([day, entries]) => (
         <div key={day} className="up-day">
