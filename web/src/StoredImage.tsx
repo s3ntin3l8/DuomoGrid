@@ -11,8 +11,11 @@ type Props = ImageSource & {
   className?: string;
   /** Shown when neither address works. Without it the box stays empty. */
   goneText?: string;
-  /** Offers "Try again" beside `goneText`. Not for a picture inside a button. */
-  retry?: boolean;
+  /**
+   * Offers "Try again": a button beside `goneText`, or with "mark" one that fills the box, for a
+   * thumbnail. Not for a picture inside a button or link.
+   */
+  retry?: boolean | "mark";
   /** Says that neither address works, with a way to start over. */
   onGone?: (retry: () => void) => void;
 };
@@ -43,7 +46,11 @@ function Loader({ copyPath, url, alt, className, goneText, retry, onGone, token,
     return (
       <span ref={box} className={className ? `image-box ${className}` : "image-box"}>
         {shown === "gone" ? goneText : null}
-        {shown === "gone" && retry ? (
+        {shown === "gone" && retry === "mark" ? (
+          <button type="button" className="image-retry" aria-label={t("unreachable.retry")} title={t("unreachable.retry")} onClick={again}>
+            <span aria-hidden="true">↻</span>
+          </button>
+        ) : shown === "gone" && retry ? (
           <Button variant="quiet" onClick={again}>
             {t("unreachable.retry")}
           </Button>

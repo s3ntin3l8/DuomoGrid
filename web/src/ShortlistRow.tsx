@@ -110,14 +110,14 @@ export function ShortlistRow({
       ref={ref}
       className={selected ? "sl-row on" : "sl-row"}
       onClick={(event) => {
-        // The title and the checkbox do their own thing.
-        if (!(event.target as Element).closest("a, label")) onChoose("press");
+        // The title, the checkbox and a failed cover's "Try again" do their own thing.
+        if (!(event.target as Element).closest("a, label, button")) onChoose("press");
       }}
     >
       <label className="sl-pick">
         <input type="checkbox" aria-label={t("app.compareListing", { title: row.listing.title })} checked={picked} onChange={onPick} />
       </label>
-      {row.coverUrl ? <StoredImage className="sl-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" /> : <span className="sl-thumb" />}
+      {row.coverUrl ? <StoredImage className="sl-thumb" copyPath={row.coverCopyPath} url={row.coverUrl} alt="" retry="mark" /> : <span className="sl-thumb" />}
       <span className="sl-text">
         <a className="sl-title" href={formatRoute({ screen: "listing", id: row.id })} onFocus={() => onChoose("focus")}>
           {row.listing.title}
