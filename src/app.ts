@@ -6,7 +6,7 @@ import fastifyStatic from "@fastify/static";
 import proxyAddr from "@fastify/proxy-addr";
 import { assertTrustedAuthHeader } from "./auth/guard.js";
 import { envPlugin, parseTrustProxy, proxyAddressList } from "./plugins/env.js";
-import { loggingPlugin } from "./plugins/logging.js";
+import { loggingPlugin, redactUrl, serializeRequest } from "./plugins/logging.js";
 import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
 import { imagesPlugin } from "./plugins/images.js";
@@ -19,6 +19,7 @@ import { listingsRoute } from "./routes/listings.js";
 import { assumptionsRoute } from "./routes/assumptions.js";
 import { rentIndexesRoute } from "./routes/rent-indexes.js";
 import { eventsRoute } from "./routes/events.js";
+import { calendarRoute } from "./routes/calendar.js";
 import { attachmentsRoute } from "./routes/attachments.js";
 import { checklistRoute } from "./routes/checklist.js";
 import { authRoute } from "./routes/auth.js";
@@ -26,7 +27,8 @@ import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
 import { peopleRoute } from "./routes/people.js";
 
-export async function buildApp() {
+/** `logStream` takes the log lines instead of stdout, for tests that read them. */
+export async function buildApp({ logStream }: { logStream?: { write(line: string): void } } = {}) {
   // Fastify fixes trustProxy at construction, before the env plugin runs, so it
   // is read from process.env like LOG_LEVEL. Set it in the container environment.
   // The same value is decorated for the guard: identity-header auth must not
@@ -36,12 +38,20 @@ export async function buildApp() {
   const app = Fastify({
     logger: {
       level: process.env.LOG_LEVEL || "info",
+      serializers: { req: serializeRequest },
+      ...(logStream ? { stream: logStream } : {}),
     },
     trustProxy,
   });
   app.decorate("proxyAddresses", addresses);
   // Same matcher Fastify uses, compiled once. ::ffff: mapping stays in agreement.
   app.decorate("trustedPeer", addresses && addresses.length > 0 ? proxyAddr.compile([...addresses]) : null);
+
+  // Fastify's own 404 writes the raw address into the log message, past the serializer.
+  app.setNotFoundHandler((request, reply) => {
+    request.log.info(`Route ${request.method}:${redactUrl(request.url)} not found`);
+    return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
+  });
 
   await app.register(envPlugin);
   try {
@@ -87,6 +97,7 @@ export async function buildApp() {
   await app.register(usersRoute);
   await app.register(listingsRoute);
   await app.register(eventsRoute);
+  await app.register(calendarRoute);
   await app.register(attachmentsRoute);
   await app.register(checklistRoute);
   await app.register(assumptionsRoute);

@@ -807,6 +807,19 @@
       "settle": "text=Seltener geändert"
     },
     {
+      "name": "settings-calendar",
+      "path": "/#/settings/calendar",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Calendar feed is off"
+    },
+    {
       "name": "settings-german",
       "path": "/#/settings",
       "viewports": [

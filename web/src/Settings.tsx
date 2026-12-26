@@ -22,6 +22,7 @@ const THEMES = [
 ] as const satisfies readonly { id: string; name: MessageKey }[];
 
 const SECTIONS = [
+  { id: "calendar", title: "calendar.title" },
   { id: "model", title: "ai.title" },
   { id: "tools", title: "ai.mcpTitle" },
   { id: "people", title: "people.title" },
@@ -49,6 +50,7 @@ export function Settings({
   onForgetToken,
   model,
   people,
+  calendar,
 }: {
   /** The card the address names. */
   section?: string;
@@ -58,8 +60,11 @@ export function Settings({
   model: ReactNode;
   /** The household's names, once they have loaded. */
   people?: ReactNode;
+  /** The calendar feed's card. */
+  calendar?: ReactNode;
 }) {
-  const shown = SECTIONS.filter((item) => (item.id !== "model" || model) && (item.id !== "people" || people));
+  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people };
+  const shown = SECTIONS.filter((item) => !(item.id in content) || content[item.id]);
   const present = shown.some((item) => item.id === section);
 
   useEffect(() => {
@@ -93,6 +98,7 @@ export function Settings({
             <span aria-hidden="true">›</span>
           </a>
         </div>
+        {calendar ? card("calendar", calendar) : null}
         {model ? card("model", model) : null}
         {card("tools", <OtherTools />)}
         {people ? card("people", people) : null}

@@ -4,6 +4,7 @@ import { installIngestGuard } from "../auth/guard.js";
 import { berlinDate, berlinDayStart, isOver, parseInstant, readEvent, sortEvents, type ListingEvent } from "../domain/events.js";
 import type { getDb } from "../db/client.js";
 import { listingEvents, listings } from "../db/schema.js";
+import { calendarFeedEnabled, createCalendarSecret, removeCalendarSecret } from "../services/calendar-feed.js";
 import { now as today } from "../services/clock.js";
 
 type DbInstance = ReturnType<typeof getDb>;
@@ -59,6 +60,19 @@ export async function eventsRoute(app: FastifyInstance) {
     if (!current) return reply.code(404).send({ error: "Event not found." });
     app.db.delete(listingEvents).where(eq(listingEvents.id, current.id)).run();
     return { deleted: true };
+  });
+
+  // The address of the calendar feed (`routes/calendar.ts`). The secret is answered once, on creation.
+  app.get("/events/feed", async () => ({ enabled: calendarFeedEnabled(app.db) }));
+
+  app.post("/events/feed", async (_request, reply) => {
+    const path = `/calendar/${createCalendarSecret(app.db)}.ics`;
+    return reply.code(201).header("cache-control", "private, no-store").send({ path });
+  });
+
+  app.delete("/events/feed", async () => {
+    removeCalendarSecret(app.db);
+    return { enabled: false };
   });
 
   app.get<{ Querystring: { from?: unknown } }>("/events", async (request, reply) => {
