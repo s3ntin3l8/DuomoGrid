@@ -157,7 +157,7 @@ function push(address: string, key?: AddressKey, keys: AddressKey[] = key ? [key
  */
 function restore(carry: Named[]): void {
   const query = queryOf(window.location.hash);
-  const missing = carry.filter(([key]) => !query.has(key) && stack.some((overlay) => overlay.key === key));
+  const missing = carry.filter(([key, value]) => query.get(key) !== value && stack.some((overlay) => overlay.key === key));
   if (!missing.length) return;
   const keys = missing.map(([key]) => key);
   let hash = window.location.hash;

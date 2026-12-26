@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
+import { closeInAddress } from "../../web/src/ui/backToClose";
 
 vi.mock("../../web/src/Map", () => ({ ListingMap: () => null }));
 
@@ -215,6 +216,20 @@ describe("back and forward around the overlays", () => {
     await back();
     expect(viewer()).toBeNull();
     expect(window.location.hash.split("?")[0]).toBe("#/listing/a");
+  });
+
+  it("keeps the viewer over a closed panel when the entry underneath names a picture there is not", async () => {
+    await mount("#/listing/a?photo=99");
+    await click(asker());
+    await click(cover());
+    await run(() => closeInAddress("ask"));
+    expect(panel()).toBeNull();
+    expect(viewer()).not.toBeNull();
+    expect(window.location.hash).toBe("#/listing/a?photo=1");
+    await back();
+    expect(viewer()).toBeNull();
+    expect(window.location.hash.split("?")[0]).toBe("#/listing/a");
+    expect(host.querySelector(".lp-header")).not.toBeNull();
   });
 
   it("leaves nothing behind for a link followed over the panel, so forward works", async () => {
