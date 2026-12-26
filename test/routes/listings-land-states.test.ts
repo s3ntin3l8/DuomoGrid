@@ -95,4 +95,31 @@ describe("land values by state", () => {
       await app.close();
     }
   });
+
+  it("asks again at once after a failed lookup when the desk retries", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    let down = true;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(BERLIN, { status: down ? 500 : 200 });
+    }) as typeof fetch;
+    try {
+      const created = await app.inject({ method: "POST", url: "/listings", headers, payload: payload("704", "Berlin", "BE") });
+      const url = `/listings/${created.json().id as string}`;
+      const read = async (query = "") => (await app.inject({ method: "GET", url: url + query, headers })).json();
+      expect((await read()).bodenrichtwert.status).toBe("unknown");
+      down = false;
+      const before = calls;
+      expect((await read()).bodenrichtwert.status).toBe("unknown");
+      expect(calls).toBe(before);
+      expect((await read("?retry=lookups")).bodenrichtwert.status).toBe("published");
+      expect(calls).toBe(before + 1);
+    } finally {
+      globalThis.fetch = realFetch;
+      await app.close();
+    }
+  });
 });

@@ -349,6 +349,8 @@ export function App() {
   const asked = useRef(new Set<string>());
   // File changes made while a detail read is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<FileChange[]>>());
+  // Set by Try again, so that the next read also starts a failed lookup over.
+  const retryAsked = useRef(false);
   const showsDetail = screen === "listing";
   const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
@@ -367,7 +369,9 @@ export function App() {
     const missed: FileChange[] = [];
     const reads = reading.current.get(shownId) ?? new Set();
     reading.current.set(shownId, reads.add(missed));
-    void loadListing(token, shownId)
+    const retry = retryAsked.current;
+    retryAsked.current = false;
+    void loadListing(token, shownId, retry)
       .then((answer) => {
         const fresh = missed.reduce(withFiles, answer);
         setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
@@ -412,6 +416,7 @@ export function App() {
   function retryDetail() {
     if (!shownId) return;
     asked.current.delete(`${shownId}:${shownStamp}`);
+    retryAsked.current = true;
     setDetailAttempt((held) => held + 1);
   }
 

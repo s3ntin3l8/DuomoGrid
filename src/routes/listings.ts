@@ -583,11 +583,12 @@ export async function listingsRoute(app: FastifyInstance) {
     return row.brwStatus === "published" && Boolean(row.brwZone) && row.brwEurPerM2 != null && row.brwEurPerM2 > 0;
   }
 
-  async function ensureBodenrichtwert(row: ListingRow): Promise<ListingRow> {
+  async function ensureBodenrichtwert(row: ListingRow, retry = false): Promise<ListingRow> {
     if (row.latitude == null || row.longitude == null) return row;
     const source = landSourceOf(row, presenter.assumptions());
     if (!source || landValueCached(row, source)) return row;
     const key = `${row.id}:${row.latitude}:${row.longitude}:${source.key}`;
+    if (retry) lookupFailedUntil.delete(key);
     const until = lookupFailedUntil.get(key);
     if (until != null && Date.now() < until) return row;
     const pending = lookupInflight.get(key);
@@ -626,11 +627,11 @@ export async function listingsRoute(app: FastifyInstance) {
   app.get<{ Params: { id: string }; Querystring: { retry?: string } }>("/listings/:id", async (request, reply) => {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
     if (!row) return reply.code(404).send({ error: "Listing not found." });
-    const stored = await ensureBodenrichtwert(row);
+    // `?retry=lookups` is the desk's Try again: a failed land value, place or travel-time lookup is started over at once.
+    const retry = request.query.retry === "lookups";
+    const stored = await ensureBodenrichtwert(row, retry);
     const ctx = context();
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
-    // `?retry=lookups` is the desk's Try again: a failed place or travel-time lookup is started over at once.
-    const retry = request.query.retry === "lookups";
     return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry) };
   });
 

@@ -131,6 +131,24 @@ describe("the map's code failing to load", () => {
   });
 });
 
+describe("the land value failing to load", () => {
+  it("asks for the lookup to be started over on Try again", async () => {
+    answer = "ok";
+    const unknown = { ...row("a"), bodenrichtwert: { status: "unknown" } };
+    const paths: string[] = [];
+    const answered = globalThis.fetch;
+    vi.stubGlobal("fetch", async (path: string) => {
+      if (path === "/listings") return new Response(JSON.stringify([unknown]));
+      if (!path.startsWith("/listings/a")) return answered(path);
+      paths.push(path);
+      return new Response(JSON.stringify(unknown));
+    });
+    await mount("#/listing/a/value");
+    await tryAgain("The land value could not be loaded");
+    expect(paths.at(-1)).toBe("/listings/a?retry=lookups");
+  });
+});
+
 describe("a waiting button", () => {
   it("is disabled, busy and unchanged in text while its request is on the way", async () => {
     vi.stubGlobal("fetch", () => new Promise<Response>(() => {}));
