@@ -359,6 +359,79 @@
       "settle": ".detail h2"
     },
     {
+      "name": "listing-costs-rent",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Furnished two-room flat to rent\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": ".calc-cols"
+    },
+    {
+      "name": "listing-costs-plot",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Building plot in the new development\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": ".calc-cols"
+    },
+    {
+      "name": "listing-costs-multi",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Apartment building with four units\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs and return\")"
+        }
+      ],
+      "settle": ".calc-cols"
+    },
+    {
       "name": "viewer-photos",
       "path": "/",
       "viewports": [
@@ -853,6 +926,27 @@
         "light"
       ],
       "settle": ".person-row"
+    },
+    {
+      "name": "listing-plot-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Alle\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Building plot in the new development\")"
+        }
+      ],
+      "settle": "[role=tab]:text-is(\"Überblick\")"
     },
     {
       "name": "listing-german",

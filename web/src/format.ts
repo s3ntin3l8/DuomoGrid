@@ -193,8 +193,10 @@ export function monthDay(iso: string): string {
 
 export const STATUSES = ["open", "visit", "offer", "pass"] as const;
 
-export function statusLabel(id: string): string {
+/** A rental is applied for, not offered on. The stored value stays `offer`. */
+export function statusLabel(id: string, rental = false): string {
   const known = STATUSES.find((item) => item === id);
+  if (rental && known === "offer") return t("status.applied");
   return known ? t(`status.${known}`) : id;
 }
 

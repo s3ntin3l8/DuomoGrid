@@ -436,6 +436,7 @@ export type DeskListing = {
   attachmentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
+    pricePerPlotM2: number | null;
     rentPerM2: number | null;
     transferTaxPercent: number | null;
     transferTaxEur: number | null;

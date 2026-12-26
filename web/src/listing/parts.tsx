@@ -12,6 +12,20 @@ export function Line({ label, value, total = false }: { label: ReactNode; value:
   );
 }
 
+/** Which page a listing gets. A home bought to live in is the one the page was built for. */
+export type ListingKind = "rent" | "plot" | "multi" | "home";
+
+export function listingKind(listing: DeskListing["listing"]): ListingKind {
+  if (listing.offer === "rent") return "rent";
+  if (listing.propertyType === "land") return "plot";
+  return listing.propertyType === "multi" ? "multi" : "home";
+}
+
+/** Deposit and the first warm month. Unknown when either is. */
+export function cashToMoveIn(listing: DeskListing["listing"]): number | null {
+  return listing.depositEur == null || listing.warmRentEur == null ? null : listing.depositEur + listing.warmRentEur;
+}
+
 export function heatingText(listing: DeskListing["listing"]): string {
   const parts = [listing.heatingSystem, listing.energySource].filter(Boolean);
   return parts.length ? parts.join(", ") : (listing.heating ?? "");

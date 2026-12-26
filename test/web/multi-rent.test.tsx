@@ -45,47 +45,52 @@ afterEach(() => {
   host.remove();
 });
 
-function eachMonth(listing: DeskListing) {
+function costs(listing: DeskListing) {
   act(() =>
     root.render(
       <EveryTab row={listing} />,
     ),
   );
-  const section = [...host.querySelectorAll("section")].find((s) => s.querySelector("h3")?.textContent === "Each month");
-  if (!section) throw new Error("no Each month block");
+  const block = (title: string) => [...host.querySelectorAll("section")].find((s) => s.querySelector("h3")?.textContent === title);
+  const lines = (title: string) =>
+    new Map([...(block(title)?.querySelectorAll(".line") ?? [])].map((line) => [line.querySelector("dt")?.textContent, line.querySelector("dd")?.textContent]));
+  const running = block("3 · Running costs");
+  if (!running) throw new Error("no Running costs block");
   return {
-    lines: new Map([...section.querySelectorAll(".line")].map((line) => [line.querySelector("dt")?.textContent, line.querySelector("dd")?.textContent])),
-    text: section.textContent ?? "",
+    running: lines("3 · Running costs"),
+    result: lines("4 · What comes in and what goes out"),
+    text: host.textContent ?? "",
   };
 }
 
 const NOTE = "Heating is left out because tenants pay it. Vacancy is not counted, and part of the property tax and insurance can usually be passed on.";
 const NO_RENT = "The exposé states no rent, so this is the cost of the whole building, not your own share.";
 
-describe("each month for a multi-family house", () => {
+describe("costs and return of a multi-family house", () => {
   it("shows the whole building, the cold rent and the result after rent", () => {
-    const { lines, text } = eachMonth(row("multi", 4000));
-    expect(lines.get("Whole building")).toBe("€1,810");
-    expect(lines.get("Cold rent")).toBe("€4,000");
-    expect(lines.get("After rent, without heating")).toBe("€2,313");
-    expect(lines.has("Total")).toBe(false);
+    const { running, result, text } = costs(row("multi", 4000));
+    expect(running.get("Whole building")).toBe("€1,810");
+    expect(result.get("Cold rent")).toBe("+€4,000");
+    expect(result.get("Left over")).toBe("€2,313");
+    expect(running.has("Total")).toBe(false);
     expect(text).toContain(NOTE);
     expect(text).not.toContain(NO_RENT);
   });
 
   it("says why there is no result when the exposé states no rent", () => {
-    const { lines, text } = eachMonth(row("multi", null));
-    expect(lines.has("Whole building")).toBe(true);
-    expect(lines.has("Cold rent")).toBe(false);
-    expect(lines.has("After rent, without heating")).toBe(false);
+    const { running, result, text } = costs(row("multi", null));
+    expect(running.has("Whole building")).toBe(true);
+    expect(result.size).toBe(0);
     expect(text).toContain(NO_RENT);
     expect(text).not.toContain(NOTE);
   });
 
-  it("labels a partial total and shows an unknown result as unknown", () => {
-    const { lines } = eachMonth(row("multi", 4000, { state: null, postalCode: null }));
-    expect(lines.has("Whole building, known so far")).toBe(true);
-    expect(lines.get("After rent, without heating")).toBe("—");
+  it("labels a partial total and leaves out an unknown result", () => {
+    const { running, result } = costs(row("multi", 4000, { state: null, postalCode: null }));
+    expect(running.has("Whole building, known so far")).toBe(true);
+    expect(result.has("Cold rent")).toBe(true);
+    expect(result.has("Left over")).toBe(false);
+    expect(result.has("From your own pocket")).toBe(false);
   });
 
   it("gives an apartment the calculator, without the building's lines", () => {
@@ -96,7 +101,7 @@ describe("each month for a multi-family house", () => {
     const text = host.textContent ?? "";
     expect(text).toContain("Each month, all in");
     expect(text).not.toContain("Whole building");
-    expect(text).not.toContain("After rent, without heating");
+    expect(text).not.toContain("What comes in and what goes out");
     expect(text).not.toContain(NOTE);
     expect(text).not.toContain(NO_RENT);
   });

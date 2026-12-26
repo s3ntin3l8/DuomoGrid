@@ -13,6 +13,7 @@ import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
 import { Overview } from "./Overview";
+import { listingKind } from "./parts";
 import { Property } from "./Property";
 import { Questions } from "./Questions";
 import { RemoveMenu } from "./RemoveMenu";
@@ -107,6 +108,13 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     ["value", <Value row={row} landPending={props.landPending} landMiss={props.landMiss} />],
     ["history", hasHistory(row) ? <History row={row} /> : null],
   ];
+  const kind = listingKind(listing);
+  const tabName = (id: TabId) => {
+    if (id === "costs" && kind === "multi") return t("listing.tab.costsReturn");
+    if (id === "property" && kind === "plot") return t("listing.tab.plot");
+    if (id === "text" && kind === "rent") return t("listing.tab.landlordText");
+    return t(`listing.tab.${id}`);
+  };
   const tabs: Tab[] = entries
     .filter(([, content]) => content != null)
     .map(([id, content]) => ({
@@ -115,14 +123,14 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
       label:
         id === "costs" && trial ? (
           <>
-            {t("listing.tab.costs")}
+            {tabName("costs")}
             <span className="lp-trying" aria-hidden="true">
               {" •"}
             </span>
             <span className="ui-hidden">, {t("calc.trying")}</span>
           </>
         ) : (
-          t(`listing.tab.${id as TabId}`)
+          tabName(id as TabId)
         ),
     }));
   const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
@@ -131,7 +139,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     <article className="detail listing-page">
       <div className="lp-top">
         <button className="quiet lp-back" type="button" onClick={props.onBack}>
-          {t("listing.back", { status: statusLabel(status.value) })}
+          {t("listing.back", { status: statusLabel(status.value, kind === "rent") })}
         </button>
         <RemoveMenu
           key={row.id}

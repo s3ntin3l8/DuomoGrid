@@ -209,7 +209,8 @@ describe("the listing page in German", () => {
     expect(host.textContent).toContain("Indexmiete");
     expect(host.textContent).toContain("bis");
     await render(detail(row("b", { offer: "rent", priceEur: 900, rentContract: null } as never)));
-    expect(host.textContent).toContain("—");
+    // A contract the exposé does not state gets no line.
+    expect(host.textContent).not.toContain("Vertrag:");
   });
 
   it("says while a land value is looked up and when there is none", async () => {

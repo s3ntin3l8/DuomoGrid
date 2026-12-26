@@ -107,7 +107,7 @@ describe.each([["a", "a purchase"], ["r", "a rental"]])("the tabs of %s (%s)", (
   it("shows the tab the address names, for every tab", async () => {
     for (const [tab, heading] of Object.entries(SHOWS)) {
       await mount(`#/listing/${id}/${tab}`);
-      expect(openTab()).toBe(t(`listing.tab.${tab}` as MessageKey));
+      expect(openTab()).toBe(t(id === "r" && tab === "text" ? "listing.tab.landlordText" : (`listing.tab.${tab}` as MessageKey)));
       expect(panel()).toContain(t(heading));
       act(() => root.unmount());
       host.remove();
@@ -145,8 +145,8 @@ describe("the verdict card", () => {
 
   it("says a rental is not scored and gives no number", async () => {
     await mount("#/listing/r");
-    const ring = host.querySelector(".lp-card .ui-score");
-    expect(ring?.textContent).toBe(t("ui.notScored"));
+    const ring = host.querySelector(".lp-card .lp-unscored");
+    expect(ring?.textContent).toBe(t("kind.rentNotScored"));
     expect(ring?.textContent).not.toMatch(/\d/);
   });
 
