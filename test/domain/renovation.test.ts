@@ -40,8 +40,18 @@ describe("renovation budget", () => {
   });
 
   it("leaves the analysis as before without a value", () => {
+    // Frozen from analyze() as it was before the budget existed.
+    expect(without).toMatchObject({
+      extraEur: 46280,
+      cashToCloseEur: 446280,
+      loanEur: 366280,
+      monthlyDebt: 1665,
+      monthlyTotal: 2035,
+      remainingDebtEur: 284648,
+      score: 75,
+      worksEur: null,
+    });
     expect(analyze(listing, model, { worksEur: null })).toEqual(without);
-    expect(without.worksEur).toBeNull();
   });
 
   it("keeps the total unknown with an unknown state", () => {
