@@ -45,6 +45,7 @@ const run = async (change: () => void) => {
 };
 
 async function mount(hash: string) {
+  window.history.pushState(null, "", "#/");
   window.history.pushState(null, "", hash);
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
@@ -101,13 +102,11 @@ describe("the viewer in the address", () => {
     expect(position()).toBe("3 of 4");
     const length = window.history.length;
     const pushes = vi.spyOn(window.history, "pushState");
-    const gone = vi.spyOn(window.history, "go");
     await escape();
     expect(viewer()).toBeNull();
     expect(window.location.hash).toBe("#/listing/a/overview");
     expect(window.history.length).toBe(length);
     expect(pushes).not.toHaveBeenCalled();
-    expect(gone).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(heading());
   });
 
@@ -151,15 +150,18 @@ describe("the assistant panel in the address", () => {
     }
   });
 
-  it("opens from a link and closes in place", async () => {
+  it("opens from a link and closes onto the listing without a new entry", async () => {
     await mount("#/listing/a?ask=1");
     expect(panel()).not.toBeNull();
-    const gone = vi.spyOn(window.history, "go");
+    const pushes = vi.spyOn(window.history, "pushState");
     await click(panel()?.querySelector(".ui-close"));
     expect(panel()).toBeNull();
     expect(window.location.hash).toBe("#/listing/a");
-    expect(gone).not.toHaveBeenCalled();
+    expect(pushes).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(heading());
+    // No entry is left that back would spend on nothing.
+    await back();
+    expect(window.location.hash).toBe("#/");
   });
 
   it("stays closed for an unknown value", async () => {
@@ -184,6 +186,100 @@ describe("the assistant panel in the address", () => {
     await run(() => (window.location.hash = "#/settings"));
     expect(panel()).toBeNull();
     expect(host.querySelector("h1, h2")?.textContent).toBe("Settings");
+    await back();
+    expect(window.location.hash).toBe("#/listing/a");
+    expect(panel()).toBeNull();
+  });
+});
+
+describe("back and forward around the overlays", () => {
+  const settings = () => [...host.querySelectorAll<HTMLAnchorElement>("a[href='#/settings']")][0];
+  const forward = () => run(() => window.history.forward());
+
+  it.each(["?ask=1", "?photo=3"])("closes an overlay a link opened and stays on the listing (%s)", async (query) => {
+    await mount(`#/listing/a${query}`);
+    await back();
+    expect(panel() ?? viewer()).toBeNull();
+    expect(window.location.hash).toBe("#/listing/a");
+  });
+
+  it("takes an entry when it opens over an address with a value that opened nothing", async () => {
+    await mount("#/listing/a?ask=yes");
+    await click(asker());
+    await back();
+    expect(panel()).toBeNull();
+    expect(window.location.hash.split("?")[0]).toBe("#/listing/a");
+
+    await run(() => (window.location.hash = "#/listing/a?photo=99"));
+    await click(cover());
+    await back();
+    expect(viewer()).toBeNull();
+    expect(window.location.hash.split("?")[0]).toBe("#/listing/a");
+  });
+
+  it("leaves nothing behind for a link followed over the panel, so forward works", async () => {
+    await mount("#/listing/a");
+    await click(asker());
+    await click(settings());
+    expect(window.location.hash).toBe("#/settings");
+    await back();
+    expect(window.location.hash).toBe("#/listing/a");
+    expect(panel()).toBeNull();
+    await forward();
+    expect(window.location.hash).toBe("#/settings");
+  });
+
+  it("goes forward past an entry that another kind of navigation left behind", async () => {
+    await mount("#/listing/a");
+    await click(asker());
+    await run(() => (window.location.hash = "#/settings"));
+    await back();
+    expect(window.location.hash).toBe("#/listing/a");
+    await forward();
+    expect(window.location.hash).toBe("#/settings");
+    expect(panel()).toBeNull();
+  });
+
+  it("stays on an address opened while its own way back is under way", async () => {
+    await mount("#/listing/a");
+    await click(asker());
+    await run(() => {
+      (panel()?.querySelector(".ui-close") as HTMLElement).click();
+      window.location.hash = "#/settings";
+    });
+    // jsdom drops the desk's own way back; the desk gives it a moment before it stops waiting.
+    await run(() => {});
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(window.location.hash).toBe("#/settings");
+    await back();
+    expect(window.location.hash).toBe("#/listing/a");
+    expect(panel()).toBeNull();
+  });
+
+  it("gives the heading the focus after a viewer that a link opened on the same page", async () => {
+    await mount("#/listing/a");
+    await click(cover());
+    await escape();
+    (asker() as HTMLElement).focus();
+    await run(() => (window.location.hash = "#/listing/a?photo=2"));
+    await escape();
+    expect(document.activeElement).toBe(heading());
+  });
+});
+
+describe("after a reload with the panel open", () => {
+  it("still takes its entry back for a link", async () => {
+    await mount("#/listing/a");
+    await click(asker());
+    await run(() => root.unmount());
+    host.remove();
+    vi.resetModules();
+    const { App: Reloaded } = await import("../../web/src/App");
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    await run(() => root.render(<Reloaded />));
+    expect(panel()).not.toBeNull();
+    await click(host.querySelector("a[href='#/settings']"));
     await back();
     expect(window.location.hash).toBe("#/listing/a");
     expect(panel()).toBeNull();

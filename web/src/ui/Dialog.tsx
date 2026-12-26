@@ -6,7 +6,7 @@ import { focusBack } from "./focusBack";
 
 /**
  * A modal dialog, a bottom sheet on a phone. Focus stays inside and returns to the opener:
- * the trigger, or without one `returnFocus`, or else whatever had the focus when it opened.
+ * the trigger, or without one `returnFocus` (empty means the page's heading), or else what had the focus when it opened.
  * With `full` it covers the screen and draws no header of its own: the children do, and the title is only read out.
  */
 export function Dialog({
@@ -69,7 +69,7 @@ export function Dialog({
           onCloseAutoFocus={(event) => {
             if (trigger) return;
             event.preventDefault();
-            focusBack(returnFocus?.current ?? opener.current);
+            focusBack(returnFocus ? returnFocus.current : opener.current);
           }}
         >
           {full ? (

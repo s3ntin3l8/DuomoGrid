@@ -3,7 +3,7 @@
  */
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useBackToClose } from "../../web/src/ui/backToClose";
+import { closeInAddress, openInAddress, useBackToClose } from "../../web/src/ui/backToClose";
 import { Dialog } from "../../web/src/ui/Dialog";
 import { mount, press, step } from "./ui-mount";
 
@@ -114,6 +114,25 @@ describe("back closes the top overlay", () => {
     await back();
     expect(shown.dialog).toBe(true);
     expect(depth()).toBe(1);
+  });
+
+  it("keeps a lower addressed overlay closed under an upper one", async () => {
+    await run(() => openInAddress("ask", "1"));
+    function Ask() {
+      useBackToClose(true, () => closeInAddress("ask"), "ask");
+      return null;
+    }
+    await mount(<Ask />);
+    await run(() => set.dialog(true));
+    expect(depth()).toBe(2);
+    await run(() => closeInAddress("ask"));
+    expect(window.location.hash).toBe(ADDRESS);
+    expect(shown.dialog).toBe(true);
+    expect(depth()).toBe(1);
+    await back();
+    expect(shown.dialog).toBe(false);
+    expect(window.location.hash).toBe(ADDRESS);
+    expect(depth()).toBe(0);
   });
 
   it("goes past the entry it left behind when the screen changed under an overlay", async () => {

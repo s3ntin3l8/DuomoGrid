@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
@@ -67,6 +67,17 @@ export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; in
   );
 }
 
+/** The cover or floor plan that was pressed to open the viewer, until the viewer has taken it over. */
+let pressed: HTMLElement | null = null;
+
+function OpenedViewer(props: Omit<ComponentProps<typeof Viewer>, "returnFocus">) {
+  const [opener] = useState(() => ({ current: pressed }));
+  useEffect(() => {
+    pressed = null;
+  }, []);
+  return <Viewer {...props} returnFocus={opener} />;
+}
+
 /** The full-screen viewer, when the address names a picture the listing has. */
 export function ListingViewer({ row }: { row: DeskListing }) {
   const { photo } = useRoute().route;
@@ -75,7 +86,7 @@ export function ListingViewer({ row }: { row: DeskListing }) {
   const plans = all.filter((image) => image.kind === "floorplan").length;
   if (!photo || photo > photos + plans) return null;
   const start: ViewerStart = photo > photos ? { kind: "floorplan", index: photo - photos - 1 } : { kind: "photo", index: photo - 1 };
-  return <Viewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />;
+  return <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />;
 }
 
 /** The cover with the number of pictures, or the floor plans as their own block. Both open the full-screen viewer. */
@@ -91,6 +102,7 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
   // A click does not focus a button in every browser, and the viewer gives the focus back to whatever had it.
   const show = (button: HTMLButtonElement, number: number) => {
     button.focus();
+    pressed = button;
     openInAddress("photo", String(number));
   };
   const all = row.listing.images;

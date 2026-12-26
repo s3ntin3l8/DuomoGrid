@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject, type TouchEvent } from "react";
 import type { DeskListing } from "../api";
 import { t } from "../i18n";
 import { StoredImage } from "../StoredImage";
@@ -15,7 +15,20 @@ export type ViewerStart = { kind: Kind; index: number };
 const SWIPE_PX = 50;
 
 /** The portal's photos and floor plans, full screen. */
-export function Viewer({ title, images, start, onClose }: { title: string; images: Image[]; start: ViewerStart; onClose: () => void }) {
+export function Viewer({
+  title,
+  images,
+  start,
+  onClose,
+  returnFocus,
+}: {
+  title: string;
+  images: Image[];
+  start: ViewerStart;
+  onClose: () => void;
+  /** The control that opened the viewer; empty after a link. */
+  returnFocus: RefObject<HTMLElement | null>;
+}) {
   const [chosen, setChosen] = useState<Kind>(start.kind);
   const [at, setAt] = useState<Record<Kind, number>>({ photo: 0, floorplan: 0, [start.kind]: start.index });
   const stage = useRef<HTMLDivElement>(null);
@@ -71,7 +84,7 @@ export function Viewer({ title, images, start, onClose }: { title: string; image
     .map((item) => ({ id: item, label: t(item === "photo" ? "viewer.photos" : "viewer.plans", { count: lists[item].length }) }));
 
   return (
-    <Dialog full open address="photo" onOpenChange={(open) => (open ? undefined : onClose())} title={title} initialFocus={stage} onKeyDown={onKeyDown}>
+    <Dialog full open address="photo" onOpenChange={(open) => (open ? undefined : onClose())} title={title} initialFocus={stage} returnFocus={returnFocus} onKeyDown={onKeyDown}>
       <Tabs
         className="viewer"
         label={t("viewer.tabs")}

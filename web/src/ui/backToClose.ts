@@ -4,16 +4,24 @@
  * Every open overlay holds one history entry above the screen it lies on. `history.state` says how many of them lie
  * under and at the current entry, so the module compares that with the number of open overlays and pushes or goes back
  * until the two agree. The photo viewer and the assistant are also named in the address (`?photo=3`, `?ask=1`); one
- * opened by a link holds no entry, and closing it takes the name out in place.
+ * opened by a link gets an entry too, over the same screen without the name, so that back closes it and stays there.
+ * Every entry the desk has seen is numbered, which tells back from forward.
  */
 import { useEffect, useRef, useState } from "react";
 
 export type AddressKey = "photo" | "ask";
 
+const ADDRESS_KEYS: AddressKey[] = ["photo", "ask"];
+/** How long our own way back gets to arrive after a new address got in between. */
+const DROPPED_MS = 250;
+
 type Mark = {
+  duomoAt: number;
   duomoDepth: number;
-  /** Names this entry, so one that was left behind is known again. */
-  duomoEntry?: string;
+  /** Names the overlay entries from the screen up to this one, so one that was left behind is known again. */
+  duomoChain: string[];
+  /** The address parameter this entry was pushed for. */
+  duomoOwn?: AddressKey;
   /** The address parameters that came with an entry of ours, at or under this one. */
   duomoPushed?: AddressKey[];
 };
@@ -22,24 +30,40 @@ type Overlay = { close: () => void; key?: AddressKey; entry: boolean };
 
 /** Open overlays, the top one last. */
 let stack: Overlay[] = [];
-/** A `history.go` of our own is on its way. Its `popstate` is not the user pressing back. */
-let travelling = false;
+/**
+ * A `history.go` of our own on its way to entry `to`; its `popstate` is not the user pressing back. `goal` is an
+ * address that was opened while it was under way, which has to be gone back to.
+ */
+let travelling: { to: number; keep: boolean; goal?: number } | null = null;
 let waiting: (() => void)[] = [];
-/** Entries under a screen the desk has since left. Landing on one goes on to the screen under it. */
+/** Entries under a screen the desk has since left. Landing on one goes on past it. */
 const abandoned = new Set<string>();
-/** The entries of the open overlays. */
-let entries: string[] = [];
+/** Parameters of overlays that closed under another one; the entries underneath still name them. */
+const dropped = new Set<AddressKey>();
+/** The number and the overlay entries of the current history entry. */
+let at = 0;
+let chain: string[] = [];
 /** The address on screen, which a `popstate` has already left. */
 let shown = "";
 let made = 0;
 
-const mark = (): Mark | null => {
-  const state = window.history.state as Partial<Mark> | null;
-  return typeof state?.duomoDepth === "number" ? (state as Mark) : null;
-};
+const state = () => window.history.state as Partial<Mark> | null;
+const mark = (): Mark | null => (typeof state()?.duomoDepth === "number" ? (state() as Mark) : null);
 const depth = () => mark()?.duomoDepth ?? 0;
 const pushed = () => mark()?.duomoPushed ?? [];
 const held = () => stack.filter((overlay) => overlay.entry).length;
+
+/** Numbers the current entry. True when it had none: it is a new address. */
+function stamp(): boolean {
+  const known = state()?.duomoAt;
+  if (typeof known === "number") {
+    at = known;
+    return false;
+  }
+  at += 1;
+  window.history.replaceState({ ...state(), duomoAt: at }, "");
+  return true;
+}
 
 const pathOf = (hash: string) => hash.split("?")[0];
 const queryOf = (hash: string) => new URLSearchParams(hash.split("?")[1] ?? "");
@@ -68,9 +92,9 @@ function keptByAddress(): number {
   return pushed().filter((key) => query.has(key) && !stack.some((overlay) => overlay.key === key)).length;
 }
 
-function travel(steps: number): void {
-  travelling = true;
-  window.history.go(-steps);
+function travel(steps: number, keep = true): void {
+  travelling = { to: at + steps, keep };
+  window.history.go(steps);
 }
 
 function whenStill(run: () => void): void {
@@ -78,14 +102,43 @@ function whenStill(run: () => void): void {
   else run();
 }
 
-function push(address: string, key?: AddressKey): void {
-  const from = depth();
+function arrived(): void {
+  travelling = null;
+  const run = waiting;
+  waiting = [];
+  run.forEach((next) => next());
+  reconcile();
+}
+
+function push(address: string, key?: AddressKey, keys: AddressKey[] = key ? [key] : []): void {
+  stamp();
   // Marks the screen underneath, so that going back to it is told apart from a new address.
-  if (!mark()) window.history.replaceState({ ...window.history.state, duomoDepth: 0 }, "");
-  const id = `${Date.now()}-${++made}`;
-  entries.push(id);
-  const state: Mark = { duomoDepth: from + 1, duomoEntry: id, duomoPushed: key ? [...pushed(), key] : pushed() };
-  window.history.pushState(state, "", address || window.location.href);
+  if (!mark()) window.history.replaceState({ ...state(), duomoDepth: 0, duomoChain: [] }, "");
+  const under = mark()!;
+  keys.forEach((name) => dropped.delete(name));
+  chain = [...under.duomoChain, `${Date.now()}-${++made}`];
+  const next: Mark = {
+    duomoAt: ++at,
+    duomoDepth: under.duomoDepth + 1,
+    duomoChain: chain,
+    duomoOwn: key,
+    duomoPushed: [...pushed(), ...keys],
+  };
+  window.history.pushState(next, "", address || window.location.href);
+  shown = window.location.hash;
+}
+
+/** Takes the parameters of closed overlays out of the entry the desk has landed on. */
+function strip(): void {
+  if (depth() === 0) {
+    dropped.clear();
+    return;
+  }
+  for (const key of dropped) {
+    const here = mark()!;
+    window.history.replaceState({ ...here, duomoPushed: pushed().filter((name) => name !== key) }, "");
+    if (queryOf(window.location.hash).has(key)) replaceAddress(withParam(window.location.hash, key, null));
+  }
 }
 
 function reconcile(): void {
@@ -94,7 +147,7 @@ function reconcile(): void {
   const query = queryOf(window.location.hash);
   const extra = depth() - stack.filter((overlay) => overlay.entry && (!overlay.key || query.has(overlay.key))).length;
   if (extra < 0) for (let step = extra; step < 0; step += 1) push(window.location.hash);
-  else if (extra - keptByAddress() > 0) travel(extra - keptByAddress());
+  else if (extra - keptByAddress() > 0) travel(keptByAddress() - extra);
 }
 
 /** Closes what is open because the screen under it is gone. An overlay named in the address goes with the address. */
@@ -104,18 +157,15 @@ function closeAll(): void {
   for (const overlay of open) if (!overlay.key) overlay.close();
 }
 
-/** The screen under the overlays has gone: their entries are left behind, to be passed over later. */
-function leftScreen(): void {
-  entries.forEach((id) => abandoned.add(id));
-  entries = [];
+/**
+ * The screen under the overlays has gone. After a new address their entries lie under it, to be passed over later;
+ * after a jump through the history they may still be the newest ones, and stay as they are.
+ */
+function leftScreen(newAddress: boolean): void {
+  if (newAddress) chain.forEach((id) => abandoned.add(id));
+  chain = mark()?.duomoChain ?? [];
+  dropped.clear();
   closeAll();
-}
-
-/** A browser says a new address with `popstate` too; this is for where only `hashchange` does. */
-function onHashChange(): void {
-  const before = shown;
-  shown = window.location.hash;
-  if (!travelling && !mark() && screenOf(before) !== screenOf(shown)) leftScreen();
 }
 
 /** Keeps a tab chosen beside the panel: the entry underneath still has the earlier one. */
@@ -128,26 +178,45 @@ function keepPath(before: string): void {
 
 function onPopState(): void {
   const before = shown;
+  const from = at;
   shown = window.location.hash;
+  const fresh = stamp();
+  const here = mark();
   if (travelling) {
-    travelling = false;
-    keepPath(before);
-    const run = waiting;
-    waiting = [];
-    run.forEach((next) => next());
-    reconcile();
+    const trip = travelling;
+    if (fresh) {
+      // An address was opened before our own way back arrived, which is still to come.
+      trip.goal = at;
+      leftScreen(true);
+      // A browser may drop the traversal instead. It is not waited for long: the next back would be taken for it.
+      setTimeout(() => travelling === trip && arrived(), DROPPED_MS);
+      return;
+    }
+    if (trip.goal != null && trip.goal !== at) {
+      travel(trip.goal - at, false);
+      return;
+    }
+    chain = here?.duomoChain ?? [];
+    travelling = null;
+    strip();
+    if (trip.keep) keepPath(before);
+    arrived();
     return;
   }
-  const here = mark();
-  if (here?.duomoEntry && abandoned.has(here.duomoEntry)) {
-    travel(here.duomoDepth);
+  const id = here?.duomoChain.at(-1);
+  if (id && abandoned.has(id)) {
+    // On past it, the way the user was going.
+    if (at < from) travel(-here!.duomoDepth, false);
+    else travel(1, false);
     return;
   }
   // A new address, by a link or a script, or a jump to another screen.
   if (!here || (stack.length > 0 && screenOf(before) !== screenOf(window.location.hash))) {
-    leftScreen();
+    leftScreen(fresh);
     return;
   }
+  chain = here.duomoChain;
+  strip();
   let closed = false;
   while (held() > here.duomoDepth) {
     const top = stack.findLastIndex((overlay) => overlay.entry);
@@ -159,10 +228,32 @@ function onPopState(): void {
   reconcile();
 }
 
+/** A browser says a new address with `popstate` too; this is for where only `hashchange` does. */
+function onHashChange(): void {
+  if (typeof state()?.duomoAt !== "number") onPopState();
+  shown = window.location.hash;
+}
+
+/** A link of the desk followed over an overlay takes the overlays' entries back first, so none is left behind. */
+function onClick(event: MouseEvent): void {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+  if (!link || (link.target && link.target !== "_self") || (!travelling && depth() === 0)) return;
+  event.preventDefault();
+  const href = link.getAttribute("href")!;
+  leaveOverlays(() => {
+    window.location.hash = href;
+  });
+}
+
 if (typeof window !== "undefined") {
   shown = window.location.hash;
+  at = window.history.length - 1;
+  stamp();
+  chain = mark()?.duomoChain ?? [];
   window.addEventListener("popstate", onPopState);
   window.addEventListener("hashchange", onHashChange);
+  document.addEventListener("click", onClick);
   // A reload closed every dialog; only what the address names opens again.
   reconcile();
 }
@@ -175,16 +266,31 @@ function later(): void {
   setTimeout(reconcile);
 }
 
+/** Gives an overlay that a link opened its entry, over the same screen without the name. */
+function split(overlay: Overlay): void {
+  const full = window.location.hash;
+  if (!stack.includes(overlay) || !queryOf(full).has(overlay.key!)) return;
+  if (!pushed().includes(overlay.key!)) {
+    const keys = ADDRESS_KEYS.filter((key) => queryOf(full).has(key) && !pushed().includes(key));
+    const bare = keys.reduce((hash, key) => withParam(hash, key, null), full);
+    stamp();
+    window.history.replaceState(window.history.state, "", bare);
+    push(full, overlay.key, keys);
+  }
+  overlay.entry = true;
+}
+
 function register(close: () => void, key?: AddressKey): () => void {
   if (key && !queryOf(window.location.hash).has(key)) return () => {};
   shown = window.location.hash;
-  const overlay: Overlay = { close, key, entry: !key || pushed().includes(key) };
+  const overlay: Overlay = { close, key, entry: !key };
   stack.push(overlay);
+  if (key) whenStill(() => split(overlay));
   later();
   return () => {
-    const at = stack.indexOf(overlay);
-    if (at < 0) return;
-    stack.splice(at, 1);
+    const found = stack.indexOf(overlay);
+    if (found < 0) return;
+    stack.splice(found, 1);
     later();
   };
 }
@@ -193,17 +299,23 @@ function register(close: () => void, key?: AddressKey): () => void {
 export function openInAddress(key: AddressKey, value: string): void {
   whenStill(() => {
     const next = withParam(window.location.hash, key, value);
-    if (queryOf(window.location.hash).has(key)) return replaceAddress(next);
+    // A name already there without its overlay, such as `?ask=yes`, opened nothing and has no entry.
+    if (stack.some((overlay) => overlay.key === key)) return replaceAddress(next);
     push(next, key);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 }
 
-/** Closes an overlay that the address names: back over its own entry, or in place when a link opened it. */
+/** Closes an overlay that the address names: back over its own entry, or in place when another lies over it. */
 export function closeInAddress(key: AddressKey): void {
-  if (travelling || !queryOf(window.location.hash).has(key)) return;
-  if (pushed().at(-1) === key) travel(1);
-  else replaceAddress(withParam(window.location.hash, key, null));
+  whenStill(() => {
+    if (!queryOf(window.location.hash).has(key)) return;
+    if (mark()?.duomoOwn === key) return travel(-1);
+    if (pushed().includes(key)) dropped.add(key);
+    replaceAddress(withParam(window.location.hash, key, null));
+    strip();
+    later();
+  });
 }
 
 /** Closes every overlay and removes its entry, then goes on. For a change of route. */
@@ -211,10 +323,9 @@ export function leaveOverlays(then: () => void): void {
   whenStill(() => {
     const steps = depth();
     if (steps > 0) {
-      travel(steps);
+      travel(-steps);
       waiting.push(then);
     }
-    entries = [];
     closeAll();
     if (steps === 0) then();
   });
