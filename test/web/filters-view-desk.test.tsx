@@ -90,7 +90,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (path: string) => {
     const body = ROWS.find((found) => path === `/listings/${found.id}`) ?? (path === "/listings" ? ROWS
       : path === "/assumptions" ? { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null }
-      : path === "/places" ? { places: PLACES }
+      : path === "/places" ? { places: [] }
       : path === "/people" ? { people: PEOPLE, me, proxyLogin: null }
       : path === "/ai/settings" ? null : { mode: "token" });
     return new Response(JSON.stringify(body), { status: 200 });
