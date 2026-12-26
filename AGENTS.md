@@ -105,7 +105,7 @@ request showed or named in its marker.
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
-  (GET/PUT/DELETE the owner's Mietspiegel tables), and `people`
+  (GET/PUT/DELETE the owner's Mietspiegel tables), `reactions` (each person's rating under `/listings/:id/reaction`, comments under `/listings/:id/comments`), `people`
   (the household's names; `src/auth/person.ts` says who a request counts as, which attributes and never authorizes),
   and `places` (GET/PUT the household's important places as one list, kept in `settings.key = "places"`).
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.

@@ -134,6 +134,13 @@
       "when": 1798233068989,
       "tag": "0018_tan_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798247862638,
+      "tag": "0019_productive_boomerang",
+      "breakpoints": true
     }
   ]
 }

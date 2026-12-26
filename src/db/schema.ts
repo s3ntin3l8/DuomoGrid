@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, integer, real, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -200,3 +200,33 @@ export const checklistItems = sqliteTable(
   },
   (table) => [uniqueIndex("checklist_items_listing_key").on(table.listingId, table.key)],
 );
+
+/** What each person thinks of a listing. No row means "not rated yet". */
+export const reactions = sqliteTable(
+  "reactions",
+  {
+    listingId: text("listing_id")
+      .notNull()
+      .references(() => listings.id),
+    personId: text("person_id")
+      .notNull()
+      .references(() => people.id),
+    value: text("value", { enum: ["like", "unsure", "no"] }).notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.listingId, table.personId] })],
+);
+
+/** A person's comment on a listing: plain text, apart from the household's shared `listings.notes`. */
+export const comments = sqliteTable("comments", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id")
+    .notNull()
+    .references(() => listings.id),
+  personId: text("person_id")
+    .notNull()
+    .references(() => people.id),
+  body: text("body").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

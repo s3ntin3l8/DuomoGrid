@@ -42,6 +42,10 @@ Name the people of the household under **Settings → People**, or in the questi
 
 Under **Settings → Places** you can keep up to eight places that matter to you, such as where each of you works: name one, then move the map until the crosshair is on it. There is no address search. A listing then shows how far it is from each, in Compare too, and the maps show the places as small squares. The distance is a straight line, not a route or a travel time, worked out on your server without any outside service; from an approximate point it reads "about". A listing without a point shows no distance. Places are not part of the score. As with any map view, the basemap tiles for the area you look at come from OpenFreeMap.
 
+## Ratings and comments
+
+Each person can rate a saved listing and comment on it, apart from the shared notes. `PUT /listings/:id/reaction` takes `{"value": "like" | "unsure" | "no" | null}`; `null` removes your rating. `POST /listings/:id/comments` takes `{"body": "..."}` (1 to 2000 characters of plain text), and `PATCH` and `DELETE /listings/:id/comments/:commentId` change and remove your own comment. A write counts for whoever uses the device (see **Who is who**) and is refused until that is known; a script names the person in the `X-Duomo-Person` header. Editing only your own comments prevents mistakes, it is not access control. `GET /listings` returns every rating and the number of comments, `GET /listings/:id` the comments too. Neither changes the score. A re-save keeps them, and deleting a listing or a person removes them. The desk does not show them yet.
+
 ## Backup and restore
 
 The server can copy the database, the image copies and your own files to another directory every day, while it keeps running. It is off until `BACKUP_DIR` is set, because a backup inside the data volume protects against little.

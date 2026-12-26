@@ -202,6 +202,14 @@ export type EventInput = {
 /** One of the household's own files. */
 export type Attachment = { id: string; name: string; mime: string; bytes: number; createdAt: string };
 
+export type ReactionValue = "like" | "unsure" | "no";
+
+/** One person's rating of a listing. */
+export type Reaction = { personId: string; value: ReactionValue; updatedAt: string };
+
+/** One person's comment on a listing. */
+export type Comment = { id: string; personId: string; body: string; createdAt: string; updatedAt: string };
+
 /** What the owner knows for the value estimate and the exposé does not say. */
 export type ValuationInputs = {
   landEurPerM2: number | null;
@@ -434,6 +442,11 @@ export type DeskListing = {
   /** The household's own files, oldest first. Null on the list. */
   attachments: Attachment[] | null;
   attachmentCount: number;
+  /** One per person who rated it, on every row. */
+  reactions: Reaction[];
+  /** Oldest first. Null on the list. */
+  comments: Comment[] | null;
+  commentCount: number;
   analysis: {
     pricePerLivingM2: number | null;
     rentPerM2: number | null;
@@ -727,6 +740,23 @@ export function saveListing(token: string, id: string, body: ListingPatch) {
 
 export function removeListing(token: string, id: string) {
   return request<{ deleted: boolean }>(token, `/listings/${id}`, { method: "DELETE" });
+}
+
+/** The rating of whoever uses this device; `null` removes it. */
+export function saveReaction(token: string, listingId: string, value: ReactionValue | null) {
+  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, { method: "PUT", body: JSON.stringify({ value }) });
+}
+
+export function addComment(token: string, listingId: string, body: string) {
+  return request<Comment>(token, `/listings/${listingId}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+}
+
+export function saveComment(token: string, listingId: string, commentId: string, body: string) {
+  return request<Comment>(token, `/listings/${listingId}/comments/${commentId}`, { method: "PATCH", body: JSON.stringify({ body }) });
+}
+
+export function removeComment(token: string, listingId: string, commentId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/comments/${commentId}`, { method: "DELETE" });
 }
 
 /** Without `from`, everything from the start of today in Europe/Berlin. */
