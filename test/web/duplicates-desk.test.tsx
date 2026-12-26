@@ -12,6 +12,9 @@ vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div className="fake-map
 let links: Record<string, string | null>;
 let dismissed: boolean;
 let writes: string[];
+/** The server refuses to link. */
+let refused: boolean;
+let removed: string[];
 
 function row(id: string, full: boolean) {
   const listing = {
@@ -39,12 +42,20 @@ beforeEach(() => {
   links = {};
   dismissed = false;
   writes = [];
+  refused = false;
+  removed = [];
   const market = { rates: null, energy: null, oil: null, note: null };
   const suggestions = { interest: null, notary: null, register: null, commission: null };
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const [, id] = /^\/listings\/(\w)/.exec(path) ?? [];
     const answer = (body: unknown) => new Response(JSON.stringify(body));
+    if (init?.method === "DELETE") {
+      removed.push(id!);
+      for (const key of Object.keys(links)) if (links[key] === id) links[key] = null;
+      return new Response(null, { status: 204 });
+    }
     if (init?.method === "PUT" && path.endsWith("/duplicate")) {
+      if (refused) return new Response(JSON.stringify({ error: "No." }), { status: 500 });
       writes.push(`${path} ${String(init.body)}`);
       links[id!] = (JSON.parse(String(init.body)) as { of: string | null }).of;
       return answer({});
@@ -54,7 +65,7 @@ beforeEach(() => {
       dismissed = true;
       return answer({});
     }
-    if (path === "/listings") return answer([row("a", false), row("b", false)]);
+    if (path === "/listings") return answer(["a", "b"].filter((key) => !removed.includes(key)).map((key) => row(key, false)));
     if (id) return answer(row(id, true));
     if (path === "/auth/session") return answer({ mode: "token" });
     if (path === "/assumptions") return answer({ assumptions: DEFAULT_ASSUMPTIONS, states: [], market, suggestions });
@@ -114,5 +125,56 @@ describe("the same home in the desk", () => {
     await press("Different homes");
     expect(writes).toEqual(['/listings/a/duplicate/dismiss {"other":"b"}']);
     expect(document.querySelector(".lp-duplicates")).toBeNull();
+  });
+
+  it("leaves the choice without linking", async () => {
+    await mountDesk("#/listing/a");
+    await press("Same home");
+    await press("Cancel");
+    expect(writes).toEqual([]);
+    expect(button("Same home")).toBeDefined();
+  });
+
+  it("undoes a link from the linked listing", async () => {
+    links = { b: "a" };
+    await mountDesk("#/listing/b");
+    await press("Undo link");
+    expect(writes).toEqual(['/listings/b/duplicate {"of":null}']);
+  });
+
+  it("says so when a link cannot be saved", async () => {
+    refused = true;
+    await mountDesk("#/listing/a");
+    await press("Same home");
+    await press("This one (ImmoScout24)");
+    expect(document.body.textContent).toContain("Could not save");
+    expect(document.body.textContent).toContain("This may be the same home as Flat b");
+  });
+
+  it("takes a newly linked listing out of the comparison picks", async () => {
+    await mountDesk("#/");
+    for (const box of document.querySelectorAll<HTMLInputElement>('.sl-pick input, input[type="checkbox"][aria-label^="Compare"]')) {
+      await run(() => box.click());
+    }
+    await run(() => (window.location.hash = "#/listing/a"));
+    await run();
+    await press("Same home");
+    await press("This one (ImmoScout24)");
+    await run(() => (window.location.hash = "#/compare"));
+    await run();
+    expect(document.querySelector('a[href="#/listing/b"]')).toBeNull();
+  });
+
+  it("frees the linked listing when the main one is removed", async () => {
+    links = { b: "a" };
+    await mountDesk("#/listing/a");
+    await run(() => document.querySelector<HTMLButtonElement>(".lp-more")!.click());
+    await press("Remove");
+    await run(() => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((found) => found.textContent === "Remove")!.click());
+    await run();
+    await run(() => (window.location.hash = "#/"));
+    await run();
+    expect(removed).toEqual(["a"]);
+    expect(titles()).toEqual(["Flat b"]);
   });
 });
