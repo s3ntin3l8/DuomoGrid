@@ -1,0 +1,28 @@
+/* The estimated value. Tokens only. */
+.estimate { display: grid; gap: var(--space-4); }
+.estimate h3, .estimate p { margin: 0; }
+.estimate-top { display: grid; gap: var(--space-1); }
+.estimate-value { font-family: var(--font-title); font-size: 28px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.estimate-weak { padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--warn-soft); color: var(--warn); }
+.estimate-methods { list-style: none; margin: 0; padding: 0; }
+.estimate-methods > li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-top: 1px solid var(--line-soft); }
+.estimate-method { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font-variant-numeric: tabular-nums; }
+.estimate summary { min-height: var(--control-min); display: flex; align-items: center; cursor: pointer; }
+.estimate summary::after { content: "+"; margin-left: auto; padding-left: var(--space-3); color: var(--muted); }
+.estimate details[open] > summary::after { content: "−"; }
+.estimate-gaps { margin: 0; padding-left: var(--space-4); }
+.estimate-gaps a, .estimate-gap { display: inline-flex; align-items: center; min-height: var(--control-min); text-align: left; }
+.estimate-gap { padding: 0; border: 0; background: transparent; color: var(--cedar); text-decoration: underline; }
+.estimate-step { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--line-soft); }
+.estimate-step dt { color: var(--muted); }
+.estimate-step dd { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: var(--space-2); margin: 0 0 0 auto; font-variant-numeric: tabular-nums; }
+.estimate-step.total { font-weight: 600; }
+.estimate-step .estimate-step-note { flex-basis: 100%; justify-content: flex-start; margin: 0; font-size: var(--text-secondary); font-weight: 400; color: var(--muted); }
+.estimate-form form { display: grid; gap: var(--space-4); }
+.estimate-form fieldset { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.estimate-form legend { padding: 0 var(--space-1); font-family: var(--font-title); }
+.estimate-helper { display: grid; gap: var(--space-2); }
+.estimate-helper > * + * { margin-top: var(--space-2); }
+.estimate-level { display: flex; align-items: end; gap: var(--space-2); }
+.estimate-level .ui-field { flex: 1; min-width: 0; }
+.estimate-notes { margin: 0; padding-left: var(--space-4); font-size: var(--text-secondary); color: var(--muted); }

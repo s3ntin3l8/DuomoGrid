@@ -1,10 +1,12 @@
 import type { DeskListing } from "../api";
+import { Valuation, type ValuationProps } from "../Valuation";
 import { eur, landDigits, num, withPercent } from "../format";
 import { t } from "../i18n";
 
-export function Value({ row, landPending, landMiss }: { row: DeskListing; landPending: boolean; landMiss: boolean }) {
+export function Value({ row, landPending, landMiss, ...estimate }: ValuationProps & { landPending: boolean; landMiss: boolean }) {
   return (
     <>
+      <Valuation row={row} {...estimate} />
       <section className="block">
         <h3>{t("value.similar")}</h3>
         <Cohort row={row} />

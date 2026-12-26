@@ -733,6 +733,60 @@
       "settle": "text=Similar saved listings"
     },
     {
+      "name": "listing-estimate-calculation",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Value\")"
+        },
+        {
+          "click": ".estimate summary:has-text(\"Calculation of the Cost value\")"
+        }
+      ],
+      "settle": ".estimate-steps"
+    },
+    {
+      "name": "listing-estimate-form",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Value\")"
+        },
+        {
+          "click": ".estimate-form > summary"
+        }
+      ],
+      "settle": ".estimate-form fieldset"
+    },
+    {
       "name": "listing-tab-history",
       "path": "/",
       "viewports": [

@@ -78,7 +78,12 @@ export function Field({
   onCommit,
   check,
   optional = false,
+  name,
+  hint,
 }: {
+  name?: string;
+  /** Where to find the figure. */
+  hint?: string;
   label: string;
   value: number | null;
   onCommit: (value: number | null) => void;
@@ -88,6 +93,7 @@ export function Field({
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const errorId = useId();
+  const hintId = useId();
 
   function commit() {
     if (draft == null) return;
@@ -106,10 +112,11 @@ export function Field({
       <label>
         {label}
         <input
+          name={name}
           inputMode="decimal"
           value={draft ?? (value == null ? "" : plain(value))}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={[hint ? hintId : "", error ? errorId : ""].join(" ").trim() || undefined}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
@@ -117,6 +124,11 @@ export function Field({
           }}
         />
       </label>
+      {hint ? (
+        <p className="meta" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p className="error" id={errorId}>
           {say(error)}
