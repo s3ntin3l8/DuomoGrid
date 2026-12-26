@@ -32,6 +32,7 @@ let host: HTMLDivElement;
 let root: Root;
 let configured: boolean;
 let chats: Record<string, unknown>[];
+let settingsDown: boolean;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -78,6 +79,7 @@ beforeEach(() => {
   localStorage.setItem("duomo.token", "test-token");
   configured = true;
   chats = [];
+  settingsDown = false;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const ok = (body: unknown) => new Response(JSON.stringify(body));
     if (path === "/ai/chat") {
@@ -94,6 +96,7 @@ beforeEach(() => {
         suggestions: { interest: null, notary: null, register: null, commission: null },
       });
     }
+    if (path === "/ai/settings" && settingsDown) return new Response("{}", { status: 500 });
     if (path === "/ai/settings") return ok({ configured, provider: "openai", model: "llama3.1" });
     if (path === "/people") return ok({ people: [], me: "x" });
     if (path === "/places") return ok({ places: [] });
@@ -202,5 +205,54 @@ describe("the assistant panel", () => {
       await settle();
     });
     expect(panel()).toBeNull();
+  });
+
+  it("sends a typed question, from the button under the tabs as well", async () => {
+    await mount("#/listing/a");
+    await click(host.querySelector(".lp-actions button.quiet"));
+    const field = panel()!.querySelector("input")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "How old is the roof?");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      panel()!.querySelector("form")!.requestSubmit();
+      await settle();
+    });
+    expect(chats[0]).toMatchObject({ listingId: "a", messages: [{ role: "user", content: "How old is the roof?" }] });
+    expect(field.value).toBe("");
+  });
+
+  it("offers a retry when the model settings did not load", async () => {
+    settingsDown = true;
+    await mount("#/listing/a");
+    await click(opener());
+    expect(panel()?.querySelector("form")).toBeNull();
+    settingsDown = false;
+    await click(inPanel("Try again"));
+    expect(panel()?.querySelector("form")).not.toBeNull();
+  });
+
+  it("stays open when the page beside it is used", async () => {
+    width(true);
+    await mount("#/listing/a");
+    await click(opener());
+    await act(async () => {
+      opener()!.focus();
+      await settle();
+    });
+    expect(panel()).not.toBeNull();
+  });
+
+  it("changes the scope on the full page too", async () => {
+    sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b"]));
+    await mount("#/listing/a");
+    await click(opener());
+    await click(inPanel("Open as a full page"));
+    const chip = (label: string) => [...host.querySelectorAll("button.chip")].find((found) => found.textContent === label);
+    for (const label of ["Compared listings", "All saved listings"]) {
+      await click(chip(label));
+      expect(chip(label)?.getAttribute("aria-pressed")).toBe("true");
+    }
   });
 });
