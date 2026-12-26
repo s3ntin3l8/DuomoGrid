@@ -1,4 +1,4 @@
-import { useContext, useId, useState, type FormEvent } from "react";
+import { useContext, useId, useRef, useState, type FormEvent } from "react";
 import type { Comment, DeskListing } from "../api";
 import { dateTime } from "../format";
 import { t } from "../i18n";
@@ -18,6 +18,9 @@ export function Comments({ row }: { row: DeskListing }) {
   /** The changed texts of one's own comments being edited. Held here, so one outlives a comment deleted elsewhere. */
   const [edits, setEdits] = useState<Record<string, string>>({});
   const field = useId();
+  // For answers that arrive after the thread has changed.
+  const thread = useRef(row.comments);
+  thread.current = row.comments;
   if (!household) return null;
   const { me, ask, add } = household;
   const comments = row.comments ?? row.posted ?? null;
@@ -59,6 +62,7 @@ export function Comments({ row }: { row: DeskListing }) {
               listingId={row.id}
               comment={comment}
               household={household}
+              deleted={() => thread.current?.some((held) => held.id === comment.id) === false}
               draft={edits[comment.id] ?? null}
               setDraft={(change) => setEdit(comment.id, change)}
             />
@@ -128,12 +132,15 @@ function Entry({
   listingId,
   comment,
   household,
+  deleted,
   draft,
   setDraft,
 }: {
   listingId: string;
   comment: Comment;
   household: Household;
+  /** Whether the whole thread, read by now, no longer has this comment. */
+  deleted: () => boolean;
   /** The changed text; `null` while the comment is only read. */
   draft: string | null;
   setDraft: SetDraft;
@@ -151,8 +158,8 @@ function Entry({
     setBusy(true);
     void household
       .edit(listingId, comment.id, sent)
-      // What was typed since then stays in the open field.
-      .then((saved) => saved && setDraft((current) => (current === sent ? null : current)))
+      // What was typed since then stays in the open field. A comment deleted meanwhile keeps its text here.
+      .then((saved) => saved && !deleted() && setDraft((current) => (current === sent ? null : current)))
       .finally(() => setBusy(false));
   }
 

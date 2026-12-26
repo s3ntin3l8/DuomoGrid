@@ -379,6 +379,8 @@ export function App() {
   const asked = useRef(new Set<string>());
   // Changes made while a read or save of a row is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<RowChange[]>>());
+  // The last reload that read a row's detail. A read sent before it is older than what is on screen.
+  const reread = useRef(new Map<string, number>());
   // Set by Try again, so that the next read also starts a failed lookup over.
   const retryAsked = useRef(false);
   const showsDetail = screen === "listing";
@@ -398,8 +400,9 @@ export function App() {
     }
     const retry = retryAsked.current;
     retryAsked.current = false;
+    const seen = reread.current.get(shownId);
     void withMissed(shownId, loadListing(token, shownId, retry), (fresh) => {
-      setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
+      if (reread.current.get(shownId) === seen) setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
       if (!shownNeedsLand) return;
       setLandPendingId((current) => (current === shownId ? null : current));
       if (fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
@@ -422,7 +425,9 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
+      const seen = reread.current.get(id);
       void withMissed(id, loadListing(token, id), (fresh) => {
+        if (reread.current.get(id) !== seen) return;
         setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
       })
         // The column keeps the list's figures, and the next visit asks again.
@@ -462,6 +467,7 @@ export function App() {
       for (let missing; (missing = onScreen.current.filter((id) => !details.has(id))).length; ) await readDetails(missing);
       if (read !== listRead.current || writes !== written.current) return;
       asked.current.clear();
+      for (const [id, found] of details) if (found?.id === id) reread.current.set(id, read);
       setRows((current) =>
         list.map((row) => {
           if (!details.has(row.id)) return row;

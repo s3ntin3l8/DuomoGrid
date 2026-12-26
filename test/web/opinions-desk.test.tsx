@@ -466,6 +466,39 @@ describe("answers that arrive late", () => {
     expect(orphan()).toBeNull();
   });
 
+  it.each([
+    ["full", "save"],
+    ["partial", "save"],
+    ["partial", "detail"],
+  ])("keeps an edit of a comment deleted elsewhere, on a %s thread with the %s answering first", async (thread, first) => {
+    if (thread === "full") comments = [mine];
+    else holding.add("GET /listings/a");
+    await mount();
+    // Only the first read of the detail waits.
+    holding.delete("GET /listings/a");
+    if (thread === "partial") {
+      await type(newComment(), mine.body);
+      await click(button(t("comments.add")));
+    }
+    await click(button(t("comments.edit"), section()));
+    await type(editor(), "My longer thought");
+    holding.add(`PATCH /listings/a/comments/${comments[0]!.id}`);
+    await click(button(t("comments.save"), section()));
+    editor().blur();
+    comments = [];
+    await comeBack(31);
+    // Held in the order sent: the first read of the detail, if it still waits, then the save.
+    const answers = first === "save" ? held.splice(0).reverse() : held.splice(0);
+    holding.clear();
+    for (const answer of answers) {
+      await act(async () => {
+        answer();
+        await settle();
+      });
+    }
+    expect(section().querySelector<HTMLTextAreaElement>(`[aria-label="${t("comments.unsaved")}"]`)!.value).toBe("My longer thought");
+  });
+
   it("reads only the missing detail when a listing is opened while the list is being read", async () => {
     await mount("#/");
     holding.add("GET /listings");
