@@ -1,0 +1,319 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "../../web/src/App";
+import { t } from "../../web/src/i18n";
+import { analyze } from "../../src/domain/analyze.js";
+import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
+
+vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div /> }));
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+type Value = "like" | "unsure" | "no";
+type Said = { id: string; personId: string; body: string; createdAt: string; updatedAt: string };
+
+const at = "2026-10-01T09:00:00.000Z";
+let people: { id: string; name: string; login: null }[];
+let reactions: { personId: string; value: Value; updatedAt: string }[];
+let comments: Said[];
+let title: string;
+let updatedAt: string;
+let failing: boolean;
+let sent: { call: string; body: unknown }[];
+let host: HTMLDivElement;
+let root: Root;
+
+const listing = () =>
+  ({
+    source: "manual", sourceUrl: "", externalId: null, title, offer: "buy", priceEur: 300000, livingAreaM2: 90,
+    city: "Leipzig", state: "SN", propertyType: "apartment", features: [], images: [], details: [],
+  }) as unknown as ListingInput;
+
+function row(full: boolean) {
+  return {
+    id: "a", status: "open", notes: "", offer: null, passReason: null, nextEvent: null, coverUrl: null, coverCopyPath: null,
+    createdAt: at, updatedAt, listing: listing(), analysis: analyze(listing(), DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
+    cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: null,
+    districtSaleBand: null, observations: [], events: full ? [] : null, attachments: full ? [] : null, attachmentCount: 0,
+    descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
+    reactions, comments: full ? comments : null, commentCount: comments.length,
+    priceHistory: { points: [], totalChangeEur: null, totalChangePct: null, reductions: 0, increases: 0, daysOnMarket: 1, lastChangeAt: null, startedBasis: "saved", startedAt: at },
+  };
+}
+
+/** The server as far as these tests ask it. */
+function answer(path: string, method: string, person: string | undefined, body: { value?: Value | null; body?: string }) {
+  if (path === "/people" && method === "GET") return { people, me: person ? { id: person, basis: "device" } : null, proxyLogin: null };
+  if (path === "/listings") return [row(false)];
+  if (path === "/listings/a" && method === "GET") return row(true);
+  if (path === "/listings/a/reaction") {
+    const others = reactions.filter((item) => item.personId !== person);
+    const reaction = body.value ? { personId: person!, value: body.value, updatedAt: at } : null;
+    reactions = reaction ? [...others, reaction] : others;
+    return { reaction };
+  }
+  if (path === "/listings/a/comments") {
+    const comment = { id: `c${comments.length + 1}`, personId: person!, body: body.body!, createdAt: at, updatedAt: at };
+    comments = [...comments, comment];
+    return comment;
+  }
+  if (path.startsWith("/listings/a/comments/")) {
+    const id = path.split("/").at(-1);
+    if (method === "DELETE") {
+      comments = comments.filter((item) => item.id !== id);
+      return { deleted: true };
+    }
+    comments = comments.map((item) => (item.id === id ? { ...item, body: body.body! } : item));
+    return comments.find((item) => item.id === id);
+  }
+  if (path.startsWith("/assumptions")) return { assumptions: DEFAULT_ASSUMPTIONS, states: [], market: { fetchedAt: null }, suggestions: {} };
+  if (path === "/places") return { places: [] };
+  if (path === "/auth/session") return { mode: "token" };
+  if (path.startsWith("/ai")) return { provider: "none", configured: false };
+  return [];
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+async function mount(hash = "#/listing/a") {
+  window.history.replaceState(null, "", hash);
+  host = document.body.appendChild(document.createElement("div"));
+  root = createRoot(host);
+  await act(async () => {
+    root.render(<App />);
+    await settle();
+  });
+}
+
+const click = (element: Element | null | undefined) =>
+  act(async () => {
+    if (!element) throw new Error("Nothing to click");
+    (element as HTMLElement).click();
+    await settle();
+  });
+
+const go = (hash: string) =>
+  act(async () => {
+    window.history.replaceState(null, "", hash);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await settle();
+  });
+
+async function type(field: HTMLTextAreaElement | HTMLInputElement, value: string) {
+  await act(async () => {
+    const prototype = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(prototype, "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+const button = (label: string, within: ParentNode = document.body) =>
+  [...within.querySelectorAll("button")].find((found) => found.textContent === label);
+const rating = () => host.querySelector(".lp-rating")!;
+const rate = (label: string) => click(button(label, rating()));
+const pressed = () => [...rating().querySelectorAll('[aria-pressed="true"]')].map((found) => found.textContent);
+const views = () => [...rating().querySelectorAll(".lp-views li")].map((found) => found.textContent);
+const marks = () => host.querySelector(".sl-opinions")?.textContent ?? "";
+const section = () => host.querySelector(".lp-comments")!;
+const newComment = () => section().querySelector<HTMLTextAreaElement>(":scope > form textarea")!;
+const calls = (call: string) => sent.filter((item) => item.call === call);
+const toast = () => document.querySelector(".ui-toaster")?.textContent ?? "";
+
+/** The person leaves the page and comes back `seconds` after the desk was opened. */
+async function comeBack(seconds: number) {
+  const later = Date.now() + seconds * 1000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+  await act(async () => {
+    document.dispatchEvent(new Event("visibilitychange"));
+    await settle();
+  });
+  clock.mockRestore();
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  localStorage.setItem("duomo.token", "test-token");
+  localStorage.setItem("duomo.person", "p1");
+  people = [{ id: "p1", name: "Ada", login: null }, { id: "p2", name: "Ben", login: null }];
+  reactions = [];
+  comments = [];
+  title = "Home";
+  updatedAt = at;
+  failing = false;
+  sent = [];
+  vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const headers = (init?.headers ?? {}) as Record<string, string>;
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    sent.push({ call: `${method} ${path}`, body });
+    if (failing && method !== "GET") return new Response(JSON.stringify({ error: "The database is busy." }), { status: 500 });
+    return new Response(JSON.stringify(answer(path, method, headers["x-duomo-person"], body)));
+  });
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("rating", () => {
+  it("saves a press, marks the row, and takes it back on a second press", async () => {
+    await mount();
+    await rate(t("rating.like"));
+    expect(calls("PUT /listings/a/reaction").at(-1)!.body).toEqual({ value: "like" });
+    expect(pressed()).toEqual([t("rating.like")]);
+    expect(views()[0]).toBe(`Ada: ${t("rating.state.like")}`);
+
+    await go("#/");
+    expect(marks()).toContain(`A · ${t("rating.like")}`);
+    await go("#/listing/a");
+
+    await rate(t("rating.like"));
+    expect(calls("PUT /listings/a/reaction").at(-1)!.body).toEqual({ value: null });
+    expect(pressed()).toEqual([]);
+    expect(views()[0]).toBe(`Ada: ${t("rating.state.none")}`);
+    await go("#/");
+    expect(marks()).toBe("");
+  });
+
+  it("restores the previous rating and shows the server's message when the save fails", async () => {
+    reactions = [{ personId: "p1", value: "unsure", updatedAt: at }];
+    await mount();
+    failing = true;
+    await rate(t("rating.no"));
+    expect(pressed()).toEqual([t("rating.unsure")]);
+    expect(toast()).toContain("The database is busy.");
+  });
+
+  it("tells “not rated yet” apart from “does not like it”", async () => {
+    reactions = [{ personId: "p2", value: "no", updatedAt: at }];
+    await mount();
+    expect(views()).toEqual([`Ada: ${t("rating.state.none")}`, `Ben: ${t("rating.state.no")}`]);
+    expect(t("rating.state.none")).not.toBe(t("rating.state.no"));
+    // The row says it to a screen reader in the same words.
+    await go("#/");
+    expect([...host.querySelectorAll(".sl-opinions .ui-hidden")].map((found) => found.textContent)).toEqual([`Ben: ${t("rating.state.no")}`]);
+  });
+
+  it("marks a home both like, and one everyone likes among more", async () => {
+    reactions = [{ personId: "p1", value: "like", updatedAt: at }, { personId: "p2", value: "like", updatedAt: at }];
+    await mount("#/");
+    expect(marks()).toContain(t("row.bothLike"));
+    act(() => root.unmount());
+    host.remove();
+    people = [...people, { id: "p3", name: "Bea", login: null }];
+    reactions = [...reactions, { personId: "p3", value: "like", updatedAt: at }];
+    await mount("#/");
+    expect(marks()).toContain(t("row.everyoneLikes"));
+    // Two names with one first letter are told apart.
+    expect(marks()).toContain(`Be · ${t("rating.like")}`);
+  });
+
+  it("asks who this is instead of saving when nobody is chosen", async () => {
+    localStorage.removeItem("duomo.person");
+    await mount();
+    await rate(t("rating.like"));
+    const dialog = document.querySelector(".ui-dialog")!;
+    expect(dialog.textContent).toContain(t("people.who"));
+    expect(calls("PUT /listings/a/reaction")).toHaveLength(0);
+    await click(button("Ada", dialog));
+    expect(document.querySelector(".ui-dialog")).toBeNull();
+  });
+});
+
+describe("comments", () => {
+  const theirs = { id: "c1", personId: "p2", body: "<b>x</b>\nsecond line", createdAt: at, updatedAt: at };
+
+  it("shows the other person's words literally and without controls", async () => {
+    comments = [theirs];
+    reactions = [{ personId: "p2", value: "like", updatedAt: at }];
+    await mount();
+    expect(views()[1]).toBe(`Ben: ${t("rating.state.like")}`);
+    expect(section().querySelector(".lp-comment-body")!.textContent).toBe("<b>x</b>\nsecond line");
+    expect(section().querySelector("b")).toBeNull();
+    expect(section().querySelector("li")!.textContent).toContain("Ben");
+    expect(section().querySelectorAll("li button")).toHaveLength(0);
+  });
+
+  it("adds, edits and deletes one's own, with the count on the row", async () => {
+    comments = [theirs];
+    await mount();
+    await type(newComment(), "Mine");
+    await click(button(t("comments.add"), section()));
+    expect(newComment().value).toBe("");
+    expect(section().querySelectorAll("li")).toHaveLength(2);
+
+    await click(button(t("comments.edit"), section()));
+    await type(section().querySelector<HTMLTextAreaElement>("li textarea")!, "Changed");
+    await click(button(t("comments.save"), section()));
+    expect(section().textContent).toContain("Changed");
+
+    await go("#/");
+    expect(marks()).toContain("2 comments");
+    await go("#/listing/a");
+    await click(button(t("comments.delete"), section()));
+    await click(button(t("comments.delete"), document.querySelector(".ui-dialog")!));
+    expect(section().querySelectorAll("li")).toHaveLength(1);
+  });
+
+  it("keeps what was typed when the save fails", async () => {
+    await mount();
+    failing = true;
+    await type(newComment(), "Keep me");
+    await click(button(t("comments.add"), section()));
+    expect(newComment().value).toBe("Keep me");
+    expect(toast()).toContain("The database is busy.");
+  });
+});
+
+describe("coming back to the page", () => {
+  const theirs = { id: "c1", personId: "p2", body: "Nice balcony", createdAt: at, updatedAt: at };
+
+  it("reads the list and the open listing again after 30 seconds, once", async () => {
+    await mount();
+    await comeBack(10);
+    expect(calls("GET /listings")).toHaveLength(1);
+    comments = [theirs];
+    reactions = [{ personId: "p2", value: "like", updatedAt: at }];
+    const details = calls("GET /listings/a").length;
+    await comeBack(31);
+    await comeBack(45);
+    expect(calls("GET /listings")).toHaveLength(2);
+    expect(calls("GET /listings/a")).toHaveLength(details + 1);
+    expect(section().textContent).toContain("Nice balcony");
+    expect(views()[1]).toBe(`Ben: ${t("rating.state.like")}`);
+  });
+
+  it("does nothing while a field has the focus, and the draft survives", async () => {
+    await mount();
+    await type(newComment(), "Half a thought");
+    newComment().focus();
+    await comeBack(31);
+    expect(calls("GET /listings")).toHaveLength(1);
+    expect(newComment().value).toBe("Half a thought");
+    newComment().blur();
+    await comeBack(32);
+    expect(calls("GET /listings")).toHaveLength(2);
+    expect(newComment().value).toBe("Half a thought");
+  });
+
+  it("keeps an unsaved correction when the listing changed elsewhere, and sends only what was typed", async () => {
+    await mount("#/listing/a/property");
+    const city = () => host.querySelector<HTMLInputElement>('[name="city"]')!;
+    await type(city(), "Dresden");
+    title = "Renamed";
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    await comeBack(31);
+    expect(host.querySelector("h2")!.textContent).toBe("Renamed");
+    expect(city().value).toBe("Dresden");
+    await click(button(t("correct.save")));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Dresden" });
+  });
+});

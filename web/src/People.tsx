@@ -50,6 +50,15 @@ export function PersonBar({ token, people, onChanged, onDismiss }: { token: stri
           ×
         </button>
       </div>
+      <PersonChoice token={token} people={people} onChanged={onChanged} />
+    </section>
+  );
+}
+
+/** The names to choose from, and a new one. */
+export function PersonChoice({ token, people, onChanged }: { token: string; people: Person[]; onChanged: Changed }) {
+  return (
+    <>
       {people.length > 0 ? (
         <div className="row-actions">
           {people.map((person) => (
@@ -61,7 +70,7 @@ export function PersonBar({ token, people, onChanged, onDismiss }: { token: stri
       ) : null}
       {/* Stored before the list is read again, so that read already names the new person. */}
       <AddPerson token={token} onChanged={onChanged} then={(person) => rememberPerson(person.id)} />
-    </section>
+    </>
   );
 }
 

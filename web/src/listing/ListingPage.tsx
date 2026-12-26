@@ -10,6 +10,7 @@ import { Tabs, type Tab } from "../ui/Tabs";
 import { useAutoSave } from "../ui/useAutoSave";
 import type { EstimateDraft } from "../valuationModel";
 import type { Trial } from "../whatIf";
+import { Comments } from "./Comments";
 import { CostsTab } from "./CostsTab";
 import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
@@ -240,6 +241,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         value={shown}
         onValueChange={(next) => onTab(next === "overview" ? undefined : next)}
       />
+      <Comments row={row} />
       <div className="lp-actions">
         <button className="lp-accent" type="button" onClick={() => onTab("questions")}>
           {t("inquiry.title")}

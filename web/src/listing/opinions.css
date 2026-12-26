@@ -1,0 +1,14 @@
+/* Ratings and comments. Tokens only. */
+.lp-rating { display: grid; gap: var(--space-2); border-bottom: 1px solid var(--line-soft); padding-bottom: var(--space-4); }
+.lp-rate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.lp-rate .ui-chip { min-height: var(--control-min); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.lp-views { list-style: none; margin: 0; padding: 0; font-size: var(--text-secondary); overflow-wrap: anywhere; }
+.lp-view-name { font-weight: 600; }
+
+.lp-comments { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); min-width: 0; display: grid; gap: var(--space-3); }
+.lp-comments h3, .lp-comments p { margin: 0; }
+.lp-comments ul { list-style: none; margin: 0; padding: 0; }
+.lp-comments li { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+.lp-comments form { display: grid; gap: var(--space-2); justify-items: start; }
+.lp-comments textarea { width: 100%; box-sizing: border-box; min-height: 88px; resize: vertical; }
+.lp-comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }

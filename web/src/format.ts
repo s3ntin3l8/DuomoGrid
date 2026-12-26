@@ -166,6 +166,14 @@ export function when(iso: string): string {
   return new Intl.DateTimeFormat(locale("en-GB"), options).format(date);
 }
 
+/** The day and the time of day, on this device's clock. */
+export function dateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const day: Intl.DateTimeFormatOptions = style === "de" ? NUMERIC_DATE : { day: "numeric", month: "short", year: "numeric" };
+  return new Intl.DateTimeFormat(locale("en-GB"), { ...day, hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
 /** A day of the week is a word: in the German style it is in the language of the desk. */
 function weekdayName(date: Date, width: "short" | "long", timeZone: string): string {
   const language = style === "de" && loadLanguage() === "de" ? "de-DE" : "en-GB";

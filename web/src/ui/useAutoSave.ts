@@ -66,10 +66,8 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
       if (equal(value, seen)) return;
       seen = value;
       known = value;
-      if (pending === 0) {
-        shown = value;
-        unsaved = false;
-      }
+      // Typed text that did not reach the server stays, even when another device changed the value meanwhile.
+      if (pending === 0 && !unsaved) shown = value;
     },
     /** Start over from `value`, unless a save is under way. */
     reset(value: T) {

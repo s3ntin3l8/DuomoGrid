@@ -52,11 +52,25 @@ function useCountedIds() {
 
 /** The first one gets `DEMO_PERSON_ID`. The visual check's merge base may not know `/people` yet. */
 async function seedPeople(app) {
+  const ids = [];
   for (const name of DEMO_PEOPLE) {
     const response = await app.inject({ method: "POST", url: "/people", headers, payload: { name } });
-    if (response.statusCode === 404) return;
+    if (response.statusCode === 404) return ids;
     if (response.statusCode >= 300) throw new Error(`Demo POST /people failed: ${response.statusCode} ${response.body}`);
+    ids.push(response.json().id);
   }
+  return ids;
+}
+
+/** The visual check's merge base may not know ratings and comments yet. */
+async function addOpinions(app, id, ids, { reactions = [], comments = [] }) {
+  if (ids.length === 0) return;
+  const say = async (method, url, person, payload) => {
+    const response = await app.inject({ method, url, headers: { ...headers, "x-duomo-person": ids[person] }, payload });
+    if (response.statusCode !== 404 && response.statusCode >= 300) throw new Error(`Demo ${method} ${url} failed: ${response.statusCode} ${response.body}`);
+  };
+  for (const [person, value] of reactions.entries()) await say("PUT", `/listings/${id}/reaction`, person, { value });
+  for (const [person, body] of comments) await say("POST", `/listings/${id}/comments`, person, { body });
 }
 
 /**
@@ -122,7 +136,7 @@ const DEMO_RENT_INDEX = {
 export async function seedDemo(app) {
   const restore = useCountedIds();
   try {
-    await seedPeople(app);
+    const people = await seedPeople(app);
     await seedPlaces(app);
     await call(app, "PUT", `/rent-indexes/${DEMO_RENT_INDEX.id}`, DEMO_RENT_INDEX);
     await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
@@ -138,6 +152,7 @@ export async function seedDemo(app) {
         // Looked up in the background, so the Location tab shows the places when it is first opened.
         await call(app, "GET", `/listings/${id}`);
       }
+      await addOpinions(app, id, people, listing);
       for (const event of listing.events ?? []) await call(app, "POST", `/listings/${id}/events`, event);
       await addChecklist(app, id, listing.checklist ?? []);
       if (listing.valuation) await call(app, "PATCH", `/listings/${id}`, { valuation: listing.valuation });

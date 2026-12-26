@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
 import { eur, num, propertyLabel, when, parseNumber, plain } from "../format";
@@ -47,6 +47,12 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
       </section>
     </>
   );
+}
+
+function unchanged(field: HTMLInputElement | HTMLSelectElement): boolean {
+  if (field instanceof HTMLInputElement) return field.value === field.defaultValue;
+  const start = [...field.options].find((option) => option.defaultSelected) ?? field.options[0];
+  return field.value === start?.value;
 }
 
 /** The server's codes for a certificate and a contract. An unknown one is shown as it came. */
@@ -144,12 +150,18 @@ function CorrectForm({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const toast = useSaveToast();
+  // The fields start over when the listing changes, but not while something typed is unsaved.
+  const edited = useRef(false);
+  const stamp = useRef(row.updatedAt);
+  if (!edited.current) stamp.current = row.updatedAt;
   function send(body: ListingPatch) {
+    edited.current = false;
     setBusy(true);
     setError("");
     void onCorrect(body)
       .then(() => toast.done({ key: "toast.saved" }))
       .catch((reason: unknown) => {
+        edited.current = true;
         setError(reason instanceof Error ? reason.message : t("correct.failed"));
         toast.failed({ retry: () => send(body) });
       })
@@ -157,7 +169,10 @@ function CorrectForm({
   }
   return (
     <form
-      key={`${row.id}:${row.updatedAt}`}
+      key={`${row.id}:${stamp.current}`}
+      onChange={() => {
+        edited.current = true;
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -178,6 +193,12 @@ function CorrectForm({
         } catch (reason: unknown) {
           setError(reason instanceof Error ? reason.message : t("correct.failed"));
           return;
+        }
+        // The listing changed elsewhere since these fields were filled: only what was typed may overwrite it.
+        if (stamp.current !== row.updatedAt) {
+          for (const field of event.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[name]")) {
+            if (unchanged(field)) delete body[field.name as keyof ListingPatch];
+          }
         }
         send(body);
       }}

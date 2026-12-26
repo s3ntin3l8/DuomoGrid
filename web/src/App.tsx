@@ -48,10 +48,12 @@ import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
+import { DeskHousehold, useOpinionWrites, type RowChange } from "./opinions";
+import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
 import { failure, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
-import { PeopleSettings, PersonBar } from "./People";
+import { PeopleSettings, PersonBar, PersonChoice } from "./People";
 import { DeskPlaces } from "./places";
 import { PlacesSettings } from "./PlacesSettings";
 import { RentIndexSettings } from "./RentIndexSettings";
@@ -62,6 +64,7 @@ import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { Shortlist } from "./Shortlist";
 import { FieldsSkeleton, ListingSkeleton } from "./Skeleton";
+import { Dialog } from "./ui/Dialog";
 import { failed, LoadState, type Failure, type Load } from "./ui/LoadState";
 import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
@@ -158,6 +161,11 @@ export function App() {
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
   const peopleRead = useRef(0);
+  // The question of who this is, opened by a rating or a comment.
+  const [choosing, setChoosing] = useState(false);
+  // Counts the writes, so that a reload that started before one does not undo it.
+  const written = useRef(0);
+  const ratings = useRef(new Map()).current;
   // `null` until read, so the settings card never offers to write over a list it has not seen.
   const [places, setPlaces] = useState<Place[] | null>(null);
   const placesRead = useRef(0);
@@ -352,8 +360,8 @@ export function App() {
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
-  // File changes made while a detail read is on its way. Its answer may be older than they are.
-  const reading = useRef(new Map<string, Set<FileChange[]>>());
+  // Changes made while a detail read is on its way. Its answer may be older than they are.
+  const reading = useRef(new Map<string, Set<RowChange[]>>());
   // Set by Try again, so that the next read also starts a failed lookup over.
   const retryAsked = useRef(false);
   const showsDetail = screen === "listing";
@@ -371,14 +379,14 @@ export function App() {
       setLandPendingId(shownId);
       setLandMissId((current) => (current === shownId ? null : current));
     }
-    const missed: FileChange[] = [];
+    const missed: RowChange[] = [];
     const reads = reading.current.get(shownId) ?? new Set();
     reading.current.set(shownId, reads.add(missed));
     const retry = retryAsked.current;
     retryAsked.current = false;
     void loadListing(token, shownId, retry)
       .then((answer) => {
-        const fresh = missed.reduce(withFiles, answer);
+        const fresh = missed.reduce((row, change) => change(row), answer);
         setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
@@ -403,12 +411,12 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
-      const missed: FileChange[] = [];
+      const missed: RowChange[] = [];
       const reads = reading.current.get(id) ?? new Set();
       reading.current.set(id, reads.add(missed));
       void loadListing(token, id)
         .then((answer) => {
-          const fresh = missed.reduce(withFiles, answer);
+          const fresh = missed.reduce((row, change) => change(row), answer);
           setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
         })
         // The column keeps the list's figures, and the next visit asks again.
@@ -430,6 +438,42 @@ export function App() {
     const fresh = await loadListing(token, id, true);
     setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes } : row)));
   }
+
+  /**
+   * What the others changed, read when the person comes back. The listings on screen are read in full at once, so
+   * nothing on them unmounts and takes what was typed with it.
+   */
+  async function reloadOnReturn() {
+    const read = ++listRead.current;
+    const writes = written.current;
+    const open = screen === "listing" ? (active ? [active.id] : []) : screen === "compare" ? picked : [];
+    void reloadPeople(token);
+    try {
+      const [list, ...details] = await Promise.all([loadListings(token), ...open.map((id) => loadListing(token, id).catch(() => null))]);
+      if (read !== listRead.current || writes !== written.current) return;
+      asked.current.clear();
+      setRows((current) =>
+        list.map((row) => {
+          if (!open.includes(row.id)) return row;
+          // A detail that cannot be read leaves the row as it was.
+          return details.find((found) => found?.id === row.id) ?? current.find((held) => held.id === row.id) ?? row;
+        }),
+      );
+      setLoadedAt(new Date());
+      setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
+    } catch (reason: unknown) {
+      loadFailed(reason);
+    }
+  }
+  useReturnReload(authed && loaded ? loadedAt : null, reloadOnReturn);
+
+  const me = people?.me?.id ?? null;
+  const household = {
+    people: people?.people ?? [],
+    me,
+    ask: () => setChoosing(true),
+    ...useOpinionWrites(token, me, ratings, changeRow),
+  };
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
@@ -470,12 +514,18 @@ export function App() {
 
   async function mutate(id: string, body: ListingPatch) {
     const updated = await saveListing(token, id, body);
+    written.current += 1;
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
-  function changeFiles(id: string, change: FileChange) {
+  function changeRow(id: string, change: RowChange) {
+    written.current += 1;
     reading.current.get(id)?.forEach((missed) => missed.push(change));
-    setRows((current) => current.map((row) => (row.id === id ? withFiles(row, change) : row)));
+    setRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
+  }
+
+  function changeFiles(id: string, change: FileChange) {
+    changeRow(id, (row) => withFiles(row, change));
   }
 
   function movePin(id: string, latitude: number, longitude: number) {
@@ -834,12 +884,17 @@ export function App() {
           returnFocus={askOpener}
         />
       ) : null}
+      <Dialog open={choosing && me === null} onOpenChange={setChoosing} title={t("people.who")}>
+        <PersonChoice token={token} people={people?.people ?? []} onChanged={() => reloadPeople(token)} />
+      </Dialog>
     </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.
   return (
     <DeskToken.Provider value={session === "proxy" ? "" : token}>
-      <DeskPlaces.Provider value={places ?? NO_PLACES}>{desk}</DeskPlaces.Provider>
+      <DeskPlaces.Provider value={places ?? NO_PLACES}>
+        <DeskHousehold.Provider value={household}>{desk}</DeskHousehold.Provider>
+      </DeskPlaces.Provider>
     </DeskToken.Provider>
   );
 }
