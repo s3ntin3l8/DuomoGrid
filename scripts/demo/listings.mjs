@@ -94,6 +94,27 @@ export const DEMO_LISTINGS = [
     },
   },
   {
+    // The same flat as the one near the river, seen on the other portal and linked to it.
+    saves: [{ at: "2026-08-20T08:00:00.000Z" }],
+    sameAs: "Two-room flat near the river",
+    body: {
+      source: "immowelt",
+      externalId: "demo-river-copy",
+      sourceUrl: "https://www.immowelt.de/expose/demo-river-copy",
+      title: "Flat by the Lech, two rooms",
+      offer: "buy",
+      propertyType: "apartment",
+      priceEur: 302000,
+      livingAreaM2: 61,
+      rooms: 2,
+      city: "Augsburg",
+      district: "Lechhausen",
+      postalCode: "86165",
+      state: "BY",
+      ...text("Let flat near the river.", "Close to the Lech."),
+    },
+  },
+  {
     // No point: it shows in the map's list of unplaced listings.
     saves: [{ at: "2026-09-18T08:00:00.000Z" }],
     status: "pass",

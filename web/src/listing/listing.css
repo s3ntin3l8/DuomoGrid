@@ -101,3 +101,9 @@
 .lp-reasons { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .lp-shown, .lp-visit { margin: 0; }
 .lp-visit button { min-height: var(--control-min); padding: var(--space-1) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); }
+
+/* The same home saved twice: a suggestion, or the link between the two. */
+.lp-duplicates { display: grid; gap: var(--space-3); }
+.lp-duplicates .block { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+.lp-duplicates h2 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.lp-duplicates .ui-button { margin: var(--space-2) var(--space-2) 0 0; }

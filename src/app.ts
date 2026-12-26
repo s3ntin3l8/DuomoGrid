@@ -24,6 +24,7 @@ import { eventsRoute } from "./routes/events.js";
 import { calendarRoute } from "./routes/calendar.js";
 import { attachmentsRoute } from "./routes/attachments.js";
 import { checklistRoute } from "./routes/checklist.js";
+import { duplicatesRoute } from "./routes/duplicates.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
 import { mcpRoute } from "./routes/mcp.js";
@@ -106,6 +107,7 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
   await app.register(calendarRoute);
   await app.register(attachmentsRoute);
   await app.register(checklistRoute);
+  await app.register(duplicatesRoute);
   await app.register(assumptionsRoute);
   await app.register(rentIndexesRoute);
   await app.register(authRoute);

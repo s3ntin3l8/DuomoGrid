@@ -162,6 +162,13 @@
       "when": 1798267092460,
       "tag": "0022_violet_spyke",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1798319040455,
+      "tag": "0023_brief_vision",
+      "breakpoints": true
     }
   ]
 }

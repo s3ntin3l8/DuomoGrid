@@ -12,6 +12,7 @@ import type { EstimateDraft } from "../valuationModel";
 import type { Trial } from "../whatIf";
 import { Comments } from "./Comments";
 import { CostsTab } from "./CostsTab";
+import { Duplicates, type DuplicateActions } from "./Duplicates";
 import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
@@ -70,6 +71,10 @@ export type ListingPageProps = {
   onFiles: (change: (files: Attachment[]) => Attachment[]) => void;
   /** The owner's Mietspiegel tables, for the features of a home. */
   rentIndexes?: RentIndex[];
+  /** Every saved listing, to name the ones that are the same home. */
+  others?: DeskListing[];
+  /** Links and unlinks listings of the same home. Without it nothing about that is shown. */
+  duplicates?: DuplicateActions;
 };
 
 export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }: ListingPageProps) {
@@ -239,6 +244,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         />
       </div>
       <ListingViewer key={row.id} row={row} />
+      {props.duplicates ? <Duplicates row={row} others={props.others ?? []} actions={props.duplicates} /> : null}
       {props.detailFailed ? <Failed compact title={t("load.details")} onRetry={() => props.onRetryDetail?.()} /> : null}
       <Tabs
         className="lp-tabs"

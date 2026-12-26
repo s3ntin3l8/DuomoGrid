@@ -277,6 +277,51 @@
       "settle": ".lp-header"
     },
     {
+      "name": "listing-duplicate-suggestion",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        }
+      ],
+      "settle": ".lp-duplicates"
+    },
+    {
+      "name": "listing-duplicate-choose",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": ".lp-duplicates button:text-is(\"Same home\")"
+        }
+      ],
+      "settle": ".lp-duplicates"
+    },
+    {
       "name": "listing-status-pass",
       "path": "/",
       "viewports": [

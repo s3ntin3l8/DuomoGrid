@@ -88,6 +88,21 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(Array.isArray(body) ? body.map(withPhotos) : withPhotos(body)));
     });
   }
+  // The demo's pair is linked. These scenes show it as it was before the press, without writing to the demo.
+  if (scene.name.startsWith("listing-duplicate-")) {
+    await context.route(/\/listings\/[^/?]+$/, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const body = await (await route.fetch()).json();
+      const candidates = (body.duplicates ?? []).map((id) => ({ id, reasons: ["same town", "same area", "price 1 percent apart", "same number of rooms"] }));
+      return route.fulfill(json({ ...body, duplicates: [], duplicateCandidates: candidates }));
+    });
+    // The list still carries the link, which only hides the other row there.
+    await context.route("**/listings", async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const body = await (await route.fetch()).json();
+      return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
+    });
+  }
   if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.
     await context.route("**/ai/settings", (route) =>

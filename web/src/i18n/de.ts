@@ -105,6 +105,18 @@ export const de: Record<keyof typeof en, string> = {
   "history.datedNote":
     "Nur gespeicherte Preise haben ein Datum. Eine Senkung zwischen zwei Speicherungen erscheint am Tag der späteren.",
 
+  "duplicate.section": "Dasselbe Objekt",
+  "duplicate.linkedTo": "Dasselbe Objekt wie das Hauptinserat",
+  "duplicate.alsoOn": "Auch auf {portal}",
+  "duplicate.maybe": "Vielleicht dasselbe Objekt wie {title}",
+  "duplicate.same": "Dasselbe Objekt",
+  "duplicate.different": "Verschiedene Objekte",
+  "duplicate.which": "Welches ist das Hauptinserat? Das andere verschwindet aus Liste und Karte.",
+  "duplicate.keepThis": "Dieses ({portal})",
+  "duplicate.keepOther": "Das andere ({portal})",
+  "duplicate.cancel": "Abbrechen",
+  "duplicate.undo": "Verknüpfung lösen",
+  "duplicate.byHand": "einem anderen Inserat",
   "detail.status": "Status",
   "detail.openListing": "Angebot öffnen",
   "detail.noPlace": "Ort nicht erkannt",

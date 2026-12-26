@@ -33,6 +33,7 @@ export function Shortlist({
   removed,
   total,
   rows,
+  saved,
   model,
   lastVisit,
   offered,
@@ -59,8 +60,10 @@ export function Shortlist({
   /** A listing was just removed, which the list alone would not say. */
   removed: boolean;
   total: number;
-  /** Every saved listing, for the names of the picks and the towns to filter by. */
+  /** Every saved home, for the names of the picks and the towns to filter by. */
   rows: DeskListing[];
+  /** Every saved listing, linked ones too: a price cut on the other portal is still news. */
+  saved: DeskListing[];
   /** The assumptions and what the market suggests; `null` until loaded. */
   model: Model | null;
   lastVisit: LastVisitState;
@@ -243,7 +246,7 @@ export function Shortlist({
               <a className="sl-upcoming" href={formatRoute({ screen: "upcoming" })}>
                 {upcoming === null ? t("upcoming.title") : t("upcoming.button", { count: upcoming })}
               </a>
-              <Changes rows={rows} model={model} {...lastVisit} />
+              <Changes rows={saved} model={model} {...lastVisit} />
             </div>
           }
           tabs={STATUS_TABS.map((id) => ({

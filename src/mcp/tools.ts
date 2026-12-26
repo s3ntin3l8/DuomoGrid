@@ -8,7 +8,7 @@ import {
 } from "../domain/ai.js";
 import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
-import { purchaseOf, rentAgainstBuy } from "../domain/compare.js";
+import { cohortRows, purchaseOf, rentAgainstBuy } from "../domain/compare.js";
 import { readRenovation } from "../domain/renovation.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
@@ -624,11 +624,13 @@ export async function executeAgentTool(
     const simulatedAnalysis = analyze(simulatedInput, simulatedAssumptions, simulatedMarket);
     const simulatedMaxOffer = maxOffer(simulatedInput, simulatedAssumptions, simulatedMarket);
 
-    const everyone = db
+    const saved = db
       .select()
       .from(listings)
       .all()
-      .map((item) => toCohort(item, ctx.priceMap.get(item.id) ?? null));
+      .map((item) => ({ id: item.id, duplicateOf: item.duplicateOf, ...toCohort(item, ctx.priceMap.get(item.id) ?? null) }));
+    // A hypothetical listing is linked to nothing.
+    const everyone = cohortRows(row ?? { id: "", duplicateOf: null }, saved);
     const rentComparison = rentAgainstBuy(
       {
         offer: simulatedInput.offer,

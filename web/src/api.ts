@@ -446,6 +446,12 @@ export type DeskListing = {
   /** The household's own files, oldest first. Null on the list. */
   attachments: Attachment[] | null;
   attachmentCount: number;
+  /** The main listing this one is the same home as, or null. */
+  duplicateOf: string | null;
+  /** The listings linked to this one. */
+  duplicates: string[];
+  /** Listings that may be the same home. Null on the list. */
+  duplicateCandidates: { id: string; reasons: string[] }[] | null;
   /** One per person who rated it, on every row. */
   reactions: Reaction[];
   /** Oldest first. Null on the list. */
@@ -785,6 +791,15 @@ export function saveListing(token: string, id: string, body: ListingPatch) {
 
 export function removeListing(token: string, id: string) {
   return request<{ deleted: boolean }>(token, `/listings/${id}`, { method: "DELETE" });
+}
+
+/** Says this listing is the same home as `of`, which becomes the main one; `null` undoes it. */
+export function linkDuplicate(token: string, id: string, of: string | null) {
+  return request<{ id: string; duplicateOf: string | null }>(token, `/listings/${id}/duplicate`, { method: "PUT", body: JSON.stringify({ of }) });
+}
+
+export function dismissDuplicate(token: string, id: string, other: string) {
+  return request<{ dismissed: boolean }>(token, `/listings/${id}/duplicate/dismiss`, { method: "POST", body: JSON.stringify({ other }) });
 }
 
 /** The rating of whoever uses this device; `null` removes it. */

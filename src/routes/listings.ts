@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
 import { currentPerson } from "../auth/person.js";
 import {
@@ -10,8 +10,9 @@ import {
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { resolveState } from "../domain/reference.js";
 import { analyze } from "../domain/analyze.js";
-import { cohortSummary, purchaseOf, rentAgainstBuy, type CohortRow } from "../domain/compare.js";
+import { cohortRows, cohortSummary, purchaseOf, rentAgainstBuy, type CohortRow } from "../domain/compare.js";
 import { maxOffer } from "../domain/max-offer.js";
+import { duplicateCandidates } from "../domain/duplicates.js";
 import {
   describeFindings,
   withTextFlags,
@@ -48,7 +49,7 @@ import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } f
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { attachments, checklistItems, comments, listingEvents, listingImages, listings, observations, reactions, settings, travelTimes } from "../db/schema.js";
+import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, listingImages, listings, observations, reactions, settings, travelTimes } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
@@ -452,11 +453,11 @@ export function createListingPresenter(db: DbInstance) {
       return imageId ? `/listings/${row.id}/images/${imageId}` : null;
     };
     const coverUrl = input.images.find((image) => image.kind === "photo")?.url;
-    const everyone = db
-      .select()
-      .from(listings)
-      .all()
-      .map((item) => ({ id: item.id, ...toCohort(item, priceMap.get(item.id) ?? null) }));
+    const saved = db.select().from(listings).all();
+    const everyone = cohortRows(
+      row,
+      saved.map((item) => ({ id: item.id, duplicateOf: item.duplicateOf, ...toCohort(item, priceMap.get(item.id) ?? null) })),
+    );
     const subject = toCohort(row, priceEur);
     const point = row.latitude != null && row.longitude != null ? { latitude: row.latitude, longitude: row.longitude } : null;
     return {
@@ -518,6 +519,16 @@ export function createListingPresenter(db: DbInstance) {
             },
           )
         : null,
+      duplicateOf: row.duplicateOf,
+      duplicates: saved.filter((item) => item.duplicateOf === row.id).map((item) => item.id),
+      duplicateCandidates:
+        full === true
+          ? duplicateCandidates(
+              row.id,
+              saved.map((item) => ({ ...item, priceEur: priceMap.get(item.id) ?? null })),
+              db.select().from(duplicateDismissals).all(),
+            )
+          : null,
       observations: full ? allObservations : allObservations.slice(0, 12),
       priceHistory,
       cohort: cohortSummary(subject, everyone),
@@ -776,6 +787,9 @@ export async function listingsRoute(app: FastifyInstance) {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
+      // The others are listings of their own again.
+      tx.update(listings).set({ duplicateOf: null }).where(eq(listings.duplicateOf, row.id)).run();
+      tx.delete(duplicateDismissals).where(or(eq(duplicateDismissals.firstId, row.id), eq(duplicateDismissals.secondId, row.id))).run();
       tx.delete(reactions).where(eq(reactions.listingId, row.id)).run();
       tx.delete(comments).where(eq(comments.listingId, row.id)).run();
       tx.delete(travelTimes).where(eq(travelTimes.listingId, row.id)).run();
