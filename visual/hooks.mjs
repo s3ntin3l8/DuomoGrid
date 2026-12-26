@@ -30,6 +30,9 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
+  if (scene.name === "shortlist-both-like") {
+    await context.addInitScript(() => window.localStorage.setItem("duomo.filters", JSON.stringify({ view: "bothLike" })));
+  }
   if (scene.name === "shortlist-german-numbers") {
     await context.addInitScript(() => window.localStorage.setItem("duomo.numberStyle", "de"));
   }
