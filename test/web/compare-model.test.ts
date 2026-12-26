@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bestOf, compareVerdict, type CompareColumn } from "../../web/src/compareModel";
+import { DEFAULT_ASSUMPTIONS } from "../../src/domain/types.js";
+import type { DeskListing, Flag } from "../../web/src/api";
+import { bestOf, compareVerdict, monthlyOf, openPoints, rentOrBuy, runningOf, type CompareColumn } from "../../web/src/compareModel";
 
 const column = (name: string, monthlyEur: number | null, score: number | null = null, more: Partial<CompareColumn> = {}): CompareColumn => ({
   id: name, name, rent: false, score, monthlyEur, knownEur: monthlyEur, ...more,
@@ -57,5 +59,69 @@ describe("bestOf", () => {
     expect(bestOf([2, null, 1, 1], "min")).toEqual([false, false, true, true]);
     expect(bestOf([2, 2, null], "min")).toEqual([false, false, false]);
     expect(bestOf([5, null], "max")).toEqual([false, false]);
+  });
+});
+
+describe("a listing's month", () => {
+  const listed = (listing: object, analysis: object = {}, more: object = {}) =>
+    ({ listing: { offer: "buy", propertyType: "apartment", condoFeeEur: 300, ...listing }, analysis: { flags: [], ...analysis }, ...more }) as unknown as DeskListing;
+
+  it("takes a rental's warm rent, and knows at least its cold rent", () => {
+    expect(monthlyOf(listed({ offer: "rent", warmRentEur: null, coldRentEur: null, priceEur: 800 }))).toEqual({ total: null, known: 800 });
+    expect(runningOf(listed({ offer: "rent" }))).toEqual({ value: null, partial: false });
+  });
+
+  it("does not take an unstated ground rent as zero", () => {
+    const row = listed({ leasehold: true, groundRentEur: null }, { monthlyTotal: 1500, monthlyPartial: null, monthlyHeating: 100, monthlyCondoFee: 300 });
+    expect(monthlyOf(row)).toEqual({ total: null, known: 1500 });
+    expect(runningOf(row)).toEqual({ value: 400, partial: true });
+  });
+
+  it("counts a house's own upkeep where there is no condo fee", () => {
+    const row = listed(
+      { propertyType: "house", condoFeeEur: null },
+      { monthlyHeating: 100, monthlyMaintenance: 80, monthlyInsurance: 40, monthlyPropertyTax: 30 },
+    );
+    expect(runningOf(row)).toEqual({ value: 250, partial: false });
+    expect(runningOf(listed({}, {}))).toEqual({ value: null, partial: true });
+  });
+
+  it("lists the gravest open points first", () => {
+    const flags = [{ severity: "warn", title: "b" }, { severity: "good", title: "c" }, { severity: "bad", title: "a" }] as unknown as Flag[];
+    expect(openPoints(flags).map((flag) => flag.title)).toEqual(["a", "b"]);
+  });
+
+  it("answers rent or buy from the server, and runs it again only with what a trial needs", () => {
+    const horizon = { horizonYears: 10, buyAdvantageEur: -5 };
+    const row = listed({}, {}, { rentComparison: { horizon, medianColdRentEur: null } });
+    expect(rentOrBuy(row, null)).toEqual({ years: 10, buying: false });
+    expect(rentOrBuy(row, DEFAULT_ASSUMPTIONS)).toBeNull();
+    expect(rentOrBuy(listed({}, {}, { rentComparison: null }), null)).toBeNull();
+
+    const bought = listed({}, { cashToCloseEur: 330000, extraEur: 30000, loanEur: 250000, monthlyRunning: 300 }, { rentComparison: { horizon, medianColdRentEur: 1200 } });
+    expect(rentOrBuy(bought, DEFAULT_ASSUMPTIONS)?.years).toBe(DEFAULT_ASSUMPTIONS.horizonYears);
+  });
+});
+
+describe("compareVerdict at the edges", () => {
+  it("speaks of a single column", () => {
+    expect(compareVerdict([column("Flat", 1500, 72)], 1650)).toBe("Flat fits your €1,650 limit.");
+    expect(compareVerdict([column("Flat", 1500, 72)], null)).toBe("Flat costs €1,500 each month.");
+    expect(compareVerdict([column("Open", null)], null)).toBe("The monthly cost of Open is not known.");
+  });
+});
+
+describe("compareVerdict with nothing to rank", () => {
+  it("claims nothing while every month is unknown", () => {
+    expect(compareVerdict([column("Open", null), column("Other", null)], 1650)).toBe("The monthly cost of Open and Other is not known.");
+  });
+
+  it("names no closest one when the rental is only known to be over the limit", () => {
+    const rental = column("Rental", null, null, { rent: true, knownEur: 1800 });
+    expect(compareVerdict([rental], 1650)).toBe("None of them fits your €1,650 limit.");
+  });
+
+  it("marks the largest value", () => {
+    expect(bestOf([1, 2], "max")).toEqual([false, true]);
   });
 });
