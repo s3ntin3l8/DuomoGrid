@@ -22,6 +22,12 @@ export function useEventOrder(sent: RefObject<number>) {
   /** When a comment write here was last answered. A detail read has it replayed onto it; a list read cannot. */
   const commented = useRef(new Map<string, number>());
 
+  /** When the comment count on show arrived. A write sent since then has been counted by the server later. */
+  const counted = useRef(new Map<string, number>());
+  /** The newest read of a listing's comments that was asked for, and the newest accepted one that brought them. */
+  const needed = useRef(new Map<string, number>());
+  const brought = useRef(new Map<string, number>());
+
   function newer(held: Map<string, number>, id: string, number: number): boolean {
     if (number < (held.get(id) ?? 0)) return false;
     held.set(id, number);
@@ -35,11 +41,29 @@ export function useEventOrder(sent: RefObject<number>) {
     return true;
   }
 
+  function takeOpinions(id: string, number: number): boolean {
+    if (!newer(opinions.current, id, number)) return false;
+    counted.current.set(id, ++sent.current);
+    return true;
+  }
+
   return {
     take,
-    takeOpinions: (id: string, number: number) => newer(opinions.current, id, number),
-    /** Whether no ratings and comments newer than `number` are shown yet. */
-    currentOpinions: (id: string, number: number) => number >= (opinions.current.get(id) ?? 0),
+    takeOpinions,
+    /** Records the server's count answering write `number`; says whether it is surely newer than the one on show. */
+    takeCount: (id: string, number: number) => {
+      const later = number > (counted.current.get(id) ?? 0);
+      counted.current.set(id, ++sent.current);
+      return later;
+    },
+    needThread: (id: string, number: number) => void needed.current.set(id, number),
+    /** A read that brought the comments. True when no read asked for is newer than what has arrived. */
+    tookThread: (id: string, number: number) => {
+      if (number >= (opinions.current.get(id) ?? 0)) newer(brought.current, id, number);
+      return (brought.current.get(id) ?? 0) >= (needed.current.get(id) ?? 0);
+    },
+    /** Whether `number` is the newest read asked for, and nothing sent since it has brought the comments. */
+    lacksThread: (id: string, number: number) => number >= (needed.current.get(id) ?? 0) && (brought.current.get(id) ?? 0) < number,
     /** A comment write the server has acknowledged: a list read sent before now may not have it. */
     wroteComment: (id: string) => {
       commented.current.set(id, ++sent.current);
@@ -52,7 +76,7 @@ export function useEventOrder(sent: RefObject<number>) {
     /** A whole row answering request `number`, keeping what `held` has that is newer. */
     merge(id: string, number: number) {
       const events = take(id, number);
-      const views = newer(opinions.current, id, number);
+      const views = takeOpinions(id, number);
       return (next: DeskListing, held: DeskListing | undefined): DeskListing => {
         if (!held) return next;
         let row = views ? next : { ...withThreadOf(next, held), reactions: held.reactions };

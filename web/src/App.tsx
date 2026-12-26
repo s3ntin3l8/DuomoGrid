@@ -50,7 +50,7 @@ import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useEventOrder } from "./eventOrder";
-import { DeskHousehold, useOpinionWrites, withComments, type RowChange, type ServerCount } from "./opinions";
+import { DeskHousehold, useOpinionWrites, withComments, withPendingRatings, type RowChange, type ServerCount } from "./opinions";
 import { useReturnReload } from "./returnReload";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
@@ -277,7 +277,7 @@ export function App() {
     const merges = new Map(list.map((row) => [row.id, eventOrder.merge(row.id, sent)]));
     setRows((current) => {
       const held = new Map(current.map((row) => [row.id, row]));
-      return list.map((row) => merges.get(row.id)!(row, held.get(row.id)));
+      return list.map((row) => withPendingRatings(merges.get(row.id)!(row, held.get(row.id)), ratings));
     });
   }
 
@@ -442,6 +442,7 @@ export function App() {
       if (taken) {
         const merge = eventOrder.merge(shownId, sent);
         setRows((current) => current.map((item) => (item.id === shownId ? merge(fresh, item) : item)));
+        threadArrived(shownId, sent);
       }
       // A save overtook this read, so what it looked up is read again for the listing as it is now.
       else if (olderThanSave(shownId, sent)) {
@@ -481,6 +482,7 @@ export function App() {
         if (!takeDetail(id, sent) || fresh.id !== id) return;
         const merge = eventOrder.merge(id, sent);
         setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
+        threadArrived(id, sent);
       })
         // The column keeps the list's figures, and the next visit asks again.
         .catch(() => asked.current.delete(key));
@@ -528,9 +530,8 @@ export function App() {
       const taken = new Map<string, (held: DeskListing | undefined) => DeskListing>();
       for (const [id, { sent, found }] of details) {
         if (found?.id !== id || !takeDetail(id, sent)) continue;
-        // This read brought the thread, so an earlier one that failed needs no retry.
-        setThreadFailed((held) => ({ ...held, [id]: undefined }));
         const merge = eventOrder.merge(id, sent);
+        threadArrived(id, sent);
         taken.set(id, (held) => merge(found, held));
       }
       for (const row of list) {
@@ -542,7 +543,7 @@ export function App() {
         const byId = new Map(current.map((item) => [item.id, item]));
         return list.map((row) => {
           const held = byId.get(row.id);
-          return taken.get(row.id)?.(held) ?? held ?? row;
+          return withPendingRatings(taken.get(row.id)?.(held) ?? held ?? row, ratings);
         });
       });
       setLoadedAt(new Date());
@@ -558,7 +559,7 @@ export function App() {
     people: people?.people ?? [],
     me,
     ask: () => setChoosing(true),
-    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite),
+    ...useOpinionWrites(token, me, ratings, changeRow, commentWrite, () => ++requests.current),
     threadFailure: (id: string) => threadFailed[id],
     reread: readOpinions,
   };
@@ -610,7 +611,7 @@ export function App() {
     reading.current.set(id, reads.add(missed));
     try {
       const answer = await request;
-      take(missed.reduce((row, change) => change(row), answer));
+      take(withPendingRatings(missed.reduce((row, change) => change(row), answer), ratings));
     } finally {
       reads.delete(missed);
     }
@@ -626,11 +627,13 @@ export function App() {
     replaced.current.set(id, ++requests.current);
     const merge = eventOrder.merge(id, sent);
     writeRows((current) => current.map((row) => (row.id === id ? merge(updated, row) : row)));
+    threadArrived(id, sent);
   }
 
-  function changeRow(id: string, change: RowChange) {
+  /** `onScreen` differs from `change` where what holds for the row shown need not hold for an answer on its way. */
+  function changeRow(id: string, change: RowChange, onScreen: RowChange = change) {
     reading.current.get(id)?.forEach((missed) => missed.push(change));
-    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
+    writeRows((current) => current.map((row) => (row.id === id ? onScreen(row) : row)));
   }
 
   /** A viewing or deadline the server has taken. */
@@ -651,27 +654,34 @@ export function App() {
   }
 
   function commentWrite(id: string, change: (comments: Comment[]) => Comment[], server?: ServerCount) {
+    const later = server ? eventOrder.takeCount(id, server.sent) : false;
     eventOrder.wroteComment(id);
-    changeRow(id, (row) => withComments(row, change, server));
+    changeRow(id, (row) => withComments(row, change, server), (row) => withComments(row, change, server, later));
     // Answers and reads cross on the way, so only a read sent from now on can say what the thread and count are.
     if (server) void readOpinions(id);
+  }
+
+  /** Comments read by request `sent` are shown: a failure they make good needs no retry. */
+  function threadArrived(id: string, sent: number) {
+    if (eventOrder.tookThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: undefined }));
   }
 
   /** Reads the ratings and comments again. Only they are taken, as with the viewings. */
   async function readOpinions(id: string) {
     const sent = ++requests.current;
+    eventOrder.needThread(id, sent);
     try {
       await withMissed(id, loadListing(token, id), ({ reactions, comments, commentCount }) => {
-        const taken = eventOrder.takeOpinions(id, sent);
-        // A newer read is shown instead. Should that one have had no comments, they can still be asked for.
-        const shown = lastShown.current;
-        const unread = !taken && !(shown?.id === id && shown.comments);
-        setThreadFailed((held) => ({ ...held, [id]: unread ? failed(null) : undefined }));
-        if (taken) showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
+        if (eventOrder.takeOpinions(id, sent)) {
+          showRows((current) => current.map((row) => (row.id === id ? { ...row, reactions, comments, commentCount, posted: undefined } : row)));
+          threadArrived(id, sent);
+        }
+        // A newer answer overtook this one without bringing the comments, as a list does. Ask once more.
+        else if (eventOrder.lacksThread(id, sent)) void readOpinions(id);
       });
     } catch (reason: unknown) {
-      // A newer read that did arrive leaves nothing to retry.
-      if (eventOrder.currentOpinions(id, sent)) setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
+      // A newer read, asked for or arrived, speaks for the thread instead.
+      if (eventOrder.lacksThread(id, sent)) setThreadFailed((held) => ({ ...held, [id]: failed(reason) }));
     }
   }
 

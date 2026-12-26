@@ -934,4 +934,75 @@ describe("a comment read or count that could be lost", () => {
     expect(button(t("unreachable.retry"), section())).toBeUndefined();
     expect(newComment().value).toBe("Half a thought");
   });
+
+  /** Every read of the listing fails until the returned call. */
+  function breakReads() {
+    const server = globalThis.fetch;
+    let broken = true;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      broken && path === "/listings/a" ? new Response("{}", { status: 500 }) : server(path, init),
+    );
+    return () => void (broken = false);
+  }
+
+  async function post(body: string) {
+    await type(newComment(), body);
+    await click(button(t("comments.add"), section()));
+  }
+
+  it("keeps a newer failed read retryable when an older one succeeds", async () => {
+    await mount();
+    holding.add("GET /listings/a");
+    await post("Mine");
+    comments = [...comments, bens];
+    const mend = breakReads();
+    await post("Again");
+    mend();
+    await release();
+    holding.clear();
+    await click(button(t("unreachable.retry"), section()));
+    expect(bodies()).toContain("Ben's thought");
+    expect(button(t("unreachable.retry"), section())).toBeUndefined();
+  });
+
+  it("takes the count of a comment sent after the one on show, though it is lower", async () => {
+    comments = [theirs, bens];
+    await mount();
+    await type(newComment(), "Mine");
+    const send = holdBeforeServer("POST /listings/a/comments");
+    await click(button(t("comments.add"), section()));
+    await go("#/");
+    expect(marks()).toContain("2 comments");
+    comments = [];
+    await go("#/listing/a");
+    await go("#/");
+    breakReads();
+    await send();
+    expect(marks()).toContain("1 comment");
+    expect(marks()).not.toContain("2 comments");
+  });
+
+  it("keeps a rating still on its way while the comments are read again", async () => {
+    await mount();
+    const send = holdBeforeServer("PUT /listings/a/reaction");
+    await rate(t("rating.like"));
+    await post("Mine");
+    expect(pressed()).toEqual([t("rating.like")]);
+    await send();
+    expect(pressed()).toEqual([t("rating.like")]);
+  });
+
+  it("shows no failure when a list read overtakes the read after a comment", async () => {
+    await mount();
+    holding.add("GET /listings/a");
+    await post("Mine");
+    await go("#/");
+    comments = [...comments, bens];
+    await comeBack(31);
+    holding.clear();
+    await release();
+    await go("#/listing/a");
+    expect(bodies()).toEqual(["Mine", "Ben's thought"]);
+    expect(button(t("unreachable.retry"), section())).toBeUndefined();
+  });
 });
