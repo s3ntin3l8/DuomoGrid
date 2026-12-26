@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
+import { useRoute } from "./route";
 import { StoredImage } from "./StoredImage";
+import { closeInAddress, openInAddress, useBackToClose } from "./ui/backToClose";
 import { Failed } from "./ui/LoadState";
 
 type Image = DeskListing["listing"]["images"][number];
@@ -20,6 +22,12 @@ function fromPortal(images: Viewed[]): boolean {
 /** The household's own photos. The portal's pictures open in `listing/Viewer.tsx`. */
 export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; index: number }; onClose: () => void; onStep: (by: number) => void }) {
   const image = open.list[open.index];
+  useBackToClose(true, onClose);
+  // The focus goes back to the thumbnail, also from the Close button that leaves with the box.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => opener?.focus();
+  }, []);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -59,9 +67,30 @@ export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; in
   );
 }
 
+/** The cover or floor plan that was pressed to open the viewer, until the viewer has taken it over. */
+let pressed: HTMLElement | null = null;
+
+function OpenedViewer(props: Omit<ComponentProps<typeof Viewer>, "returnFocus">) {
+  const [opener] = useState(() => ({ current: pressed }));
+  useEffect(() => {
+    pressed = null;
+  }, []);
+  return <Viewer {...props} returnFocus={opener} />;
+}
+
+/** The full-screen viewer, when the address names a picture the listing has. */
+export function ListingViewer({ row }: { row: DeskListing }) {
+  const { photo } = useRoute().route;
+  const all = row.listing.images;
+  const photos = all.filter((image) => image.kind === "photo").length;
+  const plans = all.filter((image) => image.kind === "floorplan").length;
+  if (!photo || photo > photos + plans) return null;
+  const start: ViewerStart = photo > photos ? { kind: "floorplan", index: photo - photos - 1 } : { kind: "photo", index: photo - 1 };
+  return <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />;
+}
+
 /** The cover with the number of pictures, or the floor plans as their own block. Both open the full-screen viewer. */
 export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floorplans" }) {
-  const [open, setOpen] = useState<ViewerStart | null>(null);
   /** How to load again each picture that neither address gave. */
   const [gone, setGone] = useState(new Map<string, () => void>());
   const lost = (url: string) => (retry: () => void) => setGone((held) => new Map(held).set(url, retry));
@@ -71,14 +100,14 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
   };
   const failed = gone.size > 0 ? <Failed compact title={t("gallery.gone")} onRetry={again} /> : null;
   // A click does not focus a button in every browser, and the viewer gives the focus back to whatever had it.
-  const show = (button: HTMLButtonElement, start: ViewerStart) => {
+  const show = (button: HTMLButtonElement, number: number) => {
     button.focus();
-    setOpen(start);
+    pressed = button;
+    openInAddress("photo", String(number));
   };
   const all = row.listing.images;
   const photos = all.filter((image) => image.kind === "photo");
   const plans = all.filter((image) => image.kind === "floorplan");
-  const viewer = open ? <Viewer title={row.listing.title} images={all} start={open} onClose={() => setOpen(null)} /> : null;
   if (part === "cover") {
     // The list carries the cover alone; the other pictures arrive with the detail.
     const cover = photos[0] ?? (row.coverUrl ? { url: row.coverUrl, copyPath: row.coverCopyPath, caption: null } : null);
@@ -97,14 +126,13 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
           // The label replaces the button's content as its name, so it has to carry the visible count.
           aria-label={[cover.caption ?? t("gallery.imageNumber", { number: 1 }), count].filter(Boolean).join(", ")}
           disabled={!photos.length && !plans.length}
-          onClick={(event) => show(event.currentTarget, { kind: photos.length ? "photo" : "floorplan", index: 0 })}
+          onClick={(event) => show(event.currentTarget, 1)}
         >
           <Picture image={cover} onGone={lost(cover.url)} />
           {count ? <span className="lp-count">{count}</span> : null}
         </button>
         {failed}
         {fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
-        {viewer}
       </div>
     );
   }
@@ -114,7 +142,7 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
       <h3>{t("gallery.floorPlans")}</h3>
       <div className="plans">
         {plans.map((image, index) => (
-          <button key={image.url} type="button" className="shot" onClick={(event) => show(event.currentTarget, { kind: "floorplan", index })} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
+          <button key={image.url} type="button" className="shot" onClick={(event) => show(event.currentTarget, photos.length + index + 1)} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
             <Picture image={image} onGone={lost(image.url)} />
             {image.caption ? <span>{image.caption}</span> : null}
           </button>
@@ -123,7 +151,6 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
       {failed}
       {/* The cover carries this note. When it does not, the plans must say it themselves. */}
       {fromPortal(plans) && !fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
-      {viewer}
     </section>
   );
 }

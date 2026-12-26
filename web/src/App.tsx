@@ -67,6 +67,7 @@ import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
+import { closeInAddress, openInAddress } from "./ui/backToClose";
 import { useSaveToast } from "./ui/Toast";
 import { useNearby } from "./useNearby";
 import { useTravelTimes } from "./useTravelTimes";
@@ -142,9 +143,7 @@ export function App() {
   const wide = useWide();
   // The assistant's conversation, and its panel beside a listing or a comparison.
   const chat = useConversation();
-  const [asking, setAsking] = useState(false);
   const askOpener = useRef<HTMLElement | null>(null);
-  useEffect(() => setAsking(false), [screen]);
   const routeId = screen === "listing" ? (route.id ?? null) : null;
   const [landPendingId, setLandPendingId] = useState<string | null>(null);
   const [landMissId, setLandMissId] = useState<string | null>(null);
@@ -438,7 +437,7 @@ export function App() {
   function ask(about: ScopeKind, opener: HTMLElement) {
     askOpener.current = opener;
     chat.setWanted(about);
-    setAsking(true);
+    openInAddress("ask", "1");
   }
 
   function open(id: string) {
@@ -553,7 +552,6 @@ export function App() {
     setTyped("");
     setToken("");
     setAuthed(false);
-    setAsking(false);
     chat.clear();
   }
 
@@ -580,7 +578,7 @@ export function App() {
   const listed = screen === "shortlist" || screen === "map";
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
-  const panelShown = asking && ((screen === "listing" && active != null) || (screen === "compare" && loaded));
+  const panelShown = route.ask === true && ((screen === "listing" && active != null) || (screen === "compare" && loaded));
 
   const desk = (
     <Shell
@@ -829,7 +827,7 @@ export function App() {
           settings={aiSettings}
           settingsFailure={partFailures.ai ?? null}
           onRetrySettings={() => void reloadAi(token)}
-          onClose={() => setAsking(false)}
+          onClose={() => closeInAddress("ask")}
           returnFocus={askOpener}
         />
       ) : null}

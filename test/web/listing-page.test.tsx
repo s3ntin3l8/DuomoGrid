@@ -97,8 +97,12 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
-  act(() => root.unmount());
+afterEach(async () => {
+  // A dialog left open takes its history entry back a task later, which must not reach the next test's address.
+  await act(async () => {
+    root.unmount();
+    await settle();
+  });
   host.remove();
   vi.unstubAllGlobals();
 });

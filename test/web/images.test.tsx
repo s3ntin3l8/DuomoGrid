@@ -6,7 +6,7 @@ import { act } from "react";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Gallery } from "../../web/src/Gallery";
+import { Gallery, ListingViewer } from "../../web/src/Gallery";
 import { DeskToken, StoredImage } from "../../web/src/StoredImage";
 import type { DeskListing } from "../../web/src/api";
 
@@ -197,7 +197,14 @@ describe("the gallery", () => {
   });
 
   it("shares the cover's copy with the viewer and keeps the link to the original", async () => {
-    await render(<Gallery row={row([{ kind: "photo", copyPath: COPY }])} part="cover" />);
+    const shared = row([{ kind: "photo", copyPath: COPY }]);
+    window.history.replaceState(null, "", "#/");
+    await render(
+      <>
+        <Gallery row={shared} part="cover" />
+        <ListingViewer row={shared} />
+      </>,
+    );
     await act(async () => host.querySelector<HTMLButtonElement>(".shot")?.click());
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(document.querySelector(".viewer img")?.getAttribute("src")).toBe("blob:copy-1");
