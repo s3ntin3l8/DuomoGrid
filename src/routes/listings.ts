@@ -45,13 +45,14 @@ import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } f
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { attachments, checklistItems, listingEvents, listingImages, listings, observations, settings } from "../db/schema.js";
+import { attachments, checklistItems, comments, listingEvents, listingImages, listings, observations, reactions, settings } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
 import { readAttachments, type AttachmentView } from "./attachments.js";
 import { readEvents } from "./events.js";
+import { readOpinions, type Opinions } from "./reactions.js";
 
 export type ListingRow = typeof listings.$inferSelect;
 type DbInstance = ReturnType<typeof getDb>;
@@ -410,6 +411,7 @@ export function createListingPresenter(db: DbInstance) {
     dated: Map<string, ListingEvent[]>,
     filed: Map<string, AttachmentView[]>,
     places: Place[],
+    voiced: Opinions,
     full = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
@@ -488,6 +490,9 @@ export function createListingPresenter(db: DbInstance) {
       eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
+      reactions: voiced.reactions.get(row.id) ?? [],
+      comments: full ? (voiced.comments.get(row.id) ?? []) : null,
+      commentCount: voiced.comments.get(row.id)?.length ?? 0,
       analysis,
       // What `analyze()` was given here, so the desk's calculator can run it again with other figures and cannot drift.
       // The listing carries the facts read from the description, which `listing` above does not.
@@ -535,7 +540,7 @@ export function createListingPresenter(db: DbInstance) {
   }
 
   function context() {
-    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db), places: readPlaces(db) };
+    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db), places: readPlaces(db), opinions: readOpinions(db) };
   }
 
   return {
@@ -618,7 +623,7 @@ export async function listingsRoute(app: FastifyInstance) {
       .select()
       .from(listings)
       .all()
-      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places));
+      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions));
   });
 
   app.get<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
@@ -626,7 +631,7 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
     return { ...detail, nearby: nearby.ensure(stored) };
   });
 
@@ -732,7 +737,7 @@ export async function listingsRoute(app: FastifyInstance) {
     });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
     return { ...detail, nearby: nearby.view(stored) };
   });
@@ -762,6 +767,8 @@ export async function listingsRoute(app: FastifyInstance) {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
     if (!row) return reply.code(404).send({ error: "Listing not found." });
     app.db.transaction((tx) => {
+      tx.delete(reactions).where(eq(reactions.listingId, row.id)).run();
+      tx.delete(comments).where(eq(comments.listingId, row.id)).run();
       tx.delete(attachments).where(eq(attachments.listingId, row.id)).run();
       tx.delete(checklistItems).where(eq(checklistItems.listingId, row.id)).run();
       tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();
@@ -817,7 +824,7 @@ export async function listingsRoute(app: FastifyInstance) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const fresh = context();
       reply.code(200);
-      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments, fresh.places) };
+      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments, fresh.places, fresh.opinions) };
     }
     // Only another non-empty list retires copies. A save without images, or with all of them refused, removes nothing.
     if (listing.images.length > 0) app.images.prune(id, listing.images.map((image) => image.url));
@@ -853,7 +860,7 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const ctx = context();
     reply.code(created ? 201 : 200);
-    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places) };
+    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions) };
     // Not awaited: the save answers before any image is downloaded.
     app.images.sync(id);
     return response;

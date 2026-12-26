@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { installIngestGuard, trustedIdentity } from "../auth/guard.js";
 import { currentPerson, type Person } from "../auth/person.js";
-import { people } from "../db/schema.js";
+import { comments, people, reactions } from "../db/schema.js";
 import { now } from "../services/clock.js";
 
 /** The longest name a person may have, counted in characters rather than UTF-16 units. */
@@ -92,8 +92,13 @@ export async function peopleRoute(app: FastifyInstance) {
   });
 
   app.delete<{ Params: { id: string } }>("/people/:id", async (request, reply) => {
-    const result = app.db.delete(people).where(eq(people.id, request.params.id)).run();
-    if (result.changes === 0) return reply.code(404).send({ error: "Person not found." });
+    const { id } = request.params;
+    const removed = app.db.transaction((tx) => {
+      tx.delete(reactions).where(eq(reactions.personId, id)).run();
+      tx.delete(comments).where(eq(comments.personId, id)).run();
+      return tx.delete(people).where(eq(people.id, id)).run().changes;
+    });
+    if (removed === 0) return reply.code(404).send({ error: "Person not found." });
     return { deleted: true };
   });
 }
