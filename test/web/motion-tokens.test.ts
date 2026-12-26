@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const src = path.resolve("web/src");
-const files = fs.readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => /\.(css|tsx?)$/.test(file));
+// Every file, as `git grep` would search it: a new kind of source must not slip past.
+const files = fs.readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => fs.statSync(path.join(src, file)).isFile());
 const read = (file: string) => fs.readFileSync(path.join(src, file), "utf8");
 const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -14,7 +15,7 @@ const inReduced = /^\s*\{\s*:root\s*\{([^}]*)\}/.exec(reduced)?.[1] ?? "";
 
 describe("motion tokens", () => {
   it("names every animation of the design", () => {
-    for (const name of ["overlay-in", "overlay-out", "pop-in", "pop-out", "panel-in", "panel-out", "sheet-in", "sheet-out", "fade", "shimmer"]) {
+    for (const name of ["overlay-in", "overlay-out", "pop-in", "pop-out", "panel-in", "panel-out", "sheet-in", "sheet-out", "fade", "fade-out", "shimmer"]) {
       expect(defined).toContain(`--motion-${name}`);
     }
   });

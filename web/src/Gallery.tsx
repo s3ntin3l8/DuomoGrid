@@ -1,10 +1,11 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
 import { useRoute } from "./route";
 import { StoredImage } from "./StoredImage";
-import { closeInAddress, openInAddress, useBackToClose } from "./ui/backToClose";
+import { closeInAddress, openInAddress } from "./ui/backToClose";
+import { Dialog } from "./ui/Dialog";
 import { Failed } from "./ui/LoadState";
 
 type Image = DeskListing["listing"]["images"][number];
@@ -20,50 +21,52 @@ function fromPortal(images: Viewed[]): boolean {
 }
 
 /** The household's own photos. The portal's pictures open in `listing/Viewer.tsx`. */
-export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; index: number }; onClose: () => void; onStep: (by: number) => void }) {
+export function Lightbox({
+  open,
+  shown = true,
+  onClose,
+  onStep,
+}: {
+  open: { list: Viewed[]; index: number };
+  /** False while it leaves. */
+  shown?: boolean;
+  onClose: () => void;
+  onStep: (by: number) => void;
+}) {
   const image = open.list[open.index];
-  useBackToClose(true, onClose);
-  // The focus goes back to the thumbnail, also from the Close button that leaves with the box.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    return () => opener?.focus();
-  }, []);
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") onStep(-1);
-      if (event.key === "ArrowRight") onStep(1);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, onStep]);
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "ArrowLeft") onStep(-1);
+    if (event.key === "ArrowRight") onStep(1);
+  }
   if (!image) return null;
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={image.caption ?? t("gallery.image")} onClick={onClose}>
-      <figure onClick={(event) => event.stopPropagation()}>
-        <Picture image={image} />
-        <figcaption>
-          {image.caption ? `${image.caption} · ` : ""}
-          {t("gallery.position", { number: open.index + 1, total: open.list.length })}
-        </figcaption>
-        <div className="row-actions">
-          <button className="quiet" type="button" onClick={() => onStep(-1)} disabled={open.list.length < 2}>
-            {t("gallery.previous")}
-          </button>
-          <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
-            {t("gallery.next")}
-          </button>
-          {image.url ? (
-            <a href={image.url} target="_blank" rel="noreferrer noopener">
-              {t("gallery.original")}
-            </a>
-          ) : null}
-          <button className="primary" type="button" onClick={onClose}>
-            {t("gallery.close")}
-          </button>
-        </div>
-      </figure>
-    </div>
+    <Dialog full open={shown} onOpenChange={(next) => (next ? undefined : onClose())} title={image.caption ?? t("gallery.image")} onKeyDown={onKeyDown}>
+      <div className="lightbox" onClick={onClose}>
+        <figure onClick={(event) => event.stopPropagation()}>
+          <Picture image={image} />
+          <figcaption>
+            {image.caption ? `${image.caption} · ` : ""}
+            {t("gallery.position", { number: open.index + 1, total: open.list.length })}
+          </figcaption>
+          <div className="row-actions">
+            <button className="quiet" type="button" onClick={() => onStep(-1)} disabled={open.list.length < 2}>
+              {t("gallery.previous")}
+            </button>
+            <button className="quiet" type="button" onClick={() => onStep(1)} disabled={open.list.length < 2}>
+              {t("gallery.next")}
+            </button>
+            {image.url ? (
+              <a href={image.url} target="_blank" rel="noreferrer noopener">
+                {t("gallery.original")}
+              </a>
+            ) : null}
+            <button className="primary" type="button" onClick={onClose}>
+              {t("gallery.close")}
+            </button>
+          </div>
+        </figure>
+      </div>
+    </Dialog>
   );
 }
 

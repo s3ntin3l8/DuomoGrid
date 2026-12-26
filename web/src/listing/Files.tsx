@@ -119,7 +119,8 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
   const toast = useSaveToast();
   const uploads = useUploads(row.id);
   const save = useSaveFile(token);
-  const [viewing, setViewing] = useState<number | null>(null);
+  /** It stays after closing, so that it can leave. */
+  const [viewing, setViewing] = useState<{ index: number; open: boolean } | null>(null);
   /** How to load again each photo that did not come. */
   const [gone, setGone] = useState(new Map<string, () => void>());
   const lost = (id: string) => (retry: () => void) => setGone((held) => new Map(held).set(id, retry));
@@ -235,7 +236,11 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
         <ul className="lp-photos" aria-label={t("files.photos")}>
           {photos.map((file, index) => (
             <li key={file.id}>
-              <button type="button" className="shot" aria-label={file.name} onClick={() => setViewing(index)}>
+              <button type="button" className="shot" aria-label={file.name} onClick={(event) => {
+                // The viewer gives the focus back to whatever had it, and a click does not focus a button everywhere.
+                event.currentTarget.focus();
+                setViewing({ index, open: true });
+              }}>
                 <StoredImage copyPath={views[index].copyPath} url="" alt="" goneText={t("files.gone")} onGone={lost(file.id)} />
               </button>
               <span className="lp-file-name">{file.name}</span>
@@ -266,11 +271,12 @@ export function Files({ row, onFiles }: { row: DeskListing; onFiles: ChangeFiles
       ) : null}
       {/* One box outside the thumbnails: a button cannot hold another. */}
       {photos.some((file) => gone.has(file.id)) ? <Failed compact title={t("files.gone")} onRetry={again} /> : null}
-      {viewing != null && views[viewing] ? (
+      {viewing && views[viewing.index] ? (
         <Lightbox
-          open={{ list: views, index: viewing }}
-          onClose={() => setViewing(null)}
-          onStep={(by) => setViewing((current) => (current == null ? current : (current + by + views.length) % views.length))}
+          open={{ list: views, index: viewing.index }}
+          shown={viewing.open}
+          onClose={() => setViewing((current) => current && { ...current, open: false })}
+          onStep={(by) => setViewing((current) => current && { ...current, index: (current.index + by + views.length) % views.length })}
         />
       ) : null}
       <Dialog

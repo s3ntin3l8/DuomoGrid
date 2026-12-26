@@ -144,6 +144,7 @@
   --motion-sheet-in: sheet-in 220ms var(--ease-enter);
   --motion-sheet-out: sheet-out 160ms var(--ease-leave) forwards;
   --motion-fade: fade-in 150ms var(--ease-enter);
+  --motion-fade-out: fade-out 150ms var(--ease-leave) forwards;
   --motion-shimmer: shimmer 1.6s linear infinite;
   --motion-spin: spin 0.8s linear infinite;
   /* A transition, not an animation: a button being pressed. */
@@ -161,6 +162,7 @@
     --motion-sheet-in: none;
     --motion-sheet-out: none;
     --motion-fade: none;
+    --motion-fade-out: none;
     --motion-shimmer: none;
     --motion-spin: none;
     --motion-press: none;

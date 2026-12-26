@@ -3,9 +3,13 @@
  */
 import fs from "node:fs";
 import { act, useState } from "react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { DeskListing } from "../../web/src/api";
+import { Gallery, ListingViewer } from "../../web/src/Gallery";
 import { Dialog } from "../../web/src/ui/Dialog";
 import { Popover } from "../../web/src/ui/Popover";
+import { settleExitsOnReducedMotion } from "../../web/src/ui/settleExits";
+import { Tabs } from "../../web/src/ui/Tabs";
 import { Toaster, useSaveToast } from "../../web/src/ui/Toast";
 import { mount, press, step } from "./ui-mount";
 
@@ -151,5 +155,97 @@ describe("leaving an overlay", () => {
     await finish(leaving);
     expect(host.querySelector(".ui-toast")).toBeNull();
     expect(undone).toBe(1);
+  });
+
+  it("removes a leaving dialog when reduced motion comes on during its animation", async () => {
+    const query = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal("matchMedia", () => query);
+    const stop = settleExitsOnReducedMotion();
+    style = styles(false);
+    await openFrom(await mount(<Removal />));
+    await step(() => press("Escape"));
+    expect(dialog()).not.toBeNull();
+
+    style.remove();
+    style = styles(true);
+    query.matches = true;
+    await step(() => {
+      query.dispatchEvent(new Event("change"));
+    });
+    expect(dialog()).toBeNull();
+    expect(scrim()).toBeNull();
+    stop();
+    vi.unstubAllGlobals();
+  });
+
+  const two = [
+    { id: "one", label: "One", content: <p>First</p> },
+    { id: "two", label: "Two", content: <p>Second</p> },
+  ];
+  const second = () => document.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!;
+  const panels = () => [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+  async function switchTab() {
+    await step(() => {
+      second().dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    });
+  }
+
+  it("keeps the panel being left, inert, while the next one fades in", async () => {
+    style = styles(false);
+    const host = await mount(<Tabs label="Sections" tabs={two} />);
+    await switchTab();
+    const [left, next] = panels();
+    expect(getComputedStyle(left!).animationName).toBe("fade-out");
+    expect(getComputedStyle(next!).animationName).toBe("fade-in");
+    expect(left!.hidden).toBe(false);
+    expect(left!.hasAttribute("inert")).toBe(true);
+    expect(next!.hasAttribute("inert")).toBe(false);
+    expect(host.textContent).toContain("First");
+    expect(host.textContent).toContain("Second");
+
+    await finish(left!);
+    expect(left!.hidden).toBe(true);
+    expect(host.textContent).not.toContain("First");
+    host.remove();
+  });
+
+  it("switches tabs at once under reduced motion", async () => {
+    style = styles(true);
+    const host = await mount(<Tabs label="Sections" tabs={two} />);
+    await switchTab();
+    expect(panels()[0]!.hidden).toBe(true);
+    expect(host.textContent).not.toContain("First");
+    host.remove();
+  });
+});
+
+describe("leaving the viewer the address names", () => {
+  const image = { kind: "photo", url: "https://pictures.immobilienscout24.de/1.jpg", copyPath: null, caption: null };
+  const row = { id: "a", coverUrl: null, listing: { title: "Home", images: [image] } } as unknown as DeskListing;
+
+  it("keeps it until the animation ends, then gives the focus back to the cover", async () => {
+    window.history.replaceState(null, "", "#/listing/a");
+    style = styles(false);
+    const host = await mount(
+      <>
+        <Gallery row={row} part="cover" />
+        <ListingViewer row={row} />
+      </>,
+    );
+    const cover = await openFrom(host);
+    await step(() => {});
+    expect(window.location.hash).toContain("photo=1");
+
+    await step(() => press("Escape"));
+    // Closing goes back through the history, which arrives when it arrives.
+    await vi.waitFor(() => expect(dialog()!.dataset.state).toBe("closed"));
+    expect(window.location.hash).not.toContain("photo");
+    const leaving = dialog()!;
+    expect(leaving.hasAttribute("inert")).toBe(true);
+
+    await finish(scrim());
+    await finish(leaving);
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(cover);
   });
 });

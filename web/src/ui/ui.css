@@ -72,6 +72,10 @@ button:active:not(:disabled, [aria-disabled="true"], .maplibregl-marker) { scale
 .ui-tabs-tab[data-state="active"] { color: var(--cedar); border-bottom-color: var(--cedar); }
 .ui-tabs-panel { padding-top: var(--space-4); }
 .ui-tabs-panel[data-state="active"] { animation: var(--motion-fade); }
+/* One place for every panel: the one being left fades out over the one coming in. */
+.ui-tabs-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ui-tabs-panels > .ui-tabs-panel { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.ui-tabs-panels > .ui-tabs-panel[data-state="inactive"] { animation: var(--motion-fade-out); }
 .ui-tabs-bar > .ui-tabs-list { min-width: 0; }
 
 .ui-scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--scrim) 60%, transparent); }
