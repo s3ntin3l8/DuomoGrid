@@ -1,23 +1,19 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { ListingInput } from "../../../src/domain/types";
 import type { Assumptions, DeskListing, Provenance } from "../api";
 import { eur, num } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
-import { Chip } from "../ui/Chip";
 import { Dialog } from "../ui/Dialog";
 import { LimitBar } from "../ui/LimitBar";
 import { Tag } from "../ui/Tag";
 import { useSaveToast } from "../ui/Toast";
+import { EQUITY_STEP, rateText, TrialControls } from "../TrialControls";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "../whatIf";
 import { Costs } from "./Costs";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
 import { Line, listingKind, money } from "./parts";
 import "./calc.css";
-
-const REPAYMENTS = [1, 2, 3, 4];
-/** The step of the equity slider, in euros. */
-const EQUITY_STEP = 1000;
 
 type Props = {
   row: DeskListing;
@@ -58,62 +54,7 @@ function source(provenance: Provenance | undefined): string | null {
 
 const percent = (value: number | null | undefined, digits: number) => (value == null ? null : `${num(value, digits)}%`);
 const notes = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
-const rate = (value: number) => `${num(value, Number.isInteger(Math.round(value * 1000) / 100) ? 1 : 2)}%`;
 const years = (value: number) => num(value, Number.isInteger(value) ? 0 : 1);
-
-/** How many steps a key moves a slider. Home and End go to the ends. */
-const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 };
-
-/**
- * A range input with a step would round its value to the step's grid, away from the saved figure (equity of €61,400,
- * interest of 3.65%). So the input takes any value, and the step is applied here, to what the user changes.
- */
-function Slider({
-  label,
-  value,
-  text,
-  min,
-  max,
-  step,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  text: string;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (next: number) => void;
-}) {
-  const id = useId();
-  // Without the rounding, 3.6 + 0.1 is not 3.7.
-  const settle = (next: number) => onChange(Math.min(max, Math.max(min, Math.round(next * 1000) / 1000)));
-  return (
-    <div className="calc-control">
-      <div className="calc-control-head">
-        <label htmlFor={id}>{label}</label>
-        <strong>{text}</strong>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step="any"
-        value={value}
-        aria-valuetext={text}
-        onChange={(event) => settle(min + Math.round((Number(event.target.value) - min) / step) * step)}
-        onKeyDown={(event) => {
-          const steps = KEY_STEPS[event.key];
-          const next = event.key === "Home" ? min : event.key === "End" ? max : steps == null ? null : value + steps * step;
-          if (next == null || event.altKey || event.ctrlKey || event.metaKey) return;
-          event.preventDefault();
-          settle(next);
-        }}
-      />
-    </div>
-  );
-}
 
 function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props & { facts: ListingInput }) {
   // The server's own figures until something is tried.
@@ -291,7 +232,6 @@ function Financing({
   const keepButton = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const toast = useSaveToast();
-  const repaymentLabel = useId();
   // Without a price and a state there is no loan to try anything on.
   const usable = assumptions != null && row.analysis.cashToCloseEur != null;
   const next = assumptions ? trialAssumptions(assumptions, trial ?? {}) : null;
@@ -318,37 +258,17 @@ function Financing({
     const change = (part: Trial) => onTrial({ ...trial, ...part });
     controls = (
       <>
-        <Slider
-          label={t("detail.equity")}
-          value={equity}
-          text={eur(equity)}
-          min={0}
-          max={Math.ceil(Math.max(row.analysis.cashToCloseEur!, row.analysis.equityEur ?? 0) / EQUITY_STEP) * EQUITY_STEP}
-          step={EQUITY_STEP}
-          onChange={(equityEur) => change({ equityEur })}
+        <TrialControls
+          equity={equity}
+          equityText={eur(equity)}
+          equityMax={Math.ceil(Math.max(row.analysis.cashToCloseEur!, row.analysis.equityEur ?? 0) / EQUITY_STEP) * EQUITY_STEP}
+          interest={interest}
+          savedInterest={assumptions.interestPercent}
+          repayment={repayment}
+          onEquity={(equityEur) => change({ equityEur })}
+          onInterest={(interestPercent) => change({ interestPercent })}
+          onRepayment={(repaymentPercent) => change({ repaymentPercent })}
         />
-        <Slider
-          label={t("calc.interest")}
-          value={interest}
-          text={rate(interest)}
-          min={Math.min(1, Math.floor(assumptions.interestPercent))}
-          max={Math.max(7, Math.ceil(assumptions.interestPercent))}
-          step={0.1}
-          onChange={(interestPercent) => change({ interestPercent })}
-        />
-        <div className="calc-control">
-          <div className="calc-control-head">
-            <span id={repaymentLabel}>{t("calc.repayment")}</span>
-            <strong>{`${num(repayment, 1)}%`}</strong>
-          </div>
-          <div className="calc-choices" role="group" aria-labelledby={repaymentLabel}>
-            {REPAYMENTS.map((option) => (
-              <Chip key={option} pressed={Math.abs(repayment - option) < 0.005} onPressedChange={() => change({ repaymentPercent: option })}>
-                {`${option}%`}
-              </Chip>
-            ))}
-          </div>
-        </div>
       </>
     );
   }
@@ -381,7 +301,7 @@ function Financing({
           title={t("calc.confirmTitle")}
           description={t("calc.confirmText", {
             equity: next.equityMode === "eur" ? eur(next.equityEur) : `${num(next.equityPercent, 1)}%`,
-            interest: rate(next.interestPercent),
+            interest: rateText(next.interestPercent),
             years: years(next.termYears),
           })}
           actions={

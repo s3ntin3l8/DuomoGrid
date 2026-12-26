@@ -14,6 +14,7 @@ import { Chip } from "./ui/Chip";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
 import { useWide } from "./useWide";
+import { MAX_COMPARED } from "./Compare";
 import "./shortlist.css";
 
 const ListingMap = lazy(() => import("./Map").then((mod) => ({ default: mod.ListingMap })));
@@ -196,7 +197,7 @@ export function Shortlist({
                     <PinCard
                       row={selected}
                       picked={picked.includes(selected.id)}
-                      full={picked.length >= 3}
+                      full={picked.length >= MAX_COMPARED}
                       onPick={() => onPick(selected.id)}
                       onOpen={() => onOpen(selected.id)}
                       onClose={() => setChosen(null)}

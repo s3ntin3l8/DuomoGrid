@@ -169,6 +169,9 @@
 .ui-limit-line { position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); width: 2px; margin-left: -1px; background: var(--cedar); }
 .ui-limit-text { margin: 0; font-size: var(--text-secondary); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ui-limit-over .ui-limit-text { color: var(--bad); }
+.ui-limit-text strong { color: var(--ink); font-weight: 600; }
+.ui-limit-bad { color: var(--bad); font-weight: 500; }
+.ui-limit-good { color: var(--good); font-weight: 500; }
 
 @media (max-width: 759px) {
   .ui-dialog {

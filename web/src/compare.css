@@ -1,0 +1,77 @@
+/* The comparison: a verdict, the trial and a table with sticky column heads. Tokens only. */
+
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.cmp-head { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: flex-start; }
+.cmp-intro { flex: 1 1 320px; max-width: 760px; min-width: 0; }
+.cmp-verdict { margin: var(--space-2) 0 0; font-family: var(--font-title); font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; }
+.cmp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.cmp-try { display: grid; gap: var(--space-2); }
+@media (min-width: 760px) {
+  .cmp-try { padding: var(--space-4); background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); }
+}
+.cmp-try-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); }
+.cmp-try-head p { margin: 0; }
+.cmp-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); align-items: end; }
+.cmp-controls .calc-control { border-bottom: 0; }
+
+/* The heads stick to the page, so nothing around the table may scroll, except where four columns do not fit. */
+.cmp-table { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); min-width: 0; }
+.cmp-scrolls { overflow: auto; max-height: calc(100vh - 84px); }
+.cmp table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.cmp col.cmp-labels { width: 220px; }
+.cmp th, .cmp td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cmp thead th, .cmp thead td { position: sticky; top: 0; z-index: 2; background: var(--sheet); border-bottom-color: var(--line); }
+.cmp thead td { vertical-align: bottom; }
+.cmp tbody th[scope="row"] { color: var(--muted); }
+.cmp .cmp-group th { background: var(--sunk); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cmp-legend { display: inline-block; margin-left: var(--space-3); font-size: var(--text-secondary); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.cmp-key { display: inline-block; width: 12px; height: 12px; margin-left: var(--space-2); border-radius: 2px; vertical-align: -1px; }
+.cmp-key-loan { background: var(--ink); }
+.cmp-key-running { background: var(--bar-second); }
+.cmp-key-limit { width: 3px; height: 14px; background: var(--cedar); }
+.cmp td .ui-limit { display: grid; gap: var(--space-2); padding-top: var(--space-1); }
+
+.cmp-head-line { display: flex; align-items: center; gap: var(--space-2); }
+.cmp .cmp-thumb { display: block; flex: 0 1 88px; min-width: 0; height: 62px; border-radius: var(--radius-control); object-fit: cover; background: var(--sunk); }
+.cmp-head-line .sl-score { margin-left: auto; }
+.cmp-remove { flex: none; width: var(--control-min); height: var(--control-min); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: transparent; color: var(--ink); font-size: 18px; }
+.cmp-remove:focus-visible, .cmp-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cmp-title { display: block; margin-top: var(--space-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); font-weight: 600; text-decoration: none; }
+.cmp-title:hover { color: var(--cedar); }
+.cmp-sub { display: block; font-size: var(--text-secondary); color: var(--muted); }
+
+.cmp-picker { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-height: 50vh; overflow-y: auto; }
+.cmp-picker button { display: grid; width: 100%; min-height: var(--control-min); padding: var(--space-2) var(--space-3); text-align: left; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: transparent; color: var(--ink); }
+.cmp-picker .note { margin: 0; }
+
+@media (max-width: 1199px) {
+  .cmp col.cmp-labels { width: 130px; }
+  .cmp th, .cmp td { padding-inline: var(--space-2); }
+  .cmp-head-line { gap: var(--space-1); }
+  .cmp-remove { width: 32px; }
+}
+
+@media (max-width: 759px) {
+  .cmp-verdict { font-size: 18px; }
+  .cmp-controls { display: flex; flex-wrap: wrap; }
+  .cmp th, .cmp td { padding: var(--space-2) var(--space-1); }
+  .cmp thead th { padding-top: var(--space-3); }
+  .cmp .cmp-group th, .cmp .cmp-label th { padding-inline: var(--space-2); }
+  .cmp td:first-child, .cmp thead th:first-child { padding-left: var(--space-2); }
+  .cmp .cmp-label th { border-bottom: 0; padding-bottom: 0; font-size: var(--text-secondary); color: var(--muted); }
+  .cmp .cmp-thumb { height: 40px; flex: 1 1 0; }
+  .cmp-head-line .sl-score { width: 28px; height: 28px; font-size: var(--text-label); }
+  /* A label stays in view while the values scroll sideways. */
+  .cmp-pinned { position: sticky; left: var(--space-2); display: inline-block; max-width: calc(100vw - var(--space-7)); }
+  .cmp-legend { display: block; margin: var(--space-1) 0 0; }
+}

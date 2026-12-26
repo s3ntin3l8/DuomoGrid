@@ -161,10 +161,11 @@ describe("the price history in German", () => {
 
 describe("the comparison in German", () => {
   it("labels every row", async () => {
-    await render(<Compare rows={[row("a"), row("b", { offer: "rent", priceEur: 1200 })]} />);
-    const labels = [...host.querySelectorAll("tbody tr td:first-child")].map((cell) => cell.textContent);
-    expect(labels).toHaveLength(9);
-    expect(labels).toContain("Angebotsart");
+    const rows = [row("a"), row("b", { offer: "rent", priceEur: 1200 })];
+    await render(<Compare rows={rows} saved={rows} assumptions={null} onAdd={vi.fn()} onRemove={vi.fn()} />);
+    const labels = [...host.querySelectorAll("tbody th[scope=row]")].map((cell) => cell.textContent);
+    expect(labels).toHaveLength(18);
+    expect(labels).toContain("Art");
     expect(labels).toContain("Hausgeld");
     expect(host.querySelector("h2")?.textContent).toBe("Vergleich");
   });

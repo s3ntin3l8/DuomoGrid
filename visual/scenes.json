@@ -876,6 +876,75 @@
       "settle": ".compare table"
     },
     {
+      "name": "compare-add",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
+        },
+        {
+          "click": "input[aria-label=\"Compare Detached house with garden\"]"
+        },
+        {
+          "click": "nav a[href=\"#/compare\"]"
+        },
+        {
+          "click": "button:text-is(\"Add a listing\")"
+        }
+      ],
+      "settle": ".cmp-picker"
+    },
+    {
+      "name": "compare-four",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": "input[aria-label=\"Compare Bright three-room flat with balcony\"]"
+        },
+        {
+          "click": "input[aria-label=\"Compare Detached house with garden\"]"
+        },
+        {
+          "click": "nav a[href=\"#/compare\"]"
+        },
+        {
+          "click": "button:text-is(\"Add a listing\")"
+        },
+        {
+          "click": ".cmp-picker li:first-child button"
+        },
+        {
+          "click": "button:text-is(\"Add a listing\")"
+        },
+        {
+          "click": ".cmp-picker li:first-child button"
+        }
+      ],
+      "settle": ".cmp-title >> nth=3"
+    },
+    {
       "name": "compare-unpicked",
       "path": "/#/compare",
       "viewports": [

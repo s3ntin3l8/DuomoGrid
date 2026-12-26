@@ -1,4 +1,5 @@
 import { fold } from "./reference.js";
+import type { analyze } from "./analyze.js";
 import { rentVsBuy } from "./rent-vs-buy.js";
 import type { Assumptions, Offer } from "./types.js";
 
@@ -57,6 +58,19 @@ export type PurchaseSnapshot = {
   loanEur: number;
   runningMonthlyEur: number;
 };
+
+/** The day-one figures the rent comparison needs. All of them or none: an unknown cost is not 0. */
+export function purchaseOf(analysis: ReturnType<typeof analyze>): PurchaseSnapshot | null {
+  const { cashToCloseEur, extraEur, loanEur, monthlyRunning } = analysis;
+  if (cashToCloseEur == null || extraEur == null || loanEur == null || monthlyRunning == null) return null;
+  return {
+    purchasePriceEur: cashToCloseEur - extraEur,
+    closingCostsEur: extraEur,
+    equityPaidEur: cashToCloseEur - loanEur,
+    loanEur,
+    runningMonthlyEur: monthlyRunning,
+  };
+}
 
 export function rentAgainstBuy(subject: CohortRow & { purchase: PurchaseSnapshot | null }, rows: CohortRow[], assumptions: Assumptions) {
   if (subject.offer !== "buy") return null;

@@ -151,7 +151,7 @@ describe("the desk's addresses", () => {
   it("asks for picks on an empty comparison", async () => {
     window.history.replaceState(null, "", "#/compare");
     await mount();
-    expect(host.textContent).toContain("Pick two or three listings");
+    expect(host.textContent).toContain("Pick two to four listings");
   });
 
   it("reaches the assumptions and locks from the settings, and keeps the address over the sign-in", async () => {
