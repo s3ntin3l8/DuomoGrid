@@ -141,6 +141,13 @@
       "when": 1798247862638,
       "tag": "0019_productive_boomerang",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798251524674,
+      "tag": "0020_legal_madame_masque",
+      "breakpoints": true
     }
   ]
 }

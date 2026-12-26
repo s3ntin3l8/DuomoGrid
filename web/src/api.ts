@@ -552,6 +552,16 @@ export type DeskListing = {
   placeDistances: { placeId: string; meters: number }[] | null;
   /** Places from OpenStreetMap. `null` without a point, on the list, and until the detail route was asked. */
   nearby: Nearby | null;
+  /** Travel times to the household's places. `null` where the server did not answer for them. */
+  travelTimes: TravelTimes | null;
+};
+
+export type TravelMode = "car" | "bicycle" | "foot";
+
+export type TravelTimes = {
+  status: "off" | "pending" | "ready" | "failed";
+  /** `seconds` is `null` when there is no route. */
+  items: { placeId: string; mode: TravelMode; seconds: number | null }[];
 };
 
 /** Mirrors the server's category table; each key has a `nearby.<key>` text. */

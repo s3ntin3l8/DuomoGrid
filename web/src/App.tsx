@@ -63,6 +63,7 @@ import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { useSaveToast } from "./ui/Toast";
 import { useNearby } from "./useNearby";
+import { useTravelTimes } from "./useTravelTimes";
 import { useWide } from "./useWide";
 
 /** Kept for the tab, so the picks and the open listing survive a reload. */
@@ -353,6 +354,7 @@ export function App() {
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
+  useTravelTimes(showsDetail && authed ? active : null, token, setRows);
 
   function open(id: string) {
     navigate({ screen: "listing", id });

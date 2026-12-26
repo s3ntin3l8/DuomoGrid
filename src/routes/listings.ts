@@ -30,6 +30,7 @@ import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.j
 import { now as today } from "../services/clock.js";
 import { placeDistances, type Place } from "../domain/places.js";
 import { readPlaces } from "../services/places-store.js";
+import { createTravelTimes, type TravelTimesView } from "../services/travel-times.js";
 import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
@@ -45,7 +46,7 @@ import { fetchBodenrichtwert, landSourceFor, sameLandSource, type LandSource } f
 import { DEFAULT_ASSUMPTIONS, STATES } from "../domain/types.js";
 import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source, StateId } from "../domain/types.js";
 import type { getDb } from "../db/client.js";
-import { attachments, checklistItems, comments, listingEvents, listingImages, listings, observations, reactions, settings } from "../db/schema.js";
+import { attachments, checklistItems, comments, listingEvents, listingImages, listings, observations, reactions, settings, travelTimes } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
@@ -536,6 +537,8 @@ export function createListingPresenter(db: DbInstance) {
       placeDistances: placeDistances(point, places),
       // Filled by the detail and PATCH routes, which own the lookup.
       nearby: null as NearbyView | null,
+      // Filled by the list, detail and PATCH routes, which own the cache.
+      travelTimes: null as TravelTimesView | null,
     };
   }
 
@@ -581,6 +584,7 @@ export async function listingsRoute(app: FastifyInstance) {
   const { pricesSeen, prices, present, context } = presenter;
 
   const nearby = createNearbyLookup(app);
+  const travel = createTravelTimes(app);
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
 
@@ -619,11 +623,16 @@ export async function listingsRoute(app: FastifyInstance) {
 
   app.get("/listings", async () => {
     const ctx = context();
+    // Cached travel times only: the list never asks the service.
+    const travelOf = travel.cached();
     return app.db
       .select()
       .from(listings)
       .all()
-      .map((row) => present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions));
+      .map((row) => ({
+        ...present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions),
+        travelTimes: travelOf(row),
+      }));
   });
 
   app.get<{ Params: { id: string } }>("/listings/:id", async (request, reply) => {
@@ -632,7 +641,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const stored = await ensureBodenrichtwert(row);
     const ctx = context();
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
-    return { ...detail, nearby: nearby.ensure(stored) };
+    return { ...detail, nearby: nearby.ensure(stored), travelTimes: travel.ensure(stored) };
   });
 
   app.patch<{
@@ -739,7 +748,8 @@ export async function listingsRoute(app: FastifyInstance) {
     const ctx = context();
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
-    return { ...detail, nearby: nearby.view(stored) };
+    const times = travel.cached()(stored);
+    return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times };
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.
@@ -769,6 +779,7 @@ export async function listingsRoute(app: FastifyInstance) {
     app.db.transaction((tx) => {
       tx.delete(reactions).where(eq(reactions.listingId, row.id)).run();
       tx.delete(comments).where(eq(comments.listingId, row.id)).run();
+      tx.delete(travelTimes).where(eq(travelTimes.listingId, row.id)).run();
       tx.delete(attachments).where(eq(attachments.listingId, row.id)).run();
       tx.delete(checklistItems).where(eq(checklistItems.listingId, row.id)).run();
       tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();

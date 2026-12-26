@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DEMO_LISTINGS } from "../../scripts/demo/listings.mjs";
 import { parseIngest } from "../../src/domain/ingest.js";
-import { blockOutgoingRequests, DEMO_OVERPASS_URL, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
+import { blockOutgoingRequests, DEMO_ORS_URL, DEMO_OVERPASS_URL, demoDatabaseUrl, demoEnv } from "../../scripts/demo/setup.mjs";
 
 describe("demo instance guard rails", () => {
   const dir = path.join("/tmp", "duomogrid-demo-test");
@@ -38,6 +38,18 @@ describe("demo instance guard rails", () => {
       const { elements } = await (await ask("node(around:2000,48.000000,11.000000);")).json();
       expect(elements[0]).toMatchObject({ tags: { name: "Demo Market" }, lat: 48.0031, lon: 11 });
       await expect(ask("node;")).rejects.toThrow("query without a point");
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("answers the travel times itself, one for each place", async () => {
+    const original = globalThis.fetch;
+    try {
+      blockOutgoingRequests();
+      const body = JSON.stringify({ locations: [[11, 48], [11, 48.1], [11, 48.2]] });
+      const answer = await (await fetch(`${DEMO_ORS_URL}/v2/matrix/driving-car`, { method: "POST", body })).json();
+      expect(answer).toEqual({ durations: [[1020, 1920]] });
     } finally {
       globalThis.fetch = original;
     }

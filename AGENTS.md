@@ -118,6 +118,7 @@ request showed or named in its marker.
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `amenities` (the categories of places nearby, the Overpass query and the reading of its answer), `distance` (haversine),
   `places` (the household's places and each listing's straight-line distance to them),
+  `travel-times` (the openrouteservice matrix request and its parser),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
@@ -129,6 +130,8 @@ request showed or named in its marker.
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
 - **Places nearby** (`src/services/nearby.ts`): the Overpass lookup behind `GET /listings/:id` and its cache in
   `listings.nearby_json`. The rules are in the skill.
+- **Travel times** (`src/services/travel-times.ts`): the openrouteservice lookup behind `GET /listings/:id` and its cache in
+  the `travel_times` table. The rules are in the skill.
 - **Attachments** (`src/services/attachment-store.ts`): the household's own photos and PDFs. The rules are in the skill.
 - **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
   `userFileDirs()` (`src/services/user-files.ts`; a new directory of user files goes in that list, and its files
