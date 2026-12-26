@@ -41,7 +41,7 @@ import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
 import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
-import { Compare } from "./Compare";
+import { Compare, MAX_COMPARED } from "./Compare";
 import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
@@ -76,7 +76,7 @@ const OPEN_KEY = "duomo.open";
 function storedPicks(): string[] {
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem(PICKS_KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").slice(0, 3) : [];
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").slice(0, MAX_COMPARED) : [];
   } catch {
     return [];
   }
@@ -198,7 +198,7 @@ export function App() {
     setTyped("");
     setLoaded(true);
     setLoadedAt(new Date());
-    // A pick whose listing is gone would still take one of the three places.
+    // A pick whose listing is gone would still take one of the places.
     setPicked((current) => current.filter((id) => list.some((row) => row.id === id)));
     setAssumptions(model.assumptions);
     setStates(model.states);
@@ -372,6 +372,29 @@ export function App() {
       .finally(() => reads.delete(missed));
   }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
 
+  // A trial on the comparison runs `analyze()` on what only the detail response carries.
+  const unread = screen === "compare" ? compared.filter((row) => row.listing.offer === "buy" && !row.analysisInputs) : [];
+  const unreadStamps = unread.map((row) => `${row.id}:${row.updatedAt}`).join(" ");
+  useEffect(() => {
+    if (!authed) return;
+    for (const { id, updatedAt } of unread) {
+      const key = `compare:${id}:${updatedAt}`;
+      if (asked.current.has(key)) continue;
+      asked.current.add(key);
+      const missed: FileChange[] = [];
+      const reads = reading.current.get(id) ?? new Set();
+      reading.current.set(id, reads.add(missed));
+      void loadListing(token, id)
+        .then((answer) => {
+          const fresh = missed.reduce(withFiles, answer);
+          setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
+        })
+        // The column keeps the list's figures, and the next visit asks again.
+        .catch(() => asked.current.delete(key))
+        .finally(() => reads.delete(missed));
+    }
+  }, [unreadStamps, authed, token]);
+
   useNearby(showsDetail && authed ? active : null, token, setRows);
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
 
@@ -382,7 +405,7 @@ export function App() {
   function togglePick(id: string) {
     setPicked((current) => {
       if (current.includes(id)) return current.filter((item) => item !== id);
-      if (current.length >= 3) return current;
+      if (current.length >= MAX_COMPARED) return current;
       return [...current, id];
     });
   }
@@ -627,7 +650,9 @@ export function App() {
             />
           ) : null}
           {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} /> : null}
-          {screen === "compare" && compared.length >= 2 ? <Compare rows={compared} /> : null}
+          {screen === "compare" && compared.length >= 2 ? (
+            <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} />
+          ) : null}
           {screen === "compare" && loaded && compared.length < 2 ? (
             <section className="empty">
               <h2 className="mark">{t("compare.title")}</h2>

@@ -45,7 +45,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--cedar); }
 
-.panel, .compare {
+.panel {
   background: var(--sheet);
 }
 .mark {
@@ -123,11 +123,6 @@ dl { margin: 0; }
 .track span { display: block; height: 100%; background: var(--cedar); }
 .note { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
 
-.compare { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
-th { font-family: var(--font-title); font-weight: 500; }
-td:first-child { color: var(--muted); white-space: nowrap; }
 
 .panel { max-width: 640px; }
 .fields { display: grid; gap: 12px; margin: 16px 0; }

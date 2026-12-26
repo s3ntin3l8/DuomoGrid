@@ -10,7 +10,7 @@ import {
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { resolveState } from "../domain/reference.js";
 import { analyze } from "../domain/analyze.js";
-import { cohortSummary, rentAgainstBuy, type CohortRow, type PurchaseSnapshot } from "../domain/compare.js";
+import { cohortSummary, purchaseOf, rentAgainstBuy, type CohortRow } from "../domain/compare.js";
 import { maxOffer } from "../domain/max-offer.js";
 import {
   describeFindings,
@@ -134,19 +134,6 @@ export function asInput(row: ListingRow, priceEur: number | null): ListingInput 
     description: jsonOr<ListingDescription | null>(row.descriptionJson, null),
     details: jsonOr<DetailPair[]>(row.detailsJson, []),
     images: jsonOr<ImageRef[]>(row.imagesJson, []),
-  };
-}
-
-/** The day-one figures the rent comparison needs. All of them or none: an unknown cost is not 0. */
-export function purchaseOf(analysis: ReturnType<typeof analyze>): PurchaseSnapshot | null {
-  const { cashToCloseEur, extraEur, loanEur, monthlyRunning } = analysis;
-  if (cashToCloseEur == null || extraEur == null || loanEur == null || monthlyRunning == null) return null;
-  return {
-    purchasePriceEur: cashToCloseEur - extraEur,
-    closingCostsEur: extraEur,
-    equityPaidEur: cashToCloseEur - loanEur,
-    loanEur,
-    runningMonthlyEur: monthlyRunning,
   };
 }
 

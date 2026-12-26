@@ -27,7 +27,7 @@ function row(id: string, meters: number | null, precision: "exact" | "approximat
   return {
     id,
     listing: { title: id, city: "", offer: "buy", locationPrecision: precision },
-    analysis: {},
+    analysis: { flags: [] },
     placeDistances: meters == null ? null : [{ placeId: "a", meters }],
   } as unknown as DeskListing;
 }
@@ -61,10 +61,15 @@ describe("distances on the desk", () => {
     expect(host.textContent).not.toContain("km");
   });
 
-  it("shows them in Compare", async () => {
-    await render(<Compare rows={[row("x", 3400), row("y", null)]} />);
-    const cells = [...host.querySelectorAll("tbody tr:last-child td")].map((cell) => cell.textContent);
-    expect(cells).toEqual(["Anna's work", "3.4 km (straight line)", "Set a point to see distances"]);
+  it("shows them in Compare as a last group, Location, and marks the nearest", async () => {
+    const rows = [row("x", 3400), row("y", null), row("z", 900)];
+    await render(<Compare rows={rows} saved={rows} assumptions={null} onAdd={() => {}} onRemove={() => {}} />);
+    const groups = host.querySelectorAll(".compare tbody");
+    const last = groups[groups.length - 1]!;
+    expect(last.querySelector(".cmp-group")?.textContent).toBe("Location");
+    expect(last.textContent).toContain("Anna's work");
+    const cells = [...last.querySelectorAll("tr:last-child td")].map((cell) => cell.textContent);
+    expect(cells).toEqual(["3.4 km (straight line)", "Set a point to see distances", "900 m (straight line) Nearest"]);
   });
 });
 

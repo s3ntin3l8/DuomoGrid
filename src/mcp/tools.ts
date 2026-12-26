@@ -8,7 +8,7 @@ import {
 } from "../domain/ai.js";
 import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
-import { rentAgainstBuy } from "../domain/compare.js";
+import { purchaseOf, rentAgainstBuy } from "../domain/compare.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
 import { readValuationPatch } from "../domain/valuation/inputs.js";
@@ -29,7 +29,6 @@ import {
   createListingPresenter,
   findingsFor,
   loadCurrentAiSettings,
-  purchaseOf,
   readFacts,
   toCohort,
 } from "../routes/listings.js";

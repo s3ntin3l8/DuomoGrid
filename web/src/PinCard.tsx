@@ -17,7 +17,7 @@ export function PinCard({
 }: {
   row: DeskListing;
   picked: boolean;
-  /** Three are picked already. */
+  /** As many are picked as the comparison holds. */
   full: boolean;
   onPick: () => void;
   onOpen: () => void;

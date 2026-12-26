@@ -15,6 +15,7 @@ export function LimitBar({
   second,
   limit,
   format = eur,
+  compact = false,
   className,
 }: {
   first: LimitPart;
@@ -22,6 +23,8 @@ export function LimitBar({
   second?: LimitPart;
   limit: number | null;
   format?: (value: number) => string;
+  /** The sum and how it stands to the limit, without naming the parts: for a column of a table. */
+  compact?: boolean;
   className?: string;
 }) {
   const parts = second ? [first, second] : [first];
@@ -48,7 +51,15 @@ export function LimitBar({
         {second?.value != null ? <span className="ui-limit-second" style={{ width: width(second.value) }} /> : null}
         {limit != null ? <span className="ui-limit-line" style={{ left: width(limit) }} /> : null}
       </div>
-      <p className="ui-limit-text">{text.charAt(0).toUpperCase() + text.slice(1)}</p>
+      {compact ? (
+        <p className="ui-limit-text">
+          <strong>{known.length === 0 ? t("ui.limit.notStated") : complete ? format(sum) : t("ui.limit.knownSoFar", { amount: format(sum) })}</strong>
+          {limit != null && over ? <span className="ui-limit-bad"> · {t("ui.limit.over", { amount: format(sum - limit) })}</span> : null}
+          {limit != null && !over && complete ? <span className="ui-limit-good"> · {t("ui.limit.under", { amount: format(limit - sum) })}</span> : null}
+        </p>
+      ) : (
+        <p className="ui-limit-text">{text.charAt(0).toUpperCase() + text.slice(1)}</p>
+      )}
     </div>
   );
 }

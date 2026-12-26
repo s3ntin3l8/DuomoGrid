@@ -207,7 +207,7 @@ Rentals, plots and multi-family houses use the same frame with their own figures
 
 ### Compare
 
-A one-sentence verdict, then "Try other numbers for all three", then the table. The column heads stay
+A one-sentence verdict, then "Try other numbers for all", then the table. The column heads stay
 visible while scrolling: thumbnail, score and remove button on one line, the title on one line below
 (cut with an ellipsis), then place and verdict. Row groups in this order: Each month (a stacked bar
 of loan and running costs against the limit line), Cash you need, What to check, Price, The property. A

@@ -27,6 +27,7 @@
 .calc-control input[type="range"] { width: 100%; min-height: var(--control-min); margin: 0; accent-color: var(--cedar); }
 .calc-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
 .calc-choices .ui-chip { border-radius: var(--radius-control); padding-inline: var(--space-1); }
+.calc-popover { width: min(300px, calc(100vw - var(--space-7))); }
 .calc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 
 /* Rentals, plots and multi-family houses: two columns of numbered blocks. */

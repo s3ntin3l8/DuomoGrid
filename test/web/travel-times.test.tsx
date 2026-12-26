@@ -18,7 +18,7 @@ function row(travelTimes: TravelTimes | null, precision: "exact" | "approximate"
   return {
     id: "x",
     listing: { title: "x", city: "", offer: "buy", latitude: 48, longitude: 11, locationPrecision: precision },
-    analysis: {},
+    analysis: { flags: [] },
     descriptionFindings: {},
     placeDistances: [{ placeId: "a", meters: 3400 }],
     travelTimes,
@@ -47,6 +47,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const compare = (rows: DeskListing[]) => <Compare rows={rows} saved={rows} assumptions={null} onAdd={() => {}} onRemove={() => {}} />;
+
 const render = (content: React.ReactNode) => act(async () => root.render(<DeskPlaces.Provider value={places}>{content}</DeskPlaces.Provider>));
 
 describe("travel times on the desk", () => {
@@ -73,12 +75,12 @@ describe("travel times on the desk", () => {
   });
 
   it("shows them in Compare", async () => {
-    await render(<Compare rows={[row(ready), { ...row({ status: "pending", items: [] }), id: "y" }]} />);
-    const cells = [...host.querySelectorAll("tbody tr:last-child td")].map((cell) => cell.textContent);
-    expect(cells).toEqual(["Work", "3.4 km (straight line)by car 14 minon foot: no route", "3.4 km (straight line)Open the listing to read travel times"]);
+    await render(compare([row(ready), { ...row({ status: "pending", items: [] }), id: "y" }]));
+    const cells = [...host.querySelectorAll("tbody:last-of-type tr:last-child td")].map((cell) => cell.textContent);
+    expect(cells).toEqual(["3.4 km (straight line)by car 14 minon foot: no route", "3.4 km (straight line)Open the listing to read travel times"]);
     expect(host.textContent).toContain("openrouteservice");
     // After a moved pin the row has none at all.
-    await render(<Compare rows={[row(null)]} />);
+    await render(compare([row(null)]));
     expect(host.textContent).toContain("Open the listing to read travel times");
   });
 });
