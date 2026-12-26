@@ -37,6 +37,8 @@ export function Market({
         <Field
           label={t("settings.costIndex")}
           value={draft.constructionCostIndex}
+          name="constructionCostIndex"
+          hint={t("settings.costIndexHint")}
           optional
           check={between(50, 500)}
           onCommit={onIndex}

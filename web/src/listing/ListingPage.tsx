@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Assumptions, Attachment, DeskListing, DueDiligenceInquiry, ListingPatch, StateOption } from "../api";
 import type { ChecklistApi } from "../checklist";
 import { area, num, propertyLabel, statusLabel } from "../format";
@@ -7,6 +7,7 @@ import { t } from "../i18n";
 import { restorable, samePoint, type Point } from "../points";
 import { Tabs, type Tab } from "../ui/Tabs";
 import { useAutoSave } from "../ui/useAutoSave";
+import type { EstimateDraft } from "../valuationModel";
 import type { Trial } from "../whatIf";
 import { CostsTab } from "./CostsTab";
 import type { EventActions } from "./Events";
@@ -65,6 +66,11 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const [inquiry, setInquiry] = useState<DueDiligenceInquiry | null>(null);
   // The calculator's figures live on the page too, so a trial outlives a change of tab. Null is none.
   const [trial, setTrial] = useState<Trial | null>(null);
+  // What is typed into the estimate and not saved, for the same reason.
+  const [estimate, setEstimate] = useState<EstimateDraft>({});
+  // A fact of the listing that the estimate asks for. It is corrected on the Property tab.
+  const [fact, setFact] = useState<string | null>(null);
+  const article = useRef<HTMLElement>(null);
   const { listing } = row;
   // The savers live on the page, so a save and what it shows outlive a change of tab.
   const status = useAutoSave({ value: row.status, save: async (next) => void (await props.onStatus(next)) });
@@ -105,7 +111,21 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     ],
     ["visit", visit],
     ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} />],
-    ["value", <Value row={row} landPending={props.landPending} landMiss={props.landMiss} />],
+    [
+      "value",
+      <Value
+        row={row}
+        landPending={props.landPending}
+        landMiss={props.landMiss}
+        draft={estimate}
+        onDraft={setEstimate}
+        onSave={props.onCorrect}
+        onFact={(name) => {
+          setFact(name);
+          onTab("property");
+        }}
+      />,
+    ],
     ["history", hasHistory(row) ? <History row={row} /> : null],
   ];
   const kind = listingKind(listing);
@@ -134,9 +154,18 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         ),
     }));
   const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
+  useEffect(() => {
+    if (!fact || shown !== "property") return;
+    // The tab's content mounts after this effect, so the field is there a task later.
+    const timer = setTimeout(() => {
+      article.current?.querySelector<HTMLElement>(`[name="${fact}"]`)?.focus();
+      setFact(null);
+    });
+    return () => clearTimeout(timer);
+  }, [fact, shown]);
 
   return (
-    <article className="detail listing-page">
+    <article className="detail listing-page" ref={article}>
       <div className="lp-top">
         <button className="quiet lp-back" type="button" onClick={props.onBack}>
           {t("listing.back", { status: statusLabel(status.value, kind === "rent") })}

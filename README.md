@@ -177,7 +177,17 @@ These are published statistics, not quotes and not a valuation. The desk names t
 
 The detail of a home you might buy carries an estimate of what it is worth, calculated three ways after the German valuation regulation (ImmoWertV): cost (houses only), income and comparison. One leads by the kind of home (cost for a house, comparison for an apartment, income for a multi-family house); they are never averaged. It is an estimate, not a Verkehrswert or an appraisal, and it changes no score, flag or maximum offer. Rentals, plots and leaseholds have none.
 
-It needs figures the exposé does not state, such as the gross floor area, the standard of the building, and for an apartment your co-ownership share. You send them as `valuation` on `PATCH /listings/:id` (or with the MCP `update_listing` tool); the construction price index (2010 = 100) is in **Assumptions**. A method that lacks an input says which. Your own land value and rent win over the Bodenrichtwert and the median of at least three saved rentals. The desk does not show the estimate yet.
+It needs figures the exposé does not state, such as the gross floor area, the standard of the building, and for an apartment your co-ownership share. You send them as `valuation` on `PATCH /listings/:id` (or with the MCP `update_listing` tool); the construction price index (2010 = 100) is in **Assumptions**. A method that lacks an input says which. Your own land value and rent win over the Bodenrichtwert and the median of at least three saved rentals. 
+The desk shows it under **Estimated value** on the **Value** tab of a purchase:
+
+- **At the top**, the leading method's value or range, the asking price against it in words (a price inside a published range is "within" it), and the span over all methods. When the highest figure is more than 25 percent above the lowest, it says that the methods disagree and the estimate is weak.
+- **Per method**, the value and its calculation line by line. Each figure that goes in is marked as **yours**, **published** (Bodenrichtwert, Mietspiegel, census rent, district sale prices, ImmoWertV tables), **from tax law** (BewG fallback yield and market factor), **from saved listings**, or from the listing.
+- **Gaps**: a method without a value lists what it needs, and each entry opens its field. A missing plot area, living area or year built opens the correction form on the **Property** tab; a missing construction price index opens **Assumptions**.
+- **Your figures**, grouped as land, building and market. The co-ownership share can be typed as `225/1000`. Helpers work out the gross floor area (outer length × width per level, with the cellar and a usable attic), the standard level (nine weighted building parts) and the modernisation points. Only the result of a helper is saved.
+
+The Destatis construction price index for residential buildings, converted to 2010 = 100, goes into **Assumptions** → **Market today**.
+
+Its limits, which the desk states below the figures: it is an estimate from the data entered, not an appraisal; nobody has inspected the home; defects, rights of way and other burdens are not included; and figures from tax law are national averages, so the local expert committee's market report is better. The estimate is not in the shortlist, in Compare or in any score.
 
 Your own rent comes first, then a **rent index**: your copy of a city's Mietspiegel, stored with `PUT /rent-indexes/:id` (format in [`docs/rent-index.md`](docs/rent-index.md)). The server ships no city's figures and contacts no city. A town without its own index can borrow one, with a warning when its census rents differ by 10 percent or more. It is an orientation, not legal advice on a rent increase, and the desk has no screen for it yet.
 

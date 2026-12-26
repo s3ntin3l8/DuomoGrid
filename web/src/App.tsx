@@ -522,6 +522,7 @@ export function App() {
         <main className="main">
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm
+              section={route.section}
               initial={assumptions}
               states={states}
               market={market}

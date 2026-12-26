@@ -123,6 +123,18 @@ export const DEMO_LISTINGS = [
   },
   {
     saves: [{ at: "2026-09-21T08:00:00.000Z" }],
+    // Invented figures, so the estimated value has a calculation to show.
+    valuation: {
+      landEurPerM2: 620,
+      grossFloorAreaM2: 290,
+      kind: "detached",
+      storeys: 2,
+      cellar: true,
+      attic: "converted",
+      standardLevel: 3,
+      modernisationPoints: 4,
+      rentEurPerM2: 12.5,
+    },
     body: {
       source: "immowelt",
       externalId: "demo-house",
@@ -249,6 +261,7 @@ export const DEMO_ASSUMPTIONS = {
   appreciationPercent: 1.5,
   rentGrowthPercent: 2,
   monthlyBudgetEur: 2200,
+  constructionCostIndex: 178,
   targetEurPerM2: 4500,
   defaultState: "BY",
 };

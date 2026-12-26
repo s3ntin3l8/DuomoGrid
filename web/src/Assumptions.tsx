@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Assumptions, MarketSnapshot, Provenance, StateOption, Suggestion, Suggestions } from "./api";
 import { BuyingCosts, buyingSummary } from "./assumptions/BuyingCosts";
 import { valueOf, type MarketDraft, type MarketField } from "./assumptions/draft";
@@ -41,7 +41,10 @@ export function AssumptionsForm({
   suggestions,
   onSave,
   onRefresh,
+  section,
 }: {
+  /** The section the address names. Only the market has a link to it. */
+  section?: string;
   initial: Assumptions;
   states: StateOption[];
   market: MarketSnapshot;
@@ -74,9 +77,14 @@ export function AssumptionsForm({
     buying: false,
     heating: false,
     owning: false,
-    market: false,
+    market: section === "market",
     where: false,
   });
+
+  // The estimate links here for the construction price index.
+  useEffect(() => {
+    if (section === "market") document.querySelector<HTMLElement>('input[name="constructionCostIndex"]')?.focus();
+  }, [section]);
 
   function set<K extends keyof Assumptions>(key: K, value: Assumptions[K]) {
     form.change({ ...draft, [key]: value });

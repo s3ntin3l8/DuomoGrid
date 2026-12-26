@@ -10,7 +10,7 @@ const ROUTES = {
   listing: "listing/:id/:tab?",
   compare: "compare",
   upcoming: "upcoming",
-  assumptions: "assumptions",
+  assumptions: "assumptions/:section?",
   ask: "ask",
   settings: "settings/:section?",
 } as const;
@@ -18,7 +18,7 @@ const ROUTES = {
 export type Screen = keyof typeof ROUTES;
 
 /**
- * `section` is the card the settings scroll to. A listing reads `tab`.
+ * `section` is the card the settings scroll to, or the section of the assumptions to open. A listing reads `tab`.
  */
 export interface Route {
   screen: Screen;
