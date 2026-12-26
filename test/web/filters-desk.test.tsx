@@ -123,6 +123,24 @@ describe("the filters on the desk", () => {
     expect(button()?.textContent).toBe("Filters");
   });
 
+  it("counts a status tab other than Open as a filter", async () => {
+    ROWS[0]!.status = "visit";
+    try {
+      await mount();
+      expect(counted()).toBe("3 saved");
+      const tab = [...host.querySelectorAll('[role="tab"]')].find((found) => found.textContent?.startsWith(t("tab.visit")));
+      await act(async () => {
+        tab!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        await settle();
+      });
+      expect(titles()).toEqual(["Home a"]);
+      expect(counted()).toBe("1 of 3 saved");
+      expect(button()?.textContent).toBe("Filters");
+    } finally {
+      ROWS[0]!.status = "open";
+    }
+  });
+
   it("offers the saved towns, and holds the price fields until Buy or Rent is chosen", async () => {
     await mount();
     await click(button());

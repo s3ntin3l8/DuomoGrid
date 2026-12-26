@@ -3,7 +3,7 @@ import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
 import { FilterBar } from "./FilterBar";
-import { activeCount, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab } from "./filters";
+import { activeCount, DEFAULT_FILTERS, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab } from "./filters";
 import { plural, t } from "./i18n";
 import { placingView, splitByPoint } from "./mapModel";
 import { PinCard } from "./PinCard";
@@ -92,6 +92,9 @@ export function Shortlist({
   const showList = wide || !mapRoute;
   const showMap = wide || mapRoute;
   const empty = loaded && total === 0;
+  // The Open tab is where the desk starts, so only another status tab counts as a filter for the header.
+  const filtered =
+    activeCount(filters) > 0 || (filters.status !== "all" && filters.status !== DEFAULT_FILTERS.status);
   const { unplaced } = splitByPoint(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
@@ -213,7 +216,7 @@ export function Shortlist({
           <p className="meta">
             {total === 0
               ? t("app.noSaved")
-              : activeCount(filters) > 0
+              : filtered
                 ? t("app.filteredCount", { shown: visible.length, total })
                 : t("app.savedCount", { count: total })}
           </p>
