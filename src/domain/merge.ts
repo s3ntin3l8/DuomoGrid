@@ -42,6 +42,8 @@ export type MergeExisting = {
   bathrooms: number | null;
   bedrooms: number | null;
   availableFrom: string | null;
+  applicationDeadline: string | null;
+  buildingObligation: string | null;
   portalMarketEurPerM2: number | null;
   portalMarketLowEurPerM2: number | null;
   portalMarketHighEurPerM2: number | null;
@@ -111,6 +113,8 @@ export type ListingWrite = {
   bathrooms: number | null;
   bedrooms: number | null;
   availableFrom: string | null;
+  applicationDeadline: string | null;
+  buildingObligation: string | null;
   listedAt: string | null;
   portalPreviousPriceEur: number | null;
   portalMarketEurPerM2: number | null;
@@ -235,6 +239,13 @@ function extras(
     bathrooms: pick("bathrooms", listing.bathrooms, existing?.bathrooms ?? null),
     bedrooms: pick("bedrooms", listing.bedrooms, existing?.bedrooms ?? null),
     availableFrom: pick("availableFrom", listing.availableFrom, existing?.availableFrom ?? null),
+    applicationDeadline: pick("applicationDeadline", listing.applicationDeadline, existing?.applicationDeadline ?? null),
+    // An area page may only say that there is a duty ("ja"). That keeps the sentence a plot page stored.
+    buildingObligation: pick(
+      "buildingObligation",
+      listing.buildingObligation?.toLowerCase() === "ja" ? (existing?.buildingObligation ?? listing.buildingObligation) : listing.buildingObligation,
+      existing?.buildingObligation ?? null,
+    ),
     listedAt: pick("listedAt", listing.listedAt, existing?.listedAt ?? null),
     // The portal's earlier price moves on with every cut. It only means "before this desk saw it" when it arrives with the
     // first sighting, so a later one is ignored: it is either already saved as an observation or cannot be placed.

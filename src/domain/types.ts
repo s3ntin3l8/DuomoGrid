@@ -92,6 +92,10 @@ export type ListingInput = {
   details: DetailPair[];
   /** Photos and floor plans at their portal CDN addresses; the server keeps copies. Only the detail route returns them. */
   images: ImageRef[];
+  /** The last day to apply for a plot, `YYYY-MM-DD`. */
+  applicationDeadline: string | null;
+  /** The duty to build, as the seller states it. */
+  buildingObligation: string | null;
 };
 
 /** The only hosts an image may be loaded from. The desk's img-src and the server's downloads use the same two. */

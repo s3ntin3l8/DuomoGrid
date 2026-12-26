@@ -3,7 +3,7 @@
 export const EVENT_KINDS = ["viewing", "deadline", "other"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
-export type ListingEvent = {
+export type StoredEvent = {
   id: string;
   listingId: string;
   kind: EventKind;
@@ -16,6 +16,9 @@ export type ListingEvent = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** `portal` is computed from what the listing states and cannot be changed. `user` is what the household entered. */
+export type ListingEvent = StoredEvent & { origin: "user" | "portal" };
 
 export type EventFields = Pick<ListingEvent, "kind" | "title" | "startsAt" | "allDay" | "durationMinutes" | "note">;
 
@@ -98,6 +101,32 @@ export function sortEvents<T extends ListingEvent>(events: readonly T[]): T[] {
 /** The earliest event that is not yet over, from an already sorted list. */
 export function nextEvent<T extends ListingEvent>(sorted: readonly T[], now: Date): T | null {
   return sorted.find((event) => !isOver(event, now)) ?? null;
+}
+
+type DeadlineSource = { id: string; applicationDeadline: string | null; createdAt: string; updatedAt: string };
+
+/** The listing's application deadline as an all-day entry, or null when it states none. */
+export function portalDeadline(listing: DeadlineSource): ListingEvent | null {
+  if (!listing.applicationDeadline) return null;
+  return {
+    id: `portal-deadline-${listing.id}`,
+    listingId: listing.id,
+    kind: "deadline",
+    title: null,
+    startsAt: listing.applicationDeadline,
+    allDay: true,
+    durationMinutes: null,
+    note: "",
+    createdAt: listing.createdAt,
+    updatedAt: listing.updatedAt,
+    origin: "portal",
+  };
+}
+
+/** A listing's entries with the portal's deadline among them, in order. */
+export function withPortalDeadline(events: readonly ListingEvent[], listing: DeadlineSource): ListingEvent[] {
+  const deadline = portalDeadline(listing);
+  return deadline ? sortEvents([...events, deadline]) : [...events];
 }
 
 type Parsed = { ok: true; fields: EventFields } | { ok: false; error: string };

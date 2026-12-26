@@ -22,7 +22,7 @@ import {
   type StoredLlmExtraction,
 } from "../domain/describe.js";
 import { priceHistoryOf } from "../domain/history.js";
-import { nextEvent, type ListingEvent } from "../domain/events.js";
+import { nextEvent, withPortalDeadline, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
 import { buildProject, readPlannedArea } from "../domain/build-project.js";
 import { readRenovation } from "../domain/renovation.js";
@@ -129,6 +129,8 @@ export function asInput(row: ListingRow, priceEur: number | null): ListingInput 
     bathrooms: row.bathrooms,
     bedrooms: row.bedrooms,
     availableFrom: row.availableFrom,
+    applicationDeadline: row.applicationDeadline,
+    buildingObligation: row.buildingObligation,
     listedAt: row.listedAt,
     portalPreviousPriceEur: row.portalPreviousPriceEur,
     portalMarketEurPerM2: row.portalMarketEurPerM2,
@@ -447,12 +449,15 @@ export function createListingPresenter(db: DbInstance) {
       leaseholdFromDescription: filledFields.includes("leasehold"),
       history: priceHistory,
       nowYear: today().getFullYear(),
+      now: today().toISOString(),
     };
     const analysis = analyze(analysed, model, market);
     const copyPath = (url: string | undefined) => {
       const imageId = url == null ? undefined : copied.get(row.id)?.get(url);
       return imageId ? `/listings/${row.id}/images/${imageId}` : null;
     };
+    // The portal's deadline is computed from the column, so a re-save moves it. `eventCount` counts the household's own.
+    const agenda = withPortalDeadline(dated.get(row.id) ?? [], row);
     const coverUrl = input.images.find((image) => image.kind === "photo")?.url;
     const saved = db.select().from(listings).all();
     const everyone = cohortRows(
@@ -481,8 +486,8 @@ export function createListingPresenter(db: DbInstance) {
       photoCount: input.images.filter((image) => image.kind === "photo").length,
       floorPlanCount: input.images.filter((image) => image.kind === "floorplan").length,
       descriptionFindings: full ? findings : null,
-      events: full ? (dated.get(row.id) ?? []) : null,
-      nextEvent: nextEvent(dated.get(row.id) ?? [], today()),
+      events: full ? agenda : null,
+      nextEvent: nextEvent(agenda, today()),
       eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,

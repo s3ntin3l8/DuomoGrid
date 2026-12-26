@@ -176,6 +176,13 @@
       "when": 1798331093979,
       "tag": "0024_square_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1798339107820,
+      "tag": "0025_outstanding_microchip",
+      "breakpoints": true
     }
   ]
 }

@@ -1096,6 +1096,39 @@
     return { crumbs, postalCode: place?.[1], city: place?.[2], state };
   }
 
+  /** `15.02.2027` as `2027-02-15`. Null for anything that is not a day that exists. */
+  function isoDay(text) {
+    const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/.exec(cleanText(text));
+    if (!match) return null;
+    const iso = `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+    const time = Date.parse(`${iso}T00:00:00Z`);
+    // A day that does not exist rolls into the next month.
+    return !Number.isNaN(time) && new Date(time).toISOString().startsWith(iso) ? iso : null;
+  }
+
+  /** What the page's application link says after "Bewerbungsfrist:", or null without one. */
+  function baupilotDeadline(doc) {
+    return Array.from(doc.querySelectorAll("a"))
+      .map((a) => /Bewerbungsfrist\s*:(.*)$/.exec(cleanText(a.textContent)))
+      .find(Boolean)?.[1].trim() ?? null;
+  }
+
+  /**
+   * The application deadline and the duty to build as payload fields. A page that says nothing about one leaves its key
+   * out, so the server keeps what it has stored.
+   */
+  function plotTerms(doc, facts) {
+    const terms = {};
+    const deadline = baupilotDeadline(doc);
+    if (deadline != null) terms.applicationDeadline = isoDay(deadline);
+    const duty = facts.find((row) => row.label === "Bauzwang")?.value;
+    if (duty != null) {
+      const none = /^(nein|kein(e|er)?( bauzwang| bauverpflichtung)?|-|n\/a|keine angabe)\.?$/i.test(duty);
+      terms.buildingObligation = none ? null : duty.slice(0, 300);
+    }
+    return terms;
+  }
+
   /** One building plot on baupilot.com. The page has no JSON-LD and no coordinates, so it is read by its own markup. */
   function extractBaupilot(doc, href) {
     const refused = { ok: false, reason: BAUPILOT_REFUSAL };
@@ -1121,10 +1154,7 @@
     const add = (label, value) => {
       if (value) details.push({ label, value: withoutContacts(value) });
     };
-    const deadline = Array.from(doc.querySelectorAll("a"))
-      .map((a) => /Bewerbungsfrist\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})/.exec(cleanText(a.textContent)))
-      .find(Boolean);
-    add("Bewerbungsfrist", deadline?.[1]);
+    add("Bewerbungsfrist", /^\d{1,2}\.\d{1,2}\.\d{4}/.exec(baupilotDeadline(doc) ?? "")?.[0]);
     const title = pageTitle(doc);
     const area = crumbs.find((a) => /^\/(?!region\/)[^/]+\/[^/]+\/?$/.test(a.getAttribute("href") ?? ""));
     add("Baugebiet", cleanText(area?.textContent) || /Baugebiet\s+(.+)$/.exec(title)?.[1].replace(/^['„"]+|['“"]+$/g, ""));
@@ -1156,6 +1186,7 @@
     // No page text: it holds the contact box.
     const result = buildListing([record], { href, title, text: "", details });
     if (result.ok && municipalSeller(facts)) result.listing.provisionPercent = 0;
+    if (result.ok) Object.assign(result.listing, plotTerms(doc, facts));
     return result;
   }
 
@@ -1197,7 +1228,10 @@
     const title = cleanText(Array.from(heading?.childNodes ?? []).filter((node) => node.nodeType === 3).map((node) => node.textContent).join(""));
     const span = /^(\d{5})\s+(.+)$/.exec(cleanText(heading?.querySelector(".desc")?.textContent));
     const place = baupilotPlace(doc);
-    const municipal = municipalSeller(baupilotFacts(doc));
+    const facts = baupilotFacts(doc);
+    const municipal = municipalSeller(facts);
+    // The page states both once, for all of its plots.
+    const terms = plotTerms(doc, facts);
     const points = baupilotPoints(doc);
     const listings = new Map();
     let skipped = 0;
@@ -1237,7 +1271,7 @@
         provisionPercent: _percent, provisionText: _text, ...listing } = result.listing;
       if (municipal) listing.provisionPercent = 0;
       if (/erbbaurecht|erbpacht/i.test(name ?? "")) listing.leasehold = true;
-      listings.set(number, listing);
+      listings.set(number, Object.assign(listing, terms));
     }
     return { ok: true, title, listings: [...listings.values()], skipped };
   }

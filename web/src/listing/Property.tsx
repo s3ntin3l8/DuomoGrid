@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
-import { eur, num, propertyLabel, when, parseNumber, plain } from "../format";
+import { eur, longDay, num, propertyLabel, when, parseNumber, plain } from "../format";
 import { t } from "../i18n";
 import { useSaveToast } from "../ui/Toast";
 import { heatingText, Line, listingKind } from "./parts";
@@ -80,6 +80,8 @@ function Facts({ row }: { row: DeskListing }) {
   add(t("facts.condition"), listing.condition);
   add(t("facts.heating"), heatingText(listing) || null);
   add(t("facts.availableFrom"), listing.availableFrom);
+  add(t("facts.applicationDeadline"), listing.applicationDeadline ? longDay(listing.applicationDeadline) : null);
+  add(t("facts.buildingObligation"), listing.buildingObligation);
   add(t("facts.listedSince"), listing.listedAt ? when(listing.listedAt) : null);
   add(t("facts.previousPrice"), listing.portalPreviousPriceEur != null ? eur(listing.portalPreviousPriceEur) : null);
   if (listing.portalMarketEurPerM2 != null) {

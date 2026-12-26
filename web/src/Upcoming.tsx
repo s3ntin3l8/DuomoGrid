@@ -1,6 +1,6 @@
 import type { UpcomingEvent } from "./api";
 import { berlinInputs, daysUntil, eventDay } from "./berlin";
-import { longDay } from "./format";
+import { eventName, longDay } from "./format";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
 import { FieldsSkeleton } from "./Skeleton";
@@ -53,7 +53,7 @@ export function Upcoming({ events, failed, onRetry }: { events: UpcomingEvent[] 
                 <a className="up-open" href={formatRoute({ screen: "listing", id: event.listingId, tab: "visit" })}>
                   <span className="up-time">{event.allDay ? t("events.allDay") : berlinInputs(event.startsAt).time}</span>
                   <span className="up-text">
-                    <strong>{event.title || t(`event.${event.kind}`)}</strong>
+                    <strong>{eventName(event)}</strong>
                     <span>{event.listingTitle}</span>
                     <small>{[event.street, event.city].filter(Boolean).join(", ")}</small>
                     {event.note ? <small>{event.note}</small> : null}
