@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
@@ -67,6 +67,16 @@ export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; in
   );
 }
 
+/**
+ * One commit after it is asked for. A link can name the viewer and the assistant at once; the viewer lies on top, so
+ * it has to mount after the panel: back, Escape and the drawing order below 1200 px all go by who came last.
+ */
+function After({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? children : null;
+}
+
 /** The cover or floor plan that was pressed to open the viewer, until the viewer has taken it over. */
 let pressed: HTMLElement | null = null;
 
@@ -86,7 +96,11 @@ export function ListingViewer({ row }: { row: DeskListing }) {
   const plans = all.filter((image) => image.kind === "floorplan").length;
   if (!photo || photo > photos + plans) return null;
   const start: ViewerStart = photo > photos ? { kind: "floorplan", index: photo - photos - 1 } : { kind: "photo", index: photo - 1 };
-  return <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />;
+  return (
+    <After>
+      <OpenedViewer key={photo} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
+    </After>
+  );
 }
 
 /** The cover with the number of pictures, or the floor plans as their own block. Both open the full-screen viewer. */
