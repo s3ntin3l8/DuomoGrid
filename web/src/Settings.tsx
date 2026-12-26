@@ -29,6 +29,7 @@ const SECTIONS = [
   { id: "model", title: "ai.title" },
   { id: "tools", title: "ai.mcpTitle" },
   { id: "people", title: "people.title" },
+  { id: "places", title: "places.title" },
   { id: "desk", title: "desk.title" },
 ] as const satisfies readonly { id: string; title: MessageKey }[];
 
@@ -54,6 +55,7 @@ export function Settings({
   model,
   people,
   calendar,
+  places,
 }: {
   /** The card the address names. */
   section?: string;
@@ -65,8 +67,10 @@ export function Settings({
   people?: ReactNode;
   /** The calendar feed's card. */
   calendar?: ReactNode;
+  /** The household's places, once they have loaded. */
+  places?: ReactNode;
 }) {
-  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people };
+  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people, places };
   const shown = SECTIONS.filter((item) => !(item.id in content) || content[item.id]);
   const present = shown.some((item) => item.id === section);
 
@@ -105,6 +109,7 @@ export function Settings({
         {model ? card("model", model) : null}
         {card("tools", <OtherTools />)}
         {people ? card("people", people) : null}
+        {places ? card("places", places) : null}
         {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
       </div>
     </div>

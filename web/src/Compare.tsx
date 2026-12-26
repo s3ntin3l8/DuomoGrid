@@ -1,8 +1,11 @@
+import { useContext } from "react";
 import type { DeskListing } from "./api";
 import { eur, num, withPercent } from "./format";
 import { t } from "./i18n";
+import { DeskPlaces, distanceText } from "./places";
 
 export function Compare({ rows }: { rows: DeskListing[] }) {
+  const places = useContext(DeskPlaces);
   const max = Math.max(
     ...rows.map((row) => row.analysis.pricePerLivingM2 ?? row.analysis.rentPerM2 ?? 0),
     1,
@@ -43,6 +46,14 @@ export function Compare({ rows }: { rows: DeskListing[] }) {
           <Metric label={t("compare.energy")} rows={rows} cell={(row) => row.listing.energyClass ?? "—"} />
           <Metric label={t("compare.condoFee")} rows={rows} cell={(row) => eur(row.listing.condoFeeEur)} />
           <Metric label={t("compare.yield")} rows={rows} cell={(row) => (row.analysis.grossYield == null ? "—" : withPercent(num(row.analysis.grossYield, 1)))} />
+          {places.map((place) => (
+            <Metric
+              key={place.id}
+              label={place.name}
+              rows={rows}
+              cell={(row) => (row.placeDistances ? (distanceText(row, place.id) ?? "—") : t("places.noPoint"))}
+            />
+          ))}
         </tbody>
       </table>
     </section>

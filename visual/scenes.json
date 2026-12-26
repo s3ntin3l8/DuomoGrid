@@ -820,6 +820,37 @@
       "settle": "text=Calendar feed is off"
     },
     {
+      "name": "settings-places",
+      "path": "/#/settings/places",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".place-row"
+    },
+    {
+      "name": "settings-place-point",
+      "path": "/#/settings/places",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "button[aria-label=\"Move point of Alex's work\"]"
+        }
+      ],
+      "settle": ".placing-bar"
+    },
+    {
       "name": "settings-german",
       "path": "/#/settings",
       "viewports": [

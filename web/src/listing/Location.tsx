@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import type { DeskListing } from "../api";
 import { coordinates } from "../format";
 import { t } from "../i18n";
+import { PlaceDistances } from "../PlaceDistances";
 import { MapSkeleton } from "../Skeleton";
 import { Nearby } from "./Nearby";
 import type { Point } from "../points";
@@ -70,7 +71,8 @@ export function Location({
           </Suspense>
         )}
       </section>
-      {/* The row's own point, not the one under way: the places belong to what the server has stored. */}
+      {/* The row's own point, not the one under way: distances and places belong to what the server has stored. */}
+      <PlaceDistances row={row} />
       <Nearby row={row} />
     </>
   );
