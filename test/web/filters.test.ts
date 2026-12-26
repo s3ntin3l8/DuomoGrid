@@ -173,7 +173,7 @@ describe("sort", () => {
     expect(applyFilters([...rows].reverse(), filters({ sort })).map((item) => item.id)).toEqual(expected);
   });
 
-  it("covers every order", () => expect(SORTS).toHaveLength(7));
+  it("covers every order", () => expect(SORTS).toHaveLength(8));
 
   it("gives a plot no score and a rental its rent per m²", () => {
     const plot = row("a", { listing: { propertyType: "land" }, score: 90 });

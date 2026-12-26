@@ -114,6 +114,19 @@
       "settle": ".filters"
     },
     {
+      "name": "shortlist-both-like",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".sl-row"
+    },
+    {
       "name": "shortlist-empty",
       "path": "/",
       "viewports": [

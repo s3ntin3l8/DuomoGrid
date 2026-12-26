@@ -7,13 +7,18 @@ import {
   placeSort,
   PROPERTY_TYPES,
   shownSort,
+  shownView,
   SORTS,
   townKey,
   townsOf,
   unknownCount,
+  viewPossible,
+  VIEWS,
   type BoundKey,
   type ListFilters,
   type Sort,
+  type View,
+  type Voters,
 } from "./filters";
 import { parseNumber, plain, propertyLabel } from "./format";
 import { plural, t } from "./i18n";
@@ -28,14 +33,16 @@ import { useBackToClose } from "./ui/backToClose";
 export function FilterBar({
   rows,
   filters,
+  voters,
   onChange,
 }: {
   /** Every saved listing, for the towns to choose from and the count left out. */
   rows: DeskListing[];
   filters: ListFilters;
+  voters: Voters | null;
   onChange: (next: ListFilters) => void;
 }) {
-  const count = activeCount(filters);
+  const count = activeCount(filters, voters);
   const [open, setOpen] = useState(false);
   useBackToClose(open, () => setOpen(false));
   return (
@@ -58,7 +65,7 @@ export function FilterBar({
           </Button>
         }
       >
-        <Panel rows={rows} filters={filters} onChange={onChange} />
+        <Panel rows={rows} filters={filters} voters={voters} onChange={onChange} />
       </Popover>
     </div>
   );
@@ -68,14 +75,42 @@ function toggled<T>(list: T[], item: T, same: (other: T) => boolean): T[] {
   return list.some(same) ? list.filter((other) => !same(other)) : [...list, item];
 }
 
-function Panel({ rows, filters, onChange }: { rows: DeskListing[]; filters: ListFilters; onChange: (next: ListFilters) => void }) {
+function Panel({
+  rows,
+  filters,
+  voters,
+  onChange,
+}: {
+  rows: DeskListing[];
+  filters: ListFilters;
+  voters: Voters | null;
+  onChange: (next: ListFilters) => void;
+}) {
   // A new number empties the fields, also of text that never became a bound.
   const [cleared, setCleared] = useState(0);
   const places = useContext(DeskPlaces);
   const towns = townsOf(rows, filters.towns);
-  const unknown = unknownCount(rows, filters);
+  const unknown = unknownCount(rows, filters, voters);
+  const everyone = (voters?.people.length ?? 0) > 2;
   return (
     <div className="filters">
+      <label className="ui-field">
+        <span className="ui-field-label">{t("filters.view")}</span>
+        <select
+          className="ui-field-input"
+          name="view"
+          aria-describedby={voters?.me ? undefined : "filters-view-hint"}
+          value={shownView(filters.view, voters)}
+          onChange={(event) => onChange({ ...filters, view: event.target.value as View })}
+        >
+          {VIEWS.map((id) => (
+            <option key={id} value={id} disabled={!viewPossible(id, voters)}>
+              {t(id === "bothLike" && everyone ? "view.everyoneLikes" : `view.${id}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {voters?.me ? null : <p className="ui-field-hint" id="filters-view-hint">{t("filters.viewNeedsPerson")}</p>}
       <label className="ui-field">
         <span className="ui-field-label">{t("filters.sort")}</span>
         <select className="ui-field-input" name="sort" value={shownSort(filters.sort, places)} onChange={(event) => onChange({ ...filters, sort: event.target.value as Sort })}>
@@ -122,7 +157,7 @@ function Panel({ rows, filters, onChange }: { rows: DeskListing[]; filters: List
       {unknown > 0 ? (
         <p className="meta" role="status">{plural(unknown, "filters.unknown.one", "filters.unknown.other")}</p>
       ) : null}
-      {activeCount(filters) > 0 ? (
+      {activeCount(filters, voters) > 0 ? (
         <Button
           variant="quiet"
           onClick={() => {

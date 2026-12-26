@@ -4,7 +4,7 @@ import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
 import { FilterBar } from "./FilterBar";
-import { activeCount, DEFAULT_FILTERS, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab } from "./filters";
+import { activeCount, DEFAULT_FILTERS, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab, type Voters } from "./filters";
 import { plural, t } from "./i18n";
 import { placingView, splitByPoint } from "./mapModel";
 import { PinCard } from "./PinCard";
@@ -39,6 +39,7 @@ export function Shortlist({
   offered,
   visible,
   filters,
+  voters,
   onFilters,
   picked,
   onPick,
@@ -72,6 +73,8 @@ export function Shortlist({
   /** After the status tab as well: the rows and the pins. */
   visible: DeskListing[];
   filters: ListFilters;
+  /** Who the "Our view" filter reads; `null` until the household is read. */
+  voters: Voters | null;
   onFilters: (next: ListFilters) => void;
   picked: string[];
   onPick: (id: string) => void;
@@ -100,7 +103,7 @@ export function Shortlist({
   const empty = loaded && total === 0;
   // The Open tab is where the desk starts, so only another status tab counts as a filter for the header.
   const filtered =
-    activeCount(filters) > 0 || (filters.status !== "all" && filters.status !== DEFAULT_FILTERS.status);
+    activeCount(filters, voters) > 0 || (filters.status !== "all" && filters.status !== DEFAULT_FILTERS.status);
   const { unplaced } = splitByPoint(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
@@ -230,7 +233,7 @@ export function Shortlist({
           </p>
         ) : null}
       </header>
-      {empty ? null : <FilterBar rows={rows} filters={filters} onChange={onFilters} />}
+      {empty ? null : <FilterBar rows={rows} filters={filters} voters={voters} onChange={onFilters} />}
       {/* On a phone there is nothing to filter before the first save. */}
       {empty && !wide ? (
         body
