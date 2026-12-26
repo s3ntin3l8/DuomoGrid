@@ -71,12 +71,17 @@ export function Lightbox({
 }
 
 /**
- * One commit after it is asked for. A link can name the viewer and the assistant at once; the viewer lies on top, so
- * it has to mount after the panel: back, Escape and the drawing order below 1200 px all go by who came last.
+ * With `wait`, a moment after it is asked for. A link can name the viewer and the assistant at once; the viewer lies on
+ * top, so it has to mount after the panel: back, Escape and the drawing order below 1200 px all go by who came last.
+ * The panel stays mounted while closed and takes several commits to appear, so this waits for a timer, not a commit.
  */
-function After({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+function After({ wait, children }: { wait: boolean; children: ReactNode }) {
+  const [ready, setReady] = useState(!wait);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setReady(true));
+    return () => clearTimeout(timer);
+  }, [ready]);
   return ready ? children : null;
 }
 
@@ -93,7 +98,7 @@ function OpenedViewer(props: Omit<ComponentProps<typeof Viewer>, "returnFocus">)
 
 /** The full-screen viewer, when the address names a picture the listing has. */
 export function ListingViewer({ row }: { row: DeskListing }) {
-  const { photo } = useRoute().route;
+  const { photo, ask } = useRoute().route;
   const all = row.listing.images;
   const photos = all.filter((image) => image.kind === "photo").length;
   const plans = all.filter((image) => image.kind === "floorplan").length;
@@ -107,7 +112,7 @@ export function ListingViewer({ row }: { row: DeskListing }) {
   const start: ViewerStart =
     viewing.photo > photos ? { kind: "floorplan", index: viewing.photo - photos - 1 } : { kind: "photo", index: viewing.photo - 1 };
   return (
-    <After key={viewing.times}>
+    <After key={viewing.times} wait={ask === true}>
       <OpenedViewer open={viewing.open} title={row.listing.title} images={all} start={start} onClose={() => closeInAddress("photo")} />
     </After>
   );

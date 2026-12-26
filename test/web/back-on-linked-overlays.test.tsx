@@ -141,3 +141,18 @@ it("orders them the same when the link is opened in a desk already showing the l
   expect(panel()).toBeNull();
   expect(window.location.hash).toBe("#/listing/a");
 });
+
+// A closed viewer stays mounted so that it can leave; the next opening still has to mount after the panel.
+it("orders them the same after the viewer has been open and closed before", async () => {
+  width(false);
+  await mount("#/listing/a");
+  await run(() => (window.location.hash = "#/listing/a?photo=1"));
+  await run(() => (window.location.hash = "#/listing/a"));
+  expect(viewer()).toBeNull();
+  await run(() => (window.location.hash = "#/listing/a?ask=1&photo=3"));
+  expect(viewerOnTop()).toBe(true);
+  await back();
+  expect(viewer()).toBeNull();
+  expect(panel()).not.toBeNull();
+  expect(window.location.hash).toBe("#/listing/a?ask=1");
+});
