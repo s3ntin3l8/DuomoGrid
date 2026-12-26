@@ -98,7 +98,7 @@ export async function peopleRoute(app: FastifyInstance) {
       return reply.code(400).send({ error: "notifications: expected true or false." });
     }
     app.db.update(people).set({ name: name.value, login: login.value }).where(eq(people.id, current.id)).run();
-    // Turning them on again keeps the topic the phone is subscribed to.
+    // Sending true while already on keeps the topic; off and on again makes a new one.
     if (body.notifications === true) {
       app.db.update(people).set({ ntfyTopic: newTopic() }).where(and(eq(people.id, current.id), isNull(people.ntfyTopic))).run();
     } else if (body.notifications === false) {

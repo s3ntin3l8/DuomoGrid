@@ -103,6 +103,17 @@ describe("notifications", () => {
     expect(sent[0].init.headers).toMatchObject({ authorization: `Bearer ${TOKEN}` });
   });
 
+  it("sends no tap target and no authorization without PUBLIC_URL and NTFY_TOKEN", async () => {
+    await app.close();
+    await start({ PUBLIC_URL: "", NTFY_TOKEN: "" });
+    stubNtfy();
+    await save(listing(100_000), as(anna));
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].body).not.toHaveProperty("click");
+    expect(sent[0].init.headers).not.toHaveProperty("authorization");
+  });
+
   it("does not tell the person who saved, and says nothing for a re-save", async () => {
     await save(listing(100_000), as(anna));
     await save(listing(100_000), as(anna));
@@ -246,6 +257,14 @@ describe("notification settings", () => {
     const off = await patch(anna, false);
     expect(off.body).not.toContain("duomo-");
     expect((await list(anna))[0]).toMatchObject({ notifications: false, ntfyTopic: null });
+  });
+
+  it("makes a new topic when turned off and on again", async () => {
+    await patch(anna, false);
+    await patch(anna, true);
+    const [me] = await list(anna);
+    expect(me.ntfyTopic).toMatch(/^duomo-[A-Za-z0-9_-]{22}$/);
+    expect(me.ntfyTopic).not.toBe(topics[anna]);
   });
 
   it("sends a test to the current person only", async () => {
