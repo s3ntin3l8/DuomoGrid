@@ -371,6 +371,11 @@ export function getAgentTools(opts: { readOnly?: boolean } = {}): AgentToolDef[]
   return opts.readOnly ? READ_TOOLS : [...READ_TOOLS, ...WRITE_TOOLS];
 }
 
+/** The desk's calculator inputs repeat the listing, so a model is not sent them. */
+function forModel<T extends { analysisInputs: unknown }>({ analysisInputs: _inputs, ...detail }: T) {
+  return detail;
+}
+
 export async function executeAgentTool(
   deps: AgentDeps,
   name: string,
@@ -450,7 +455,7 @@ export async function executeAgentTool(
     }
     const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, true);
     return {
-      result: detail,
+      result: forModel(detail),
       summary: `Loaded detail for "${detail.listing.title}"`,
     };
   }
@@ -895,7 +900,7 @@ export async function executeAgentTool(
     const freshCtx = presenter.context();
     const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, freshCtx.events, freshCtx.attachments, true);
     return {
-      result: detail,
+      result: forModel(detail),
       summary: `Updated listing "${detail.listing.title}"`,
     };
   }
