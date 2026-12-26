@@ -232,9 +232,7 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
       </form>
       <Dialog
         open={asked?.listing === row.id}
-        onOpenChange={(next) => {
-          if (!next) setAsked(null);
-        }}
+        onOpenChange={() => setAsked(null)}
         title={t("events.deleteConfirm", { entry: asked?.entry ?? "" })}
         description={t("events.deleteNote")}
         actions={

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { act, useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DeskListing } from "../../web/src/api";
-import { Gallery, ListingViewer } from "../../web/src/Gallery";
+import { Gallery, Lightbox, ListingViewer } from "../../web/src/Gallery";
 import { Dialog } from "../../web/src/ui/Dialog";
 import { Popover } from "../../web/src/ui/Popover";
 import { settleExitsOnReducedMotion } from "../../web/src/ui/settleExits";
@@ -178,6 +178,23 @@ describe("leaving an overlay", () => {
     vi.unstubAllGlobals();
   });
 
+  it("leaves reduced motion alone when it cannot be asked for, or is off", async () => {
+    vi.stubGlobal("matchMedia", undefined);
+    expect(() => settleExitsOnReducedMotion()()).not.toThrow();
+    const query = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal("matchMedia", () => query);
+    const stop = settleExitsOnReducedMotion();
+    style = styles(false);
+    await openFrom(await mount(<Removal />));
+    await step(() => press("Escape"));
+    await step(() => {
+      query.dispatchEvent(new Event("change"));
+    });
+    expect(dialog()).not.toBeNull();
+    stop();
+    vi.unstubAllGlobals();
+  });
+
   const two = [
     { id: "one", label: "One", content: <p>First</p> },
     { id: "two", label: "Two", content: <p>Second</p> },
@@ -207,6 +224,15 @@ describe("leaving an overlay", () => {
     expect(left!.hidden).toBe(true);
     expect(host.textContent).not.toContain("First");
     host.remove();
+  });
+
+  it("starts on the tab it is told to, and takes none", async () => {
+    style = styles(false);
+    const host = await mount(<Tabs label="Sections" tabs={two} defaultValue="two" />);
+    expect(host.textContent).toContain("Second");
+    expect(host.textContent).not.toContain("First");
+    host.remove();
+    expect((await mount(<Tabs label="Sections" tabs={[]} />)).querySelector('[role="tab"]')).toBeNull();
   });
 
   it("switches tabs at once under reduced motion", async () => {
@@ -247,5 +273,30 @@ describe("leaving the viewer the address names", () => {
     await finish(leaving);
     expect(dialog()).toBeNull();
     expect(document.activeElement).toBe(cover);
+  });
+});
+
+describe("the household's own photos", () => {
+  const list = [
+    { url: null, copyPath: "/one.jpg", caption: "Hall" },
+    { url: "https://example.org/2.jpg", copyPath: null, caption: null },
+  ] as unknown as Parameters<typeof Lightbox>[0]["open"]["list"];
+
+  it("steps with the arrow keys and closes on Escape", async () => {
+    style = styles(true);
+    const steps: number[] = [];
+    let closed = 0;
+    await mount(<Lightbox open={{ list, index: 0 }} onClose={() => (closed += 1)} onStep={(by) => steps.push(by)} />);
+    await step(() => press("ArrowLeft", dialog()));
+    await step(() => press("ArrowRight", dialog()));
+    expect(steps).toEqual([-1, 1]);
+    await step(() => press("Escape", dialog()));
+    expect(closed).toBe(1);
+  });
+
+  it("shows nothing for a picture the list no longer has", async () => {
+    style = styles(true);
+    await mount(<Lightbox open={{ list, index: 2 }} onClose={() => {}} onStep={() => {}} />);
+    expect(dialog()).toBeNull();
   });
 });

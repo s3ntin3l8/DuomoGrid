@@ -87,7 +87,7 @@ export function Viewer({
     .map((item) => ({ id: item, label: t(item === "photo" ? "viewer.photos" : "viewer.plans", { count: lists[item].length }) }));
 
   return (
-    <Dialog full open={open} address="photo" onOpenChange={(next) => (next ? undefined : onClose())} title={title} initialFocus={stage} returnFocus={returnFocus} onKeyDown={onKeyDown}>
+    <Dialog full open={open} address="photo" onOpenChange={onClose} title={title} initialFocus={stage} returnFocus={returnFocus} onKeyDown={onKeyDown}>
       <Tabs
         className="viewer"
         label={t("viewer.tabs")}

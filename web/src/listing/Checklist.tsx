@@ -93,9 +93,7 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
       )}
       <Dialog
         open={asked?.listing === listingId}
-        onOpenChange={(next) => {
-          if (!next) setAsked(null);
-        }}
+        onOpenChange={() => setAsked(null)}
         title={t("events.deleteConfirm", { entry: asked?.item.text ?? "" })}
         description={t("events.deleteNote")}
         actions={

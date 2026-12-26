@@ -124,6 +124,19 @@ describe("viewing checklist", () => {
     expect(box.textContent).not.toContain("Not saved");
   });
 
+  it("removes nothing when the confirmation is dismissed", async () => {
+    vi.mocked(api.load).mockResolvedValueOnce([item({ id: "own", key: null, group: "own", text: "Measure the hall" })]);
+    await show();
+    await click(head());
+    await click(button("Delete"));
+    const dialog = document.querySelector('[role="dialog"]')!;
+    await act(async () => {
+      dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(api.remove).not.toHaveBeenCalled();
+  });
+
   it("offers a retry when the list cannot be loaded", async () => {
     vi.mocked(api.load).mockRejectedValueOnce(new Error("offline"));
     await show();

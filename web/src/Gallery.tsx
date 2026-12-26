@@ -40,7 +40,7 @@ export function Lightbox({
   }
   if (!image) return null;
   return (
-    <Dialog full open={shown} onOpenChange={(next) => (next ? undefined : onClose())} title={image.caption ?? t("gallery.image")} onKeyDown={onKeyDown}>
+    <Dialog full open={shown} onOpenChange={onClose} title={image.caption ?? t("gallery.image")} onKeyDown={onKeyDown}>
       <div className="lightbox" onClick={onClose}>
         <figure onClick={(event) => event.stopPropagation()}>
           <Picture image={image} />
