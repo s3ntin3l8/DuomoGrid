@@ -42,6 +42,11 @@ describe("linking the same home", () => {
     ]) {
       expect((await app.inject(request)).statusCode).toBe(401);
     }
+    const token = app.config.INGEST_TOKEN;
+    app.config.INGEST_TOKEN = "";
+    expect((await link("x", null)).statusCode).toBe(503);
+    expect((await dismiss("x", "y")).statusCode).toBe(503);
+    app.config.INGEST_TOKEN = token;
   });
 
   it("suggests, links and undoes, and keeps both rows", async () => {
