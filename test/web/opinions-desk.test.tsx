@@ -503,4 +503,30 @@ describe("answers that arrive late", () => {
     await click(button(t("correct.save")));
     expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Leipzig" });
   });
+
+  it("keeps the text of saves that answer after the listing was removed elsewhere", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    await type(newComment(), "Half a thought");
+    holding.add("PATCH /listings/a").add("POST /listings/a/comments");
+    city = "Dresden";
+    await click(button(t("correct.save")));
+    await click(button(t("comments.add")));
+    removed = true;
+    await comeBack(31);
+    expect(host.textContent).toContain(t("app.removedElsewhere"));
+    await release();
+    expect(field("city").value).toBe("Dresden");
+    expect(newComment().value).toBe("");
+    expect(section().querySelector(".lp-comment-body")?.textContent).toBe("Half a thought");
+  });
+
+  it("offers no placing on the map for a listing removed elsewhere", async () => {
+    await mount("#/listing/a/location");
+    expect(button(t("map.place"))).toBeDefined();
+    removed = true;
+    await comeBack(31);
+    expect(host.textContent).toContain(t("app.removedElsewhere"));
+    expect(button(t("map.place"))).toBeUndefined();
+  });
 });

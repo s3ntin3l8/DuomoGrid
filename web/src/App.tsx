@@ -158,9 +158,14 @@ export function App() {
   const listRead = useRef(0);
   // Counts the writes, so that a reload that started before one does not undo it.
   const written = useRef(0);
+  // The listing on show stays on screen when a reload finds it removed elsewhere, with whatever was typed into it.
+  const lastShown = useRef<DeskListing | null>(null);
   /** A change to the rows that the server takes too: a reload already under way is then out of date. */
   const writeRows = useCallback((action: SetStateAction<DeskListing[]>) => {
     written.current += 1;
+    // A save may answer after its listing has left the rows. The copy on screen takes it too, or the text is lost.
+    const shown = lastShown.current;
+    if (shown && typeof action === "function") lastShown.current = action([shown]).find((row) => row.id === shown.id) ?? shown;
     setRows(action);
   }, []);
   const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, writeRows);
@@ -346,8 +351,6 @@ export function App() {
     sessionStorage.setItem(PICKS_KEY, JSON.stringify(picked));
   }, [picked]);
 
-  // The listing on show stays on screen when a reload finds it removed elsewhere, with whatever was typed into it.
-  const lastShown = useRef<DeskListing | null>(null);
   const routed = routeId ? rows.find((row) => row.id === routeId) : undefined;
   if (routed || lastShown.current?.id !== routeId) lastShown.current = routed ?? null;
   const gone = routed ? null : lastShown.current;
@@ -533,14 +536,12 @@ export function App() {
 
   async function mutate(id: string, body: ListingPatch) {
     const updated = await saveListing(token, id, body);
-    written.current += 1;
-    setRows((current) => current.map((row) => (row.id === id ? updated : row)));
+    writeRows((current) => current.map((row) => (row.id === id ? updated : row)));
   }
 
   function changeRow(id: string, change: RowChange) {
-    written.current += 1;
     reading.current.get(id)?.forEach((missed) => missed.push(change));
-    setRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
+    writeRows((current) => current.map((row) => (row.id === id ? change(row) : row)));
   }
 
   function changeFiles(id: string, change: FileChange) {
@@ -872,7 +873,8 @@ export function App() {
               }}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
-              onPlace={() => place(active.id)}
+              // The map cannot place a listing that is gone, and going there would drop what was typed.
+              onPlace={gone ? undefined : () => place(active.id)}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
               landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
               detailFailed={detailFailedId === active.id && active.descriptionFindings == null}
