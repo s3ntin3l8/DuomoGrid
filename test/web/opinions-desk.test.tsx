@@ -28,6 +28,7 @@ let holding: Set<string>;
 let held: (() => void)[];
 let persons: (string | undefined)[];
 let updatedAt: string;
+let land: { status: string; zone?: string; eurPerM2?: number; stichtag?: string } | null;
 let failing: boolean;
 let removed: boolean;
 let sent: { call: string; body: unknown }[];
@@ -44,7 +45,7 @@ function row(full: boolean) {
   return {
     id: "a", status: "open", notes: "", offer: null, passReason: null, nextEvent: null, coverUrl: null, coverCopyPath: null,
     createdAt: at, updatedAt, listing: listing(), analysis: analyze(listing(), DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
-    cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: null,
+    cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: land,
     districtSaleBand: null, observations: [], events: full ? [] : null, attachments: full ? [] : null, attachmentCount: 0,
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
     reactions, comments: full ? comments : null, commentCount: comments.length,
@@ -53,7 +54,8 @@ function row(full: boolean) {
 }
 
 /** The server as far as these tests ask it. */
-function answer(path: string, method: string, person: string | undefined, body: { value?: Value | null; body?: string }) {
+function answer(address: string, method: string, person: string | undefined, body: { value?: Value | null; body?: string }) {
+  const path = address.split("?")[0]!;
   if (path === "/people" && method === "GET") return { people, me: person ? { id: person, basis: "device" } : null, proxyLogin: null };
   if (path === "/listings") return removed ? [] : [row(false)];
   if (path === "/listings/a" && method === "DELETE") {
@@ -161,6 +163,7 @@ beforeEach(() => {
   city = "Leipzig";
   holding = new Set();
   held = [];
+  land = null;
   persons = [];
   sent = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
@@ -354,6 +357,41 @@ describe("answers that arrive late", () => {
   const mine = { id: "c1", personId: "p1", body: "First", createdAt: at, updatedAt: at };
   const editor = () => section().querySelector<HTMLTextAreaElement>("li textarea")!;
   const field = (name: string) => host.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+
+  const RETRY = "GET /listings/a?retry=lookups";
+  const published = { status: "published", zone: "Zone", eurPerM2: 900, stichtag: "2026-01-01" };
+  /** Comes back with the list held, then presses Try again for the land value, with that answer held too. */
+  async function retryDuringReload() {
+    land = { status: "unknown" };
+    await mount("#/listing/a/value");
+    holding.add("GET /listings");
+    await comeBack(31);
+    holding.add(RETRY);
+    land = published;
+    await click(button(t("unreachable.retry")));
+  }
+
+  it("takes a land value retried after the reload read the detail", async () => {
+    await retryDuringReload();
+    holding.clear();
+    await act(async () => {
+      held.shift()!();
+      await settle();
+    });
+    await release();
+    expect(host.textContent).toContain("900");
+  });
+
+  it("keeps a retried land value that arrives before the older reload", async () => {
+    await retryDuringReload();
+    await act(async () => {
+      held.pop()!();
+      await settle();
+    });
+    expect(host.textContent).toContain("900");
+    await release();
+    expect(host.textContent).toContain("900");
+  });
 
   it("keeps the detail of a listing opened while the list was being read", async () => {
     comments = [mine];

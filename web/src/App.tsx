@@ -379,8 +379,17 @@ export function App() {
   const asked = useRef(new Set<string>());
   // Changes made while a read or save of a row is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<RowChange[]>>());
-  // The last reload that read a row's detail. A read sent before it is older than what is on screen.
-  const reread = useRef(new Map<string, number>());
+  // Detail reads are numbered as they are sent. An answer to one sent before the read a row already shows is dropped.
+  const detailsSent = useRef(0);
+  const detailShown = useRef(new Map<string, number>());
+  // The latest land value lookup of a row. Only its answer says whether that row is still waiting or came back without.
+  const landAsked = useRef(new Map<string, number>());
+  /** Records that the read numbered `sent` is shown, unless one sent after it already is. */
+  function takeDetail(id: string, sent: number) {
+    if (sent < (detailShown.current.get(id) ?? 0)) return false;
+    detailShown.current.set(id, sent);
+    return true;
+  }
   // Set by Try again, so that the next read also starts a failed lookup over.
   const retryAsked = useRef(false);
   const showsDetail = screen === "listing";
@@ -400,17 +409,20 @@ export function App() {
     }
     const retry = retryAsked.current;
     retryAsked.current = false;
-    const seen = reread.current.get(shownId);
+    const sent = ++detailsSent.current;
+    if (shownNeedsLand) landAsked.current.set(shownId, sent);
     void withMissed(shownId, loadListing(token, shownId, retry), (fresh) => {
-      if (reread.current.get(shownId) === seen) setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
-      if (!shownNeedsLand) return;
+      const taken = takeDetail(shownId, sent);
+      if (taken) setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
+      if (!shownNeedsLand || landAsked.current.get(shownId) !== sent) return;
       setLandPendingId((current) => (current === shownId ? null : current));
-      if (fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
+      // A dropped answer says nothing about the value. The card only shows while the row is without one.
+      if (!taken || fresh.bodenrichtwert?.status === "unknown") setLandMissId(shownId);
     })
       .catch(() => {
         asked.current.delete(key);
         if (shownNeedsFull) setDetailFailedId(shownId);
-        if (!shownNeedsLand) return;
+        if (!shownNeedsLand || landAsked.current.get(shownId) !== sent) return;
         setLandPendingId((current) => (current === shownId ? null : current));
         setLandMissId(shownId);
       });
@@ -425,9 +437,9 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
-      const seen = reread.current.get(id);
+      const sent = ++detailsSent.current;
       void withMissed(id, loadListing(token, id), (fresh) => {
-        if (reread.current.get(id) !== seen) return;
+        if (!takeDetail(id, sent)) return;
         setRows((current) => current.map((item) => (item.id === id && fresh.id === id ? fresh : item)));
       })
         // The column keeps the list's figures, and the next visit asks again.
@@ -459,20 +471,25 @@ export function App() {
     void reloadPeople(token);
     try {
       // A detail that cannot be read is kept as `null`, and the row stays as it was.
-      const details = new Map<string, DeskListing | null>();
+      const details = new Map<string, { sent: number; found: DeskListing | null }>();
       const readDetails = (ids: string[]) =>
-        Promise.all(ids.map(async (id) => details.set(id, await loadListing(token, id).catch(() => null))));
+        Promise.all(
+          ids.map(async (id) => {
+            const sent = ++detailsSent.current;
+            details.set(id, { sent, found: await loadListing(token, id).catch(() => null) });
+          }),
+        );
       const [list] = await Promise.all([loadListings(token), readDetails(onScreen.current)]);
       // Somebody may have gone to another listing meanwhile. Only its detail is missing; the list is not read twice.
       for (let missing; (missing = onScreen.current.filter((id) => !details.has(id))).length; ) await readDetails(missing);
       if (read !== listRead.current || writes !== written.current) return;
       asked.current.clear();
-      for (const [id, found] of details) if (found?.id === id) reread.current.set(id, read);
+      const taken = new Map<string, DeskListing>();
+      for (const [id, { sent, found }] of details) if (found?.id === id && takeDetail(id, sent)) taken.set(id, found);
       setRows((current) =>
         list.map((row) => {
           if (!details.has(row.id)) return row;
-          const found = details.get(row.id);
-          return found?.id === row.id ? found : (current.find((held) => held.id === row.id) ?? row);
+          return taken.get(row.id) ?? current.find((held) => held.id === row.id) ?? row;
         }),
       );
       setLoadedAt(new Date());
