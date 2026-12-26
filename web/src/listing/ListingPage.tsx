@@ -7,7 +7,8 @@ import { t } from "../i18n";
 import { restorable, samePoint, type Point } from "../points";
 import { Tabs, type Tab } from "../ui/Tabs";
 import { useAutoSave } from "../ui/useAutoSave";
-import { Costs } from "./Costs";
+import type { Trial } from "../whatIf";
+import { CostsTab } from "./CostsTab";
 import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
@@ -42,6 +43,8 @@ export type ListingPageProps = {
   onPlace?: () => void;
   /** What a trial figure is worked out with. */
   assumptions?: Assumptions | null;
+  /** Saves the calculator's figures for every listing. False when the list could not be read again afterwards. */
+  onAssumptions?: (next: Assumptions) => Promise<boolean>;
   /** Writes what a status holds. Without it the verdict card has only the buttons. */
   onDetails?: (body: ListingPatch) => Promise<unknown> | void;
   /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
@@ -59,6 +62,8 @@ export type ListingPageProps = {
 
 export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }: ListingPageProps) {
   const [inquiry, setInquiry] = useState<DueDiligenceInquiry | null>(null);
+  // The calculator's figures live on the page too, so a trial outlives a change of tab. Null is none.
+  const [trial, setTrial] = useState<Trial | null>(null);
   const { listing } = row;
   // The savers live on the page, so a save and what it shows outlive a change of tab.
   const status = useAutoSave({ value: row.status, save: async (next) => void (await props.onStatus(next)) });
@@ -88,7 +93,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
-    ["costs", <Costs row={row} />],
+    ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} />],
     ["property", <Property row={row} states={props.states} onCorrect={props.onCorrect} />],
     ["text", hasSellerText(row) ? <SellerText row={row} aiConfigured={aiConfigured} onExtractAi={props.onExtractAi} /> : null],
     [
@@ -104,7 +109,22 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   ];
   const tabs: Tab[] = entries
     .filter(([, content]) => content != null)
-    .map(([id, content]) => ({ id, content, label: t(`listing.tab.${id as TabId}`) }));
+    .map(([id, content]) => ({
+      id,
+      content,
+      label:
+        id === "costs" && trial ? (
+          <>
+            {t("listing.tab.costs")}
+            <span className="lp-trying" aria-hidden="true">
+              {" •"}
+            </span>
+            <span className="ui-hidden">, {t("calc.trying")}</span>
+          </>
+        ) : (
+          t(`listing.tab.${id as TabId}`)
+        ),
+    }));
   const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
 
   return (

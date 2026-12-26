@@ -1,0 +1,35 @@
+/* The calculator of the Costs tab. Tokens only. */
+
+.calc { display: grid; gap: var(--space-4); min-width: 0; }
+.calc-band { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--band); color: var(--on-band); border-radius: var(--radius-card); }
+.calc-trying { justify-self: start; }
+.calc-band dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.calc-band dt, .calc-band .calc-sub { font-size: var(--text-secondary); }
+.calc-band dd { margin: 0; font-family: var(--font-title); font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.calc-band dd.calc-sub { font-family: var(--font-text); }
+
+/* The order in the page is 1, 2, 3; side by side the running costs stand under the buying costs. */
+.calc-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "buying financing" "running financing"; grid-template-rows: auto 1fr; gap: var(--space-4); align-items: start; }
+.calc-buying { grid-area: buying; }
+.calc-financing { grid-area: financing; }
+.calc-running { grid-area: running; }
+.calc-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); align-items: start; }
+
+.lp-tabs .calc h3 { font-family: var(--font-title); font-size: 21px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--ink); }
+.calc .line dd { white-space: nowrap; }
+.calc .total { font-weight: 600; }
+.calc .total dt { color: var(--ink); }
+.calc-note { font-size: var(--text-secondary); color: var(--muted); font-weight: 400; }
+
+.calc-control { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+.calc-control-head { display: flex; justify-content: space-between; gap: var(--space-3); }
+.calc-control strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.calc-control input[type="range"] { width: 100%; min-height: var(--control-min); margin: 0; accent-color: var(--cedar); }
+.calc-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.calc-choices .ui-chip { border-radius: var(--radius-control); padding-inline: var(--space-1); }
+.calc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+@media (max-width: 759px) {
+  .calc-blocks { grid-template-columns: minmax(0, 1fr); grid-template-areas: "buying" "financing" "running"; grid-template-rows: none; }
+  .calc-band dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

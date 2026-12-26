@@ -88,12 +88,15 @@ describe("each month for a multi-family house", () => {
     expect(lines.get("After rent, without heating")).toBe("—");
   });
 
-  it("leaves an apartment as it was", () => {
-    const { lines, text } = eachMonth(row("apartment", 4000));
-    expect(lines.has("Total")).toBe(true);
-    expect(lines.has("Whole building")).toBe(false);
-    expect(lines.has("Cold rent")).toBe(false);
-    expect(lines.has("After rent, without heating")).toBe(false);
+  it("gives an apartment the calculator, without the building's lines", () => {
+    const full = row("apartment", 4000);
+    // The calculator needs the facts that only the detail response carries.
+    full.analysisInputs = { listing: full.listing as unknown as NonNullable<DeskListing["analysisInputs"]>["listing"], market: {} };
+    act(() => root.render(<EveryTab row={full} />));
+    const text = host.textContent ?? "";
+    expect(text).toContain("Each month, all in");
+    expect(text).not.toContain("Whole building");
+    expect(text).not.toContain("After rent, without heating");
     expect(text).not.toContain(NOTE);
     expect(text).not.toContain(NO_RENT);
   });

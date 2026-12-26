@@ -1,3 +1,5 @@
+import type { AnalysisContext } from "../../src/domain/analyze";
+import type { ListingInput } from "../../src/domain/types";
 import { CatalogError, type Language } from "./i18n";
 import { track } from "./reachability";
 /** Where a number came from. `user` means the owner typed it, `market` that they accepted a published figure. */
@@ -387,6 +389,7 @@ export type DeskListing = {
     condition: string | null;
     features: string[];
     leasehold: boolean;
+    groundRentEur: number | null;
     snippet: string;
     heatingSystem: string | null;
     energySource: string | null;
@@ -472,9 +475,15 @@ export type DeskListing = {
     flags: Flag[];
     subscores: Subscore[];
     stateName: string | null;
+    stateSource: "listing" | "postal" | "default" | null;
     benchmark: { label: string; eurPerM2: number } | null;
     benchmarkDeltaPct: number | null;
   };
+  /**
+   * What the server gave `analyze()`: the listing with the facts read from its description, and the market around it.
+   * The calculator runs the same function on them. Null on the list.
+   */
+  analysisInputs: { listing: ListingInput; market: AnalysisContext } | null;
   observations: { seenAt: string; priceEur: number | null }[];
   priceHistory: {
     /** Oldest to newest. The portal's earlier price comes first, undated, when it adds something. */

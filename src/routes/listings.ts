@@ -486,6 +486,9 @@ export function createListingPresenter(db: DbInstance) {
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
       analysis,
+      // What `analyze()` was given here, so the desk's calculator can run it again with other figures and cannot drift.
+      // The listing carries the facts read from the description, which `listing` above does not.
+      analysisInputs: full ? { listing: { ...analysed, description: null, details: [], images: [] }, market } : null,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
       maxOffer: full ? maxOffer(analysed, model, market) : null,
       // An estimate for display only, and only for one listing at a time.

@@ -338,6 +338,22 @@ export function App() {
     });
   }
 
+  /** The calculator's figures become the assumptions, and every listing is read again. */
+  async function keepAssumptions(next: Assumptions) {
+    const saved = await saveAssumptions(token, next);
+    setAssumptions(saved.assumptions);
+    setMarket(saved.market);
+    setSuggestions(saved.suggestions);
+    // The save worked, so a list that cannot be read is not a failed save.
+    try {
+      await reloadList();
+      return true;
+    } catch (reason: unknown) {
+      loadFailed(reason);
+      return false;
+    }
+  }
+
   async function mutate(id: string, body: ListingPatch) {
     const updated = await saveListing(token, id, body);
     setRows((current) => current.map((row) => (row.id === id ? updated : row)));
@@ -555,6 +571,7 @@ export function App() {
               onAsk={() => navigate({ screen: "ask" })}
               onBack={() => navigate({ screen: "shortlist" })}
               assumptions={assumptions}
+              onAssumptions={keepAssumptions}
               onDetails={(body) => mutate(active.id, body)}
               onStatus={(next) => mutate(active.id, { status: next })}
               onNotes={(notes) => mutate(active.id, { notes })}

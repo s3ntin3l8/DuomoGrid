@@ -3,7 +3,8 @@ import { t } from "../i18n";
 import { cx } from "./cx";
 
 /** `value` is null when the amount is unknown. It is never drawn or counted as 0. */
-export type LimitPart = { label: string; value: number | null };
+/** `partial` marks a value that is only what is known of the part. */
+export type LimitPart = { label: string; value: number | null; partial?: boolean };
 
 /**
  * Two stacked parts against a limit line, with the same figures as text below. With an unknown
@@ -25,7 +26,7 @@ export function LimitBar({
   const parts = [first, second];
   const known = parts.flatMap((part) => (part.value == null ? [] : [part.value]));
   const sum = known.reduce((total, value) => total + value, 0);
-  const complete = known.length === parts.length;
+  const complete = known.length === parts.length && !parts.some((part) => part.partial);
   const over = limit != null && known.length > 0 && sum > limit;
   const scale = Math.max(sum, limit ?? 0);
   const width = (value: number) => `${scale > 0 ? (value / scale) * 100 : 0}%`;

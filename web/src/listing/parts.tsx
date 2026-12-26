@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import type { DeskListing } from "../api";
 import { eur } from "../format";
 import { t } from "../i18n";
 
-export function Line({ label, value, total = false }: { label: string; value: string; total?: boolean }) {
+export function Line({ label, value, total = false }: { label: ReactNode; value: string; total?: boolean }) {
   return (
     <div className={total ? "line total" : "line"}>
       <dt>{label}</dt>

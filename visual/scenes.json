@@ -431,7 +431,89 @@
           "click": "[role=tab]:text-is(\"Costs\")"
         }
       ],
-      "settle": "text=Each month >> nth=0"
+      "settle": ".calc-financing input[type=range]"
+    },
+    {
+      "name": "listing-costs-apartment",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": ".calc-financing input[type=range]"
+    },
+    {
+      "name": "listing-costs-trial",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        },
+        {
+          "click": ".calc-choices button:text-is(\"3%\")"
+        }
+      ],
+      "settle": ".calc-trying"
+    },
+    {
+      "name": "listing-costs-confirm",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        },
+        {
+          "click": ".calc-choices button:text-is(\"3%\")"
+        },
+        {
+          "click": ".calc-actions button:text-is(\"Make these my assumptions\")"
+        }
+      ],
+      "settle": ".ui-dialog[role=\"dialog\"]"
     },
     {
       "name": "listing-tab-property",
