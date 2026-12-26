@@ -48,28 +48,32 @@ export function useOpinionWrites(
   const toast = useSaveToast();
 
   function rate(row: DeskListing, value: ReactionValue | null) {
-    if (me === null) return;
+    if (me !== null) rateAs(me, row, value);
+  }
+
+  /** A retry keeps the person of the press it repeats. */
+  function rateAs(person: string, row: DeskListing, value: ReactionValue | null) {
     const listingId = row.id;
-    const key = `${listingId}:${me}`;
+    const key = `${listingId}:${person}`;
     const queue = queues.get(key) ?? { chain: Promise.resolve(), newest: 0, pending: 0, held: null };
     queues.set(key, queue);
-    const before = (row.reactions ?? []).find((item) => item.personId === me) ?? null;
+    const before = (row.reactions ?? []).find((item) => item.personId === person) ?? null;
     if (queue.pending === 0) queue.held = before;
-    const show = (reaction: Reaction | null) => change(listingId, (current) => withReaction(current, me, reaction));
-    show(value ? { personId: me, value, updatedAt: new Date().toISOString() } : null);
+    const show = (reaction: Reaction | null) => change(listingId, (current) => withReaction(current, person, reaction));
+    show(value ? { personId: person, value, updatedAt: new Date().toISOString() } : null);
     const order = ++queue.newest;
     queue.pending += 1;
     // One after another, so the server ends on the last press.
     queue.chain = queue.chain.then(async () => {
       try {
-        queue.held = (await saveReaction(token, listingId, value)).reaction;
+        queue.held = (await saveReaction(token, listingId, value, person)).reaction;
         if (order !== queue.newest) return;
         show(queue.held);
         toast.saved();
       } catch (reason: unknown) {
         if (order !== queue.newest) return;
         show(queue.held);
-        toast.failed({ message: failure(reason, "toast.failed"), retry: () => rate(row, value) });
+        toast.failed({ message: failure(reason, "toast.failed"), retry: () => rateAs(person, row, value) });
       } finally {
         queue.pending -= 1;
       }

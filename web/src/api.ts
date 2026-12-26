@@ -786,8 +786,13 @@ export function removeListing(token: string, id: string) {
 }
 
 /** The rating of whoever uses this device; `null` removes it. */
-export function saveReaction(token: string, listingId: string, value: ReactionValue | null) {
-  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, { method: "PUT", body: JSON.stringify({ value }) });
+/** `personId` is who pressed: a save that waits its turn must not count for whoever uses the device by then. */
+export function saveReaction(token: string, listingId: string, value: ReactionValue | null, personId: string) {
+  return request<{ reaction: Reaction | null }>(token, `/listings/${listingId}/reaction`, {
+    method: "PUT",
+    body: JSON.stringify({ value }),
+    headers: { "x-duomo-person": personId },
+  });
 }
 
 export function addComment(token: string, listingId: string, body: string) {

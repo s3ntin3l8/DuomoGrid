@@ -8,8 +8,8 @@ describe("reaction and comment client", () => {
 
   it("calls each route with its method and body", async () => {
     const calls = [
-      { run: () => saveReaction("t", "l", "like"), path: "/listings/l/reaction", method: "PUT", body: '{"value":"like"}' },
-      { run: () => saveReaction("t", "l", null), path: "/listings/l/reaction", method: "PUT", body: '{"value":null}' },
+      { run: () => saveReaction("t", "l", "like", "p1"), path: "/listings/l/reaction", method: "PUT", body: '{"value":"like"}' },
+      { run: () => saveReaction("t", "l", null, "p1"), path: "/listings/l/reaction", method: "PUT", body: '{"value":null}' },
       { run: () => addComment("t", "l", "Nice"), path: "/listings/l/comments", method: "POST", body: '{"body":"Nice"}' },
       { run: () => saveComment("t", "l", "c", "Loud"), path: "/listings/l/comments/c", method: "PATCH", body: '{"body":"Loud"}' },
       { run: () => removeComment("t", "l", "c"), path: "/listings/l/comments/c", method: "DELETE", body: undefined },

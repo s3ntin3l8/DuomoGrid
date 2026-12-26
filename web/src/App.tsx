@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from "react";
 import {
   ApiError,
   extractListingWithAi,
@@ -156,15 +156,20 @@ export function App() {
   // One saver a pin, so two pins never roll each other back.
   const pins = useRef(new Map<string, ReturnType<typeof createPinSaver>>());
   const listRead = useRef(0);
-  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, setRows);
+  // Counts the writes, so that a reload that started before one does not undo it.
+  const written = useRef(0);
+  /** A change to the rows that the server takes too: a reload already under way is then out of date. */
+  const writeRows = useCallback((action: SetStateAction<DeskListing[]>) => {
+    written.current += 1;
+    setRows(action);
+  }, []);
+  const { upcoming, upcomingFailed, loadUpcoming, actions: eventActions } = useEventDesk(token, writeRows);
   const [people, setPeople] = useState<PeopleResponse | null>(null);
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
   const peopleRead = useRef(0);
   // The question of who this is, opened by a rating or a comment.
   const [choosing, setChoosing] = useState(false);
-  // Counts the writes, so that a reload that started before one does not undo it.
-  const written = useRef(0);
   const ratings = useRef(new Map()).current;
   // `null` until read, so the settings card never offers to write over a list it has not seen.
   const [places, setPlaces] = useState<Place[] | null>(null);
@@ -357,6 +362,10 @@ export function App() {
 
   const compared = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
+  // The listings that show their detail now. A reload reads it when its answer arrives, after any navigation.
+  const onScreen = useRef<string[]>([]);
+  onScreen.current = screen === "listing" ? (active ? [active.id] : []) : screen === "compare" ? picked : [];
+
   // The list leaves out the long text, and the land value is looked up on demand. Both come from the detail route,
   // so the row on show loads it once. That covers the first row shown without a click as well.
   const asked = useRef(new Set<string>());
@@ -446,11 +455,13 @@ export function App() {
   async function reloadOnReturn() {
     const read = ++listRead.current;
     const writes = written.current;
-    const open = screen === "listing" ? (active ? [active.id] : []) : screen === "compare" ? picked : [];
+    const open = onScreen.current;
     void reloadPeople(token);
     try {
       const [list, ...details] = await Promise.all([loadListings(token), ...open.map((id) => loadListing(token, id).catch(() => null))]);
       if (read !== listRead.current || writes !== written.current) return;
+      // Somebody went to another listing meanwhile, whose detail this answer would drop. Read again, with it.
+      if (onScreen.current.some((id) => !open.includes(id))) return void reloadOnReturn();
       asked.current.clear();
       setRows((current) =>
         list.map((row) => {
@@ -535,7 +546,7 @@ export function App() {
     let saver = pins.current.get(id);
     if (!saver) {
       saver = createPinSaver(from, (point) => mutate(id, point), (point) => {
-        setRows((current) => current.map((row) => (row.id === id ? { ...row, listing: { ...row.listing, ...point } } : row)));
+        writeRows((current) => current.map((row) => (row.id === id ? { ...row, listing: { ...row.listing, ...point } } : row)));
       }, toast);
       pins.current.set(id, saver);
     }
@@ -813,7 +824,7 @@ export function App() {
                 const id = active.id;
                 try {
                   await removeListing(token, id);
-                  setRows((current) => current.filter((row) => row.id !== id));
+                  writeRows((current) => current.filter((row) => row.id !== id));
                   setPicked((current) => current.filter((item) => item !== id));
                   setLastId("");
                   void loadUpcoming(token);
@@ -844,7 +855,7 @@ export function App() {
               aiConfigured={Boolean(aiSettings?.configured)}
               onExtractAi={async () => {
                 const updated = await extractListingWithAi(token, active.id);
-                setRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
+                writeRows((current) => current.map((row) => (row.id === active.id ? updated : row)));
               }}
               rentIndexes={rentIndexes ?? []}
               onLoadInquiry={(useLlm) => loadListingInquiry(token, active.id, useLlm)}

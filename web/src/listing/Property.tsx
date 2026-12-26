@@ -146,32 +146,38 @@ function CorrectForm({
   states: StateOption[];
   onCorrect: (body: ListingPatch) => Promise<void>;
 }) {
-  const listing = row.listing;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const toast = useSaveToast();
-  // The fields start over when the listing changes, but not while something typed is unsaved.
+  // The fields start over when the listing changes, but not while something typed is unsaved. Until then they are
+  // compared with what they were filled with, not with what another device has saved since.
   const edited = useRef(false);
-  const stamp = useRef(row.updatedAt);
-  if (!edited.current) stamp.current = row.updatedAt;
-  function send(body: ListingPatch) {
-    edited.current = false;
+  const typed = useRef(0);
+  const filled = useRef(row);
+  if (!edited.current) filled.current = row;
+  const listing = filled.current.listing;
+  const stamp = filled.current.updatedAt;
+  /** `upTo` is how much had been typed when `body` was read from the fields. */
+  function send(body: ListingPatch, upTo: number) {
     setBusy(true);
     setError("");
     void onCorrect(body)
-      .then(() => toast.done({ key: "toast.saved" }))
+      .then(() => {
+        if (typed.current === upTo) edited.current = false;
+        toast.done({ key: "toast.saved" });
+      })
       .catch((reason: unknown) => {
-        edited.current = true;
         setError(reason instanceof Error ? reason.message : t("correct.failed"));
-        toast.failed({ retry: () => send(body) });
+        toast.failed({ retry: () => send(body, upTo) });
       })
       .finally(() => setBusy(false));
   }
   return (
     <form
-      key={`${row.id}:${stamp.current}`}
+      key={`${row.id}:${stamp}`}
       onChange={() => {
         edited.current = true;
+        typed.current += 1;
       }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -195,12 +201,12 @@ function CorrectForm({
           return;
         }
         // The listing changed elsewhere since these fields were filled: only what was typed may overwrite it.
-        if (stamp.current !== row.updatedAt) {
+        if (stamp !== row.updatedAt) {
           for (const field of event.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[name]")) {
             if (unchanged(field)) delete body[field.name as keyof ListingPatch];
           }
         }
-        send(body);
+        send(body, typed.current);
       }}
     >
       <div className="facts">

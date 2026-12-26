@@ -69,10 +69,12 @@ function Entry({ listingId, comment, household }: { listingId: string; comment: 
   function save(event: FormEvent) {
     event.preventDefault();
     if (!draft?.trim()) return;
+    const sent = draft;
     setBusy(true);
     void household
-      .edit(listingId, comment.id, draft)
-      .then((saved) => saved && setDraft(null))
+      .edit(listingId, comment.id, sent)
+      // What was typed since then stays in the open field.
+      .then((saved) => saved && setDraft((current) => (current === sent ? null : current)))
       .finally(() => setBusy(false));
   }
 

@@ -21,8 +21,14 @@ let people: { id: string; name: string; login: null }[];
 let reactions: { personId: string; value: Value; updatedAt: string }[];
 let comments: Said[];
 let title: string;
+let district: string;
+/** Calls such as "GET /listings" whose answer waits for `release`. */
+let holding: Set<string>;
+let held: (() => void)[];
+let persons: (string | undefined)[];
 let updatedAt: string;
 let failing: boolean;
+let removed: boolean;
 let sent: { call: string; body: unknown }[];
 let host: HTMLDivElement;
 let root: Root;
@@ -30,7 +36,7 @@ let root: Root;
 const listing = () =>
   ({
     source: "manual", sourceUrl: "", externalId: null, title, offer: "buy", priceEur: 300000, livingAreaM2: 90,
-    city: "Leipzig", state: "SN", propertyType: "apartment", features: [], images: [], details: [],
+    city: "Leipzig", district, state: "SN", propertyType: "apartment", features: [], images: [], details: [],
   }) as unknown as ListingInput;
 
 function row(full: boolean) {
@@ -48,7 +54,11 @@ function row(full: boolean) {
 /** The server as far as these tests ask it. */
 function answer(path: string, method: string, person: string | undefined, body: { value?: Value | null; body?: string }) {
   if (path === "/people" && method === "GET") return { people, me: person ? { id: person, basis: "device" } : null, proxyLogin: null };
-  if (path === "/listings") return [row(false)];
+  if (path === "/listings") return removed ? [] : [row(false)];
+  if (path === "/listings/a" && method === "DELETE") {
+    removed = true;
+    return { deleted: true };
+  }
   if (path === "/listings/a" && method === "GET") return row(true);
   if (path === "/listings/a/reaction") {
     const others = reactions.filter((item) => item.personId !== person);
@@ -145,14 +155,25 @@ beforeEach(() => {
   title = "Home";
   updatedAt = at;
   failing = false;
+  removed = false;
+  district = "West";
+  holding = new Set();
+  held = [];
+  persons = [];
   sent = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     const headers = (init?.headers ?? {}) as Record<string, string>;
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     sent.push({ call: `${method} ${path}`, body });
-    if (failing && method !== "GET") return new Response(JSON.stringify({ error: "The database is busy." }), { status: 500 });
-    return new Response(JSON.stringify(answer(path, method, headers["x-duomo-person"], body)));
+    if (path === "/listings/a/reaction") persons.push(headers["x-duomo-person"]);
+    // The answer is made now and may only arrive later, as a slow network does.
+    const response =
+      failing && method !== "GET"
+        ? new Response(JSON.stringify({ error: "The database is busy." }), { status: 500 })
+        : new Response(JSON.stringify(answer(path, method, headers["x-duomo-person"], body)));
+    if (holding.has(`${method} ${path}`)) await new Promise<void>((resolve) => held.push(resolve));
+    return response;
   });
 });
 
@@ -315,5 +336,89 @@ describe("coming back to the page", () => {
     expect(city().value).toBe("Dresden");
     await click(button(t("correct.save")));
     expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Dresden" });
+  });
+});
+
+/** Lets the answers that wait arrive. */
+async function release() {
+  holding.clear();
+  await act(async () => {
+    held.splice(0).forEach((resolve) => resolve());
+    await settle();
+  });
+}
+
+describe("answers that arrive late", () => {
+  const mine = { id: "c1", personId: "p1", body: "First", createdAt: at, updatedAt: at };
+  const editor = () => section().querySelector<HTMLTextAreaElement>("li textarea")!;
+  const field = (name: string) => host.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+
+  it("keeps the detail of a listing opened while the list was being read", async () => {
+    comments = [mine];
+    await mount("#/");
+    holding.add("GET /listings");
+    await comeBack(31);
+    await go("#/listing/a");
+    await click(button(t("comments.edit"), section()));
+    await type(editor(), "Still typing");
+    await release();
+    expect(editor().value).toBe("Still typing");
+  });
+
+  it("does not bring back a listing removed while the list was being read", async () => {
+    await mount();
+    holding.add("GET /listings");
+    await comeBack(31);
+    await click(host.querySelector(`[aria-label="${t("listing.more")}"]`));
+    await click(button(t("detail.remove")));
+    await click(button(t("detail.removeListing"), document.querySelector(".ui-dialog")!));
+    await release();
+    expect(host.querySelector(".sl-opinions")).toBeNull();
+    expect(host.textContent).not.toContain("Home");
+  });
+
+  it("does not send a field changed elsewhere along with the one corrected here", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    district = "East";
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    await comeBack(31);
+    await click(button(t("correct.save")));
+    expect(calls("PATCH /listings/a").at(-1)!.body).toEqual({ city: "Dresden" });
+  });
+
+  it("keeps a correction whose save fails after the listing changed", async () => {
+    await mount("#/listing/a/property");
+    await type(field("city"), "Dresden");
+    updatedAt = "2026-10-02T09:00:00.000Z";
+    await comeBack(31);
+    failing = true;
+    holding.add("PATCH /listings/a");
+    await click(button(t("correct.save")));
+    expect(field("city").value).toBe("Dresden");
+    await release();
+    expect(field("city").value).toBe("Dresden");
+  });
+
+  it("keeps what was typed into a comment after its edit was sent", async () => {
+    comments = [mine];
+    await mount();
+    await click(button(t("comments.edit"), section()));
+    await type(editor(), "Second");
+    holding.add("PATCH /listings/a/comments/c1");
+    await click(button(t("comments.save"), section()));
+    await type(editor(), "Second and more");
+    await release();
+    expect(editor().value).toBe("Second and more");
+  });
+
+  it("saves a waiting rating for the person who pressed it", async () => {
+    await mount();
+    holding.add("PUT /listings/a/reaction");
+    await rate(t("rating.like"));
+    await rate(t("rating.no"));
+    localStorage.setItem("duomo.person", "p2");
+    await release();
+    expect(persons).toEqual(["p1", "p1"]);
   });
 });
