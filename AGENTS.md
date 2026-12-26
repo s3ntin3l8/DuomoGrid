@@ -99,7 +99,7 @@ request showed or named in its marker.
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason), `events` (viewings and deadlines:
+  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget), `events` (viewings and deadlines:
   `/listings/:id/events`, `GET /events`, and the calendar feed's address at `/events/feed`), `calendar` (the
   iCalendar feed at `/calendar/<secret>.ics`), `checklist` (the viewing checklist under `/listings/:id/checklist`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
@@ -111,7 +111,7 @@ request showed or named in its marker.
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
-  deadline input, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `analyze` (costs, financing,
+  deadline input, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),

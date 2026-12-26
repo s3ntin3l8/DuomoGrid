@@ -214,6 +214,7 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
                 : `${t("print.commission")}, ${percent(analysis.commissionPercent)}${analysis.commissionAssumed ? ` (${t("calc.assumed")})` : ""}`,
               money(analysis.commissionEur),
             ],
+            ...(analysis.worksEur == null ? [] : [[t("renovation.line"), eur(analysis.worksEur)] as Entry]),
             [t("print.total"), money(analysis.cashToCloseEur), true],
           ]}
         />

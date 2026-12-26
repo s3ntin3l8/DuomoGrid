@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { ListingInput } from "../../../src/domain/types";
-import type { Assumptions, DeskListing, Provenance } from "../api";
+import type { Assumptions, DeskListing, ListingPatch, Provenance } from "../api";
 import { eur, num } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
@@ -13,6 +13,7 @@ import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "
 import { Costs } from "./Costs";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
 import { Line, listingKind, money } from "./parts";
+import { Renovation } from "./Renovation";
 import { homeRunning } from "./running";
 import "./calc.css";
 
@@ -24,6 +25,8 @@ type Props = {
   onTrial: (trial: Trial | null) => void;
   /** Saves new assumptions. False when the list could not be read again afterwards. */
   onKeep?: (next: Assumptions) => Promise<boolean>;
+  /** Saves the renovation budget. Without it there is no field. */
+  onPatch?: (body: ListingPatch) => Promise<unknown> | void;
 };
 
 /**
@@ -34,10 +37,17 @@ type Props = {
 export function CostsTab(props: Props) {
   const kind = listingKind(props.row.listing);
   if (kind === "rent") return <RentCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} />;
-  if (kind === "plot") return <PlotCosts row={props.row} />;
-  if (kind === "multi") return <MultiCosts row={props.row} />;
   const inputs = props.row.analysisInputs;
-  return inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
+  let costs: ReactNode;
+  if (kind === "plot") costs = <PlotCosts row={props.row} />;
+  else if (kind === "multi") costs = <MultiCosts row={props.row} />;
+  else costs = inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
+  return (
+    <div className="calc-tab">
+      {costs}
+      {props.onPatch ? <Renovation key={props.row.id} row={props.row} onPatch={props.onPatch} /> : null}
+    </div>
+  );
 }
 
 function Label({ text, note }: { text: string; note?: string | null }) {
@@ -88,7 +98,7 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
         {trying ? <Tag className="calc-trying">{t("calc.trying")}</Tag> : null}
         <dl>
           <div>
-            <dt>{t("calc.priceWithCosts")}</dt>
+            <dt>{analysis.worksEur != null ? t("renovation.priceWith") : t("calc.priceWithCosts")}</dt>
             <dd>{money(analysis.cashToCloseEur)}</dd>
           </div>
           <div>
@@ -149,6 +159,9 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
                 }
                 value={money(analysis.parkingEur)}
               />
+            ) : null}
+            {analysis.worksEur != null ? (
+              <Line label={<Label text={t("renovation.line")} note={t("renovation.noFees")} />} value={money(analysis.worksEur)} />
             ) : null}
           </dl>
         </section>

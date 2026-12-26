@@ -1,6 +1,6 @@
 /* The calculator of the Costs tab. Tokens only. */
 
-.calc { display: grid; gap: var(--space-4); min-width: 0; }
+.calc-tab, .calc { display: grid; gap: var(--space-4); min-width: 0; }
 .calc-band { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--band); color: var(--on-band); border-radius: var(--radius-card); }
 .calc-trying { justify-self: start; }
 .calc-band dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
@@ -15,7 +15,7 @@
 .calc-running { grid-area: running; }
 .calc-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); align-items: start; }
 
-.lp-tabs .calc h3 { font-family: var(--font-title); font-size: 21px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--ink); }
+.lp-tabs .calc h3, .lp-tabs .calc-renovation h3 { font-family: var(--font-title); font-size: 21px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--ink); }
 .calc .line dd { white-space: nowrap; }
 .calc .total { font-weight: 600; }
 .calc .total dt { color: var(--ink); }

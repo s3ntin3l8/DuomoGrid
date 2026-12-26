@@ -364,6 +364,8 @@ export type DeskListing = {
     counterEur: number | null;
   } | null;
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
+  /** The owner's renovation budget for a purchase. Null when none is entered. */
+  renovationEur: number | null;
   /** When this desk first saved the listing. */
   createdAt: string;
   updatedAt: string;
@@ -465,6 +467,8 @@ export type DeskListing = {
     parkingSpaces: number | null;
     parkingSpacesAssumed: boolean;
     extraEur: number | null;
+    /** The renovation budget, part of cash to close and the loan. */
+    worksEur: number | null;
     cashToCloseEur: number | null;
     equityEur: number | null;
     loanEur: number | null;
@@ -769,6 +773,7 @@ export type ListingPatch = {
   offerAnswer?: NonNullable<DeskListing["offer"]>["answer"];
   counterEur?: number | null;
   passReason?: DeskListing["passReason"];
+  renovationEur?: number | null;
   valuation?: Partial<ValuationInputs> | null;
 };
 

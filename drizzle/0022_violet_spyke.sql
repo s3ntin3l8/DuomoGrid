@@ -1,0 +1,1 @@
+ALTER TABLE `listings` ADD `renovation_eur` real;

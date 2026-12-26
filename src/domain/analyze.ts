@@ -30,6 +30,8 @@ export type Analysis = {
   parkingSpaces: number | null;
   parkingSpacesAssumed: boolean;
   extraEur: number | null;
+  /** The owner's renovation budget, in cash or loan. No tax or fee is charged on it. Null without one. */
+  worksEur: number | null;
   cashToCloseEur: number | null;
   equityEur: number | null;
   loanEur: number | null;
@@ -257,6 +259,8 @@ function districtBandFlag(
 }
 
 export type AnalysisContext = {
+  /** The owner's renovation budget for a purchase. */
+  worksEur?: number | null;
   bodenrichtwert?: Bodenrichtwert | null;
   districtSaleBand?: DistrictSaleBand | null;
   /** Facts read from the description. A few become flags; none is a score input. */
@@ -301,6 +305,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   let parkingSpacesAssumed = false;
   let extraEur: number | null = null;
   let cashToCloseEur: number | null = null;
+  const worksEur = buy && market.worksEur != null && roundEuro(market.worksEur) > 0 ? roundEuro(market.worksEur) : null;
   let equityEur: number | null = null;
   let loanEur: number | null = null;
   let equityCoversCosts: boolean | null = null;
@@ -338,7 +343,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     const tax = transferTaxEur ?? 0;
     extraEur = tax + notaryEur + registerEur + commissionEur;
     if (transferTaxEur == null) extraEur = null;
-    cashToCloseEur = extraEur == null ? null : purchaseBase + extraEur;
+    cashToCloseEur = extraEur == null ? null : purchaseBase + extraEur + (worksEur ?? 0);
     const equityRaw = assumptions.equityMode === "percent" ? (purchaseBase * assumptions.equityPercent) / 100 : assumptions.equityEur;
     equityEur = roundEuro(Math.max(0, equityRaw));
     if (cashToCloseEur != null) {
@@ -668,7 +673,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     offer: listing.offer, stateId: state.id, stateName: stateInfo?.name ?? null, stateSource: state.source,
     pricePerLivingM2, pricePerPlotM2, pricePerRoom, rentPerM2, transferTaxPercent, transferTaxEur, notaryEur, registerEur,
     commissionPercent, commissionAssumed, commissionEur, parkingEur, parkingUnitEur, parkingSpaces, parkingSpacesAssumed,
-    extraEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
+    extraEur, worksEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur, monthlyHeating, annualHeating, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
     monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, verdict, flags,

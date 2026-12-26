@@ -23,6 +23,7 @@ import {
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
+import { readRenovation } from "../domain/renovation.js";
 import { censusRentFor, loadCensusRents } from "../services/census-rent-file.js";
 import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-store.js";
 import { rentIndexEstimate } from "../domain/valuation/rent-index.js";
@@ -433,6 +434,7 @@ export function createListingPresenter(db: DbInstance) {
     const bodenrichtwert = bodenrichtwertView(row, model);
     const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
     const market = {
+      worksEur: row.renovationEur,
       bodenrichtwert: asBodenrichtwert(bodenrichtwert),
       // Flags and score keep the band chosen without the owner's inputs: they must not move them.
       districtSaleBand: districtSaleBandFor(bandQuery),
@@ -462,6 +464,7 @@ export function createListingPresenter(db: DbInstance) {
       notes: row.notes,
       offer: offerView(row),
       passReason: row.passReason,
+      renovationEur: row.renovationEur,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       listing: full
@@ -658,6 +661,7 @@ export async function listingsRoute(app: FastifyInstance) {
       offerAnswer?: unknown;
       counterEur?: unknown;
       passReason?: unknown;
+      renovationEur?: unknown;
       valuation?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
@@ -669,6 +673,8 @@ export async function listingsRoute(app: FastifyInstance) {
     const facts = parsed.facts;
     const offered = readOffer(body, row);
     if (!offered.ok) return reply.code(400).send({ error: offered.error });
+    const budgeted = readRenovation(body, row);
+    if (!budgeted.ok) return reply.code(400).send({ error: budgeted.error });
     const valued = readValuationPatch(body, row);
     if (!valued.ok) return reply.code(400).send({ error: valued.error });
     const badChoice = checkRentChoicePatch(app.db, body, { ...row, ...facts });
@@ -705,6 +711,7 @@ export async function listingsRoute(app: FastifyInstance) {
       notes,
       status: nextStatus,
       ...offered.changes,
+      ...budgeted.changes,
       ...valued.changes,
       latitude,
       longitude,

@@ -98,6 +98,8 @@ export const DEMO_LISTINGS = [
     status: "pass",
     notes: "Too expensive for its condition.",
     offer: { passReason: "condition" },
+    // Invented, so the costs have a renovation budget to show.
+    renovationEur: 80000,
     body: {
       ...scout(900000003),
       title: "Top floor flat in need of work",

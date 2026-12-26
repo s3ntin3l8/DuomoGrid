@@ -99,6 +99,8 @@ export const listings = sqliteTable("listings", {
   offerAnswer: text("offer_answer"),
   counterEur: integer("counter_eur"),
   passReason: text("pass_reason"),
+  // The owner's renovation budget for a purchase. Only PATCH writes it.
+  renovationEur: real("renovation_eur"),
   // What the owner knows for the value estimate and the exposé does not say. Only PATCH writes it.
   valuationJson: text("valuation_json"),
   notes: text("notes").notNull().default(""),

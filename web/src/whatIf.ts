@@ -19,7 +19,7 @@ export function monthlyAtPrice(row: DeskListing, priceEur: number, assumptions: 
   // A parking space found only in the description is part of the loan too, and only the analysis holds it.
   const parking = parkingUnitEur != null ? { parkingPriceEur: parkingUnitEur, parkingSpaces } : {};
   const listing = { ...row.listing, ...parking, priceEur } as unknown as ListingInput;
-  const debt = analyze(listing, assumptions as unknown as DomainAssumptions).monthlyDebt;
+  const debt = analyze(listing, assumptions as unknown as DomainAssumptions, { worksEur: row.analysis.worksEur }).monthlyDebt;
   if (debt == null) return null;
   const running = Math.max(0, (monthlyTotal ?? monthlyPartial ?? 0) - (monthlyDebt ?? 0));
   // Without an asking price the server has no total, so ask the running costs themselves. The others that a total needs
