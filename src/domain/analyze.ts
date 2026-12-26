@@ -666,8 +666,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const used = parts.filter((part) => part.applicable);
   const weightSum = used.reduce((sum, part) => sum + part.weight, 0) || 1;
   const normalized = parts.map((part) => ({ ...part, weight: part.applicable ? part.weight / weightSum : 0, score: Math.round(part.score) }));
-  const score = buy ? Math.round(normalized.filter((part) => part.applicable).reduce((sum, part) => sum + part.score * part.weight, 0)) : null;
-  const verdict = score == null ? "rent" : score >= 80 ? "workable" : score >= WORTH_A_LOOK ? "worth a look" : score >= 50 ? "mixed" : "careful";
+  // Rentals and plots are never scored. A plot keeps a verdict of its own, so nothing reads it as a rental.
+  const plotListing = listing.propertyType === "land";
+  const score = buy && !plotListing ? Math.round(normalized.filter((part) => part.applicable).reduce((sum, part) => sum + part.score * part.weight, 0)) : null;
+  const verdict = plotListing ? "not scored" : score == null ? "rent" : score >= 80 ? "workable" : score >= WORTH_A_LOOK ? "worth a look" : score >= 50 ? "mixed" : "careful";
 
   return {
     offer: listing.offer, stateId: state.id, stateName: stateInfo?.name ?? null, stateSource: state.source,

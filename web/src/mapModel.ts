@@ -4,7 +4,8 @@ import { t } from "./i18n";
 
 /**
  * The pin colour follows the server's own verdict bands, so the map agrees with the
- * score ring on the detail view. A rental is never scored, so it gets its own grey.
+ * score ring on the detail view. A rental is never scored, so it gets its own grey; a plot is
+ * not scored either and shows a dash, rented or not.
  */
 export const BAND_CLASS: Record<ScoreBand, string> = {
   workable: "band-workable",
@@ -15,7 +16,7 @@ export const BAND_CLASS: Record<ScoreBand, string> = {
 
 export const RENT_CLASS = "band-rent";
 
-/** The score the shortlist and its map show. A plot has none to show, whatever the analysis computed for it. */
+/** The score the shortlist and its map show. The server gives a plot none, and the desk shows none. */
 export function shownScore(row: DeskListing): number | null {
   return row.listing.propertyType === "land" ? null : row.analysis.score;
 }
@@ -26,7 +27,7 @@ export type PinLook = { className: string; label: string };
 export function pinLook(row: DeskListing): PinLook {
   const band = shownScore(row) == null ? null : scoreBand(row.analysis.verdict);
   if (band) return { className: BAND_CLASS[band], label: String(row.analysis.score) };
-  if (row.listing.offer === "rent") return { className: RENT_CLASS, label: t("map.rentPin") };
+  if (row.listing.offer === "rent" && row.listing.propertyType !== "land") return { className: RENT_CLASS, label: t("map.rentPin") };
   return { className: RENT_CLASS, label: "–" };
 }
 
