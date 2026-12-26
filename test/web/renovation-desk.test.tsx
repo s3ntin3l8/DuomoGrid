@@ -21,12 +21,11 @@ const LISTING = {
 const SAVED: Assumptions = { ...DEFAULT_ASSUMPTIONS, monthlyBudgetEur: 1650 };
 
 function row(assumptions: Assumptions, full: boolean) {
-  const listing = { ...LISTING, ...extra };
   return {
     renovationEur: works,
-    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing,
-    analysis: analyze(listing, assumptions, { nowYear: 2026, worksEur: works }),
-    analysisInputs: full ? { listing, market: { nowYear: 2026, worksEur: works } } : null,
+    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing: LISTING,
+    analysis: analyze(LISTING, assumptions, { nowYear: 2026, worksEur: works }),
+    analysisInputs: full ? { listing: LISTING, market: { nowYear: 2026, worksEur: works } } : null,
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null, observations: [],
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
@@ -39,11 +38,7 @@ let root: Root;
 let puts: Assumptions[];
 let patches: unknown[];
 let works: number | null;
-let detailFails: boolean;
 let saved: Assumptions;
-let extra: Partial<ListingInput>;
-/** What the next requests answer with a 500, by method and path. */
-let failing: string[];
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 const run = (step: () => void) =>
@@ -53,10 +48,7 @@ const run = (step: () => void) =>
   });
 
 beforeEach(async () => {
-  detailFails = false;
   saved = SAVED;
-  extra = {};
-  failing = [];
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem("duomo.token", "test-token");
@@ -64,9 +56,6 @@ beforeEach(async () => {
   patches = [];
   works = null;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
-    const request = `${init?.method ?? "GET"} ${path}`;
-    if (failing.includes(request)) return new Response("{}", { status: 500 });
-    if (path === "/listings/a" && detailFails) return new Response("{}", { status: 500 });
     if (init?.method === "PUT" && path === "/assumptions") {
       saved = JSON.parse(String(init.body)) as Assumptions;
       puts.push(saved);
