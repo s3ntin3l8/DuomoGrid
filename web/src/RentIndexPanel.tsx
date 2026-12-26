@@ -81,7 +81,7 @@ function Borrow({ indexes, stored, onSave }: RentIndexPanelProps) {
         </select>
       </div>
       <div className="row-actions">
-        <Button variant="quiet" disabled={busy || !picked} onClick={use}>
+        <Button variant="quiet" disabled={busy || !picked} aria-busy={busy || undefined} onClick={use}>
           {t("rentIndex.use")}
         </Button>
       </div>

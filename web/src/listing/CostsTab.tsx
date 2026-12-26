@@ -272,7 +272,7 @@ function Financing({
             {t("calc.reset")}
           </Button>
           {onKeep ? (
-            <Button ref={keepButton} disabled={saving} onClick={() => setConfirming(true)}>
+            <Button ref={keepButton} disabled={saving} aria-busy={saving || undefined} onClick={() => setConfirming(true)}>
               {t("calc.keep")}
             </Button>
           ) : null}

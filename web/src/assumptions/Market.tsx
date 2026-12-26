@@ -2,6 +2,7 @@ import type { MarketSnapshot } from "../api";
 import { fixed, num, when, withPercent } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
+import { Failed, type Failure } from "../ui/LoadState";
 import { between, type Draft } from "./draft";
 import { Field } from "./fields";
 
@@ -16,6 +17,7 @@ export function Market({
   onIndex,
   market,
   refreshing,
+  failure,
   onRefresh,
 }: {
   draft: Draft["draft"];
@@ -23,14 +25,20 @@ export function Market({
   onIndex: (value: number | null) => void;
   market: MarketSnapshot;
   refreshing: boolean;
+  /** How the latest "read again" failed. */
+  failure: Failure | null;
   onRefresh: () => void;
 }) {
   return (
     <>
       <RatesPanel market={market} />
+      {/* Without rates, the server's note is why they could not be read. */}
+      {failure || (!market.rates && market.note) ? (
+        <Failed compact title={market.rates ? t("load.part", { name: t("settings.market") }) : (market.note ?? t("rates.unavailable"))} failure={failure} busy={refreshing} onRetry={onRefresh} />
+      ) : null}
       <div className="row-actions">
-        <Button variant="quiet" disabled={refreshing} onClick={onRefresh}>
-          {refreshing ? t("settings.reading") : t("settings.readAgain")}
+        <Button variant="quiet" disabled={refreshing} aria-busy={refreshing || undefined} onClick={onRefresh}>
+          {t("settings.readAgain")}
         </Button>
       </div>
       <div className="fields">
@@ -63,7 +71,7 @@ function RatesPanel({ market }: { market: MarketSnapshot }) {
   if (!rates) {
     return (
       <>
-        <p className="meta">{market.note ?? t("rates.unavailable")}</p>
+        {market.note ? null : <p className="meta">{t("rates.unavailable")}</p>}
         {oil}
       </>
     );

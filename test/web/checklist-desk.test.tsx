@@ -129,7 +129,7 @@ describe("viewing checklist", () => {
     await show();
     await click(head());
     expect(box.textContent).toContain("Could not load the checklist.");
-    await click(button("Retry"));
+    await click(button("Try again"));
     expect(box.textContent).toContain("Daylight");
   });
 });

@@ -1,9 +1,13 @@
 import type { en } from "./en";
 import { filtersDe } from "./filters.de";
+import { loadDe } from "./load";
+import { phoneDe } from "./phone";
 import { valuationDe } from "./valuation.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
 export const de: Record<keyof typeof en, string> = {
+  ...phoneDe,
+  ...loadDe,
   "app.name": "DuomoGrid",
   "app.monogram": "DG",
 
@@ -29,9 +33,6 @@ export const de: Record<keyof typeof en, string> = {
   "unreachable.loadedAt": "Zu sehen ist der Stand von {time} Uhr. Änderungen werden erst wieder gespeichert, wenn er erreichbar ist.",
   "unreachable.nothing": "Es wurde noch nichts geladen.",
   "unreachable.retry": "Erneut versuchen",
-  "skeleton.shortlist": "Die Merkliste wird geladen.",
-  "skeleton.listing": "Das Angebot wird geladen.",
-  "skeleton.map": "Die Karte wird geladen.",
 
   "nav.main": "Hauptnavigation",
   "nav.shortlist": "Merkliste",
@@ -203,7 +204,6 @@ export const de: Record<keyof typeof en, string> = {
 
   "findings.title": "Aus der Beschreibung gelesen",
   "findings.failed": "Die KI-Auswertung ist fehlgeschlagen.",
-  "findings.extracting": "Wird ausgewertet…",
   "findings.reextract": "Erneut mit KI auswerten",
   "findings.extract": "Mit KI auswerten",
   "findings.none":
@@ -216,10 +216,8 @@ export const de: Record<keyof typeof en, string> = {
   "inquiry.title": "Fragen an den Makler",
   "inquiry.copyFailed": "Automatisches Kopieren nicht möglich. Den Text oben markieren und von Hand kopieren.",
   "inquiry.failed": "Die Fragen konnten nicht erstellt werden.",
-  "inquiry.building": "Wird erstellt…",
   "inquiry.refresh": "Checkliste neu erstellen",
   "inquiry.draft": "Fragen entwerfen",
-  "inquiry.tailoring": "Wird angepasst…",
   "inquiry.tailor": "Mit KI anpassen",
   "inquiry.intro":
     "Aus fehlenden Angaben und Warnhinweisen zu {title} eine englische Prüfliste und eine versandfertige deutsche Anfrage erstellen.",
@@ -297,7 +295,6 @@ export const de: Record<keyof typeof en, string> = {
   "correct.notNumber": "{label} muss eine Zahl oder leer sein.",
   "correct.failed": "Speichern nicht möglich.",
   "correct.save": "Korrektur speichern",
-  "common.saving": "Wird gespeichert…",
 
   "gallery.gone": "Bild nicht mehr verfügbar",
   "gallery.portalNote": "Die Bilder werden vom Portal geladen und verschwinden, wenn das Angebot entfernt wird.",
@@ -439,7 +436,6 @@ export const de: Record<keyof typeof en, string> = {
   "chat.question": "Frage",
   "chat.askAbout": "Frage zu „{title}“ (z. B. „Was, wenn das Angebot 420.000 € und der Zins 3,9% beträgt?“)",
   "chat.askPortfolio": "Frage zu allen gespeicherten Angeboten…",
-  "chat.thinking": "Überlegt…",
   "chat.ask": "Fragen",
   "chat.clear": "Chat leeren",
 
@@ -461,7 +457,6 @@ export const de: Record<keyof typeof en, string> = {
   "ai.baseUrl": "Basis-URL",
   "ai.allowedHosts": "Erlaubte Hosts: {ipv4}, {localhost} (auch für IPv6-Loopback), {docker}, {openai}, {anthropic}.",
   "ai.modelName": "Modellname",
-  "ai.loadingModels": "Modelle werden geladen…",
   "ai.selectModel": "Modell wählen",
   "ai.currentModel": "{model} (aktuell)",
   "ai.manualOption": "Modell von Hand eingeben…",
@@ -518,7 +513,6 @@ export const de: Record<keyof typeof en, string> = {
   "settings.lede":
     "Die Zahlen, mit denen jedes Angebot berechnet wird. Ein Marktwert ist nur ein Vorschlag, bis du ihn übernimmst.",
   "settings.market": "Markt heute",
-  "settings.reading": "Wird gelesen…",
   "settings.readAgain": "Markt neu lesen",
   "settings.money": "Eigenes Geld",
   "settings.equityPercentMode": "Anteil am Preis",
@@ -689,16 +683,6 @@ export const de: Record<keyof typeof en, string> = {
   "travel.failed": "Die Fahrzeiten konnten gerade nicht gelesen werden.",
   "travel.source": "Die Fahrzeiten kommen von openrouteservice. Öffentliche Verkehrsmittel und die aktuelle Verkehrslage kennt der Dienst nicht.",
   "map.legendPlace": "Quadrat: einer deiner Orte",
-  "phone.title": "Handy und Browser",
-  "phone.intro": "Jedes braucht einmal die Adresse dieses Servers und das Token.",
-  "phone.extension": "Browser-Erweiterung",
-  "phone.extensionText": "Speichert das geöffnete Exposé von ImmoScout24 oder Immowelt.",
-  "phone.howInstall": "Installationsanleitung",
-  "phone.android": "Android-App",
-  "phone.androidText": "Ein Angebot aus der Portal-App oder dem Browser an DuomoGrid teilen.",
-  "phone.howPair": "Kopplungsanleitung",
-  "phone.ios": "iPhone-App",
-  "phone.iosText": "Aus Safari oder der Portal-App teilen.",
   "people.title": "Personen",
   "people.intro": "Namen für die Menschen im Haushalt. Sie zeigen, wer wer ist, und geben keine zusätzlichen Rechte.",
   "people.who": "Wer nutzt dieses Gerät?",
@@ -719,17 +703,6 @@ export const de: Record<keyof typeof en, string> = {
   "people.linked": "Anmeldung: {login}",
   "people.link": "Meine Anmeldung verknüpfen ({login})",
   "people.unlink": "Verknüpfung lösen",
-  "notify.title": "Benachrichtigungen aufs Handy",
-  "notify.intro": "Eine Nachricht aufs Handy, wenn eine Immobilie gespeichert, bewertet oder kommentiert wird oder ihr Preis sinkt.",
-  "notify.off": "Auf diesem Server ausgeschaltet. Zum Einschalten NTFY_URL auf die Adresse eines ntfy-Servers setzen, etwa https://ntfy.sh, und neu starten.",
-  "notify.who": "Wähle, wer dieses Gerät benutzt, um Benachrichtigungen einzurichten.",
-  "notify.switch": "Benachrichtigungen an {name} senden",
-  "notify.subscribe": "Die ntfy-App installieren, den Server {url} hinzufügen und dieses Thema abonnieren. Wer das Thema kennt, kann deine Benachrichtigungen unter Umständen lesen, also behalte es für dich.",
-  "notify.topic": "Thema",
-  "notify.test": "Test senden",
-  "notify.testSent": "Test gesendet. Er sollte auf deinem Handy ankommen.",
-  "notify.turnedOn": "Benachrichtigungen sind an.",
-  "notify.turnedOff": "Benachrichtigungen sind aus. Beim erneuten Einschalten entsteht ein neues Thema.",
   "copy.label": "Kopieren",
   "copy.named": "Kopieren: {name}",
   "copy.done": "Kopiert.",
@@ -924,7 +897,6 @@ export const de: Record<keyof typeof en, string> = {
   "events.upcoming": "Demnächst",
   "events.past": "Vergangen",
   "events.none": "Noch nichts geplant.",
-  "events.loading": "Wird geladen…",
   "events.addTitle": "Eintrag hinzufügen",
   "events.editTitle": "Eintrag ändern",
   "events.kind": "Art",
@@ -955,12 +927,11 @@ export const de: Record<keyof typeof en, string> = {
   "upcoming.today": "Heute",
   "upcoming.tomorrow": "Morgen",
   "upcoming.none": "Nichts steht an.",
-  "upcoming.failed": "Die Termine konnten nicht geladen werden.",
   "upcoming.map": "Auf OpenStreetMap zeigen",
   "event.other": "Termin",
   "nearby.title": "In der Nähe",
   "nearby.pending": "Die Umgebung wird gesucht …",
-  "nearby.failed": "Die Orte ließen sich gerade nicht abrufen. Das Angebot später noch einmal öffnen.",
+  "nearby.failed": "Die Orte ließen sich gerade nicht abrufen.",
   "nearby.stale": "Aktualisieren nicht möglich. Stand: {date}.",
   "nearby.straight": "Entfernungen sind Luftlinie, keine Fußwege.",
   "nearby.approximate": "Die Lage ist ungefähr: Entfernungen gelten ab der Mitte des Gebiets.",

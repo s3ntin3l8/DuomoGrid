@@ -1,31 +1,23 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createCalendarFeed, loadCalendarFeed, removeCalendarFeed } from "./api";
 import { copyText } from "./copy";
-import { failure, say, t, type Message } from "./i18n";
+import { t } from "./i18n";
+import { FieldsSkeleton } from "./Skeleton";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
+import { Failed, LoadState, useLoad } from "./ui/LoadState";
 import { useSaveToast } from "./ui/Toast";
 
 /** The settings card for the calendar feed. The server says the address once, so only a new one can be copied. */
 export function CalendarFeed({ token }: { token: string }) {
   const toast = useSaveToast();
-  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const feed = useLoad(() => loadCalendarFeed(token), token);
+  const enabled = feed.data?.enabled ?? null;
+  const setEnabled = (next: boolean) => feed.set({ enabled: next });
   const [address, setAddress] = useState<string | null>(null);
   const [asking, setAsking] = useState<"replace" | "off" | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<boolean | null>(null);
-  const [error, setError] = useState<Message | null>(null);
-
-  useEffect(() => {
-    let current = true;
-    loadCalendarFeed(token).then(
-      (feed) => current && setEnabled(feed.enabled),
-      (reason: unknown) => current && setError(failure(reason, "calendar.loadFailed")),
-    );
-    return () => {
-      current = false;
-    };
-  }, [token]);
 
   async function write(action: () => Promise<void>) {
     setBusy(true);
@@ -59,8 +51,11 @@ export function CalendarFeed({ token }: { token: string }) {
     <>
       <h2>{t("calendar.title")}</h2>
       <p className="meta">{t("calendar.intro")}</p>
-      {error ? <p className="error">{say(error)}</p> : null}
-      {enabled === null ? null : (
+      {/* A later read that failed leaves the last answer on screen. */}
+      {feed.failure && enabled !== null ? <Failed compact title={t("calendar.loadFailed")} busy={feed.pending} onRetry={feed.retry} /> : null}
+      {enabled === null ? (
+        <LoadState load={feed} compact title={t("calendar.loadFailed")} onRetry={feed.retry} placeholder={<FieldsSkeleton rows={1} />} />
+      ) : (
         <div className="settings-row">
           <div>
             <strong>{t(enabled ? "calendar.on" : "calendar.off")}</strong>
@@ -78,7 +73,7 @@ export function CalendarFeed({ token }: { token: string }) {
                 </Button>
               </>
             ) : (
-              <Button disabled={busy} onClick={() => void create()}>
+              <Button disabled={busy} onClick={() => void create()} aria-busy={busy || undefined}>
                 {t("calendar.create")}
               </Button>
             )}
@@ -113,7 +108,7 @@ export function CalendarFeed({ token }: { token: string }) {
             <Button variant="quiet" disabled={busy} onClick={() => setAsking(null)}>
               {t("calendar.cancel")}
             </Button>
-            <Button variant="danger" disabled={busy} onClick={() => void (asking === "off" ? turnOff() : create())}>
+            <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={() => void (asking === "off" ? turnOff() : create())}>
               {t(asking === "off" ? "calendar.turnOff" : "calendar.replace")}
             </Button>
           </>

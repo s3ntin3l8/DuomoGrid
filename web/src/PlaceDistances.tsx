@@ -5,7 +5,7 @@ import { DeskPlaces, distanceText } from "./places";
 import { TravelNote, travelText } from "./PlaceTravel";
 
 /** How far the home is from each of the household's places, and how long the way takes. Nothing while there are none. */
-export function PlaceDistances({ row }: { row: DeskListing }) {
+export function PlaceDistances({ row, failure }: { row: DeskListing; /** False where the screen has its own failed box. */ failure?: boolean }) {
   const places = useContext(DeskPlaces);
   if (places.length === 0) return null;
   return (
@@ -28,7 +28,7 @@ export function PlaceDistances({ row }: { row: DeskListing }) {
           })}
         </ul>
       )}
-      <TravelNote rows={[row]} />
+      <TravelNote rows={[row]} failure={failure} />
     </section>
   );
 }

@@ -7,6 +7,7 @@ import { Chip } from "./ui/Chip";
 import { Dialog } from "./ui/Dialog";
 import { Field } from "./ui/Field";
 import { useWrite } from "./useWrite";
+import { usePressed } from "./ui/usePressed";
 import "./people.css";
 
 type Changed = () => Promise<void>;
@@ -32,7 +33,7 @@ function AddPerson({ token, onChanged, then }: { token: string; onChanged: Chang
   return (
     <form className="person-add" onSubmit={submit}>
       <Field label={t("people.newName")} value={name} maxLength={80} error={say(refused) || undefined} onChange={(event) => setName(event.target.value)} />
-      <Button type="submit" variant="quiet" disabled={busy || !name.trim()}>
+      <Button type="submit" variant="quiet" disabled={busy || !name.trim()} aria-busy={busy || undefined}>
         {t("people.add")}
       </Button>
     </form>
@@ -110,6 +111,7 @@ function PersonRow({ token, person, freeLogin, onChanged }: { token: string; per
   const [name, setName] = useState(person.name);
   const [confirming, setConfirming] = useState(false);
   const { write, busy, refused, toast } = useWrite(onChanged);
+  const [pressed, press] = usePressed<"rename" | "unlink" | "link">(busy);
 
   /** A change to one person, with Undo like every other save. */
   function save(next: { name?: string; login?: string | null }, previous: { name?: string; login?: string | null }) {
@@ -138,7 +140,9 @@ function PersonRow({ token, person, freeLogin, onChanged }: { token: string; per
         className="person-add"
         onSubmit={(event) => {
           event.preventDefault();
-          if (name.trim() && name.trim() !== person.name) save({ name }, { name: person.name });
+          if (!name.trim() || name.trim() === person.name) return;
+          press("rename");
+          save({ name }, { name: person.name });
         }}
       >
         <Field
@@ -148,7 +152,7 @@ function PersonRow({ token, person, freeLogin, onChanged }: { token: string; per
           error={say(refused) || undefined}
           onChange={(event) => setName(event.target.value)}
         />
-        <Button type="submit" variant="quiet" disabled={busy || !name.trim() || name.trim() === person.name}>
+        <Button type="submit" variant="quiet" disabled={busy || !name.trim() || name.trim() === person.name} aria-busy={pressed === "rename" || undefined}>
           {t("people.rename")}
         </Button>
       </form>
@@ -156,13 +160,13 @@ function PersonRow({ token, person, freeLogin, onChanged }: { token: string; per
         {person.login ? (
           <>
             <span className="meta">{t("people.linked", { login: person.login })}</span>
-            <Button variant="quiet" disabled={busy} onClick={() => save({ login: null }, { login: person.login })}>
+            <Button variant="quiet" disabled={busy} onClick={() => { press("unlink"); save({ login: null }, { login: person.login }); }} aria-busy={pressed === "unlink" || undefined}>
               {t("people.unlink")}
             </Button>
           </>
         ) : null}
         {freeLogin ? (
-          <Button variant="quiet" disabled={busy} onClick={() => save({ login: freeLogin }, { login: person.login })}>
+          <Button variant="quiet" disabled={busy} onClick={() => { press("link"); save({ login: freeLogin }, { login: person.login }); }} aria-busy={pressed === "link" || undefined}>
             {t("people.link", { login: freeLogin })}
           </Button>
         ) : null}
@@ -181,7 +185,7 @@ function PersonRow({ token, person, freeLogin, onChanged }: { token: string; per
               <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
                 {t("people.keep")}
               </Button>
-              <Button variant="danger" disabled={busy} onClick={remove}>
+              <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
                 {t("people.remove")}
               </Button>
             </>

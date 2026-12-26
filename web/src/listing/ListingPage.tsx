@@ -5,6 +5,7 @@ import { area, num, propertyLabel, statusLabel } from "../format";
 import { Gallery } from "../Gallery";
 import { t } from "../i18n";
 import { restorable, samePoint, type Point } from "../points";
+import { Failed } from "../ui/LoadState";
 import { Tabs, type Tab } from "../ui/Tabs";
 import { useAutoSave } from "../ui/useAutoSave";
 import type { EstimateDraft } from "../valuationModel";
@@ -56,6 +57,10 @@ export type ListingPageProps = {
   checklist?: ChecklistApi;
   landPending: boolean;
   landMiss: boolean;
+  /** The read that fills what the list leaves out failed. */
+  detailFailed?: boolean;
+  onRetryDetail?: () => void;
+  onRetryLookups?: () => Promise<void>;
   aiConfigured?: boolean;
   onExtractAi?: () => Promise<void>;
   onLoadInquiry?: (useLlm?: boolean) => Promise<DueDiligenceInquiry>;
@@ -115,13 +120,14 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
       ) : null,
     ],
     ["visit", visit],
-    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} />],
+    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} onRetryLookups={props.onRetryLookups} />],
     [
       "value",
       <Value
         row={row}
         landPending={props.landPending}
         landMiss={props.landMiss}
+        onRetryLand={props.onRetryDetail}
         rentIndexes={props.rentIndexes}
         draft={estimate}
         onDraft={setEstimate}
@@ -223,6 +229,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           }
         />
       </div>
+      {props.detailFailed ? <Failed compact title={t("load.details")} onRetry={() => props.onRetryDetail?.()} /> : null}
       <Tabs
         className="lp-tabs"
         label={t("listing.sections")}

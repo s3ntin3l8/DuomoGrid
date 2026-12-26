@@ -164,6 +164,19 @@ describe("travel times", () => {
     expect(logged).not.toContain(KEY);
   });
 
+  it("asks again at once when the retry is asked for", async () => {
+    await put([work]);
+    const id = await save();
+    answer = () => new Response("", { status: 429 });
+    await detail(id);
+    expect((await settled(id)).status).toBe("failed");
+    answer = ok;
+    const retried = (await app.inject({ method: "GET", url: `/listings/${id}?retry=lookups`, headers })).json();
+    expect(retried.travelTimes.status).toBe("pending");
+    expect((await settled(id)).status).toBe("ready");
+    expect(request).toHaveBeenCalledTimes(6);
+  });
+
   it("asks again for a moved listing or place, and not for an unchanged one", async () => {
     const [place] = await put([work]);
     const id = await save();

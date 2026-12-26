@@ -10,6 +10,7 @@ import { Owning, owningSummary } from "./assumptions/Owning";
 import { Where, whereSummary } from "./assumptions/Where";
 import { t } from "./i18n";
 import { Disclosure } from "./ui/Disclosure";
+import { failed, type Failure } from "./ui/LoadState";
 import { useSaveToast } from "./ui/Toast";
 import { useAutoSave } from "./ui/useAutoSave";
 import "./assumptions.css";
@@ -70,6 +71,7 @@ export function AssumptionsForm({
   });
   const draft = form.value;
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailure, setRefreshFailure] = useState<Failure | null>(null);
   const toast = useSaveToast();
   const [open, setOpen] = useState<Record<Section, boolean>>({
     money: true,
@@ -125,8 +127,14 @@ export function AssumptionsForm({
   function refresh() {
     setRefreshing(true);
     void onRefresh()
-      .then(() => toast.done({ key: "settings.reread" }))
-      .catch(() => toast.failed({ retry: refresh }))
+      .then(() => {
+        setRefreshFailure(null);
+        toast.done({ key: "settings.reread" });
+      })
+      .catch((reason: unknown) => {
+        setRefreshFailure(failed(reason));
+        toast.failed({ retry: refresh });
+      })
       .finally(() => setRefreshing(false));
   }
 
@@ -152,7 +160,7 @@ export function AssumptionsForm({
         "market",
         t("settings.market"),
         marketSummary(market),
-        <Market draft={draft} onIndex={setIndex} market={market} refreshing={refreshing} onRefresh={refresh} />,
+        <Market draft={draft} onIndex={setIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
       )}
       {block("where", t("settings.context"), whereSummary(draft, states), <Where draft={draft} set={set} states={states} />)}
     </div>

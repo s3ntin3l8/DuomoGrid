@@ -2,8 +2,15 @@ import type { DeskListing } from "../api";
 import { Valuation, type ValuationProps } from "../Valuation";
 import { eur, landDigits, num, withPercent } from "../format";
 import { t } from "../i18n";
+import { Failed } from "../ui/LoadState";
 
-export function Value({ row, landPending, landMiss, ...estimate }: ValuationProps & { landPending: boolean; landMiss: boolean }) {
+export function Value({
+  row,
+  landPending,
+  landMiss,
+  onRetryLand,
+  ...estimate
+}: ValuationProps & { landPending: boolean; landMiss: boolean; onRetryLand?: () => void }) {
   return (
     <>
       <Valuation row={row} {...estimate} />
@@ -12,7 +19,7 @@ export function Value({ row, landPending, landMiss, ...estimate }: ValuationProp
         <Cohort row={row} />
       </section>
       <DistrictBand row={row} />
-      <LandValue row={row} pending={landPending} miss={landMiss} />
+      <LandValue row={row} pending={landPending} miss={landMiss} onRetry={onRetryLand} />
     </>
   );
 }
@@ -35,7 +42,7 @@ function DistrictBand({ row }: { row: DeskListing }) {
   );
 }
 
-function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean; miss: boolean }) {
+function LandValue({ row, pending, miss, onRetry }: { row: DeskListing; pending: boolean; miss: boolean; onRetry?: () => void }) {
   const land = row.bodenrichtwert;
   const service = row.bodenrichtwertService;
   const approximate = row.listing.locationPrecision === "approximate";
@@ -69,7 +76,7 @@ function LandValue({ row, pending, miss }: { row: DeskListing; pending: boolean;
     );
   }
   if (pending) return <p className="meta">{t("land.pending", { service: service?.name ?? t("land.stateService") })}</p>;
-  if (miss) return <p className="meta">{t("land.miss")}</p>;
+  if (miss) return <Failed compact title={t("land.miss")} onRetry={() => onRetry?.()} />;
   return null;
 }
 

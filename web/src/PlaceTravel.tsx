@@ -17,12 +17,12 @@ export function travelText(row: DeskListing, placeId: string): string[] {
 }
 
 /** Where the times stand and what the service does not know. Nothing while travel times are off. */
-export function TravelNote({ rows }: { rows: DeskListing[] }) {
+export function TravelNote({ rows, failure = true }: { rows: DeskListing[]; failure?: boolean }) {
   const times = rows.flatMap((row) => (row.travelTimes && row.travelTimes.status !== "off" && row.placeDistances ? [row.travelTimes] : []));
   if (times.length === 0) return null;
   return (
     <p className="meta">
-      {times.some((item) => item.status === "failed") ? `${t("travel.failed")} ` : null}
+      {failure && times.some((item) => item.status === "failed") ? `${t("travel.failed")} ` : null}
       {t("travel.source")}
     </p>
   );

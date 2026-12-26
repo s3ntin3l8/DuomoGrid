@@ -3,13 +3,14 @@ import type { DeskListing } from "./api";
 import { plural, t } from "./i18n";
 import { Viewer, type ViewerStart } from "./listing/Viewer";
 import { StoredImage } from "./StoredImage";
+import { Failed } from "./ui/LoadState";
 
 type Image = DeskListing["listing"]["images"][number];
 /** What the viewer needs of a picture. One of the household's own has no portal address. */
 export type Viewed = Pick<Image, "url" | "copyPath" | "caption">;
 
-function Picture({ image }: { image: Viewed }) {
-  return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={t("gallery.gone")} />;
+function Picture({ image, onGone }: { image: Viewed; onGone?: (retry: () => void) => void }) {
+  return <StoredImage copyPath={image.copyPath} url={image.url} alt={image.caption ?? ""} goneText={t("gallery.gone")} onGone={onGone} />;
 }
 
 function fromPortal(images: Viewed[]): boolean {
@@ -61,6 +62,14 @@ export function Lightbox({ open, onClose, onStep }: { open: { list: Viewed[]; in
 /** The cover with the number of pictures, or the floor plans as their own block. Both open the full-screen viewer. */
 export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floorplans" }) {
   const [open, setOpen] = useState<ViewerStart | null>(null);
+  /** How to load again each picture that neither address gave. */
+  const [gone, setGone] = useState(new Map<string, () => void>());
+  const lost = (url: string) => (retry: () => void) => setGone((held) => new Map(held).set(url, retry));
+  const again = () => {
+    gone.forEach((retry) => retry());
+    setGone(new Map());
+  };
+  const failed = gone.size > 0 ? <Failed compact title={t("gallery.gone")} onRetry={again} /> : null;
   // A click does not focus a button in every browser, and the viewer gives the focus back to whatever had it.
   const show = (button: HTMLButtonElement, start: ViewerStart) => {
     button.focus();
@@ -90,9 +99,10 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
           disabled={!photos.length && !plans.length}
           onClick={(event) => show(event.currentTarget, { kind: photos.length ? "photo" : "floorplan", index: 0 })}
         >
-          <StoredImage copyPath={cover.copyPath} url={cover.url} alt={cover.caption ?? ""} goneText={t("gallery.gone")} />
+          <Picture image={cover} onGone={lost(cover.url)} />
           {count ? <span className="lp-count">{count}</span> : null}
         </button>
+        {failed}
         {fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
         {viewer}
       </div>
@@ -105,11 +115,12 @@ export function Gallery({ row, part }: { row: DeskListing; part: "cover" | "floo
       <div className="plans">
         {plans.map((image, index) => (
           <button key={image.url} type="button" className="shot" onClick={(event) => show(event.currentTarget, { kind: "floorplan", index })} aria-label={image.caption ?? t("gallery.imageNumber", { number: index + 1 })}>
-            <Picture image={image} />
+            <Picture image={image} onGone={lost(image.url)} />
             {image.caption ? <span>{image.caption}</span> : null}
           </button>
         ))}
       </div>
+      {failed}
       {/* The cover carries this note. When it does not, the plans must say it themselves. */}
       {fromPortal(plans) && !fromPortal(photos) ? <p className="meta">{t("gallery.portalNote")}</p> : null}
       {viewer}

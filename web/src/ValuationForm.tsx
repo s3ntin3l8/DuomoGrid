@@ -152,8 +152,8 @@ export function ValuationForm({ propertyType, valuation, draft, onDraft, onSave 
         </p>
       ) : null}
       <div className="row-actions">
-        <Button type="submit" disabled={busy}>
-          {busy ? t("common.saving") : t("estimate.save")}
+        <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
+          {t("estimate.save")}
         </Button>
       </div>
     </form>

@@ -1,19 +1,18 @@
-import { lazy, Suspense } from "react";
 import type { DeskListing } from "../api";
+import { LazyMap } from "../LazyMap";
 import { coordinates } from "../format";
 import { t } from "../i18n";
 import { PlaceDistances } from "../PlaceDistances";
-import { MapSkeleton } from "../Skeleton";
 import { Nearby } from "./Nearby";
 import type { Point } from "../points";
-
-const ListingMap = lazy(() => import("../Map").then((mod) => ({ default: mod.ListingMap })));
+import { Failed } from "../ui/LoadState";
 
 export function Location({
   row,
   point,
   onPoint,
   onPlace,
+  onRetryLookups,
 }: {
   row: DeskListing;
   /** The point as shown: a save may still be under way. */
@@ -21,6 +20,8 @@ export function Location({
   onPoint: (next: Point | null) => void;
   /** Opens the shortlist's map to place this listing by hand. */
   onPlace?: () => void;
+  /** Reads the listing again after a lookup for it failed. */
+  onRetryLookups?: () => Promise<void>;
 }) {
   const { street, district, city, postalCode } = row.listing;
   const placed = point != null;
@@ -66,14 +67,13 @@ export function Location({
             ) : null}
           </>
         ) : (
-          <Suspense fallback={<MapSkeleton />}>
-            <ListingMap single rows={[shown]} selectedId={null} onSelect={() => {}} onMove={(_id, lat, lng) => move(lat, lng)} />
-          </Suspense>
+          <LazyMap single rows={[shown]} selectedId={null} onSelect={() => {}} onMove={(_id, lat, lng) => move(lat, lng)} />
         )}
       </section>
       {/* The row's own point, not the one under way: distances and places belong to what the server has stored. */}
-      <PlaceDistances row={row} />
-      <Nearby row={row} />
+      <PlaceDistances row={row} failure={false} />
+      {row.travelTimes?.status === "failed" ? <Failed compact title={t("travel.failed")} onRetry={() => onRetryLookups?.()} /> : null}
+      <Nearby row={row} onRetry={onRetryLookups} />
     </>
   );
 }

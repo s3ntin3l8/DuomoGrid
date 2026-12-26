@@ -1,8 +1,12 @@
 import { filtersEn } from "./filters.en";
+import { loadEn } from "./load";
+import { phoneEn } from "./phone";
 import { valuationEn } from "./valuation.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
 export const en = {
+  ...phoneEn,
+  ...loadEn,
   "app.name": "DuomoGrid",
   "app.monogram": "DG",
 
@@ -28,9 +32,6 @@ export const en = {
   "unreachable.loadedAt": "You see what was loaded at {time}. Changes are not saved until it is back.",
   "unreachable.nothing": "Nothing has been loaded yet.",
   "unreachable.retry": "Try again",
-  "skeleton.shortlist": "The shortlist is on its way.",
-  "skeleton.listing": "The listing is on its way.",
-  "skeleton.map": "The map is on its way.",
 
   "nav.main": "Main",
   "nav.shortlist": "Shortlist",
@@ -199,7 +200,6 @@ export const en = {
 
   "findings.title": "Read from the description",
   "findings.failed": "AI extraction failed.",
-  "findings.extracting": "Extracting…",
   "findings.reextract": "Re-extract with AI",
   "findings.extract": "Extract with AI",
   "findings.none": "No findings matched the rules yet. Use Extract with AI to read the seller's text with your configured model.",
@@ -209,10 +209,8 @@ export const en = {
   "inquiry.title": "Questions for the agent",
   "inquiry.copyFailed": "Could not copy automatically — select the text above and copy manually.",
   "inquiry.failed": "Could not generate questions.",
-  "inquiry.building": "Building…",
   "inquiry.refresh": "Refresh checklist",
   "inquiry.draft": "Draft questions",
-  "inquiry.tailoring": "Tailoring…",
   "inquiry.tailor": "Tailor with AI",
   "inquiry.intro":
     "Build an English due-diligence checklist and a ready-to-send German inquiry message based on missing fields and warning flags on {title}.",
@@ -290,7 +288,6 @@ export const en = {
   "correct.notNumber": "{label} must be a number, or empty.",
   "correct.failed": "Could not save.",
   "correct.save": "Save correction",
-  "common.saving": "Saving…",
 
   "gallery.gone": "Image no longer available",
   "gallery.portalNote": "Images load from the portal and disappear when the listing is taken down.",
@@ -432,7 +429,6 @@ export const en = {
   "chat.question": "Question",
   "chat.askAbout": "Ask about \"{title}\" (e.g. \"What if I offer 420,000 € and interest is 3.9%?\")",
   "chat.askPortfolio": "Ask across your saved listings…",
-  "chat.thinking": "Thinking…",
   "chat.ask": "Ask",
   "chat.clear": "Clear chat",
 
@@ -454,7 +450,6 @@ export const en = {
   "ai.baseUrl": "Base URL",
   "ai.allowedHosts": "Allowed hosts: {ipv4}, {localhost} (use for IPv6 loopback), {docker}, {openai}, {anthropic}.",
   "ai.modelName": "Model name",
-  "ai.loadingModels": "Loading models…",
   "ai.selectModel": "Select a model",
   "ai.currentModel": "{model} (current)",
   "ai.manualOption": "Enter model manually…",
@@ -511,7 +506,6 @@ export const en = {
   "settings.lede":
     "The numbers every listing is calculated with. A market figure is only a suggestion until you take it.",
   "settings.market": "Market today",
-  "settings.reading": "Reading…",
   "settings.readAgain": "Read the market again",
   "settings.money": "Your money",
   "settings.equityPercentMode": "Percent of price",
@@ -682,16 +676,6 @@ export const en = {
   "travel.failed": "Travel times could not be read right now.",
   "travel.source": "Travel times come from openrouteservice. It has no public transport and no live traffic.",
   "map.legendPlace": "Square: one of your places",
-  "phone.title": "Phone and browser",
-  "phone.intro": "Each one needs this server's address and the token, once.",
-  "phone.extension": "Browser extension",
-  "phone.extensionText": "Saves the ImmoScout24 or Immowelt exposé you have open.",
-  "phone.howInstall": "How to install",
-  "phone.android": "Android app",
-  "phone.androidText": "Share a listing to DuomoGrid from the portal app or the browser.",
-  "phone.howPair": "How to pair",
-  "phone.ios": "iPhone app",
-  "phone.iosText": "Share from Safari or the portal app.",
   "people.title": "People",
   "people.intro": "Names for the people of the household. They say who is who and give no extra access.",
   "people.who": "Who is using this device?",
@@ -712,17 +696,6 @@ export const en = {
   "people.linked": "Sign-in: {login}",
   "people.link": "Link my sign-in ({login})",
   "people.unlink": "Unlink",
-  "notify.title": "Phone notifications",
-  "notify.intro": "Hear it on your phone when a home is saved, rated or commented on, or its price drops.",
-  "notify.off": "Off on this server. Set NTFY_URL to the address of an ntfy server, such as https://ntfy.sh, and restart to turn them on.",
-  "notify.who": "Choose who is using this device to set up phone notifications.",
-  "notify.switch": "Send notifications to {name}",
-  "notify.subscribe": "Install the ntfy app, add the server {url} and subscribe to this topic. Anyone who knows the topic may be able to read your notifications, so keep it to yourself.",
-  "notify.topic": "Topic",
-  "notify.test": "Send a test",
-  "notify.testSent": "Test sent. It should arrive on your phone.",
-  "notify.turnedOn": "Notifications are on.",
-  "notify.turnedOff": "Notifications are off. Turning them on again gives a new topic.",
   "copy.label": "Copy",
   "copy.named": "Copy: {name}",
   "copy.done": "Copied.",
@@ -917,7 +890,6 @@ export const en = {
   "events.upcoming": "Coming up",
   "events.past": "Past",
   "events.none": "Nothing planned yet.",
-  "events.loading": "Loading…",
   "events.addTitle": "Add an entry",
   "events.editTitle": "Change the entry",
   "events.kind": "Kind",
@@ -948,12 +920,11 @@ export const en = {
   "upcoming.today": "Today",
   "upcoming.tomorrow": "Tomorrow",
   "upcoming.none": "Nothing coming up.",
-  "upcoming.failed": "Could not load what is coming up.",
   "upcoming.map": "Show on OpenStreetMap",
   "event.other": "Event",
   "nearby.title": "Nearby",
   "nearby.pending": "Looking up what is nearby…",
-  "nearby.failed": "Could not look up the places just now. Open the listing again later.",
+  "nearby.failed": "Could not look up the places just now.",
   "nearby.stale": "Could not refresh. These are from {date}.",
   "nearby.straight": "Distances are straight lines, not walking routes.",
   "nearby.approximate": "The location is approximate: distances are from the middle of the area.",

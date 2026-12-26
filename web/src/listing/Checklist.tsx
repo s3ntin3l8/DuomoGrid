@@ -7,6 +7,8 @@ import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Disclosure } from "../ui/Disclosure";
 import { useSaveToast } from "../ui/Toast";
+import { FieldsSkeleton } from "../Skeleton";
+import { Failed, LoadState } from "../ui/LoadState";
 import "./checklist.css";
 
 const STATES: ChecklistState[] = ["open", "ok", "problem"];
@@ -46,16 +48,14 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
       open={list.open}
       onOpenChange={(open) => store.setOpen(listingId, open)}
     >
-      {list.loadFailed ? (
-        <div className="cl-failed" role="alert">
-          <span className="error">{t("checklist.loadFailed")}</span>
-          <Button variant="quiet" onClick={() => void store.load(api, listingId)}>
-            {t("toast.retry")}
-          </Button>
-        </div>
-      ) : null}
+      {list.loadFailed ? <Failed compact title={t("checklist.loadFailed")} onRetry={() => store.load(api, listingId)} /> : null}
       {list.items === null ? (
-        list.loadFailed ? null : <p className="meta">{t("events.loading")}</p>
+        <LoadState
+          load={{ loaded: false, pending: list.open && !list.loadFailed, failure: null }}
+          title={t("checklist.loadFailed")}
+          onRetry={() => {}}
+          placeholder={<FieldsSkeleton />}
+        />
       ) : (
         <>
           <p className="meta">{summary(items, list.drafts)}</p>
@@ -132,7 +132,7 @@ function Item({ listingId, api, item, draft }: { listingId: string; api: Checkli
       {draft?.failed ? (
         <div className="cl-failed" role="alert">
           <span className="error">{t("checklist.unsaved")}</span>
-          <Button variant="quiet" disabled={draft.sending} onClick={save}>
+          <Button variant="quiet" disabled={draft.sending} aria-busy={draft.sending || undefined} onClick={save}>
             {t("toast.retry")}
           </Button>
         </div>
@@ -159,7 +159,7 @@ function AddEntry({ listingId, api, list }: { listingId: string; api: ChecklistA
           onChange={(event) => store.setText(listingId, event.target.value)}
         />
       </label>
-      <Button type="submit" disabled={list.adding || !list.text.trim()}>
+      <Button type="submit" disabled={list.adding || !list.text.trim()} aria-busy={list.adding || undefined}>
         {t("checklist.add")}
       </Button>
       {list.addFailed ? (
@@ -204,7 +204,7 @@ function DeleteEntry({ listingId, api, item }: { listingId: string; api: Checkli
           <Button variant="quiet" disabled={busy} onClick={() => setConfirming(false)}>
             {t("events.keep")}
           </Button>
-          <Button variant="danger" disabled={busy} onClick={remove}>
+          <Button variant="danger" disabled={busy} aria-busy={busy || undefined} onClick={remove}>
             {t("events.delete")}
           </Button>
         </>

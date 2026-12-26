@@ -8,6 +8,7 @@ import { DeskPlaces, distanceText } from "./places";
 import { TravelNote, travelText } from "./PlaceTravel";
 import { formatRoute } from "./route";
 import { ScoreBadge } from "./ScoreBadge";
+import { Skeleton } from "./ui/Skeleton";
 import { StoredImage } from "./StoredImage";
 import { equityLabel, EQUITY_STEP, TrialControls } from "./TrialControls";
 import { Button } from "./ui/Button";
@@ -479,4 +480,62 @@ function districtCell(item: DeskListing): Cell {
   if (value == null) return { text: figures };
   const key = floor != null && value < floor ? "compare.below" : ceiling != null && value >= ceiling ? "compare.above" : "compare.inside";
   return { text: t(key, { band: figures }) };
+}
+
+/** The comparison while the listings load: the title and the row labels real, the columns and values placeholders. */
+export function CompareSkeleton({ columns }: { columns: number }) {
+  const wide = useWide();
+  const cells = Array.from({ length: columns }, (_, index) => index);
+  return (
+    <section className="compare cmp" role="status">
+      <span className="ui-hidden">{t("skeleton.fields")}</span>
+      <header className="cmp-head">
+        <div className="cmp-intro">
+          <h2>{t("compare.title")}</h2>
+        </div>
+      </header>
+      <div className="cmp-table">
+        <table>
+          <thead>
+            <tr>
+              {wide ? <td /> : null}
+              {cells.map((index) => (
+                <td key={index}>
+                  <Skeleton className="sk-title sk-wide" />
+                </td>
+              ))}
+            </tr>
+          </thead>
+          {tableGroups([], null, null, [])
+            .filter((group) => group.rows.length > 0)
+            .map((group) => (
+              <tbody key={group.key}>
+                <tr className="cmp-group">
+                  <th colSpan={columns + (wide ? 1 : 0)} scope="rowgroup">
+                    {group.title}
+                  </th>
+                </tr>
+                {group.rows.map((row) => (
+                  <Fragment key={row.key}>
+                    {wide ? null : (
+                      <tr className="cmp-label">
+                        <th colSpan={columns}>{row.label}</th>
+                      </tr>
+                    )}
+                    <tr>
+                      {wide ? <th scope="row">{row.label}</th> : null}
+                      {cells.map((index) => (
+                        <td key={index}>
+                          <Skeleton className="sk-line sk-half" />
+                        </td>
+                      ))}
+                    </tr>
+                  </Fragment>
+                ))}
+              </tbody>
+            ))}
+        </table>
+      </div>
+    </section>
+  );
 }

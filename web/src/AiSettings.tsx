@@ -202,7 +202,7 @@ export function AiSettingsForm({
                     }}
                     aria-busy={loadingModels}
                   >
-                    <option value="">{loadingModels ? t("ai.loadingModels") : t("ai.selectModel")}</option>
+                    <option value="">{t("ai.selectModel")}</option>
                     {model && !models.some((item) => item.id === model) ? <option value={model}>{t("ai.currentModel", { model })}</option> : null}
                     {models.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                     <option value="__manual__">{t("ai.manualOption")}</option>
@@ -211,8 +211,8 @@ export function AiSettingsForm({
               </div>
               {manualModel ? <label>{t("ai.customModel")}<input value={model} onChange={(event) => setModel(event.target.value)} /></label> : null}
               <div className="row-actions">
-                <button type="button" className="text-button" disabled={loadingModels} onClick={() => setReloadModels((value) => value + 1)}>{t("ai.refreshModels")}</button>
-                <span className="meta" role="status">{loadingModels ? t("ai.loadingModels") : say(modelError) || (models.length ? plural(models.length, "ai.modelsAvailable.one", "ai.modelsAvailable.other") : t("ai.noModels"))}</span>
+                <button type="button" className="text-button" disabled={loadingModels} aria-busy={loadingModels || undefined} onClick={() => setReloadModels((value) => value + 1)}>{t("ai.refreshModels")}</button>
+                <span className="meta" role="status">{loadingModels ? "" : say(modelError) || (models.length ? plural(models.length, "ai.modelsAvailable.one", "ai.modelsAvailable.other") : t("ai.noModels"))}</span>
               </div>
 
               <label>
@@ -283,13 +283,13 @@ export function AiSettingsForm({
         {statusMsg ? <p className="note">{statusMsg}</p> : null}
 
         <div className="row-actions">
-          <Button type="submit" disabled={busy}>
-            {busy ? t("common.saving") : t("ai.save")}
+          <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
+            {t("ai.save")}
           </Button>
           {provider !== "none" ? (
             <Button
               variant="quiet"
-              disabled={testing}
+              disabled={testing} aria-busy={testing || undefined}
               onClick={() => {
                 setTesting(true);
                 setError(null);

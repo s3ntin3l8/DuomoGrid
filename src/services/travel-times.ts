@@ -149,11 +149,13 @@ export function createTravelTimes(app: FastifyInstance) {
   }
 
   /** The answer for a detail request: what is cached. Whatever is missing or old is read after this returns. */
-  function ensure(row: Row): TravelTimesView {
+  function ensure(row: Row, retry = false): TravelTimesView {
     const places = readPlaces(app.db);
     const rows = rowsOf(row.id);
-    const view = viewOf(row, rows, places);
     const point = pointOf(row);
+    // Asked for by hand: the same requests are not held back after their last failure.
+    if (retry && point) for (const mode of staleModes(rows, point, places)) failedUntil.delete(requestKey(point, places, mode));
+    const view = viewOf(row, rows, places);
     if (view.status !== "pending" || !point) return view;
     for (const mode of staleModes(rows, point, places)) {
       const key = requestKey(point, places, mode);

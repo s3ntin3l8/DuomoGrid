@@ -2,13 +2,14 @@ import { useState } from "react";
 import type { DeskListing } from "../api";
 import { num, when } from "../format";
 import { t } from "../i18n";
+import { Failed } from "../ui/LoadState";
 
 function distance(metres: number): string {
   return metres < 1000 ? `${num(metres)} m` : `${num(metres / 1000, metres % 1000 === 0 ? 0 : 1)} km`;
 }
 
 /** Daily needs from OpenStreetMap: the nearest of each kind, the others on demand. */
-export function Nearby({ row }: { row: DeskListing }) {
+export function Nearby({ row, onRetry }: { row: DeskListing; onRetry?: () => Promise<void> }) {
   const [all, setAll] = useState(false);
   const { nearby, listing } = row;
   if (!nearby || nearby.status === "off" || listing.latitude == null) return null;
@@ -17,10 +18,11 @@ export function Nearby({ row }: { row: DeskListing }) {
   return (
     <section className="block nearby">
       <h3>{t("nearby.title")}</h3>
-      {!categories ? <p className="meta">{t(status === "failed" ? "nearby.failed" : "nearby.pending")}</p> : null}
+      {!categories && status !== "failed" ? <p className="meta">{t("nearby.pending")}</p> : null}
+      {status === "failed" && !categories ? <Failed compact title={t("nearby.failed")} onRetry={() => onRetry?.()} /> : null}
       {categories ? (
         <>
-          {status === "failed" && fetchedAt ? <p className="meta">{t("nearby.stale", { date: when(fetchedAt) })}</p> : null}
+          {status === "failed" && fetchedAt ? <Failed compact title={t("nearby.stale", { date: when(fetchedAt) })} onRetry={() => onRetry?.()} /> : null}
           <dl>
             {categories.map((category) => (
               <div key={category.key}>

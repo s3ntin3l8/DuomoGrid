@@ -1,13 +1,10 @@
 /**
- * Placeholders in the size and shape of what they stand for. They appear only after 150 ms.
+ * Placeholders in the size and shape of what they stand for. `LoadState` decides when they are shown.
  */
 import { t } from "./i18n";
-import { useDelayed } from "./useDelayed";
-
-const Block = ({ className }: { className: string }) => <span className={`skeleton ${className}`} aria-hidden="true" />;
+import { Skeleton as Block } from "./ui/Skeleton";
 
 export function ShortlistSkeleton() {
-  if (!useDelayed(150)) return null;
   return (
     <div role="status">
       <span className="sr-only">{t("skeleton.shortlist")}</span>
@@ -38,7 +35,6 @@ export function MapSkeleton() {
 }
 
 export function ListingSkeleton() {
-  if (!useDelayed(150)) return null;
   return (
     <div className="detail listing-page" role="status">
       <span className="sr-only">{t("skeleton.listing")}</span>
@@ -73,6 +69,21 @@ export function ListingSkeleton() {
           <Block key={tab} className="sk-tab" />
         ))}
       </div>
+      {/* The open tab's blocks. */}
+      {[1, 2].map((block) => (
+        <FieldsSkeleton key={block} />
+      ))}
     </div>
+  );
+}
+
+/** A block of a tab or a card: a few lines of fields. */
+export function FieldsSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <span className="sk-fields" aria-hidden="true">
+      {Array.from({ length: rows }, (_, row) => (
+        <Block key={row} className="sk-control sk-wide" />
+      ))}
+    </span>
   );
 }

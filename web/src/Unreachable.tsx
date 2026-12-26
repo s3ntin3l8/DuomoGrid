@@ -11,7 +11,7 @@ export function Unreachable({ loadedAt, busy, onRetry }: { loadedAt: Date | null
         <strong>{t("unreachable.title")}</strong>
         <span>{time ? t("unreachable.loadedAt", { time }) : t("unreachable.nothing")}</span>
       </p>
-      <Button variant="quiet" disabled={busy} onClick={onRetry}>
+      <Button variant="quiet" disabled={busy} aria-busy={busy || undefined} onClick={onRetry}>
         {t("unreachable.retry")}
       </Button>
     </div>

@@ -1,0 +1,36 @@
+/** The texts of loading and failing. `en.ts` and `de.ts` take them in. */
+export const loadEn = {
+  "skeleton.shortlist": "The shortlist is on its way.",
+  "skeleton.listing": "The listing is on its way.",
+  "skeleton.map": "The map is on its way.",
+  "load.safe": "What you saved is safe.",
+  "load.tried": "Tried {time}",
+  "load.noAnswer": "The server did not answer.",
+  "load.listings": "The listings did not load",
+  "load.listing": "The listing did not load",
+  "load.compare": "The comparison did not load",
+  "load.assumptions": "The assumptions did not load",
+  "load.part": "{name} did not load",
+  "load.upcoming": "Viewings and deadlines did not load",
+  "load.map": "The map did not load",
+  "load.details": "Parts of this listing did not load",
+  "skeleton.fields": "This is on its way.",
+};
+
+export const loadDe: Record<keyof typeof loadEn, string> = {
+  "skeleton.shortlist": "Die Merkliste wird geladen.",
+  "skeleton.listing": "Das Angebot wird geladen.",
+  "skeleton.map": "Die Karte wird geladen.",
+  "load.safe": "Was Sie gespeichert haben, ist sicher.",
+  "load.tried": "Versucht um {time}",
+  "load.noAnswer": "Der Server hat nicht geantwortet.",
+  "load.listings": "Die Angebote wurden nicht geladen",
+  "load.listing": "Das Angebot wurde nicht geladen",
+  "load.compare": "Der Vergleich wurde nicht geladen",
+  "load.assumptions": "Die Annahmen wurden nicht geladen",
+  "load.part": "{name}: nicht geladen",
+  "load.upcoming": "Besichtigungen und Fristen wurden nicht geladen",
+  "load.map": "Die Karte wurde nicht geladen",
+  "load.details": "Teile dieses Angebots wurden nicht geladen",
+  "skeleton.fields": "Das wird gerade geladen.",
+};

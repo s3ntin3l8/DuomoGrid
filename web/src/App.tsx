@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ApiError,
   extractListingWithAi,
@@ -41,14 +41,15 @@ import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
 import { useLastVisit } from "./ChangesButton";
 import { ChatPanel } from "./Chat";
-import { Compare, MAX_COMPARED } from "./Compare";
+import { AssumptionsSections } from "./AssumptionsSkeleton";
+import { Compare, CompareSkeleton, MAX_COMPARED } from "./Compare";
 import { CalendarFeed } from "./CalendarFeed";
 import { GateChecking, GateExpired, GateToken, GateUnset } from "./Gate";
 import { ListingPage } from "./listing/ListingPage";
 import { withFiles, type FileChange } from "./fileChanges";
 import { useNumberStyle } from "./format";
 import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters } from "./filters";
-import { failure, say, t, useLanguage, type Message } from "./i18n";
+import { failure, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 import { PeopleSettings, PersonBar } from "./People";
 import { DeskPlaces } from "./places";
 import { PlacesSettings } from "./PlacesSettings";
@@ -59,7 +60,8 @@ import { Settings } from "./Settings";
 import { Shell } from "./Shell";
 import { createPinSaver, type Point } from "./points";
 import { Shortlist } from "./Shortlist";
-import { ListingSkeleton } from "./Skeleton";
+import { FieldsSkeleton, ListingSkeleton } from "./Skeleton";
+import { failed, LoadState, type Failure, type Load } from "./ui/LoadState";
 import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
@@ -85,6 +87,9 @@ function storedPicks(): string[] {
 /** One array, so the map does not redraw its squares on every render before the places are read. */
 const NO_PLACES: Place[] = [];
 
+/** What the desk reads beside the listings and assumptions. */
+type Part = "people" | "places" | "rentIndexes" | "ai";
+
 type Session = "checking" | "token" | "proxy";
 
 /** The guard's answer on a server without `INGEST_TOKEN`. Any other 503 is a server that is not answering. */
@@ -104,7 +109,7 @@ export function App() {
   const discoverModels = useCallback((body: AiSettingsUpdate) => loadAiModels(token, body), [token]);
   const [aiSettings, setAiSettings] = useState<AiSettingsPublic | null>(null);
   const [states, setStates] = useState<StateOption[]>([]);
-  const [failed, setError] = useState<Message | null>(null);
+  const [loadError, setError] = useState<Message | null>(null);
   const [filters, setFilters] = useState<ListFilters>(loadFilters);
   // The listing last opened, for the screens whose address names none. "" after a removal.
   const [lastId, setLastId] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
@@ -118,6 +123,15 @@ export function App() {
   const [typed, setTyped] = useState("");
   const [blocked, setBlocked] = useState<"expired" | "unset" | null>(null);
   const [retrying, setRetrying] = useState(false);
+  /** Why the first read of the desk failed. */
+  const [deskFailure, setDeskFailure] = useState<Failure | null>(null);
+  /** The parts of the settings that are read on their own, and how their latest read failed. */
+  const [partFailures, setPartFailures] = useState<Partial<Record<Part, Failure>>>({});
+  const partFailed = (part: Part, failure: Failure | null) => setPartFailures((held) => ({ ...held, [part]: failure ?? undefined }));
+  const aiRead = useRef(0);
+  // The detail read that failed, and a count that asks for it again.
+  const [detailFailedId, setDetailFailedId] = useState<string | null>(null);
+  const [detailAttempt, setDetailAttempt] = useState(0);
   const unreachable = useUnreachable();
   useEffect(() => resetReachability, []);
   const { route, navigate } = useRoute();
@@ -146,51 +160,50 @@ export function App() {
   const [rentIndexes, setRentIndexes] = useState<RentIndex[] | null>(null);
   const rentIndexesRead = useRef(0);
 
-  /** The owner's Mietspiegel tables, read on their own like the places. A later read wins. */
-  async function reloadRentIndexes(nextToken: string) {
-    const read = ++rentIndexesRead.current;
-    let next: RentIndex[] | null = null;
+  /** A part of the desk that is read by itself, so its failure stays with it. A later read wins. */
+  async function reloadPart<T>(part: Part, counter: { current: number }, request: () => Promise<T>, keep: (next: T) => void) {
+    const read = ++counter.current;
+    partFailed(part, null);
     try {
-      next = await loadRentIndexes(nextToken);
-    } catch {
-      /* The settings card and the features of a listing stay away until a later read works. */
+      const next = await request();
+      if (read === counter.current) keep(next);
+    } catch (reason: unknown) {
+      if (read === counter.current) partFailed(part, failed(reason));
     }
-    if (read === rentIndexesRead.current && Array.isArray(next)) setRentIndexes(next);
   }
+  /** An answer of another shape is one that cannot be read. */
+  const listOf = <T,>(value: T[]): T[] => {
+    if (!Array.isArray(value)) throw new Error("Unreadable answer.");
+    return value;
+  };
 
-  /** The household's places, read on their own like the people. A later read wins. */
-  async function reloadPlaces(nextToken: string) {
-    const read = ++placesRead.current;
-    let next: Place[] | null = null;
-    try {
-      next = (await loadPlaces(nextToken)).places;
-    } catch {
-      /* Distances and the settings card stay away until a later read works. */
-    }
-    if (read === placesRead.current && Array.isArray(next)) setPlaces(next);
-  }
-
-  /** The household, read on its own: without it the desk works as before. A later read wins. */
-  async function reloadPeople(nextToken: string) {
-    const read = ++peopleRead.current;
-    let next: PeopleResponse | null = null;
-    try {
-      next = await loadPeople(nextToken);
-    } catch {
-      /* The question and the settings card stay away until a later read works. */
-    }
-    if (read === peopleRead.current && next && Array.isArray(next.people)) setPeople(next);
-  }
+  /** The owner's Mietspiegel tables. */
+  const reloadRentIndexes = (nextToken: string) =>
+    reloadPart("rentIndexes", rentIndexesRead, async () => listOf(await loadRentIndexes(nextToken)), setRentIndexes);
+  /** The household's places. */
+  const reloadPlaces = (nextToken: string) =>
+    reloadPart("places", placesRead, async () => listOf((await loadPlaces(nextToken)).places), setPlaces);
+  /** The household. Without it the desk works as before. */
+  const reloadPeople = (nextToken: string) =>
+    reloadPart(
+      "people",
+      peopleRead,
+      async () => {
+        const next = await loadPeople(nextToken);
+        listOf(next?.people);
+        return next;
+      },
+      setPeople,
+    );
+  const reloadAi = (nextToken: string) =>
+    reloadPart("ai", aiRead, async () => loadAiSettings(nextToken), (next) => next && setAiSettings(next));
 
   async function refresh(nextToken: string) {
     void reloadPeople(nextToken);
     void reloadPlaces(nextToken);
     void reloadRentIndexes(nextToken);
-    const [list, model, aiModel] = await Promise.all([
-      loadListings(nextToken),
-      loadAssumptions(nextToken),
-      Promise.resolve(loadAiSettings?.(nextToken)).catch(() => null),
-    ]);
+    const ai = reloadAi(nextToken);
+    const [list, model] = await Promise.all([loadListings(nextToken), loadAssumptions(nextToken), ai]);
     // The list is light again, so rows must ask for their detail again.
     asked.current.clear();
     setRows(list);
@@ -203,7 +216,6 @@ export function App() {
     setStates(model.states);
     setMarket(model.market);
     setSuggestions(model.suggestions);
-    if (aiModel) setAiSettings(aiModel);
     void loadUpcoming(nextToken);
     return list;
   }
@@ -231,6 +243,7 @@ export function App() {
       if (isCancelled()) return;
       setError(null);
       setBlocked(null);
+      setDeskFailure(null);
     } catch (reason: unknown) {
       if (isCancelled()) return;
       const status = reason instanceof ApiError ? reason.status : null;
@@ -244,6 +257,7 @@ export function App() {
         setBlocked(null);
       } else {
         setBlocked(null);
+        setDeskFailure(failed(reason));
         loadFailed(reason);
       }
     }
@@ -279,6 +293,7 @@ export function App() {
     if (session === "checking") return;
     if (session === "token" && (!authed || !token)) return;
     let cancelled = false;
+    setDeskFailure(null);
     void load(() => cancelled);
     return () => {
       cancelled = true;
@@ -334,6 +349,8 @@ export function App() {
   const asked = useRef(new Set<string>());
   // File changes made while a detail read is on its way. Its answer may be older than they are.
   const reading = useRef(new Map<string, Set<FileChange[]>>());
+  // Set by Try again, so that the next read also starts a failed lookup over.
+  const retryAsked = useRef(false);
   const showsDetail = screen === "listing";
   const shownId = showsDetail ? (active?.id ?? null) : null;
   const shownNeedsFull = active?.descriptionFindings == null;
@@ -344,6 +361,7 @@ export function App() {
     const key = `${shownId}:${shownStamp}`;
     if (asked.current.has(key)) return;
     asked.current.add(key);
+    setDetailFailedId((current) => (current === shownId ? null : current));
     if (shownNeedsLand) {
       setLandPendingId(shownId);
       setLandMissId((current) => (current === shownId ? null : current));
@@ -351,7 +369,9 @@ export function App() {
     const missed: FileChange[] = [];
     const reads = reading.current.get(shownId) ?? new Set();
     reading.current.set(shownId, reads.add(missed));
-    void loadListing(token, shownId)
+    const retry = retryAsked.current;
+    retryAsked.current = false;
+    void loadListing(token, shownId, retry)
       .then((answer) => {
         const fresh = missed.reduce(withFiles, answer);
         setRows((current) => current.map((item) => (item.id === shownId ? fresh : item)));
@@ -361,12 +381,13 @@ export function App() {
       })
       .catch(() => {
         asked.current.delete(key);
+        if (shownNeedsFull) setDetailFailedId(shownId);
         if (!shownNeedsLand) return;
         setLandPendingId((current) => (current === shownId ? null : current));
         setLandMissId(shownId);
       })
       .finally(() => reads.delete(missed));
-  }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token]);
+  }, [shownId, shownStamp, shownNeedsFull, shownNeedsLand, authed, token, detailAttempt]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
   const unread = screen === "compare" ? compared.filter((row) => row.listing.offer === "buy" && !row.analysisInputs) : [];
@@ -390,6 +411,20 @@ export function App() {
         .finally(() => reads.delete(missed));
     }
   }, [unreadStamps, authed, token]);
+
+  /** Asks for the detail again, after it failed or came without the land value. */
+  function retryDetail() {
+    if (!shownId) return;
+    asked.current.delete(`${shownId}:${shownStamp}`);
+    retryAsked.current = true;
+    setDetailAttempt((held) => held + 1);
+  }
+
+  /** Reads the places and travel times again. Only they are taken over, as the hooks that fill them do. */
+  async function retryLookups(id: string) {
+    const fresh = await loadListing(token, id, true);
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes } : row)));
+  }
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
@@ -508,7 +543,24 @@ export function App() {
     setAuthed(false);
   }
 
-  const loading = !loaded && !failed && !unreachable;
+  const deskLoad: Load = { loaded, failure: deskFailure, pending: !loaded && (retrying || !deskFailure) };
+  /** A settings card: its title stands while the card loads or fails. */
+  function part(name: Part, title: MessageKey, data: unknown, retry: () => void, card: () => ReactNode) {
+    if (data != null) return card();
+    const failure = partFailures[name] ?? null;
+    return (
+      <>
+        <h2>{t(title)}</h2>
+        <LoadState
+          load={{ loaded: false, failure, pending: !failure }}
+          compact
+          title={t("load.part", { name: t(title) })}
+          onRetry={retry}
+          placeholder={<FieldsSkeleton />}
+        />
+      </>
+    );
+  }
 
   // The list and its map are one screen; on a phone the map has its own address.
   const listed = screen === "shortlist" || screen === "map";
@@ -520,7 +572,8 @@ export function App() {
       bars={
         <>
           {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
-          {failed ? <p className="error desk-error">{say(failed)}</p> : null}
+          {/* Before the first load, a screen that needs the listings says it in its own card. */}
+          {loadError && (loaded || screen === "settings" || screen === "ask" || screen === "upcoming") ? <p className="error desk-error">{say(loadError)}</p> : null}
         </>
       }
     >
@@ -528,7 +581,8 @@ export function App() {
         <Shortlist
           mapRoute={screen === "map"}
           loaded={loaded}
-          loading={loading}
+          load={deskLoad}
+          onReload={retry}
           removed={lastId === ""}
           total={rows.length}
           rows={rows}
@@ -556,6 +610,13 @@ export function App() {
         />
       ) : (
         <main className="main">
+          {screen === "assumptions" && !loaded ? (
+            <div className="assumptions">
+              <h1>{t("settings.title")}</h1>
+              <p className="lede">{t("settings.lede")}</p>
+              <LoadState load={deskLoad} title={t("load.assumptions")} onRetry={retry} placeholder={<AssumptionsSections />} />
+            </div>
+          ) : null}
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm
               section={route.section}
@@ -586,62 +647,73 @@ export function App() {
               section={route.section}
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
-              people={people ? <PeopleSettings token={token} data={people} onChanged={() => reloadPeople(token)} /> : null}
+              people={part("people", "people.title", people, () => void reloadPeople(token), () => (
+                <PeopleSettings token={token} data={people!} onChanged={() => reloadPeople(token)} />
+              ))}
               calendar={<CalendarFeed token={token} />}
-              places={
-                places ? (
-                  <PlacesSettings
-                    token={token}
-                    places={places}
-                    onChanged={async () => {
-                      await reloadPlaces(token);
-                      // The rows carry the distances. The save worked, so a list that cannot be read is not a failed save.
-                      void reloadList().catch(loadFailed);
-                    }}
-                  />
-                ) : null
-              }
-              rentIndexes={
-                rentIndexes ? (
-                  <RentIndexSettings
-                    token={token}
-                    indexes={rentIndexes}
-                    onChanged={async () => {
-                      await reloadRentIndexes(token);
-                      // Estimates follow the indexes. The save worked, so a list that cannot be read is not a failed save.
-                      void reloadList().catch(loadFailed);
-                    }}
-                  />
-                ) : null
-              }
-              model={
-                aiSettings ? (
-                  <AiSettingsForm
-                    key={JSON.stringify(aiSettings)}
-                    initial={aiSettings}
-                    onLoadModels={discoverModels}
-                    onSave={async (next) => {
-                      const saved = await saveAiSettings(token, next);
-                      setAiSettings(saved);
-                      // The save worked, so a desk that cannot be read is not a failed save.
-                      void refresh(token).catch(loadFailed);
-                      return saved;
-                    }}
-                    onTest={(override) => testAiConnection(token, override)}
-                  />
-                ) : null
-              }
+              places={part("places", "places.title", places, () => void reloadPlaces(token), () => (
+                <PlacesSettings
+                  token={token}
+                  places={places!}
+                  onChanged={async () => {
+                    await reloadPlaces(token);
+                    // The rows carry the distances. The save worked, so a list that cannot be read is not a failed save.
+                    void reloadList().catch(loadFailed);
+                  }}
+                />
+              ))}
+              rentIndexes={part("rentIndexes", "rentIndex.title", rentIndexes, () => void reloadRentIndexes(token), () => (
+                <RentIndexSettings
+                  token={token}
+                  indexes={rentIndexes!}
+                  onChanged={async () => {
+                    await reloadRentIndexes(token);
+                    // Estimates follow the indexes. The save worked, so a list that cannot be read is not a failed save.
+                    void reloadList().catch(loadFailed);
+                  }}
+                />
+              ))}
+              model={part("ai", "ai.title", aiSettings, () => void reloadAi(token), () => (
+                <AiSettingsForm
+                  key={JSON.stringify(aiSettings)}
+                  initial={aiSettings!}
+                  onLoadModels={discoverModels}
+                  onSave={async (next) => {
+                    const saved = await saveAiSettings(token, next);
+                    setAiSettings(saved);
+                    // The save worked, so a desk that cannot be read is not a failed save.
+                    void refresh(token).catch(loadFailed);
+                    return saved;
+                  }}
+                  onTest={(override) => testAiConnection(token, override)}
+                />
+              ))}
             />
           ) : null}
-          {screen === "ask" ? (
+          {screen === "ask" && !aiSettings ? (
+            <section className="panel">
+              <h2>{t("chat.title")}</h2>
+              <LoadState
+                load={{ loaded: false, failure: partFailures.ai ?? null, pending: !partFailures.ai }}
+                compact
+                title={t("load.part", { name: t("chat.title") })}
+                onRetry={() => void reloadAi(token)}
+                placeholder={<FieldsSkeleton />}
+              />
+            </section>
+          ) : null}
+          {screen === "ask" && aiSettings ? (
             <ChatPanel
               token={token}
               active={active}
-              aiConfigured={Boolean(aiSettings?.configured)}
+              aiConfigured={aiSettings.configured}
               onOpenAiSettings={() => navigate({ screen: "settings" })}
             />
           ) : null}
-          {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} /> : null}
+          {screen === "upcoming" ? <Upcoming events={upcoming} failed={upcomingFailed} onRetry={() => loadUpcoming(token)} /> : null}
+          {screen === "compare" && !loaded ? (
+            <LoadState load={deskLoad} title={t("load.compare")} onRetry={retry} placeholder={<CompareSkeleton columns={Math.max(2, picked.length)} />} />
+          ) : null}
           {screen === "compare" && compared.length >= 2 ? (
             <Compare rows={compared} saved={rows} assumptions={assumptions} onAdd={togglePick} onRemove={togglePick} />
           ) : null}
@@ -698,6 +770,9 @@ export function App() {
               onPlace={() => place(active.id)}
               landPending={landPendingId === active.id && active.bodenrichtwert?.status === "unknown"}
               landMiss={landMissId === active.id && active.bodenrichtwert?.status === "unknown"}
+              detailFailed={detailFailedId === active.id && active.descriptionFindings == null}
+              onRetryDetail={retryDetail}
+              onRetryLookups={() => retryLookups(active.id)}
               aiConfigured={Boolean(aiSettings?.configured)}
               onExtractAi={async () => {
                 const updated = await extractListingWithAi(token, active.id);
@@ -708,13 +783,21 @@ export function App() {
               onFiles={(change) => changeFiles(active.id, change)}
             />
           ) : null}
-          {showsDetail && !active && loading ? <ListingSkeleton /> : null}
-          {showsDetail && !active && loaded ? (
-            <section className="empty">
-              <h2 className="mark">{t("app.unknownTitle")}</h2>
-              <p className="lede">{t("app.unknownText")}</p>
-              {backToList}
-            </section>
+          {showsDetail && !active ? (
+            <LoadState
+              load={deskLoad}
+              title={t("load.listing")}
+              onRetry={retry}
+              placeholder={<ListingSkeleton />}
+              isEmpty
+              empty={
+                <section className="empty">
+                  <h2 className="mark">{t("app.unknownTitle")}</h2>
+                  <p className="lede">{t("app.unknownText")}</p>
+                  {backToList}
+                </section>
+              }
+            />
           ) : null}
         </main>
       )}

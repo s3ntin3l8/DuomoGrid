@@ -5,6 +5,8 @@ import {
   type DeskListing,
 } from "./api";
 import { loadLanguage, t } from "./i18n";
+import { Failed, failed, type Failure } from "./ui/LoadState";
+import { usePressed } from "./ui/usePressed";
 
 const LISTING_PROMPTS = ["chat.prompt.negotiate", "chat.prompt.risks", "chat.prompt.rates", "chat.prompt.questions"] as const;
 
@@ -26,15 +28,17 @@ export function ChatPanel({
   const [toolHistory, setToolHistory] = useState<Record<number, { name: string; summary: string }[]>>({});
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pressed, press] = usePressed<string>(busy);
   const [error, setError] = useState("");
+  const [failedAt, setFailedAt] = useState<Failure | null>(null);
 
   const targetListingId = scope === "listing" && active ? active.id : null;
   const prompts = (targetListingId ? LISTING_PROMPTS : PORTFOLIO_PROMPTS).map((key) => t(key));
 
-  async function submitPrompt(text: string) {
+  async function submitPrompt(text: string, history: ChatMessage[] = messages) {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
-    const nextMessages: ChatMessage[] = [...messages, { role: "user", content: trimmed }];
+    const nextMessages: ChatMessage[] = [...history, { role: "user", content: trimmed }];
     setMessages(nextMessages);
     setInput("");
     setBusy(true);
@@ -46,6 +50,7 @@ export function ChatPanel({
         language: loadLanguage(),
       });
       const assistantIndex = nextMessages.length;
+      setFailedAt(null);
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
       if (res.toolCalls.length > 0) {
         setToolHistory((current) => ({
@@ -55,6 +60,7 @@ export function ChatPanel({
       }
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : t("chat.failed"));
+      setFailedAt(failed(reason));
     } finally {
       setBusy(false);
     }
@@ -107,7 +113,11 @@ export function ChatPanel({
             type="button"
             className="chip"
             disabled={busy}
-            onClick={() => void submitPrompt(prompt)}
+            aria-busy={pressed === prompt || undefined}
+            onClick={() => {
+              press(prompt);
+              void submitPrompt(prompt);
+            }}
           >
             {prompt}
           </button>
@@ -136,7 +146,16 @@ export function ChatPanel({
         </div>
       ) : null}
 
-      {error ? <p className="error">{error}</p> : null}
+      {error ? (
+        <Failed
+          compact
+          title={t("chat.failed")}
+          failure={failedAt && { ...failedAt, reason: { text: error } }}
+          busy={busy}
+          // The question that failed is the last one in the log, and is asked again in its place.
+          onRetry={() => void submitPrompt(messages.at(-1)?.content ?? "", messages.slice(0, -1))}
+        />
+      ) : null}
 
       <form
         onSubmit={(event) => {
@@ -157,8 +176,8 @@ export function ChatPanel({
           />
         </label>
         <div className="row-actions" style={{ marginTop: 8 }}>
-          <button className="primary" type="submit" disabled={busy || !input.trim()}>
-            {busy ? t("chat.thinking") : t("chat.ask")}
+          <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={(busy && pressed === null) || undefined}>
+            {t("chat.ask")}
           </button>
           {messages.length > 0 ? (
             <button

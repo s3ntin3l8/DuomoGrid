@@ -22,3 +22,6 @@
 .market-field-head > div { flex: 1; }
 .market-field-market { display: grid; gap: var(--space-2); border-top: 1px dashed var(--line); padding-top: var(--space-2); }
 .market-field-market .meta { line-height: 1.45; }
+
+/* The placeholders keep the gaps of the form they stand for. */
+.assumptions-sections { display: grid; gap: var(--space-3); }
