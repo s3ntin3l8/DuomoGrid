@@ -92,7 +92,10 @@ export function Field({
   optional = false,
   name,
   hint,
+  format = plain,
 }: {
+  /** How the figure is written while it is not being edited. */
+  format?: (value: number) => string;
   name?: string;
   /** Where to find the figure. */
   hint?: string;
@@ -116,7 +119,8 @@ export function Field({
     setError(problem);
     if (problem || parsed === undefined) return;
     setDraft(null);
-    if (parsed !== value) onCommit(parsed);
+    // The shown figure may be rounded: typing it again is no change.
+    if (parsed !== value && (value == null || text !== format(value))) onCommit(parsed);
   }
 
   return (
@@ -126,7 +130,7 @@ export function Field({
         <input
           name={name}
           inputMode="decimal"
-          value={draft ?? (value == null ? "" : plain(value))}
+          value={draft ?? (value == null ? "" : format(value))}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hint ? hintId : "", error ? errorId : ""].join(" ").trim() || undefined}
           onChange={(event) => setDraft(event.target.value)}

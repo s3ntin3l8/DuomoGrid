@@ -53,9 +53,10 @@ export function termYearsToRepayment(interestPercent: number, termYears: number)
 
 /**
  * A trial's term as it would be saved: whole months, written in years with two decimals, which `analyze()` reads back
- * as the same number of months. The calculator and "Make these my assumptions" both use it, so they show one figure.
+ * as the same number of months. The calculator, "Make these my assumptions" and the assumptions' repayment field use it,
+ * so they show one figure.
  */
-function savedTermYears(interestPercent: number, repaymentPercent: number): number {
+export function savedTermYears(interestPercent: number, repaymentPercent: number): number {
   const months = Math.max(1, Math.round(repaymentToTermYears(interestPercent, repaymentPercent) * 12));
   return Math.round((months / 12) * 100) / 100;
 }

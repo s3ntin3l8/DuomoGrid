@@ -16,6 +16,7 @@ import { Disclosure } from "./ui/Disclosure";
 import { failed, type Failure } from "./ui/LoadState";
 import { useSaveToast } from "./ui/Toast";
 import { useAutoSave } from "./ui/useAutoSave";
+import { savedTermYears, trialAssumptions } from "./whatIf";
 import "./assumptions.css";
 
 type SaveOptions = { accept?: MarketField[]; pin?: MarketField[] };
@@ -35,6 +36,11 @@ function withMarketValue(values: Assumptions, field: MarketField, value: number,
     return { ...values, [key]: value, [origin]: provenance };
   }
   return { ...values, energyRates: { ...values.energyRates, [field]: value, [`${field}Provenance`]: provenance } as Assumptions["energyRates"] };
+}
+
+/** Another rate keeps the repayment, so the term moves with it, as in the calculator. */
+function atRate(values: Assumptions, field: MarketField, value: number): Assumptions {
+  return field === "interest" ? trialAssumptions(values, { interestPercent: value }) : values;
 }
 
 export function AssumptionsForm({
@@ -135,12 +141,18 @@ export function AssumptionsForm({
    * the owner just typed.
    */
   function setValueOf(field: MarketField, value: number) {
-    form.change(withMarketValue(draft, field, value, { source: "user", asOf: null, note: null }));
+    form.change(withMarketValue(atRate(draft, field, value), field, value, { source: "user", asOf: null, note: null }));
+  }
+
+  function setRepayment(percent: number) {
+    const termYears = savedTermYears(draft.interestPercent, percent);
+    // A fixed-rate period longer than the loan is the whole loan.
+    form.change({ ...draft, termYears, fixedYears: Math.min(draft.fixedYears, termYears) });
   }
 
   function accept(field: MarketField, suggestion: Suggestion) {
     const provenance: Provenance = { source: "market", asOf: suggestion.asOf || null, note: suggestion.source };
-    const next = withMarketValue(draft, field, suggestion.value, provenance);
+    const next = withMarketValue(atRate(draft, field, suggestion.value), field, suggestion.value, provenance);
     asks.set(next, { accept: [field] });
     form.change(next);
   }
@@ -186,7 +198,7 @@ export function AssumptionsForm({
   };
   const content: Record<Section, ReactNode> = {
     money: <Money draft={draft} set={set} />,
-    financing: <Financing {...marketForm} />,
+    financing: <Financing {...marketForm} setRepayment={setRepayment} />,
     buying: <BuyingCosts {...marketForm} states={states} />,
     heating: <Heating {...marketForm} />,
     owning: <Owning draft={draft} set={set} />,
