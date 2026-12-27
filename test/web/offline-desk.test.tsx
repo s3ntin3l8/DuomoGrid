@@ -40,6 +40,8 @@ let host: HTMLDivElement;
 let root: Root | null = null;
 let rows: DeskListing[];
 let patches: [string, ListingPatch][];
+/** How many of the next writes the server refuses. */
+let failing: number;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -48,12 +50,14 @@ beforeEach(() => {
   sessionStorage.clear();
   rows = [row("gone", { offlineSince: SINCE }), row("here")];
   patches = [];
+  failing = 0;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
     const id = /^\/listings\/([^/?]+)/.exec(path)?.[1];
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body)) as ListingPatch;
       patches.push([id!, body]);
+      if (failing-- > 0) return new Response("{}", { status: 500 });
       rows = rows.map((item) =>
         item.id !== id
           ? item
@@ -144,6 +148,68 @@ describe("the shortlist", () => {
     expect(host.querySelector(".sl-gone")).not.toBeNull();
   });
 
+  it("gives a rental's last price as cold rent, and opens nothing when the keyboard reaches it", async () => {
+    const rental = row("gone", { offlineSince: SINCE }, 900);
+    rows = [{ ...rental, listing: { ...rental.listing, offer: "rent" } }];
+    localStorage.setItem("duomo.filters", JSON.stringify({ offer: "rent" }));
+    await mount("#/");
+    const price = t("offline.lastPrice", { price: t("row.cold", { amount: eur(900) }) });
+    expect(host.querySelector(".sl-gone")!.textContent).toContain(price);
+    await act(async () => {
+      host.querySelector<HTMLAnchorElement>(".sl-gone a")!.focus();
+      await settle();
+    });
+    expect(window.location.hash).toBe("#/");
+  });
+
+  it.each([
+    ["opens it on a phone", false],
+    ["selects it beside the map", true],
+  ])("takes a press on a card beside its links: %s", async (_, wide) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: wide, addEventListener: () => {}, removeEventListener: () => {} }));
+    await mount("#/");
+    await act(async () => {
+      host.querySelector<HTMLElement>(".sl-gone small")!.click();
+      await settle();
+    });
+    expect(window.location.hash).toBe(wide ? "#/" : "#/listing/gone");
+    if (wide) expect(host.querySelector(".sl-gone")!.classList.contains("on")).toBe(true);
+  });
+
+  it("lets a pick made earlier be taken back", async () => {
+    sessionStorage.setItem("duomo.picks", JSON.stringify(["gone"]));
+    await mount("#/");
+    const box = () => host.querySelector<HTMLInputElement>(".sl-gone input");
+    expect(box()!.checked).toBe(true);
+    await act(async () => {
+      box()!.click();
+      await settle();
+    });
+    expect(box()).toBeNull();
+  });
+
+  it("offers to try again when passing fails", async () => {
+    failing = 1;
+    await mount("#/");
+    await press(t("offline.toPassed"));
+    expect(host.querySelector(".sl-gone")).not.toBeNull();
+    await press(t("toast.retry"));
+    expect(patches).toEqual([["gone", { status: "pass" }], ["gone", { status: "pass" }]]);
+    expect(host.querySelector(".sl-gone")).toBeNull();
+  });
+
+  it("reports what went offline since the last visit", async () => {
+    localStorage.setItem("duomo.lastVisit", JSON.stringify({ at: "2026-09-12T00:00:00.000Z", market: {} }));
+    await mount("#/");
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>(".sl-changes")!.click();
+      await settle();
+    });
+    const entry = document.querySelector(".changes li")!;
+    expect(entry.textContent).toContain(t("changes.offline"));
+    expect(entry.textContent).toContain(`Home gone · ${t("changes.lastSeen", { date: monthDay(SINCE) })}`);
+  });
+
   it("keeps a passed one among the passed rows, still marked", async () => {
     rows = [row("gone", { offlineSince: SINCE, status: "pass" })];
     localStorage.setItem("duomo.filters", JSON.stringify({ status: "pass" }));
@@ -173,6 +239,17 @@ describe("the listing page", () => {
     await press(t("toast.undo"));
     expect(patches.at(-1)).toEqual(["here", { offline: false }]);
     expect(host.querySelector(".lp-offline")).toBeNull();
+  });
+
+  it("offers to try again when marking fails", async () => {
+    failing = 1;
+    await mount("#/listing/here");
+    await openMenu();
+    await press(t("offline.mark"));
+    expect(host.querySelector(".lp-offline")).toBeNull();
+    await press(t("toast.retry"));
+    expect(patches).toEqual([["here", { offline: true }], ["here", { offline: true }]]);
+    expect(host.querySelector(".lp-offline")).not.toBeNull();
   });
 
   it("clears the mark from the menu without Undo, as the date cannot come back", async () => {
