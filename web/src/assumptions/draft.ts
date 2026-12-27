@@ -70,6 +70,11 @@ export type Check = (value: number) => Message | null;
 export const notNegative: Check = (value) => (value >= 0 ? null : { key: "settings.notNegative" });
 export const positive: Check = (value) => (value > 0 ? null : { key: "settings.positive" });
 
+/** Above 0 and at most `max`. */
+export function positiveUpTo(max: number): Check {
+  return (value) => (value > 0 && value <= max ? null : { key: "settings.positiveUpTo", params: { max } });
+}
+
 /** From `min` to `max`; `open` leaves `min` itself out. */
 export function between(min: number, max: number, open = false): Check {
   return (value) => ((open ? value > min : value >= min) && value <= max ? null : { key: "settings.between", params: { min: open ? 1 : min, max } });
