@@ -216,4 +216,22 @@ describe("the navigation at each width", () => {
     expect(result.frame).toBe("column");
     expect(result.position).not.toMatch(/fixed|sticky/);
   });
+
+  it("shows ask and settings as named icons at 1360 px", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener: () => {}, removeEventListener: () => {} }));
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = rulesAt(1360);
+    await mount();
+    for (const [screen, name] of [["ask", "Ask the assistant"], ["settings", "Settings"]]) {
+      const link = nav(screen!)!;
+      // The accessible name is the link's text that is not `display: none`.
+      const text = [...link.querySelectorAll("span")].filter((span) => getComputedStyle(span).display !== "none");
+      expect(text.map((span) => span.textContent)).toEqual([name]);
+      expect(getComputedStyle(text[0]!).position).toBe("absolute");
+      expect(link.getAttribute("title")).toBe(name);
+      expect(getComputedStyle(link.querySelector("svg")!).display).toBe("block");
+    }
+    expect(nav("compare")!.getAttribute("title")).toBeNull();
+    style.remove();
+  });
 });
