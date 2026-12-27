@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import type { DeskListing, ListingPatch, ListingProposal, StateOption } from "./api";
-import { eur, fixed, plain, propertyLabel, statusLabel, upTo, when } from "./format";
+import { eur, fixed, plain, propertyLabel, statusLabel, upTo, when, withPercent } from "./format";
 import { plural, t, type MessageKey } from "./i18n";
 import { applyBody, canonical, needsDetail, nowOf, together, undoBody, type ProposalField } from "./proposalModel";
 import { Button } from "./ui/Button";
@@ -116,6 +116,14 @@ const LABELS: Record<string, MessageKey> = {
   propertyType: "correct.type",
   yearBuilt: "correct.yearBuilt",
   energyClass: "correct.energyClass",
+  condoFeeEur: "correct.condoFeeName",
+  commissionPercent: "correct.commissionName",
+  energySource: "correct.fuel",
+  heatingSystem: "correct.heatingSystem",
+  energyKwh: "correct.energyKwhName",
+  yearRefurbished: "correct.yearRefurbished",
+  street: "correct.street",
+  postalCode: "correct.postalCode",
   latitude: "proposal.latitude",
   longitude: "proposal.longitude",
   clearPoint: "proposal.point",
@@ -150,6 +158,7 @@ function valueText(field: string, value: unknown, rental: boolean, states: State
     case "counterEur":
     case "priceEur":
     case "renovationEur":
+    case "condoFeeEur":
       return amount(value as number);
     case "offerMadeOn":
       // Local noon, so that no time zone moves the day.
@@ -159,7 +168,12 @@ function valueText(field: string, value: unknown, rental: boolean, states: State
     case "state":
       return states.find((state) => state.id === value)?.name ?? text;
     case "yearBuilt":
+    case "yearRefurbished":
       return text;
+    case "commissionPercent":
+      return withPercent(plain(value as number));
+    case "energyKwh":
+      return `${upTo(value as number, 3)} kWh/m²·a`;
     case "latitude":
     case "longitude":
       return fixed(value as number, 5);
