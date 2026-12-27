@@ -24,6 +24,7 @@ import {
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
+import { buildProject, readPlannedArea } from "../domain/build-project.js";
 import { readRenovation } from "../domain/renovation.js";
 import { censusRentFor, loadCensusRents } from "../services/census-rent-file.js";
 import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-store.js";
@@ -467,6 +468,7 @@ export function createListingPresenter(db: DbInstance) {
       offer: offerView(row),
       passReason: row.passReason,
       renovationEur: row.renovationEur,
+      plannedLivingAreaM2: row.plannedLivingAreaM2,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       listing: full
@@ -495,6 +497,8 @@ export function createListingPresenter(db: DbInstance) {
       analysisInputs: full ? { listing: { ...analysed, description: null, details: [], images: [] }, market } : null,
       // Dozens of analyses per listing, so only the detail responses pay for it (GET and PATCH of one listing). The list and the ingest responses send null.
       maxOffer: full === true ? maxOffer(analysed, model, market) : null,
+      // Plot plus house, beside the analysis of the plot above and never part of it.
+      buildProject: full === true ? buildProject(analysed, row.plannedLivingAreaM2, model, market) : null,
       // An estimate for display only, and only for one listing at a time.
       valuation: full === true
         ? valuationOf(
@@ -676,6 +680,7 @@ export async function listingsRoute(app: FastifyInstance) {
       counterEur?: unknown;
       passReason?: unknown;
       renovationEur?: unknown;
+      plannedLivingAreaM2?: unknown;
       valuation?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
@@ -689,6 +694,9 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!offered.ok) return reply.code(400).send({ error: offered.error });
     const budgeted = readRenovation(body, row);
     if (!budgeted.ok) return reply.code(400).send({ error: budgeted.error });
+    // A type corrected in the same request counts.
+    const planned = readPlannedArea(body, { propertyType: facts.propertyType ?? row.propertyType });
+    if (!planned.ok) return reply.code(400).send({ error: planned.error });
     const valued = readValuationPatch(body, row);
     if (!valued.ok) return reply.code(400).send({ error: valued.error });
     const badChoice = checkRentChoicePatch(app.db, body, { ...row, ...facts });
@@ -726,6 +734,7 @@ export async function listingsRoute(app: FastifyInstance) {
       status: nextStatus,
       ...offered.changes,
       ...budgeted.changes,
+      ...planned.changes,
       ...valued.changes,
       latitude,
       longitude,

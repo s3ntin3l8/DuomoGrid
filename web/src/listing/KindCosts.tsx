@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import type { DeskListing } from "../api";
+import type { Assumptions, DeskListing, ListingPatch } from "../api";
 import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
+import { BuildProject } from "./BuildProject";
 import { cashToMoveIn, Line, stated } from "./parts";
 import { multiRunning } from "./running";
 import "./calc.css";
@@ -204,7 +205,9 @@ function loanEntries({ analysis }: DeskListing): Entry[] {
   ];
 }
 
-export function PlotCosts({ row }: { row: DeskListing }) {
+type PlotProps = { row: DeskListing; assumptions: Assumptions | null; onPatch?: (body: ListingPatch) => Promise<unknown> | void };
+
+export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
   const { listing, analysis } = row;
   const totalLabel = analysis.worksEur != null ? t("renovation.landWith") : t("kind.landTotal");
   const open = analysis.flags.filter((flag) => flag.severity === "bad" || flag.severity === "warn");
@@ -233,6 +236,7 @@ export function PlotCosts({ row }: { row: DeskListing }) {
           </Block>
         </div>
         <div className="calc-col">
+          <BuildProject key={row.id} row={row} assumptions={assumptions} onPatch={onPatch} />
           {open.length > 0 ? (
             <section className="block">
               <h3>{t("kind.decides")}</h3>

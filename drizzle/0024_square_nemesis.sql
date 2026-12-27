@@ -1,0 +1,1 @@
+ALTER TABLE `listings` ADD `planned_living_area_m2` real;

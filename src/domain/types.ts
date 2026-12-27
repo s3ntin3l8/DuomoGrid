@@ -225,6 +225,10 @@ export type Assumptions = {
   constructionCostIndex: number | null;
   /** Where `constructionCostIndex` came from. */
   constructionCostIndexProvenance: Provenance;
+  /** The owner's price of building a house, per m2 of living area. Never shipped: null until entered. */
+  buildEurPerM2: number | null;
+  /** The owner's ancillary building costs, as a percentage of the building cost. Null is unknown, not none. */
+  buildExtraPercent: number | null;
 };
 
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
@@ -254,6 +258,8 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   defaultState: null,
   constructionCostIndex: null,
   constructionCostIndexProvenance: BUILTIN_PROVENANCE,
+  buildEurPerM2: null,
+  buildExtraPercent: null,
 };
 
 export type Flag = {

@@ -165,7 +165,7 @@ describe("a plot", () => {
 
   it("shows buying and financing the land, and what decides it", async () => {
     await mount("#/listing/plot/costs");
-    expect(headings()).toEqual(["1 · Buying the land", "2 · Financing the land", "What decides a plot", "Renovation"]);
+    expect(headings()).toEqual(["1 · Buying the land", "2 · Financing the land", "3 · Plot plus house", "What decides a plot", "Renovation"]);
     expect(panel()).toContain("Leasehold");
     expect(panel()).not.toContain("Each month");
     expect(panel()).not.toContain("—");

@@ -169,6 +169,13 @@
       "when": 1798319040455,
       "tag": "0023_brief_vision",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1798331093979,
+      "tag": "0024_square_nemesis",
+      "breakpoints": true
     }
   ]
 }
