@@ -91,7 +91,7 @@ function Cohort({ row }: { row: DeskListing }) {
       <p className="note">
         {t(listing.offer === "buy" ? "cohort.purchases" : "cohort.rentals", { count: cohort.count, median: eur(cohort.medianEurPerM2), delta })}
       </p>
-      {rentComparison && rentComparison.rentCount > 0 && rentComparison.medianColdRentEur != null ? (
+      {listing.offer === "buy" && rentComparison && rentComparison.rentCount > 0 && rentComparison.medianColdRentEur != null ? (
         <p className="note">
           {t("cohort.nearbyRent", { amount: eur(rentComparison.medianColdRentEur) })}{" "}
           {rentComparison.horizon

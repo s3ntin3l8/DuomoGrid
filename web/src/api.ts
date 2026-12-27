@@ -570,6 +570,16 @@ export type DeskListing = {
       netWealthRentEur: number;
       buyAdvantageEur: number;
     } | null;
+    /** For a rental only: the similar home it is compared with. Null for a purchase. */
+    similarHome: {
+      saleCount: number;
+      medianEurPerM2: number;
+      priceEur: number;
+      /** Loan and running costs, without heating. */
+      monthlyEur: number;
+      coldRentEur: number;
+      cashTiedUpEur: number;
+    } | null;
   } | null;
   bodenrichtwert: {
     status: "unknown" | "none" | "published" | "unpublished";

@@ -144,7 +144,7 @@ describe("rentAgainstBuy", () => {
     expect(result?.rentCount).toBe(3);
     expect(result?.medianColdRentEur).toBe(1400);
     // Nothing of a similar size: no sample, so no horizon, rather than a rent from a different home.
-    expect(rentAgainstBuy(subject(purchase), [rental(700, "Darmstadt", "apartment", 35)], DEFAULT_ASSUMPTIONS)).toEqual({ rentCount: 0, medianColdRentEur: null, horizon: null });
+    expect(rentAgainstBuy(subject(purchase), [rental(700, "Darmstadt", "apartment", 35)], DEFAULT_ASSUMPTIONS)).toEqual({ rentCount: 0, medianColdRentEur: null, horizon: null, similarHome: null });
   });
 
   it("reads the assumptions", () => {
@@ -157,7 +157,7 @@ describe("rentAgainstBuy", () => {
   });
 
   it("has no horizon without a rent sample or when the cost of owning is incomplete, and is null for a rental", () => {
-    expect(rentAgainstBuy(subject(purchase), [], DEFAULT_ASSUMPTIONS)).toEqual({ rentCount: 0, medianColdRentEur: null, horizon: null });
+    expect(rentAgainstBuy(subject(purchase), [], DEFAULT_ASSUMPTIONS)).toEqual({ rentCount: 0, medianColdRentEur: null, horizon: null, similarHome: null });
     expect(rentAgainstBuy(subject(null), [rental(1400)], DEFAULT_ASSUMPTIONS)?.horizon).toBeNull();
     expect(rentAgainstBuy({ ...subject(purchase), offer: "rent" }, [rental(1400)], DEFAULT_ASSUMPTIONS)).toBeNull();
   });

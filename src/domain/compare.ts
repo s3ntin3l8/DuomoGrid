@@ -1,7 +1,7 @@
-import { fold } from "./reference.js";
-import type { analyze } from "./analyze.js";
+import { fold, roundEuro } from "./reference.js";
+import { analyze } from "./analyze.js";
 import { rentVsBuy } from "./rent-vs-buy.js";
-import type { Assumptions, Offer } from "./types.js";
+import type { Assumptions, ListingInput, Offer } from "./types.js";
 
 export type CohortRow = {
   offer: Offer;
@@ -10,6 +10,8 @@ export type CohortRow = {
   livingAreaM2: number | null;
   priceEur: number | null;
   coldRentEur: number | null;
+  /** The Hausgeld, read only from the saved purchases a rental is compared with. */
+  condoFeeEur?: number | null;
 };
 
 /**
@@ -85,23 +87,98 @@ export function purchaseOf(analysis: ReturnType<typeof analyze>): PurchaseSnapsh
   };
 }
 
-export function rentAgainstBuy(subject: CohortRow & { purchase: PurchaseSnapshot | null }, rows: CohortRow[], assumptions: Assumptions) {
-  if (subject.offer !== "buy") return null;
+/** The home a rental is compared with, priced from saved purchases. */
+export type SimilarHome = {
+  saleCount: number;
+  medianEurPerM2: number;
+  priceEur: number;
+  /** The loan and the running costs, without heating, so it stands beside a cold rent. */
+  monthlyEur: number;
+  coldRentEur: number;
+  cashTiedUpEur: number;
+};
+
+type Subject = CohortRow & {
+  purchase: PurchaseSnapshot | null;
+  /** The listing as analysed. A rental needs it: the similar home is analysed from it. */
+  home?: { listing: ListingInput; nowYear: number };
+};
+
+function horizonOf(purchase: PurchaseSnapshot, coldRentEur: number, assumptions: Assumptions) {
+  return rentVsBuy({
+    ...purchase,
+    interestPercent: assumptions.interestPercent,
+    termYears: assumptions.termYears,
+    coldRentEur,
+    horizonYears: assumptions.horizonYears,
+    equityReturnPercent: assumptions.equityReturnPercent,
+    appreciationPercent: assumptions.appreciationPercent,
+    rentGrowthPercent: assumptions.rentGrowthPercent,
+  });
+}
+
+/**
+ * Buying a home like this rental against renting it. The price is the median price per m² of the saved purchases of a
+ * similar size in the same town and of the same type, times this living area. Null when any part is unknown.
+ */
+function buyAgainstRent(subject: Subject, rows: CohortRow[], assumptions: Assumptions) {
+  const home = subject.home;
+  const living = subject.livingAreaM2;
+  const coldRentEur = subject.coldRentEur ?? subject.priceEur;
+  if (!home || living == null || living <= 0 || coldRentEur == null || coldRentEur <= 0) return null;
+  const sales = rows.filter((row) => similar({ ...subject, offer: "buy" }, row) && perM2(row) != null);
+  const medianEurPerM2 = median(sales.map((row) => perM2(row)!));
+  if (medianEurPerM2 == null) return null;
+  const priceEur = roundEuro(medianEurPerM2 * living);
+  // A house without a stated Hausgeld gets upkeep, tax and insurance from `analyze()`. A flat needs one, and only
+  // the sample can say what it is: a rental's service charges are not a Hausgeld.
+  const feePerM2 =
+    subject.propertyType === "house" || subject.propertyType === "multi"
+      ? null
+      : median(sales.flatMap((row) => (row.condoFeeEur != null && row.livingAreaM2 ? [row.condoFeeEur / row.livingAreaM2] : [])));
+  const analysis = analyze(
+    {
+      ...home.listing,
+      offer: "buy",
+      priceEur,
+      coldRentEur: null,
+      warmRentEur: null,
+      condoFeeEur: feePerM2 == null ? null : roundEuro(feePerM2 * living),
+      commissionPercent: null,
+      commissionText: null,
+      parkingSpaces: null,
+      parkingPriceEur: null,
+      leasehold: false,
+      groundRentEur: null,
+    },
+    assumptions,
+    { nowYear: home.nowYear },
+  );
+  const purchase = purchaseOf(analysis);
+  if (purchase == null || analysis.monthlyDebt == null) return null;
+  const horizon = horizonOf(purchase, coldRentEur, assumptions);
+  if (!horizon) return null;
+  const similarHome: SimilarHome = {
+    saleCount: sales.length,
+    medianEurPerM2,
+    priceEur,
+    monthlyEur: analysis.monthlyDebt + purchase.runningMonthlyEur,
+    coldRentEur,
+    cashTiedUpEur: purchase.equityPaidEur,
+  };
+  // No rent sample: the rent is this listing's own.
+  return { rentCount: 0, medianColdRentEur: null, horizon, similarHome };
+}
+
+/**
+ * A purchase against renting something like it (the saved rentals), or a rental against buying something like it
+ * (the saved purchases).
+ */
+export function rentAgainstBuy(subject: Subject, rows: CohortRow[], assumptions: Assumptions) {
+  if (subject.offer === "rent") return buyAgainstRent(subject, rows, assumptions);
   const rents = rows.filter((row) => row.offer === "rent" && fold(row.city) === fold(subject.city) && row.propertyType === subject.propertyType && similarArea(subject, row));
   const cold = rents.map((row) => row.coldRentEur).filter((value): value is number => value != null && value > 0);
   const medianColdRentEur = median(cold);
-  const horizon =
-    subject.purchase != null && medianColdRentEur != null
-      ? rentVsBuy({
-          ...subject.purchase,
-          interestPercent: assumptions.interestPercent,
-          termYears: assumptions.termYears,
-          coldRentEur: medianColdRentEur,
-          horizonYears: assumptions.horizonYears,
-          equityReturnPercent: assumptions.equityReturnPercent,
-          appreciationPercent: assumptions.appreciationPercent,
-          rentGrowthPercent: assumptions.rentGrowthPercent,
-        })
-      : null;
-  return { rentCount: cold.length, medianColdRentEur, horizon };
+  const horizon = subject.purchase != null && medianColdRentEur != null ? horizonOf(subject.purchase, medianColdRentEur, assumptions) : null;
+  return { rentCount: cold.length, medianColdRentEur, horizon, similarHome: null };
 }

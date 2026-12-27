@@ -148,6 +148,7 @@ export function toCohort(row: ListingRow, priceEur: number | null): CohortRow {
     livingAreaM2: row.livingAreaM2,
     priceEur,
     coldRentEur: row.coldRentEur,
+    condoFeeEur: row.condoFeeEur,
   };
 }
 
@@ -538,7 +539,7 @@ export function createListingPresenter(db: DbInstance) {
       observations: full ? allObservations : allObservations.slice(0, 12),
       priceHistory,
       cohort: cohortSummary(subject, everyone),
-      rentComparison: rentAgainstBuy({ ...subject, purchase: purchaseOf(analysis) }, everyone, model),
+      rentComparison: rentAgainstBuy({ ...subject, purchase: purchaseOf(analysis), home: { listing: analysed, nowYear: market.nowYear } }, everyone, model),
       bodenrichtwert,
       bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,
