@@ -649,6 +649,7 @@ export async function executeAgentTool(
         priceEur: simulatedInput.priceEur,
         coldRentEur: simulatedInput.coldRentEur,
         purchase: purchaseOf(simulatedAnalysis),
+        home: { listing: simulatedInput, nowYear: today().getFullYear() },
       },
       everyone,
       simulatedAssumptions,

@@ -130,9 +130,9 @@ describe("listings rent comparison", () => {
     expect(incomplete.rentComparison.rentCount).toBe(1);
     expect(incomplete.rentComparison.horizon).toBeNull();
 
-    // A rental has no comparison.
+    // Only the rental of a similar size is compared with the purchases; the studio is not.
     const rentals = (await app.inject({ method: "GET", url: "/listings", headers })).json() as { listing: { offer: string }; rentComparison: unknown }[];
-    expect(rentals.filter((row) => row.listing.offer === "rent").every((row) => row.rentComparison === null)).toBe(true);
+    expect(rentals.filter((row) => row.listing.offer === "rent" && row.rentComparison !== null)).toHaveLength(1);
     await app.close();
   });
 });

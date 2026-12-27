@@ -52,12 +52,14 @@ const HORIZON = {
   remainingDebtEur: 120000, netWealthBuyEur: 180000, netWealthRentEur: 150000, buyAdvantageEur: 30000,
 };
 
+const SIMILAR = { saleCount: 3, medianEurPerM2: 3705, priceEur: 226000, monthlyEur: 1268, coldRentEur: 780, cashTiedUpEur: 85018 };
+
 ROWS.push(
   filled("multi-text", { propertyType: "multi", priceEur: 900000, livingAreaM2: 300, coldRentEur: 3000 }, { condoFeeEur: 250, leasehold: true, groundRentEur: 90 }),
   filled("rent-text", { offer: "rent", livingAreaM2: 61 }, { coldRentEur: 690 }),
   filled("plot-text", { propertyType: "land", priceEur: 172000, plotAreaM2: 640 }, { leasehold: true, groundRentEur: 85 }),
   { ...row("plot-land", { propertyType: "land", priceEur: 9000, plotAreaM2: 640 }), bodenrichtwert: { status: "published", zone: "1", eurPerM2: 12.5, stichtag: null } } as never,
-  { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780 }), rentComparison: { rentCount: 3, medianColdRentEur: 800, horizon: HORIZON } } as never,
+  { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780, livingAreaM2: 61 }), rentComparison: { rentCount: 3, medianColdRentEur: null, horizon: HORIZON, similarHome: SIMILAR } } as never,
 );
 
 // A renovation budget, on the two kinds with their own cost blocks.
@@ -236,6 +238,6 @@ describe("figures from elsewhere in the response", () => {
   it("compares renting with buying when the response has a horizon", async () => {
     await mount("#/listing/rent-buy/costs");
     expect(headings()).toContain("3 · Rent this or buy something like it");
-    expect(panel()).toContain("€910");
+    expect(panel()).toContain("€1,268 / month");
   });
 });

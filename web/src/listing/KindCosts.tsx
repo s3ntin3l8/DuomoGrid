@@ -94,7 +94,6 @@ export function RentCosts({ row, budget }: { row: DeskListing; budget: number | 
   const extraSum = sum(extras.map((entry) => entry.value));
   const total = warm ?? (extraSum == null ? null : sum([cold, extraSum]));
   const contract = contractText(listing.rentContract);
-  const horizon = rentComparison?.horizon;
   return (
     <div className="calc">
       <Band
@@ -138,25 +137,52 @@ export function RentCosts({ row, budget }: { row: DeskListing; budget: number | 
             ]}
             totals={[{ label: t("kind.cashToMoveIn"), value: cashToMoveIn(listing) }]}
           />
-          {horizon ? (
-            <section className="block">
-              <h3>{t("kind.rentOrBuy")}</h3>
-              <p>
-                {t("cohort.horizon", {
-                  years: num(horizon.horizonYears),
-                  buy: eur(horizon.unrecoverableBuyMonthlyEur),
-                  rent: eur(horizon.averageRentMonthlyEur),
-                  wealthBuy: eur(horizon.netWealthBuyEur),
-                  wealthRent: eur(horizon.netWealthRentEur),
-                  advantage: eur(Math.abs(horizon.buyAdvantageEur)),
-                  side: t(horizon.buyAdvantageEur >= 0 ? "cohort.ahead" : "cohort.behind"),
-                })}
-              </p>
-            </section>
-          ) : null}
+          <SimilarHomeBlock row={row} comparison={rentComparison} />
         </div>
       </div>
     </div>
+  );
+}
+
+/** Buying a home like this rental against renting it. */
+function SimilarHomeBlock({ row, comparison }: { row: DeskListing; comparison: DeskListing["rentComparison"] }) {
+  const home = comparison?.similarHome;
+  const horizon = comparison?.horizon;
+  if (!home || !horizon) return null;
+  const { livingAreaM2, city } = row.listing;
+  const years = num(horizon.horizonYears);
+  const buying = horizon.buyAdvantageEur >= 0;
+  return (
+    <section className="block">
+      <h3>{t("kind.rentOrBuy")}</h3>
+      <p className="note">{t("kind.similarHome", { area: num(livingAreaM2, Number.isInteger(livingAreaM2) ? 0 : 1), city })}</p>
+      <dl>
+        <Line
+          label={
+            <>
+              {t("kind.buyingSimilar")}
+              <span className="calc-note">
+                {" "}
+                {t(home.saleCount === 1 ? "kind.estimateOne" : "kind.estimate", {
+                  price: eur(home.priceEur),
+                  perM2: eur(home.medianEurPerM2),
+                  count: home.saleCount,
+                })}
+              </span>
+            </>
+          }
+          value={perMonth(home.monthlyEur)}
+        />
+        <Line label={t("kind.rentingThis")} value={perMonth(home.coldRentEur)} />
+        <Line label={t("kind.cashTiedUp")} value={eur(home.cashTiedUpEur)} />
+      </dl>
+      <p>
+        <strong>
+          {t(buying ? "kind.buyingWins" : "kind.rentingWins", { years, advantage: eur(Math.abs(horizon.buyAdvantageEur)) })}
+        </strong>
+      </p>
+      <p className="note">{t("kind.similarNote")}</p>
+    </section>
   );
 }
 
