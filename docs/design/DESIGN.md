@@ -380,11 +380,31 @@ What a feature's issue calls "Settings" is one of two pages now.
 Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
 the desk leaves the element out.
 
-- "Since your last visit" and "No longer on the portal" (`Changes`).
+- "No longer on the portal" (`Changes`, `Overlays`), as decided below.
 - The table of units in a multi-family house (`MultiFamily`).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that
   goes in the note. The calendar is the feed under Settings, not a button on the card.
+
+### A listing that has left the portal
+
+Decided by the repository owner on 2026-12-27; not built yet.
+
+1. **Where the signal comes from: both.** The extension and the apps report it when the user opens a
+   saved link and the portal says the listing is gone, and the user can set or clear it by hand,
+   because a report only happens for a page somebody opens and an automatic one can miss or be wrong.
+   The page must be recognised positively (a bot check, a sign-in page or a failed load never counts
+   as offline). A server-side check of the portal is not an option, because the server never fetches
+   a portal page.
+2. **What is stored: a nullable `offlineSince` on the listing**, cleared by the next successful save
+   of the same listing, because a listing that can be saved again is evidently on the portal. The
+   first report sets the date and a later one does not move it, because the date says since when the
+   listing has been gone, not when it was last looked for.
+3. **What it changes:**
+   - **The default list:** it stays, marked, because the saved copy is still useful and only the user
+     moves it to Passed.
+   - **The map:** it stays, because the home is still where it was and the saved copy is still in use.
+   - **The cohort medians:** it stays in them, because its last asking price is still a real one.
 
 ## Accessibility
 
@@ -404,6 +424,9 @@ the desk leaves the element out.
 Where the mockups or the code do not follow this file. Each entry names why it is left; remove it when it
 no longer holds.
 
+- `Changes.html` draws no map pin for the listing that is no longer on the portal; the listing keeps its
+  pin. Left for the same reason as the other mockup differences: the mockup is a drawing, and "A listing that
+  has left the portal" decides.
 - The mockups draw field borders in `#b9b0a1`, which is below 3:1. Left: the mockups are drawings, and the
   desk uses `--line-field`.
 - Some small buttons in the mockups are 36 or 40 px high. Left for the same reason; the desk's are 44 px.
