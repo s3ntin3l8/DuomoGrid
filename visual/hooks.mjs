@@ -80,12 +80,30 @@ export async function settle({ page, scene }) {
   });
 }
 
+/**
+ * Runs in the page. For a full-page shot Chromium sometimes gives the page a window of 1 by 1 pixel for a few
+ * milliseconds. The desk then took its phone layout and dropped the map, and the shot showed the new map before it had
+ * its pins. No person's window is that small, so while it lasts a media query keeps the answer it had before.
+ * This works because the desk asks again on every change (`useMedia`): a query object made earlier still reports the tiny
+ * window, and so do the `@media` rules of the stylesheets.
+ */
+function keepMediaAnswers() {
+  const ask = window.matchMedia.bind(window);
+  const answers = new Map();
+  window.matchMedia = (query) => {
+    const media = ask(query);
+    if (window.innerWidth > 1) answers.set(query, media.matches);
+    else if (answers.has(query)) Object.defineProperty(media, "matches", { value: answers.get(query) });
+    return media;
+  };
+}
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, page, scene }) {
   watchRequests(page);
-  // visual-kit measures the page after `settle` and before the shot. A map has been seen without its pins in a shot
-  // all the same, so ask once more when the shot is about to be taken.
+  await context.addInitScript(keepMediaAnswers);
+  // visual-kit measures the page after `settle` and before the shot, so ask once more when the shot is about to be taken.
   if (!scene.name.endsWith("-loading")) {
     const screenshot = page.screenshot.bind(page);
     page.screenshot = async (options) => {
