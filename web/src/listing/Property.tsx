@@ -5,6 +5,7 @@ import { eur, longDay, num, propertyLabel, when, parseNumber, plain } from "../f
 import { t } from "../i18n";
 import { useSaveToast } from "../ui/Toast";
 import { heatingText, Line, listingKind } from "./parts";
+import { shownSubscore } from "../analysisText";
 
 export function Property({ row, states, onCorrect }: { row: DeskListing; states: StateOption[]; onCorrect: (body: ListingPatch) => Promise<void> }) {
   const { listing, analysis } = row;
@@ -30,7 +31,7 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
           <div className="bars">
             {parts.map((part) => (
               <div className="bar-row" key={part.key}>
-                <span>{part.label}</span>
+                <span>{shownSubscore(part).label}</span>
                 <div className="track"><span style={{ width: `${part.score}%` }} /></div>
                 <span>{part.score}</span>
               </div>

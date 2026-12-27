@@ -27,6 +27,7 @@ for (const name of await readdir("src/domain", { recursive: true })) {
 const { metafile } = await build({
   entryPoints: [
     "src/domain/analyze.ts",
+    "src/domain/messages.ts",
     "src/domain/assumptions.ts",
     "src/domain/compare.ts",
     "src/domain/rent-vs-buy.ts",

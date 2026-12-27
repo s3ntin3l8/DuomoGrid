@@ -9,6 +9,7 @@ import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "
 import { heatingText, listingKind, money, stated } from "./parts";
 import { homeRunning, multiRunning } from "./running";
 import "./print.css";
+import { shownFlag } from "../analysisText";
 
 /** How long the print dialog waits for the cover photo. */
 const PHOTO_WAIT_MS = 4000;
@@ -253,7 +254,7 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
         {flags.length ? (
           <ol>
             {flags.map((flag) => (
-              <li key={flag.title}>{flag.title}</li>
+              <li key={flag.title}>{shownFlag(flag).title}</li>
             ))}
           </ol>
         ) : (

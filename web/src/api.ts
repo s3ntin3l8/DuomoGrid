@@ -151,7 +151,13 @@ export type AssumptionSet = {
 
 export type StateOption = { id: string; name: string; tax: number };
 
-export type Flag = { severity: "bad" | "warn" | "info" | "good"; title: string; detail: string };
+export type Flag = {
+  severity: "bad" | "warn" | "info" | "good";
+  code: string;
+  params: Record<string, string | number>;
+  title: string;
+  detail: string;
+};
 
 export type Subscore = {
   key: string;
@@ -159,6 +165,8 @@ export type Subscore = {
   score: number;
   weight: number;
   note: string;
+  noteCode: string | null;
+  noteParams: Record<string, string | number>;
   applicable: boolean;
 };
 

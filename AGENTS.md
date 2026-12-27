@@ -112,7 +112,7 @@ request showed or named in its marker.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
   deadline input, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
-  energy, flags, score), `compare` (cohort medians, rent-versus-buy), `reference` (states, postal
+  energy, flags, score), `compare` (cohort medians, rent-versus-buy), `messages` (the sentences of flags, score notes and verdicts in English and German), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),

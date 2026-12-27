@@ -1,0 +1,1714 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the English text of the analysis > stays as it was: above band, house 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Asking price is 5.054,35 EUR/m2 of living area. The district sale band for detached one- and two-family houses in Darmstadt (2024) is "3000 bis unter 3500". This is not the value of this building. Terraced and semi-detached houses are not in this figure.",
+      "severity": "warn",
+      "title": "Above the district sale band",
+    },
+  ],
+  "score": 38,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Above the 2024 district sale band for Darmstadt (3000 bis unter 3500 EUR/m2)",
+      "score": 22,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: above portal estimate 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "26 percent over the portal's 4.000 EUR/m2 for similar objects. The portal does not say which area that covers, and it is not part of the score.",
+      "severity": "info",
+      "title": "Above the portal's own estimate",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: below band 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Asking price is 5.054,35 EUR/m2 of living area. The district sale band for used apartments in Darmstadt (2024) is "5500 bis unter 6000". This is not the value of this building.",
+      "severity": "good",
+      "title": "Below the district sale band",
+    },
+  ],
+  "score": 61,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Below the 2024 district sale band for Darmstadt (5500 bis unter 6000 EUR/m2)",
+      "score": 78,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: below portal estimate 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "16 percent under the portal's 6.000 EUR/m2 for similar objects. The portal does not say which area that covers, and it is not part of the score.",
+      "severity": "info",
+      "title": "Below the portal's own estimate",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: deadline in days 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Apply by 2027-01-10.",
+      "severity": "warn",
+      "title": "Application deadline in 14 days",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "1 of 4 core fields are present",
+      "score": 25,
+    },
+  ],
+  "verdict": "not scored",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: deadline passed 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Applications closed on 2026-01-01.",
+      "severity": "info",
+      "title": "Application deadline has passed",
+    },
+    {
+      "detail": "The seller states: "Build within 5 years."",
+      "severity": "info",
+      "title": "Duty to build",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "1 of 4 core fields are present",
+      "score": 25,
+    },
+  ],
+  "verdict": "not scored",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: deadline tomorrow 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Apply by 2026-12-28.",
+      "severity": "warn",
+      "title": "Application deadline in 1 day",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "1 of 4 core fields are present",
+      "score": 25,
+    },
+  ],
+  "verdict": "not scored",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: district heat and target 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 2.38 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 64,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against your target of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "88 kWh/(m2*a) · heat pump or district heat",
+      "score": 76,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 10.4 percent of the price · commission assumed",
+      "score": 71,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "7 of 8 core fields are present",
+      "score": 88,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: expensive flat without certificate 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Many lenders will finance the price, but not transfer tax, the notary, or the agent.",
+      "severity": "bad",
+      "title": "Equity does not cover purchase costs",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "133 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 32,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 8,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: inside band 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Asking price is 5.054,35 EUR/m2 of living area. The district sale band for used apartments in Darmstadt (2024) is "5000 bis unter 5500". This is not the value of this building.",
+      "severity": "info",
+      "title": "Inside the district sale band",
+    },
+  ],
+  "score": 57,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Inside the 2024 district sale band for Darmstadt (5000 bis unter 5500 EUR/m2)",
+      "score": 68,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: land against value, approximate 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "The Bodenrichtwert is 1.234,5 EUR/m2 of land, about 246.900 EUR for this 200 m2 plot. The asking price is 465.000 EUR. This compares the two totals in EUR. It does not compare the land value with the price per m2 of living area. The listing's location is approximate, so the zone may not be the one this building is in.",
+      "severity": "info",
+      "title": "Asking price against the Bodenrichtwert",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Plot, no living-area comparison",
+      "score": 55,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "2 of 4 core fields are present",
+      "score": 50,
+    },
+  ],
+  "verdict": "not scored",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: land under value 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "The Bodenrichtwert is 1.234,5 EUR/m2 of land (Mitte), about 632.681 EUR for this 512,5 m2 plot. The asking price is 465.000 EUR. This compares the two totals in EUR. It does not compare the land value with the price per m2 of living area.",
+      "severity": "good",
+      "title": "Asking price is under the plot's land value",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Plot, no living-area comparison",
+      "score": 55,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 9.1 percent of the price · commission assumed",
+      "score": 79,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "4 of 4 core fields are present",
+      "score": 100,
+    },
+  ],
+  "verdict": "not scored",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: land value and living area 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "The Bodenrichtwert is 1.234,5 EUR/m2 of land (Mitte). The asking price is 5.054,35 EUR/m2 of living area. These are not the same unit.",
+      "severity": "info",
+      "title": "Bodenrichtwert is a land value",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: land value, no plot area 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "The Bodenrichtwert is 1.234,5 EUR/m2 of land (Mitte). The asking price is 465.000 EUR. There is no plot area, so this is not a comparison of two totals.",
+      "severity": "info",
+      "title": "Bodenrichtwert is a land value",
+    },
+  ],
+  "score": 29,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "1 of 8 core fields are present",
+      "score": 13,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: leasehold from description 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Not freehold. Ground rent is about 90 EUR per month, on top of the loan. Read from the description. Check the land register.",
+      "severity": "bad",
+      "title": "Leasehold",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+  ],
+  "score": 46,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Leasehold — do not compare this price with freehold",
+      "score": 42,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "4 of 8 core fields are present",
+      "score": 50,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: leasehold quoted 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Not freehold. The price per square meter is not comparable with freehold homes. Read from the description: "Das Grundstück ist im Erbbaurecht." Check the land register.",
+      "severity": "bad",
+      "title": "Leasehold",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 46,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Leasehold — do not compare this price per square meter with freehold",
+      "score": 42,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: leasehold with rent 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Not freehold. Ground rent is about 1200.5 EUR per month, on top of the loan.",
+      "severity": "bad",
+      "title": "Leasehold",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 46,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Leasehold — do not compare this price per square meter with freehold",
+      "score": 42,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: long online 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "Online on the portal for 200 days. That can mean room to negotiate, or a reason the market has passed on it.",
+      "severity": "info",
+      "title": "Long on the market",
+    },
+  ],
+  "score": 49,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2 · online for 200 days",
+      "score": 48,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: new flat 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The buyer commission is zero, which lowers the cash needed at closing.",
+      "severity": "good",
+      "title": "No buyer commission",
+    },
+    {
+      "detail": "35 percent under a rough 4200 EUR/m2 for existing apartments. Location and condition often explain the gap.",
+      "severity": "good",
+      "title": "Below the city guide price",
+    },
+    {
+      "detail": "Warranty and energy use are usually easier. Still read the condo fee and the maintenance reserve.",
+      "severity": "good",
+      "title": "New build",
+    },
+    {
+      "detail": "Class A. Heating load is not the first argument against this home.",
+      "severity": "good",
+      "title": "Energy is not a concern",
+    },
+  ],
+  "score": 96,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 100,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Class A, figure estimated from the class · heat pump or district heat",
+      "score": 95,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 8 percent of the price",
+      "score": 84,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "Inside the budget you set",
+      "score": 100,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "8 of 8 core fields are present",
+      "score": 100,
+    },
+  ],
+  "verdict": "workable",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: no price 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+  ],
+  "score": 25,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "0 of 8 core fields are present",
+      "score": 0,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: oil house 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Oil or night-storage heat often means a replacement within a few years. That belongs in the negotiation.",
+      "severity": "warn",
+      "title": "Oil or night-storage heating",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+  ],
+  "score": 36,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Class H, figure estimated from the class · oil or night storage",
+      "score": 0,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "4 of 8 core fields are present",
+      "score": 50,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: old gas flat 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Tax depreciation can help. Facade, windows, and floor plan are often restricted and more expensive to change.",
+      "severity": "warn",
+      "title": "Listed building",
+    },
+    {
+      "detail": "The figure depends on how the last occupants lived. A demand certificate says more about the building.",
+      "severity": "info",
+      "title": "Consumption certificate",
+    },
+    {
+      "detail": "The heating runs on gas. Rules under the German heating law (GEG) can force a replacement or a switch to renewable heat. Ask how old the boiler is and budget for it.",
+      "severity": "warn",
+      "title": "Fossil heating may need replacing",
+    },
+    {
+      "detail": "Built in 1912, class E, no visible renovation after 2010.",
+      "severity": "warn",
+      "title": "Unrenovated building",
+    },
+    {
+      "detail": "Light, moisture, and resale are more fragile for basement flats.",
+      "severity": "warn",
+      "title": "Below-ground floor",
+    },
+    {
+      "detail": "4.89 EUR/m2 per month. Check the reserve and the management cost.",
+      "severity": "warn",
+      "title": "High condo fee",
+    },
+    {
+      "detail": "Moving in depends on notice rules. For an investment, set the rent against the condo fee.",
+      "severity": "info",
+      "title": "Tenant occupied",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries together sit above the budget you set.",
+      "severity": "warn",
+      "title": "Above the monthly budget",
+    },
+    {
+      "detail": "Viewing, vacancy, and the bidding process are not a normal purchase contract.",
+      "severity": "warn",
+      "title": "Foreclosure auction",
+    },
+  ],
+  "score": 44,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Class E · gas heating",
+      "score": 28,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "150 percent over the budget",
+      "score": 12,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "8 of 8 core fields are present",
+      "score": 100,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: old heating renewal 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 55,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Class C, figure estimated from the class · heating from 1990 · heat source from the description",
+      "score": 56,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "6 of 8 core fields are present",
+      "score": 75,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: open band 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "Asking price is 5.054,35 EUR/m2 of living area. The district sale band for used apartments in Darmstadt (2024) is "3250 und mehr". This is not the value of this building.",
+      "severity": "info",
+      "title": "Inside the district sale band",
+    },
+  ],
+  "score": 53,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Inside the 2024 district sale band for Darmstadt (3250 und mehr EUR/m2), which has no upper end",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: parking, assumed 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "1 space at 15.000 EUR, 15.000 EUR in all. One space is assumed because the exposé gives no number. It is added to the amount that transfer tax, notary, land register and commission are charged on, and to the cash needed. If you do not want the space, ask whether it can be left out.",
+      "severity": "info",
+      "title": "Parking is priced separately",
+    },
+    {
+      "detail": "Down 9.000 EUR (1,9 percent) from the first known 500.000 EUR, cut once. A seller who has cut before may be open to a further offer.",
+      "severity": "info",
+      "title": "Price has been reduced",
+    },
+  ],
+  "score": 49,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2 · price cut by 1.9 percent",
+      "score": 48,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price plus parking · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: parking, several spaces 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "2 spaces at 10.000 EUR, 20.000 EUR in all. The exposé gives one price, read here as the price per space. If it is the total for all 2 spaces, the cash needed is 10.000 EUR lower. It is added to the amount that transfer tax, notary, land register and commission are charged on, and to the cash needed. If you do not want the space, ask whether it can be left out.",
+      "severity": "info",
+      "title": "Parking is priced separately",
+    },
+    {
+      "detail": "Down 35.000 EUR (7 percent) from the first known 500.000 EUR, cut 2 times. A seller who has cut before may be open to a further offer.",
+      "severity": "good",
+      "title": "Price has been reduced",
+    },
+    {
+      "detail": "Online on the portal for 200 days. That can mean room to negotiate, or a reason the market has passed on it.",
+      "severity": "info",
+      "title": "Long on the market",
+    },
+  ],
+  "score": 49,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2 · price cut by 7 percent",
+      "score": 50,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price plus parking · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: rental 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Purchase costs and financing do not apply. Cold rent, area, and energy are what this row is for.",
+      "severity": "info",
+      "title": "Rental listing",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "2 of 8 core fields are present",
+      "score": 25,
+    },
+  ],
+  "verdict": "rent",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: text findings 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "The description mentions a special levy: "Sonderumlage 5.000 EUR." Ask the management for the minutes and the reserve.",
+      "severity": "warn",
+      "title": "Special levy mentioned",
+    },
+    {
+      "detail": "The listing is not marked as leasehold, but the description says: "Das Grundstück ist im Erbbaurecht." Check the land register before you rely on the price per square meter.",
+      "severity": "warn",
+      "title": "Leasehold mentioned in the text",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;

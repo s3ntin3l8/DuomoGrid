@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
 import { Rating } from "./Rating";
 import { cashToMoveIn, listingKind, money, stated } from "./parts";
+import { shownFlag } from "../analysisText";
 
 const SEVERITY: Flag["severity"][] = ["bad", "warn", "good", "info"];
 
@@ -12,9 +13,9 @@ const SEVERITY: Flag["severity"][] = ["bad", "warn", "good", "info"];
 function reason(row: DeskListing): string | null {
   // "Rental listing" only repeats what the ring says.
   const flags = row.analysis.flags
-    .filter((flag) => flag.title !== "Rental listing")
+    .filter((flag) => flag.code !== "rental_listing")
     .sort((left, right) => SEVERITY.indexOf(left.severity) - SEVERITY.indexOf(right.severity));
-  return flags[0]?.title ?? null;
+  return flags[0] ? shownFlag(flags[0]).title : null;
 }
 
 /** The newest step of the price: what changed, and on which day when the desk saw it. */

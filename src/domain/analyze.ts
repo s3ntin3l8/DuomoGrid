@@ -4,6 +4,7 @@ import type { Bodenrichtwert } from "./bodenrichtwert.js";
 import type { DescriptionFinding } from "./describe.js";
 import type { DistrictSaleBand } from "./district-band.js";
 import type { PriceHistory } from "./history.js";
+import { flagText, subscoreText, type FlagCode, type FormatNumber, type MessageParams, type NoteCode } from "./messages.js";
 import type { Assumptions, EnergyRate, Flag, ListingInput, Subscore } from "./types.js";
 
 /** The score from which the verdict reads "worth a look". `maxOffer` solves for the price at this score. */
@@ -151,8 +152,24 @@ function upkeepAgeFactor(listing: ListingInput, nowYear: number): number {
   return 1.8;
 }
 
-function figure(value: number): string {
-  return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
+/** How the English sentences write a number. Grouped figures keep the German separators they have always had. */
+const englishNumber: FormatNumber = (value, style) => {
+  if (style === "figure") return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
+  return style === "fixed2" ? value.toFixed(2) : String(value);
+};
+
+/** A flag from its code and values, with the English text filled in. */
+function flagOf(severity: Flag["severity"], code: FlagCode, params: MessageParams = {}): Flag {
+  return { severity, ...flagText({ code, params, title: "", detail: "" }, "en", englishNumber), code, params };
+}
+
+type Note = { code: NoteCode; params: MessageParams };
+
+const note = (code: NoteCode, params: MessageParams = {}): Note => ({ code, params });
+
+function subscoreOf(key: string, score: number, weight: number, { code, params }: Note, applicable: boolean): Subscore {
+  const text = subscoreText({ key, label: "", note: "", noteCode: code, noteParams: params }, "en", englishNumber);
+  return { key, label: text.label, score, weight, note: text.note, noteCode: code, noteParams: params, applicable };
 }
 
 /** A price down this far is worth a flag, and down the larger figure a stronger one. */
@@ -173,13 +190,13 @@ function longOnline(history: History): boolean {
 }
 
 /** One bonus on the price subscore, the largest that applies, never a stack. A cut is named before the time online. */
-function negotiationBonus(history: History): { points: number; reason: string } | null {
+function negotiationBonus(history: History): { points: number; params: MessageParams } | null {
   const large = priceCutBy(history, LARGE_CUT_PCT);
   if (large || priceCutBy(history, CUT_PCT)) {
     const percent = Math.round(Math.abs(history.totalChangePct ?? 0) * 10) / 10;
-    return { points: large ? 5 : 3, reason: `price cut by ${percent} percent` };
+    return { points: large ? 5 : 3, params: { bonus: "cut", bonusPercent: percent } };
   }
-  if (longOnline(history)) return { points: 3, reason: `online for ${history.daysOnMarket} days` };
+  if (longOnline(history)) return { points: 3, params: { bonus: "online", bonusDays: history.daysOnMarket } };
   return null;
 }
 
@@ -215,29 +232,20 @@ function landValueFlag(
 ): Flag | null {
   if (!buy || price == null || price <= 0 || !land || land.status !== "published" || !(land.eurPerM2 > 0)) return null;
   const eur = land.eurPerM2;
-  const zone = land.zone ? ` (${land.zone})` : "";
+  const params: MessageParams = { eur, price: roundEuro(price) };
+  if (land.zone) params.zone = land.zone;
   const approximate = listing.locationPrecision === "approximate";
-  const caveat = approximate ? " The listing's location is approximate, so the zone may not be the one this building is in." : "";
+  if (approximate) params.approximate = 1;
   const plot = listing.plotAreaM2;
   if (plot != null && plot > 0) {
     const total = eur * plot;
-    const living = pricePerLivingM2 != null ? `, ${figure(pricePerLivingM2)} EUR/m2 of living area` : "";
-    const detail = `The Bodenrichtwert is ${figure(eur)} EUR/m2 of land${zone}, about ${figure(roundEuro(total))} EUR for this ${figure(plot)} m2 plot. The asking price is ${figure(roundEuro(price))} EUR${living}. This compares the two totals in EUR. It does not compare the land value with the price per m2 of living area.${caveat}`;
-    if (price < total && !approximate) return { severity: "good", title: "Asking price is under the plot's land value", detail };
-    return { severity: "info", title: "Asking price against the Bodenrichtwert", detail };
+    Object.assign(params, { total: roundEuro(total), plot });
+    if (pricePerLivingM2 != null) params.perLiving = pricePerLivingM2;
+    if (price < total && !approximate) return flagOf("good", "land_under_value", params);
+    return flagOf("info", "land_against_value", params);
   }
-  if (pricePerLivingM2 == null) {
-    return {
-      severity: "info",
-      title: "Bodenrichtwert is a land value",
-      detail: `The Bodenrichtwert is ${figure(eur)} EUR/m2 of land${zone}. The asking price is ${figure(roundEuro(price))} EUR. There is no plot area, so this is not a comparison of two totals.${caveat}`,
-    };
-  }
-  return {
-    severity: "info",
-    title: "Bodenrichtwert is a land value",
-    detail: `The Bodenrichtwert is ${figure(eur)} EUR/m2 of land${zone}. The asking price is ${figure(pricePerLivingM2)} EUR/m2 of living area. These are not the same unit.${caveat}`,
-  };
+  if (pricePerLivingM2 == null) return flagOf("info", "land_no_plot_area", params);
+  return flagOf("info", "land_other_unit", { ...params, perLiving: pricePerLivingM2 });
 }
 
 function districtBandFlag(
@@ -251,12 +259,10 @@ function districtBandFlag(
   if (band.kind !== listing.propertyType) return null;
   const range = bandRange(band.band);
   if (!range) return null;
-  const kind = band.kind === "apartment" ? "used apartments" : "detached one- and two-family houses";
-  const excluded = band.kind === "house" ? " Terraced and semi-detached houses are not in this figure." : "";
-  const detail = `Asking price is ${figure(pricePerLivingM2)} EUR/m2 of living area. The district sale band for ${kind} in ${band.name} (${band.year}) is "${band.band}". This is not the value of this building.${excluded}`;
-  if (range.floor != null && pricePerLivingM2 < range.floor) return { severity: "good", title: "Below the district sale band", detail };
-  if (range.ceiling != null && pricePerLivingM2 >= range.ceiling) return { severity: "warn", title: "Above the district sale band", detail };
-  return { severity: "info", title: "Inside the district sale band", detail };
+  const params: MessageParams = { price: pricePerLivingM2, kind: band.kind, name: band.name, year: band.year, band: band.band };
+  if (range.floor != null && pricePerLivingM2 < range.floor) return flagOf("good", "below_district_band", params);
+  if (range.ceiling != null && pricePerLivingM2 >= range.ceiling) return flagOf("warn", "above_district_band", params);
+  return flagOf("info", "inside_district_band", params);
 }
 
 const DEADLINE_WARN_DAYS = 21;
@@ -268,19 +274,10 @@ function plotFlags(listing: ListingInput, now: string | undefined): Flag[] {
   if (deadline) {
     const today = berlinDate(now ? new Date(now) : new Date());
     const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000);
-    if (days < 0) {
-      found.push({ severity: "info", title: "Application deadline has passed", detail: `Applications closed on ${deadline}.` });
-    } else if (days <= DEADLINE_WARN_DAYS) {
-      found.push({
-        severity: "warn",
-        title: `Application deadline in ${days} ${days === 1 ? "day" : "days"}`,
-        detail: `Apply by ${deadline}.`,
-      });
-    }
+    if (days < 0) found.push(flagOf("info", "deadline_passed", { date: deadline }));
+    else if (days <= DEADLINE_WARN_DAYS) found.push(flagOf("warn", "deadline_soon", { days, date: deadline }));
   }
-  if (listing.buildingObligation) {
-    found.push({ severity: "info", title: "Duty to build", detail: `The seller states: "${listing.buildingObligation}"` });
-  }
+  if (listing.buildingObligation) found.push(flagOf("info", "duty_to_build", { text: listing.buildingObligation }));
   return found;
 }
 
@@ -440,81 +437,48 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
 
   const flags: Flag[] = [];
   const findings = market.findings ?? [];
-  if (!buy) {
-    flags.push({ severity: "info", title: "Rental listing", detail: "Purchase costs and financing do not apply. Cold rent, area, and energy are what this row is for." });
-  }
+  if (!buy) flags.push(flagOf("info", "rental_listing"));
   if (listing.leasehold) {
-    let detail = listing.groundRentEur ? `Not freehold. Ground rent is about ${listing.groundRentEur} EUR per month, on top of the loan.` : "Not freehold. The price per square meter is not comparable with freehold homes.";
+    const params: MessageParams = {};
+    if (listing.groundRentEur) params.groundRent = listing.groundRentEur;
     if (market.leaseholdFromDescription) {
       const quoted = findings.find((finding) => finding.key === "leasehold");
-      detail += quoted ? ` Read from the description: "${quoted.snippet}" Check the land register.` : " Read from the description. Check the land register.";
+      if (quoted) params.quote = quoted.snippet;
+      else params.fromDescription = 1;
     }
-    flags.push({ severity: "bad", title: "Leasehold", detail });
+    flags.push(flagOf("bad", "leasehold", params));
   }
-  if (listing.monument) {
-    flags.push({ severity: "warn", title: "Listed building", detail: "Tax depreciation can help. Facade, windows, and floor plan are often restricted and more expensive to change." });
-  }
-  if (listing.propertyType !== "land" && buy && !listing.energyClass && listing.energyKwh == null) {
-    flags.push({ severity: "bad", title: "Energy certificate missing", detail: "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer." });
-  }
-  if (listing.energyCert === "consumption") {
-    flags.push({ severity: "info", title: "Consumption certificate", detail: "The figure depends on how the last occupants lived. A demand certificate says more about the building." });
-  }
+  if (listing.monument) flags.push(flagOf("warn", "listed_building"));
+  if (listing.propertyType !== "land" && buy && !listing.energyClass && listing.energyKwh == null) flags.push(flagOf("bad", "energy_certificate_missing"));
+  if (listing.energyCert === "consumption") flags.push(flagOf("info", "consumption_certificate"));
   const oilOrStorage = fuel === "oil" || fuel === "storage";
   const gas = fuel === "gas";
   // Both heating flags are about what a buyer will have to replace, so neither is shown on a rental.
-  if (buy && oilOrStorage) {
-    flags.push({ severity: "warn", title: "Oil or night-storage heating", detail: "Oil or night-storage heat often means a replacement within a few years. That belongs in the negotiation." });
-  }
-  if (buy && gas) {
-    flags.push({
-      severity: "warn",
-      title: "Fossil heating may need replacing",
-      detail: "The heating runs on gas. Rules under the German heating law (GEG) can force a replacement or a switch to renewable heat. Ask how old the boiler is and budget for it.",
-    });
-  }
+  if (buy && oilOrStorage) flags.push(flagOf("warn", "oil_heating"));
+  if (buy && gas) flags.push(flagOf("warn", "gas_heating"));
   if (listing.yearBuilt != null && listing.yearBuilt < 1978 && (listing.yearRefurbished == null || listing.yearRefurbished < 2010) && listing.energyClass && ["E", "F", "G", "H"].includes(listing.energyClass)) {
-    flags.push({ severity: "warn", title: "Unrenovated building", detail: `Built in ${listing.yearBuilt}, class ${listing.energyClass}, no visible renovation after 2010.` });
+    flags.push(flagOf("warn", "unrenovated", { year: listing.yearBuilt, energyClass: listing.energyClass }));
   }
-  if (listing.floor && /souterrain|keller|untergeschoss|basement|\bug\b/i.test(listing.floor)) {
-    flags.push({ severity: "warn", title: "Below-ground floor", detail: "Light, moisture, and resale are more fragile for basement flats." });
-  }
+  if (listing.floor && /souterrain|keller|untergeschoss|basement|\bug\b/i.test(listing.floor)) flags.push(flagOf("warn", "below_ground"));
   if (listing.condoFeeEur != null && living != null && living > 0 && listing.condoFeeEur / living > 4.2) {
-    flags.push({ severity: "warn", title: "High condo fee", detail: `${(listing.condoFeeEur / living).toFixed(2)} EUR/m2 per month. Check the reserve and the management cost.` });
+    flags.push(flagOf("warn", "high_condo_fee", { perM2: listing.condoFeeEur / living }));
   }
-  if (buy && equityCoversCosts === false) {
-    flags.push({ severity: "bad", title: "Equity does not cover purchase costs", detail: "Many lenders will finance the price, but not transfer tax, the notary, or the agent." });
-  }
-  if (buy && listing.propertyType === "apartment" && listing.condoFeeEur == null) {
-    flags.push({ severity: "info", title: "Condo fee missing", detail: "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing." });
-  }
-  if (listing.commissionPercent === 0) {
-    flags.push({ severity: "good", title: "No buyer commission", detail: "The buyer commission is zero, which lowers the cash needed at closing." });
-  } else if (commissionAssumed && buy) {
-    flags.push({ severity: "info", title: "Commission assumed", detail: `The listing did not state one. Calculated with a ${assumptions.fallbackCommissionPercent} percent buyer share.` });
-  }
-  if (listing.tenantOccupied) {
-    flags.push({ severity: "info", title: "Tenant occupied", detail: "Moving in depends on notice rules. For an investment, set the rent against the condo fee." });
-  }
+  if (buy && equityCoversCosts === false) flags.push(flagOf("bad", "equity_short"));
+  if (buy && listing.propertyType === "apartment" && listing.condoFeeEur == null) flags.push(flagOf("info", "condo_fee_missing"));
+  if (listing.commissionPercent === 0) flags.push(flagOf("good", "no_commission"));
+  else if (commissionAssumed && buy) flags.push(flagOf("info", "commission_assumed", { percent: assumptions.fallbackCommissionPercent }));
+  if (listing.tenantOccupied) flags.push(flagOf("info", "tenant_occupied"));
   if (benchmark && benchmarkDeltaPct != null && listing.propertyType === "apartment") {
     if (benchmarkDeltaPct <= -8) {
-      flags.push({ severity: "good", title: "Below the city guide price", detail: `${Math.abs(Math.round(benchmarkDeltaPct))} percent under a rough ${benchmark.eurPerM2} EUR/m2 for existing apartments. Location and condition often explain the gap.` });
+      flags.push(flagOf("good", "below_city_guide", { percent: Math.abs(Math.round(benchmarkDeltaPct)), guide: benchmark.eurPerM2 }));
     } else if (benchmarkDeltaPct >= 18) {
-      flags.push({ severity: "warn", title: "Well above the city guide price", detail: `${Math.round(benchmarkDeltaPct)} percent over a rough ${benchmark.eurPerM2} EUR/m2. A new build or a micro-location can justify that, or not.` });
+      flags.push(flagOf("warn", "above_city_guide", { percent: Math.round(benchmarkDeltaPct), guide: benchmark.eurPerM2 }));
     }
   }
-  if (assumptions.monthlyBudgetEur && monthlyTotal != null && monthlyTotal > assumptions.monthlyBudgetEur) {
-    flags.push({ severity: "warn", title: "Above the monthly budget", detail: "Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries together sit above the budget you set." });
-  }
-  if (listing.yearBuilt != null && listing.yearBuilt >= 2020) {
-    flags.push({ severity: "good", title: "New build", detail: "Warranty and energy use are usually easier. Still read the condo fee and the maintenance reserve." });
-  }
-  if (listing.energyClass && ["A+", "A", "B"].includes(listing.energyClass)) {
-    flags.push({ severity: "good", title: "Energy is not a concern", detail: `Class ${listing.energyClass}. Heating load is not the first argument against this home.` });
-  }
-  if (/zwangsversteigerung|foreclosure/i.test(`${listing.title} ${listing.snippet}`)) {
-    flags.push({ severity: "warn", title: "Foreclosure auction", detail: "Viewing, vacancy, and the bidding process are not a normal purchase contract." });
-  }
+  if (assumptions.monthlyBudgetEur && monthlyTotal != null && monthlyTotal > assumptions.monthlyBudgetEur) flags.push(flagOf("warn", "over_budget"));
+  if (listing.yearBuilt != null && listing.yearBuilt >= 2020) flags.push(flagOf("good", "new_build"));
+  if (listing.energyClass && ["A+", "A", "B"].includes(listing.energyClass)) flags.push(flagOf("good", "energy_good", { energyClass: listing.energyClass }));
+  if (/zwangsversteigerung|foreclosure/i.test(`${listing.title} ${listing.snippet}`)) flags.push(flagOf("warn", "foreclosure"));
   const landFlag = landValueFlag(buy, listing, price, pricePerLivingM2, market.bodenrichtwert);
   if (landFlag) flags.push(landFlag);
   const bandFlag = districtBandFlag(buy, listing, pricePerLivingM2, market.districtSaleBand);
@@ -522,68 +486,46 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
 
   // Flags. Only the price cut and the time on the market also reach a score, as one bonus on the price subscore.
   if (buy && parkingEur != null && parkingUnitEur != null && parkingSpaces != null) {
-    const count = parkingSpacesAssumed ? "One space is assumed because the exposé gives no number. " : "";
-    const reading =
-      parkingSpaces > 1
-        ? `The exposé gives one price, read here as the price per space. If it is the total for all ${parkingSpaces} spaces, the cash needed is ${figure(parkingEur - parkingUnitEur)} EUR lower. `
-        : "";
-    flags.push({
-      severity: "info",
-      title: "Parking is priced separately",
-      detail: `${parkingSpaces} ${parkingSpaces === 1 ? "space" : "spaces"} at ${figure(parkingUnitEur)} EUR, ${figure(parkingEur)} EUR in all. ${count}${reading}It is added to the amount that transfer tax, notary, land register and commission are charged on, and to the cash needed. If you do not want the space, ask whether it can be left out.`,
-    });
+    const params: MessageParams = { spaces: parkingSpaces, unit: parkingUnitEur, total: parkingEur };
+    if (parkingSpacesAssumed) params.assumed = 1;
+    if (parkingSpaces > 1) params.difference = parkingEur - parkingUnitEur;
+    flags.push(flagOf("info", "parking_separate", params));
   }
   const history = market.history;
   if (buy && history && priceCutBy(history, CUT_PCT)) {
-    const cutTimes = history.reductions === 1 ? "once" : `${history.reductions} times`;
-    flags.push({
-      severity: priceCutBy(history, LARGE_CUT_PCT) ? "good" : "info",
-      title: "Price has been reduced",
-      detail: `Down ${figure(Math.abs(Math.round(history.totalChangeEur ?? 0)))} EUR (${figure(Math.abs(Math.round(history.totalChangePct * 10) / 10))} percent) from the first known ${figure(history.firstKnownPriceEur)} EUR, cut ${cutTimes}. A seller who has cut before may be open to a further offer.`,
-    });
+    flags.push(
+      flagOf(priceCutBy(history, LARGE_CUT_PCT) ? "good" : "info", "price_reduced", {
+        down: Math.abs(Math.round(history.totalChangeEur ?? 0)),
+        percent: Math.abs(Math.round(history.totalChangePct * 10) / 10),
+        first: history.firstKnownPriceEur,
+        times: history.reductions,
+      }),
+    );
   }
-  if (buy && history && longOnline(history)) {
-    flags.push({
-      severity: "info",
-      title: "Long on the market",
-      detail: `Online on the portal for ${history.daysOnMarket} days. That can mean room to negotiate, or a reason the market has passed on it.`,
-    });
-  }
+  if (buy && history && longOnline(history)) flags.push(flagOf("info", "long_on_market", { days: history.daysOnMarket }));
   if (buy && pricePerLivingM2 != null && listing.portalMarketEurPerM2 != null && listing.portalMarketEurPerM2 > 0) {
     const gap = ((pricePerLivingM2 - listing.portalMarketEurPerM2) / listing.portalMarketEurPerM2) * 100;
     if (Math.abs(gap) >= 8) {
-      flags.push({
-        severity: "info",
-        title: gap < 0 ? "Below the portal's own estimate" : "Above the portal's own estimate",
-        detail: `${figure(Math.round(Math.abs(gap)))} percent ${gap < 0 ? "under" : "over"} the portal's ${figure(Math.round(listing.portalMarketEurPerM2))} EUR/m2 for similar objects. The portal does not say which area that covers, and it is not part of the score.`,
-      });
+      const params = { percent: Math.round(Math.abs(gap)), estimate: Math.round(listing.portalMarketEurPerM2) };
+      flags.push(flagOf("info", gap < 0 ? "below_portal_estimate" : "above_portal_estimate", params));
     }
   }
   const levy = findings.find((finding) => finding.key === "special_levy");
-  if (buy && levy) {
-    flags.push({ severity: "warn", title: "Special levy mentioned", detail: `The description mentions a special levy: "${levy.snippet}" Ask the management for the minutes and the reserve.` });
-  }
+  if (buy && levy) flags.push(flagOf("warn", "special_levy", { quote: levy.snippet }));
   const leaseText = findings.find((finding) => finding.key === "leasehold");
-  if (buy && leaseText && !listing.leasehold) {
-    flags.push({
-      severity: "warn",
-      title: "Leasehold mentioned in the text",
-      detail: `The listing is not marked as leasehold, but the description says: "${leaseText.snippet}" Check the land register before you rely on the price per square meter.`,
-    });
-  }
+  if (buy && leaseText && !listing.leasehold) flags.push(flagOf("warn", "leasehold_in_text", { quote: leaseText.snippet }));
 
   if (buy) flags.push(...plotFlags(listing, market.now));
 
   const energyApplicable = listing.propertyType !== "land" && buy;
   let energyScore = 35;
-  let energyNote = "Energy certificate missing";
+  let energyNote = note("energy_missing");
   if (listing.energyClass && CLASS_SCORE[listing.energyClass] != null) {
     energyScore = CLASS_SCORE[listing.energyClass];
-    energyNote = `Class ${listing.energyClass}`;
-    if (listing.energyKwh == null) energyNote += ", figure estimated from the class";
+    energyNote = note(listing.energyKwh == null ? "energy_class_estimated" : "energy_class", { energyClass: listing.energyClass });
   } else if (listing.energyKwh != null) {
     energyScore = clamp(lerp(listing.energyKwh, [[30, 100], [50, 90], [75, 78], [100, 64], [130, 50], [160, 36], [200, 22], [250, 8]]));
-    energyNote = `${Math.round(listing.energyKwh)} kWh/(m2*a)`;
+    energyNote = note("energy_kwh", { kwh: Math.round(listing.energyKwh) });
   }
   // One adjustment for the heating, never a stack: the worst applicable penalty, or a bonus only when there is none.
   const nowYear = market.nowYear ?? new Date().getFullYear();
@@ -594,81 +536,82 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const oldHeating = heatingAge != null && heatingAge >= 30 && fuel !== "heatpump" && fuel !== "district";
   if (oilOrStorage) {
     energyScore = clamp(energyScore - 12);
-    energyNote += " · oil or night storage";
+    energyNote.params.adjustment = "oil";
   } else if (gas) {
     energyScore = clamp(energyScore - 8);
-    energyNote += " · gas heating";
+    energyNote.params.adjustment = "gas";
   } else if (oldHeating) {
     energyScore = clamp(energyScore - 8);
-    energyNote += ` · heating from ${market.heatingReplacedYear}`;
+    Object.assign(energyNote.params, { adjustment: "heating_age", heatingYear: market.heatingReplacedYear });
   } else if (fuel === "heatpump" || fuel === "district") {
     energyScore = clamp(energyScore + 5);
-    energyNote += " · heat pump or district heat";
+    energyNote.params.adjustment = "heatpump";
   }
-  if (market.energySourceFromDescription) energyNote += " · heat source from the description";
+  if (market.energySourceFromDescription) energyNote.params.fromDescription = 1;
 
   // The last resort, after a target and a guide price. A band for another property type is never used.
   const districtBand = market.districtSaleBand?.kind === listing.propertyType ? market.districtSaleBand : null;
   const districtRange = buy && reference == null && districtBand ? bandRange(districtBand.band) : null;
 
   let priceScore = 58;
-  let priceNote = "No target and no city guide price";
+  let priceNote = note("price_none");
   if (listing.leasehold) {
     priceScore = Math.min(priceScore, 42);
-    priceNote = "Leasehold — do not compare this price with freehold";
+    priceNote = note("price_leasehold");
   }
   if (pricePerLivingM2 != null && reference != null && !listing.leasehold) {
     const ratio = pricePerLivingM2 / reference;
     priceScore = clamp(lerp(ratio, PRICE_CURVE));
-    priceNote = assumptions.targetEurPerM2 ? `Against your target of ${Math.round(reference)} EUR/m2` : `Against a guide of ${Math.round(reference)} EUR/m2`;
+    priceNote = note(assumptions.targetEurPerM2 ? "price_target" : "price_guide", { reference: Math.round(reference) });
   } else if (pricePerLivingM2 != null && districtBand && districtRange && !listing.leasehold) {
     const { floor, ceiling } = districtRange;
-    let position: "Below" | "Inside" | "Above" = "Inside";
+    let position: "below" | "inside" | "above" = "inside";
     if (floor != null && pricePerLivingM2 < floor) {
-      position = "Below";
+      position = "below";
       priceScore = clamp(lerp(pricePerLivingM2 / floor, PRICE_CURVE));
     } else if (ceiling == null) {
       // No upper end, so the band cannot show that a price is high. The score stays neutral.
       priceScore = 58;
     } else if (pricePerLivingM2 >= ceiling) {
-      position = "Above";
+      position = "above";
       priceScore = clamp(lerp(pricePerLivingM2 / ceiling, PRICE_CURVE));
     } else priceScore = 68;
-    priceNote = `${position} the ${districtBand.year} district sale band for ${districtBand.name} (${districtBand.band} EUR/m2)`;
-    if (ceiling == null) priceNote += ", which has no upper end";
+    priceNote = note("price_district_band", { position, year: districtBand.year, name: districtBand.name, band: districtBand.band });
+    if (ceiling == null) priceNote.params.open = 1;
   } else if (listing.propertyType === "land" && pricePerPlotM2 != null) {
-    priceNote = "Plot, no living-area comparison";
+    priceNote = note("price_plot");
     priceScore = 55;
   }
   if (listing.leasehold && pricePerLivingM2 != null) {
     priceScore = Math.min(priceScore, 42);
-    priceNote = "Leasehold — do not compare this price per square meter with freehold";
+    priceNote = note("price_leasehold_m2");
   }
 
   const priceApplicable = buy && (pricePerLivingM2 != null || pricePerPlotM2 != null);
   const bonus = priceApplicable && !listing.leasehold && history ? negotiationBonus(history) : null;
   if (bonus) {
     priceScore = clamp(priceScore + bonus.points);
-    priceNote += ` · ${bonus.reason}`;
+    Object.assign(priceNote.params, bonus.params);
   }
 
   let costScore = 50;
-  let costNote = "State is missing, so transfer tax is open";
+  let costNote = note("costs_no_state");
   const costApplicable = Boolean(buy && price != null && extraEur != null && price > 0);
   if (costApplicable && price != null && extraEur != null) {
     const load = extraEur / (price + (parkingEur ?? 0));
     costScore = clamp(lerp(load, [[0.06, 94], [0.1, 74], [0.14, 46], [0.18, 24], [0.22, 10]]));
-    costNote = `Purchase costs are ${Math.round(load * 1000) / 10} percent of the ${parkingEur != null ? "price plus parking" : "price"}`;
-    if (commissionAssumed) costNote += " · commission assumed";
+    costNote = note("costs_load", { percent: Math.round(load * 1000) / 10 });
+    if (parkingEur != null) costNote.params.parking = 1;
+    if (commissionAssumed) costNote.params.commissionAssumed = 1;
   }
 
   let budgetScore = 60;
-  let budgetNote = "No monthly budget set";
+  let budgetNote = note("budget_none");
   const budgetApplicable = Boolean(buy && monthlyTotal != null && assumptions.monthlyBudgetEur && assumptions.monthlyBudgetEur > 0);
   if (budgetApplicable && assumptions.monthlyBudgetEur && monthlyTotal != null) {
     const ratio = monthlyTotal / assumptions.monthlyBudgetEur;
     budgetScore = clamp(lerp(ratio, [[0.7, 100], [1, 70], [1.15, 40], [1.4, 12]]));
-    budgetNote = ratio <= 1 ? "Inside the budget you set" : `${Math.round((ratio - 1) * 100)} percent over the budget`;
+    budgetNote = ratio <= 1 ? note("budget_inside") : note("budget_over", { percent: Math.round((ratio - 1) * 100) });
   }
 
   // A plot has no rooms, building year, energy certificate or heating, so those are not asked of it.
@@ -685,13 +628,13 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       listing.heating != null,
     ];
   const dataScore = Math.round((dataChecks.filter(Boolean).length / dataChecks.length) * 100);
-  const dataNote = `${dataChecks.filter(Boolean).length} of ${dataChecks.length} core fields are present`;
+  const dataNote = note("data_fields", { present: dataChecks.filter(Boolean).length, total: dataChecks.length });
   const parts: Subscore[] = [
-    { key: "price", label: "Price", score: priceScore, weight: 0.35, note: priceNote, applicable: priceApplicable },
-    { key: "energy", label: "Energy", score: energyScore, weight: 0.25, note: energyNote, applicable: energyApplicable },
-    { key: "costs", label: "Purchase costs", score: costScore, weight: 0.15, note: costNote, applicable: costApplicable },
-    { key: "budget", label: "Affordability", score: budgetScore, weight: 0.15, note: budgetNote, applicable: budgetApplicable },
-    { key: "data", label: "Data", score: dataScore, weight: 0.1, note: dataNote, applicable: true },
+    subscoreOf("price", priceScore, 0.35, priceNote, priceApplicable),
+    subscoreOf("energy", energyScore, 0.25, energyNote, energyApplicable),
+    subscoreOf("costs", costScore, 0.15, costNote, costApplicable),
+    subscoreOf("budget", budgetScore, 0.15, budgetNote, budgetApplicable),
+    subscoreOf("data", dataScore, 0.1, dataNote, true),
   ];
   const used = parts.filter((part) => part.applicable);
   const weightSum = used.reduce((sum, part) => sum + part.weight, 0) || 1;
