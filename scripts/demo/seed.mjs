@@ -46,6 +46,13 @@ async function addChecklist(app, id, entries) {
   }
 }
 
+/** A client's report that the portal no longer has it, dated by `DEMO_NOW`. The merge base may not take reports yet. */
+async function reportOffline(app, { offlineAt, body }) {
+  process.env.DEMO_NOW = offlineAt;
+  const response = await app.inject({ method: "POST", url: "/listings/offline", headers, payload: body });
+  if (response.statusCode !== 404 && response.statusCode >= 300) throw new Error(`Demo POST /listings/offline failed: ${response.statusCode} ${response.body}`);
+}
+
 /** Ids are random on a real server. Here a counter makes a second start produce the same ones. */
 function useCountedIds() {
   const original = globalThis.crypto.randomUUID;
@@ -163,6 +170,7 @@ export async function seedDemo(app) {
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
       ids.set(listing.body.title, id);
+      if (listing.offlineAt) await reportOffline(app, listing);
       if (listing.sameAs) await linkAsSame(app, id, ids.get(listing.sameAs));
       if (listing.body.title === FILES_OF) {
         await addFiles(app, id);

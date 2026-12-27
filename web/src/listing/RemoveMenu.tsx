@@ -25,12 +25,15 @@ export function RemoveMenu({
   onPass,
   onRemove,
   onPrint,
+  onOffline,
 }: {
   row: DeskListing;
   onPass: () => void;
   onRemove: () => Promise<void>;
   /** Without it the listing has no summary to print. */
   onPrint?: () => void;
+  /** Marks the listing as gone from the portal, or as back. */
+  onOffline?: (offline: boolean) => Promise<void> | void;
 }) {
   const [menu, setMenu] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -38,6 +41,13 @@ export function RemoveMenu({
   const more = useRef<HTMLButtonElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const toast = useSaveToast();
+  function markOffline(offline: boolean) {
+    void Promise.resolve(onOffline?.(offline)).then(
+      // Marking it again would date it today, so only a mark can be undone.
+      () => toast.saved({ undo: offline ? () => markOffline(false) : undefined }),
+      () => toast.failed({ retry: () => markOffline(offline) }),
+    );
+  }
   function remove() {
     setBusy(true);
     void onRemove()
@@ -70,6 +80,18 @@ export function RemoveMenu({
             }}
           >
             {t("print.menu")}
+          </button>
+        ) : null}
+        {onOffline ? (
+          <button
+            className="quiet"
+            type="button"
+            onClick={() => {
+              setMenu(false);
+              markOffline(row.offlineSince == null);
+            }}
+          >
+            {t(row.offlineSince == null ? "offline.mark" : "offline.unmark")}
           </button>
         ) : null}
         <button

@@ -4,9 +4,10 @@ import type { DeskListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
 import { FilterBar } from "./FilterBar";
-import { activeCount, DEFAULT_FILTERS, OFFERS, STATUS_TABS, withOffer, type ListFilters, type StatusTab, type Voters } from "./filters";
+import { activeCount, DEFAULT_FILTERS, OFFERS, splitOffline, STATUS_TABS, withOffer, type ListFilters, type StatusTab, type Voters } from "./filters";
 import { plural, t } from "./i18n";
 import { placingView, splitByPoint } from "./mapModel";
+import { OfflineRow } from "./OfflineRow";
 import { PinCard } from "./PinCard";
 import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
@@ -18,6 +19,7 @@ import { Failed, LoadState, type Load } from "./ui/LoadState";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
 import { useWide } from "./useWide";
+import { focusTab } from "./focusTab";
 import { MAX_COMPARED } from "./Compare";
 import "./shortlist.css";
 
@@ -47,6 +49,7 @@ export function Shortlist({
   onClearPicks,
   onOpen,
   onMove,
+  onPass,
   upcoming,
   placing,
   onPlace,
@@ -82,6 +85,8 @@ export function Shortlist({
   onClearPicks: () => void;
   onOpen: (id: string) => void;
   onMove: (id: string, latitude: number, longitude: number) => void;
+  /** Moves a listing that left the portal to Passed, from its row. */
+  onPass: (id: string) => void;
   /** How many viewings and deadlines are coming. Null while that is not known. */
   upcoming: number | null;
   /** The listing whose point is being placed on the map. */
@@ -106,6 +111,7 @@ export function Shortlist({
   const filtered =
     activeCount(filters, voters) > 0 || (filters.status !== "all" && filters.status !== DEFAULT_FILTERS.status);
   const { unplaced } = splitByPoint(visible);
+  const { listed, offline } = splitOffline(visible);
   const picks = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
   // A pin chosen on the map brings its row into view. A row chosen in the list stays where it is: scrolling it between
@@ -114,6 +120,21 @@ export function Shortlist({
     setChosen(id);
     if (id) items.current.get(id)?.scrollIntoView?.({ block: "nearest" });
   }
+
+  const rowProps = (row: DeskListing) => ({
+    ref: (node: HTMLLIElement | null) => {
+      if (node) items.current.set(row.id, node);
+      else items.current.delete(row.id);
+    },
+    row,
+    selected: wide && row.id === selectedId,
+    picked: picked.includes(row.id),
+    onPick: () => onPick(row.id),
+    onChoose: (how: "press" | "focus") => {
+      if (wide) setChosen(row.id);
+      else if (how === "press") onOpen(row.id);
+    },
+  });
 
   const chips = (
     <div className="sl-offers" role="group" aria-label={t("app.offerFilter")}>
@@ -147,24 +168,28 @@ export function Shortlist({
                 <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
                   {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
                   <ul className="sl-rows">
-                    {visible.map((row) => (
-                      <ShortlistRow
-                        key={row.id}
-                        ref={(node) => {
-                          if (node) items.current.set(row.id, node);
-                          else items.current.delete(row.id);
-                        }}
-                        row={row}
-                        selected={wide && row.id === selectedId}
-                        picked={picked.includes(row.id)}
-                        onPick={() => onPick(row.id)}
-                        onChoose={(how) => {
-                          if (wide) setChosen(row.id);
-                          else if (how === "press") onOpen(row.id);
-                        }}
-                      />
+                    {listed.map((row) => (
+                      <ShortlistRow key={row.id} {...rowProps(row)} />
                     ))}
                   </ul>
+                  {offline.length > 0 ? (
+                    <>
+                      <h2 className="sl-gone-title">{t("offline.group")}</h2>
+                      <ul className="sl-rows">
+                        {offline.map((row) => (
+                          <OfflineRow
+                            key={row.id}
+                            {...rowProps(row)}
+                            onPass={() => {
+                              // The row is about to leave the group, so the keyboard goes to the status tabs.
+                              focusTab();
+                              onPass(row.id);
+                            }}
+                          />
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
                   {unplacedBlock}
                 </LoadState>
               </>

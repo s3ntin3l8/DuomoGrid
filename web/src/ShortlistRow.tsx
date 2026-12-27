@@ -1,6 +1,6 @@
 import { useContext, type Ref } from "react";
 import type { DeskListing } from "./api";
-import { area, eur, eventSoon, historyText, historyTone, perM2Text, propertyLabel, plain } from "./format";
+import { area, eur, eventSoon, historyText, historyTone, monthDay, perM2Text, propertyLabel, plain } from "./format";
 import { t } from "./i18n";
 import { OpinionMarks } from "./OpinionMarks";
 import { DeskHousehold } from "./opinions";
@@ -10,7 +10,7 @@ import { ScoreBadge } from "./ScoreBadge";
 import { StoredImage } from "./StoredImage";
 
 /** Where it is, what it is and how big: whatever the exposé stated. */
-function facts(row: DeskListing): string {
+export function facts(row: DeskListing, withRooms = true): string {
   const { district, city, propertyType, livingAreaM2, plotAreaM2, rooms } = row.listing;
   const size =
     propertyType === "land"
@@ -20,7 +20,7 @@ function facts(row: DeskListing): string {
     [district, city].filter(Boolean).join(", "),
     propertyLabel(propertyType),
     size,
-    rooms != null ? t("detail.rooms", { rooms: plain(rooms) }) : null,
+    withRooms && rooms != null ? t("detail.rooms", { rooms: plain(rooms) }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -72,6 +72,8 @@ function PriceMove({ row }: { row: DeskListing }) {
 /** What comes next and where an offer stands. */
 function marks(row: DeskListing): string[] {
   const found: string[] = [];
+  // Only a passed row gets here with a date: the others are drawn as `OfflineRow`.
+  if (row.offlineSince) found.push(t("offline.tag", { date: monthDay(row.offlineSince) }));
   const event = row.nextEvent;
   if (event) {
     const when = eventSoon(event);

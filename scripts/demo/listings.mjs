@@ -276,6 +276,29 @@ export const DEMO_LISTINGS = [
       ...text("Four let units. The roof was renewed in 2015.", "Mixed neighbourhood close to the station."),
     },
   },
+  {
+    saves: [{ at: "2026-08-18T08:00:00.000Z" }],
+    // The portal took it down after it was saved.
+    offlineAt: "2026-09-19T08:00:00.000Z",
+    body: {
+      ...scout(900000008),
+      title: "Loft flat with gallery",
+      offer: "buy",
+      propertyType: "apartment",
+      priceEur: 362000,
+      livingAreaM2: 94,
+      rooms: 3,
+      city: "Friedberg",
+      postalCode: "86316",
+      state: "BY",
+      latitude: 48.3567,
+      longitude: 10.9846,
+      yearBuilt: 1994,
+      energyClass: "C",
+      energySource: "Gas",
+      ...text("Top floor flat with a gallery under the roof.", "Close to the old town."),
+    },
+  },
 ];
 
 export const DEMO_ASSUMPTIONS = {

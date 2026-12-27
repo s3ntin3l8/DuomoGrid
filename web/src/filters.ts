@@ -164,6 +164,15 @@ function judge(row: DeskListing, filters: ListFilters, words: string[], towns: S
   return unknown ? "unknown" : "in";
 }
 
+/**
+ * Splits off the listings the portal no longer has, which the shortlist shows apart at its end. A passed one stays
+ * among the passed rows. Both parts keep the order they came in.
+ */
+export function splitOffline(rows: DeskListing[]): { listed: DeskListing[]; offline: DeskListing[] } {
+  const apart = (row: DeskListing) => row.offlineSince != null && row.status !== "pass";
+  return { listed: rows.filter((row) => !apart(row)), offline: rows.filter(apart) };
+}
+
 function judged(rows: DeskListing[], filters: ListFilters, voters: Voters | null) {
   const words = expanded(filters.search).split(/\s+/).filter(Boolean);
   const towns = new Set(filters.towns.map(townKey));

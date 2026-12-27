@@ -5,6 +5,9 @@
 .lp-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .lp-back, .lp-more { min-height: var(--control-min); min-width: var(--control-min); border-radius: var(--radius-control); }
 .lp-back, .lp-more { border-color: var(--line-strong); }
+.lp-offline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--sunk); border: 1px solid var(--muted); border-radius: var(--radius-card); }
+.lp-offline p { margin: 0; display: grid; }
+.lp-offline span { font-size: var(--text-secondary); color: var(--muted); }
 .lp-header h1 { font-size: var(--text-title); line-height: 1.15; overflow-wrap: anywhere; }
 .lp-header p { margin: var(--space-1) 0 0; }
 .lp-header p a { white-space: nowrap; }

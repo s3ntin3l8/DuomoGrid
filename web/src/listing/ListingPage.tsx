@@ -16,6 +16,7 @@ import { Duplicates, type DuplicateActions } from "./Duplicates";
 import type { EventActions } from "./Events";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
+import { OfflineBanner } from "./OfflineBanner";
 import { Overview } from "./Overview";
 import { PrintSummary } from "./PrintSummary";
 import { listingKind } from "./parts";
@@ -41,6 +42,8 @@ export type ListingPageProps = {
   onNotes: (notes: string) => Promise<void> | void;
   onCorrect: (body: ListingPatch) => Promise<void>;
   onRemove: () => Promise<void>;
+  /** Marks it as gone from the portal, or as back. Without it the menu has no such entry. */
+  onOffline?: (offline: boolean) => Promise<void>;
   onClearPoint: () => Promise<void> | void;
   /** Sets the point: a placed or dragged pin, and a cleared point put back. */
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
@@ -202,9 +205,24 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           row={shownRow}
           onPass={() => status.change("pass")}
           onRemove={props.onRemove}
+          onOffline={props.onOffline}
           onPrint={printable ? () => setPrint((last) => ({ id: row.id, run: (last?.run ?? 0) + 1 })) : undefined}
         />
       </div>
+      {row.offlineSince ? (
+        <OfflineBanner
+          since={row.offlineSince}
+          onPass={
+            status.value === "pass"
+              ? undefined
+              : () => {
+                  // The button goes with the press, so the keyboard stays at the top of the page.
+                  article.current?.querySelector<HTMLElement>(".lp-back")?.focus();
+                  status.change("pass");
+                }
+          }
+        />
+      ) : null}
       <header className="lp-header">
         <p className="kicker">
           {listing.offer === "buy" ? t("offer.buy") : t("offer.rent")} · {propertyLabel(listing.propertyType)}

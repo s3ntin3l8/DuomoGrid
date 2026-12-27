@@ -33,6 +33,10 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name === "shortlist-both-like") {
     await context.addInitScript(() => window.localStorage.setItem("duomo.filters", JSON.stringify({ view: "bothLike" })));
   }
+  if (scene.name === "shortlist-offline") {
+    // Few enough rows that the group at the end is on screen at every width.
+    await context.addInitScript(() => window.localStorage.setItem("duomo.filters", JSON.stringify({ types: ["apartment"] })));
+  }
   if (scene.name === "shortlist-german-numbers") {
     await context.addInitScript(() => window.localStorage.setItem("duomo.numberStyle", "de"));
   }

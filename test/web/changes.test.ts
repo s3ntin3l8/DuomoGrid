@@ -51,6 +51,17 @@ describe("changesSince", () => {
     expect(changesSince(rows, null, SINCE)).toMatchObject([{ kind: "saved", id: "n", priceEur: null }]);
   });
 
+  it("reports a listing taken offline since then, and not one taken offline before", () => {
+    const rows = [
+      row("new", [["2026-09-01T00:00:00.000Z", 299000]], { offlineSince: "2026-09-12T00:00:00.000Z" }),
+      row("old", [["2026-09-01T00:00:00.000Z", 299000]], { offlineSince: "2026-09-05T00:00:00.000Z" }),
+      row("there", [], { offlineSince: null }),
+    ];
+    expect(changesSince(rows, null, SINCE)).toEqual([
+      { kind: "offline", id: "new", title: "Home new", priceEur: 299000, at: "2026-09-12T00:00:00.000Z" },
+    ]);
+  });
+
   it("reports a market figure that differs from the one in use and was not seen yet", () => {
     expect(changesSince([], model(3.52), SINCE)).toEqual([{ kind: "market", key: "interest", value: 3.52, inUse: 3.6 }]);
     expect(changesSince([], model(3.6), SINCE)).toEqual([]);

@@ -47,7 +47,7 @@
 .changes-mark { flex: none; width: 10px; height: 10px; margin-top: 6px; }
 .changes-mark.drop { background: var(--good); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .changes-mark.rise { background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.changes-mark.saved { border: 2px solid var(--muted); box-sizing: border-box; }
+.changes-mark.saved, .changes-mark.offline { border: 2px solid var(--muted); box-sizing: border-box; }
 .changes-mark.market { background: var(--info); border-radius: 50%; }
 .sl-tabs > .ui-tabs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
 .sl-tabs > .ui-tabs-panel[hidden] { display: none; }
@@ -87,6 +87,15 @@
 .sl-text small.down { color: var(--good); }
 .sl-text small.up { color: var(--warn); }
 .sl-marks { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+
+.sl-gone-title { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-text); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sl-row.sl-gone { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.sl-row.sl-gone.on { background: var(--warn-soft); border-color: var(--cedar); }
+.sl-gone .sl-pick { cursor: default; }
+.sl-gone label.sl-pick { cursor: pointer; }
+.sl-gone .sl-thumb { height: 48px; }
+.sl-gone-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+.sl-gone-pass { min-height: var(--control-min); padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--text-secondary); text-decoration: underline; }
 
 .sl-score {
   flex: none;
