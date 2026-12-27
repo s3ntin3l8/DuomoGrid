@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DeskListing, ListingPatch, RentIndex, Valuation as Estimate, ValuationMethod } from "./api";
 import { eur, upTo, withPercent } from "./format";
 import { t } from "./i18n";
+import { Button } from "./ui/Button";
 import { RentIndexPanel } from "./RentIndexPanel";
 import { formatRoute } from "./route";
 import { askingWording, disagrees, gaps, METHODS, rangeOf, type EstimateDraft, type Span, type Target } from "./valuationModel";
@@ -19,10 +20,12 @@ export type ValuationProps = {
   onFact: (name: string) => void;
   /** The owner's Mietspiegel tables. */
   rentIndexes?: RentIndex[];
+  /** Asks the assistant for the missing figures. Without an AI model there is none. */
+  onFill?: (opener: HTMLElement) => void;
 };
 
 /** What the server estimates a purchase is worth. It is shown only; no score reads it. */
-export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [] }: ValuationProps) {
+export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [], onFill }: ValuationProps) {
   const { valuation, listing } = row;
   const [formOpen, setFormOpen] = useState(() => Object.keys(draft).length > 0);
   const [wanted, setWanted] = useState<string | null>(null);
@@ -71,6 +74,11 @@ export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [
               </Method>
             ))}
           </ul>
+          {onFill && METHODS.some((method) => valuation[method]?.value === null) ? (
+            <Button variant="quiet" onClick={(event) => onFill(event.currentTarget)}>
+              {t("chat.prompt.estimate")}
+            </Button>
+          ) : null}
           <details className="estimate-form" open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}>
             <summary>{t("estimate.yourFigures")}</summary>
             <ValuationForm propertyType={listing.propertyType} yearBuilt={listing.yearBuilt ?? null} valuation={valuation} draft={draft} onDraft={onDraft} onSave={onSave} />

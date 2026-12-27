@@ -42,6 +42,18 @@
 .chat-bubble .prose { margin: 0; }
 .chat-tools { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line-soft); color: var(--muted); font-size: var(--text-secondary); }
 
+/* A proposal of the assistant, under the answer it came with. */
+.chat-proposal { align-self: stretch; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--sheet); overflow-wrap: anywhere; }
+.chat-proposal h3 { margin: 0 0 var(--space-2); font-size: var(--text-body); font-weight: 600; }
+.chat-proposal ul { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.chat-proposal li { padding: var(--space-2) 0; border-top: 1px solid var(--line-soft); }
+.chat-proposal li label { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--text-body); font-weight: 600; }
+.chat-proposal li input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.chat-proposal li p { margin: 0 0 var(--space-1); }
+.chat-proposal-values { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.chat-proposal li .chat-proposal-changed { color: var(--warn); font-size: var(--text-secondary); }
+.chat-proposal-done { margin: 0; color: var(--muted); font-size: var(--text-secondary); }
+
 /* The full page: the conversation, and from 1200 px a column beside it. */
 .main:has(> .assistant-page) { flex: 1; display: flex; flex-direction: column; padding: 0; }
 .assistant-page { flex: 1; display: flex; min-width: 0; }

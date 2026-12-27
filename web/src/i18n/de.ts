@@ -3,6 +3,7 @@ import { filtersDe } from "./filters.de";
 import { loadDe } from "./load";
 import { phoneDe } from "./phone";
 import { unitsDe } from "./units.de";
+import { proposalDe } from "./proposal.de";
 import { valuationDe } from "./valuation.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
@@ -1221,4 +1222,5 @@ export const de: Record<keyof typeof en, string> = {
   "print.page": "Seite 1 von 1",
   ...filtersDe,
   ...unitsDe,
+  ...proposalDe,
 };

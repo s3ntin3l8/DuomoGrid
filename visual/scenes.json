@@ -1338,6 +1338,57 @@
       "settle": ".ask-panel input"
     },
     {
+      "name": "listing-ask-proposal",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button:text-is(\"Ask the assistant\") >> visible=true"
+        },
+        {
+          "click": ".ask-panel button:text-is(\"Fill in the value estimate\")"
+        }
+      ],
+      "settle": ".chat-proposal li"
+    },
+    {
+      "name": "assistant-proposal",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "fill": "input[type=text]",
+          "value": "Fill in the value estimate of the three-room flat."
+        },
+        {
+          "click": "button:text-is(\"Send\")"
+        }
+      ],
+      "settle": ".chat-proposal li"
+    },
+    {
       "name": "compare-ask",
       "path": "/",
       "viewports": [

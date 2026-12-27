@@ -49,6 +49,8 @@ export type ListingPageProps = {
   onSetPoint: (latitude: number, longitude: number) => Promise<void> | void;
   /** Opens the assistant about this listing. `opener` takes the focus back. */
   onAsk: (opener: HTMLElement) => void;
+  /** Asks the assistant to fill in the value estimate. Without it the Value tab has no such button. */
+  onFillEstimate?: (opener: HTMLElement) => void;
   /** Opens the map to place a listing that has no point. */
   onPlace?: () => void;
   /** What a trial figure is worked out with. */
@@ -142,6 +144,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
         draft={estimate}
         onDraft={setEstimate}
         onSave={props.onCorrect}
+        onFill={props.onFillEstimate}
         onFact={(name) => {
           setFact(name);
           onTab("property");

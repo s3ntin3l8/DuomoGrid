@@ -100,6 +100,29 @@ function keepMediaAnswers() {
 
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
+/** Four changes to the demo's flat. The rooms were "proposed" for another number than it has, so that row reads as changed since. */
+function proposalAnswer(flat) {
+  const fields = [
+    { field: "livingAreaM2", before: 82, after: 84, source: "listing", note: "Stated under the floor area." },
+    { field: "rooms", before: 2, after: 3.5, source: "user", note: "" },
+    { field: "valuation.ownershipShare", before: null, after: 0.0225, source: "description", note: "225/10,000 in the declaration of division." },
+    { field: "valuation.yieldPercent", before: null, after: 3, source: "user", note: "" },
+  ];
+  return {
+    reply: "I found four values for the estimate. Nothing is saved until you apply them.",
+    toolCalls: [{ name: "get_listing", args: {}, summary: "Read the listing" }],
+    proposals: [
+      {
+        id: "demo-proposal",
+        listingId: flat.id,
+        title: flat.listing.title,
+        fields,
+        changes: { livingAreaM2: 84, rooms: 3.5, valuation: { ownershipShare: 0.0225, yieldPercent: 3 } },
+      },
+    ],
+  };
+}
+
 export async function beforeScene({ context, page, scene }) {
   watchRequests(page);
   await context.addInitScript(keepMediaAnswers);
@@ -212,13 +235,20 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
         json({ provider: "openai", baseUrl: "http://127.0.0.1:11434/v1", model: "demo-model", hasApiKey: false, autoExtractOnSave: false, configured: true }),
       ),
     );
+  }
+  if (scene.name === "listing-ask-proposal" || scene.name === "assistant-proposal") {
+    await context.route("**/ai/chat", async (route) => {
+      const listed = await page.request.get(new URL("/listings", route.request().url()).href, { headers: { authorization: `Bearer ${DEMO_TOKEN}` } });
+      const flat = (await listed.json()).find((row) => row.listing.title === "Bright three-room flat with balcony");
+      return route.fulfill(json(proposalAnswer(flat)));
+    });
   }
   if (scene.name === "assistant-conversation") {
     await context.route("**/ai/chat", (route) =>
