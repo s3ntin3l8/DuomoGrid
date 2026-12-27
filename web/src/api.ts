@@ -846,6 +846,7 @@ export function loadListing(token: string, id: string, retryLookups = false) {
 export type ListingPatch = {
   notes?: string;
   status?: string;
+  offline?: boolean;
   latitude?: number;
   longitude?: number;
   clearPoint?: boolean;

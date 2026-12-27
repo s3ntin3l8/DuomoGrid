@@ -50,6 +50,39 @@
       "settle": ".sl-row"
     },
     {
+      "name": "shortlist-offline",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "settle": ".sl-gone"
+    },
+    {
+      "name": "listing-offline",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": ".sl-title:has-text(\"Loft flat with gallery\")"
+        }
+      ],
+      "settle": ".lp-offline"
+    },
+    {
       "name": "shortlist-filtered-empty",
       "path": "/",
       "viewports": [

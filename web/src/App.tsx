@@ -730,6 +730,19 @@ export function App() {
     dismiss: (id: string, other: string) => writeDuplicate(() => dismissDuplicate(token, id, other)),
   };
 
+  /** "Move to Passed" on a shortlist row, with the toast's Undo. */
+  function passFromList(id: string) {
+    const previous = rows.find((row) => row.id === id)?.status;
+    if (previous === undefined) return;
+    const send = (status: string, undo?: () => void) => {
+      void mutate(id, { status }).then(
+        () => toast.saved({ undo }),
+        () => toast.failed({ retry: () => send(status, undo) }),
+      );
+    };
+    send("pass", () => send(previous));
+  }
+
   function changeFiles(id: string, change: FileChange) {
     changeRow(id, (row) => withFiles(row, change));
   }
@@ -871,6 +884,7 @@ export function App() {
           onClearPicks={() => setPicked([])}
           onOpen={open}
           onMove={movePin}
+          onPass={passFromList}
           upcoming={upcoming?.length ?? null}
           placing={placing}
           onPlace={place}
@@ -1051,6 +1065,7 @@ export function App() {
               onDetails={(body) => mutate(active.id, body)}
               onStatus={(next) => mutate(active.id, { status: next })}
               onNotes={(notes) => mutate(active.id, { notes })}
+              onOffline={(offline) => mutate(active.id, { offline })}
               onCorrect={(correction) => mutate(active.id, correction)}
               onRemove={async () => {
                 const id = active.id;

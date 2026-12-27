@@ -1,5 +1,6 @@
 /**
- * What changed since the last visit: price steps, newly saved listings and market figures that moved. `since` lives on
+ * What changed since the last visit: price steps, newly saved listings, listings that left the portal and market
+ * figures that moved. `since` lives on
  * this device and only moves on the first visit or when the user marks everything as seen.
  */
 import type { AssumptionsResponse, DeskListing, EnergyRate } from "./api";
@@ -21,6 +22,7 @@ type ListingChange = { id: string; title: string; priceEur: number | null; at: s
 export type Change =
   | (ListingChange & { kind: "drop" | "rise"; amountEur: number; priceEur: number })
   | (ListingChange & { kind: "saved" })
+  | (ListingChange & { kind: "offline" })
   | { kind: "market"; key: MarketKey; value: number; inUse: number };
 
 /** `null` for a missing or broken value. */
@@ -70,6 +72,9 @@ export function changesSince(rows: DeskListing[], model: Model | null, since: La
   for (const row of rows) {
     const about = { id: row.id, title: row.listing.title };
     if (row.createdAt > since.at) listed.push({ ...about, kind: "saved", priceEur: row.listing.priceEur, at: row.createdAt });
+    if (row.offlineSince != null && row.offlineSince > since.at) {
+      listed.push({ ...about, kind: "offline", priceEur: row.listing.priceEur, at: row.offlineSince });
+    }
     // The history holds every saved price, where `observations` on the list stops at the newest twelve.
     const { points } = row.priceHistory;
     for (let index = 1; index < points.length; index += 1) {

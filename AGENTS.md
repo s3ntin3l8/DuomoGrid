@@ -158,7 +158,9 @@ request showed or named in its marker.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
   Search, filters and the order of the shortlist are `web/src/filters.ts` (pure, kept in `duomo.filters`) and
-  `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows.
+  `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows. A row with `offlineSince` that
+  is not passed is listed apart at the end (`splitOffline`, `OfflineRow.tsx`); the listing page says so in
+  `listing/OfflineBanner.tsx` and its header menu sets or clears it.
   What a status holds (the offer, the reason for passing, the pointer to the viewings) is `listing/StatusDetails.tsx`, under the status buttons; `web/src/whatIf.ts` works out the monthly cost at another price, and the calculator's trial figures (`listing/CostsTab.tsx`, a purchase that is no plot or multi-family house; `KindCosts.tsx` holds the blocks of a rental, a plot and a multi-family house, and `Costs.tsx` the plain tables of a purchase until the detail response is there; `listingKind` in `listing/parts.tsx` picks the variant, also for the verdict card; the monthly lines of a purchase are built in `listing/running.ts`, shared with the printed summary `listing/PrintSummary.tsx`, which is in the document only for printing, opened from the header menu), with `analyze()` from `src/domain/`, so anything that module imports has to type-check without Node. A detail response carries what the server gave `analyze()` as `analysisInputs`.
   The row of named sets on the Assumptions page is `assumptions/Sets.tsx`.
   The comparison (`web/src/Compare.tsx`) takes two to four picks; its verdict sentence and ranking are pure functions in `web/src/compareModel.ts`, and its trial uses the calculator's controls (`web/src/TrialControls.tsx`).

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { DeskListing } from "./api";
 import { changesSince, readLastVisit, seenNow, writeLastVisit, type Change, type LastVisit, type Model } from "./changes";
+import { focusTab } from "./focusTab";
 import { eur, monthDay, num, withPercent } from "./format";
 import { plural, t } from "./i18n";
 import { formatRoute } from "./route";
@@ -19,6 +20,7 @@ function words(change: Change): [string, string] {
       t("changes.youUse", { value: figure(change, change.inUse) }),
     ];
   }
+  if (change.kind === "offline") return [t("changes.offline"), `${change.title} · ${t("changes.lastSeen", { date: monthDay(change.at) })}`];
   const price = change.priceEur == null ? t("row.priceNotStated") : eur(change.priceEur);
   if (change.kind === "saved") return [t("changes.saved"), `${change.title} · ${price}`];
   return [
@@ -54,7 +56,7 @@ export function Changes({ rows, model, since, onSeen }: { rows: DeskListing[]; m
 
   function markSeen() {
     // The button that opened the panel is about to go, so the keyboard goes to the status tabs.
-    document.querySelector<HTMLElement>('.sl-tabs [role="tab"][aria-selected="true"]')?.focus();
+    focusTab();
     onSeen(seenNow(model, since, new Date()));
     setOpen(false);
   }

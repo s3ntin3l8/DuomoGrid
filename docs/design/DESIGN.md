@@ -380,7 +380,6 @@ What a feature's issue calls "Settings" is one of two pages now.
 Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
 the desk leaves the element out.
 
-- "No longer on the portal" (`Changes`, `Overlays`), as decided below.
 - A rental's rent range under its price per m² (`Rent`), as decided below.
 - The table of units in a multi-family house (`MultiFamily`); see "Units of a multi-family house"
   below (server: issue #329, desk: issue #330).
@@ -390,7 +389,7 @@ the desk leaves the element out.
 
 ### A listing that has left the portal
 
-Decided by the repository owner on 2026-12-27; not built yet.
+Decided by the repository owner on 2026-12-27.
 
 1. **Where the signal comes from: both.** The extension and the apps report it when the user opens a
    saved link and the portal says the listing is gone, and the user can set or clear it by hand,
