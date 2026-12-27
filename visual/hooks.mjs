@@ -194,7 +194,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(

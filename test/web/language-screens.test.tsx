@@ -445,7 +445,11 @@ describe("the desk's messages in German", () => {
       return new Response(JSON.stringify(body), { status: 200 });
     });
     await render(<App />);
-    await follow("Assistent fragen");
+    // The full page: from 760 px the navigation's entry opens the panel instead.
+    await act(async () => {
+      window.location.hash = "#/ask";
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
     const prompt = [...host.querySelectorAll<HTMLButtonElement>(".filters .chip")].at(-1);
     await act(async () => prompt?.click());
     expect(host.textContent).toContain("Die Chat-Anfrage ist fehlgeschlagen.");

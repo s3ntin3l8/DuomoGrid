@@ -39,6 +39,11 @@
   body:has(.ask-beside) .ui-toaster { left: calc((100% - 420px) / 2); }
 }
 
+/* Too narrow for the shortlist's wide list and a usable map beside it: the list takes the column it has below 1200 px. */
+@media (min-width: 1200px) and (max-width: 1359px) {
+  .frame[data-asking] .sl-split { grid-template-columns: 370px minmax(0, 1fr); }
+}
+
 @media (max-width: 759px) {
   .ask-panel {
     top: auto;

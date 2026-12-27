@@ -1269,6 +1269,23 @@
       "settle": "text=Changed less often"
     },
     {
+      "name": "shortlist-ask",
+      "path": "/",
+      "viewports": [
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "nav a[href=\"#/ask\"]"
+        }
+      ],
+      "settle": ".ask-panel input"
+    },
+    {
       "name": "listing-ask",
       "path": "/",
       "viewports": [

@@ -598,6 +598,13 @@ export function App() {
     openInAddress("ask", "1");
   }
 
+  /** The navigation's entry opens the panel about what is on screen, and closes it again. */
+  function toggleAsk(opener: HTMLElement) {
+    if (route.ask) return closeInAddress("ask");
+    const about = screen === "listing" && active ? "listing" : screen === "compare" && compared.length >= 2 ? "compare" : "portfolio";
+    ask(about, opener);
+  }
+
   function open(id: string) {
     navigate({ screen: "listing", id });
   }
@@ -847,13 +854,16 @@ export function App() {
   const listed = screen === "shortlist" || screen === "map";
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
-  const canAsk = (screen === "listing" && active != null) || (screen === "compare" && loaded);
+  // The full page is the assistant itself.
+  const canAsk = screen !== "ask";
   const panelShown = route.ask === true && canAsk;
 
   const desk = (
     <Shell
       screen={screen}
       asking={panelShown}
+      // On a phone the entry goes to the full page.
+      onAsk={wide && canAsk ? toggleAsk : undefined}
       bars={
         <>
           {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
