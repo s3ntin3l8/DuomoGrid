@@ -1,6 +1,6 @@
 import { fetchConstructionIndex, type ConstructionIndex } from "./construction-index.js";
 import { fetchEnergyPrices, type EnergyPrices } from "./energy-prices.js";
-import type { GenesisCredentials } from "./genesis.js";
+import type { GenesisCredentials, GenesisFailure } from "./genesis.js";
 import { fetchHeatingOilPrice, KWH_PER_LITRE, type HeatingOilPrice } from "./heating-oil.js";
 import { fetchMarketRates, suggestInterestRate, type MarketRates, type RateSuggestion } from "./market-rates.js";
 import { ENERGY_RATES, type Assumptions, type EnergyRate, type EnergyRateProvenanceKey, type Provenance } from "./types.js";
@@ -278,13 +278,19 @@ export function refreshAssumptions(assumptions: Assumptions, suggestions: Sugges
 }
 
 /** Which GENESIS figures are missing, when the rates themselves were read. */
-function genesisNote(energy: EnergyPrices | null, construction: ConstructionIndex | null, account: boolean): string | null {
+export function genesisNote(
+  energy: EnergyPrices | null,
+  construction: ConstructionIndex | null,
+  account: boolean,
+  lastKnownInUse = false,
+): string | null {
   if (!account) {
     return "No GENESIS account is configured, so there are no electricity and gas prices and no construction price index. Set DESTATIS_API_TOKEN to add them.";
   }
   const missing = [energy ? null : "energy prices", construction ? null : "construction price index"].filter(Boolean);
   if (missing.length === 0) return null;
-  return `The ${missing.join(" and the ")} could not be read. The rates are current.`;
+  const lastKnown = lastKnownInUse ? " The last known values are still in use." : "";
+  return `The ${missing.join(" and the ")} could not be read.${lastKnown} The rates are current.`;
 }
 
 /**
@@ -295,19 +301,21 @@ export async function readMarketSnapshot(
   credentials: GenesisCredentials | null,
   fetcher: typeof fetch = fetch,
   now: Date = new Date(),
-): Promise<MarketSnapshot> {
+): Promise<MarketSnapshot & { failures: GenesisFailure[] }> {
+  const failures: GenesisFailure[] = [];
+  const failed = (failure: GenesisFailure) => failures.push(failure);
   const [rates, energy, oil, construction] = await Promise.all([
     fetchMarketRates(fetcher, now).catch(() => null),
-    fetchEnergyPrices(credentials, fetcher, now).catch(() => null),
+    fetchEnergyPrices(credentials, fetcher, now, failed).catch(() => null),
     fetchHeatingOilPrice(fetcher, now),
-    fetchConstructionIndex(credentials, fetcher, now).catch(() => null),
+    fetchConstructionIndex(credentials, fetcher, now, failed).catch(() => null),
   ]);
   const note = !rates && !energy && !oil && !construction
     ? "The market data could not be read. The last known values are still in use."
     : rates
       ? genesisNote(energy, construction, credentials != null)
       : null;
-  return { rates, energy, oil, construction, fetchedAt: now.toISOString(), note };
+  return { rates, energy, oil, construction, fetchedAt: now.toISOString(), note, failures };
 }
 
 export type { ConstructionIndex, EnergyPrices, HeatingOilPrice, MarketRates, RateSuggestion };
