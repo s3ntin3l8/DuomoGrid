@@ -195,8 +195,10 @@ export function gaps(missing: string[], inputs: Valuation["inputs"]): Gap[] {
     // The land value is named by what it lacks, which the server lists beside it.
     if (name === "landValueEur") continue;
     if (name === "remainingLifeYears") {
+      // With an unknown year the points may turn out not to be needed. With a known one, a
+      // remaining life is missing only where they matter.
       if (inputs.age.value == null) needs.add("yearBuilt");
-      if (inputs.modernisationPoints.value == null) needs.add("modernisationPoints");
+      else if (inputs.modernisationPoints.value == null) needs.add("modernisationPoints");
       continue;
     }
     needs.add(FIELD_OF[name] ?? (name as GapName));

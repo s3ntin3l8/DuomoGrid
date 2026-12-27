@@ -105,6 +105,7 @@ export const valuationEn = {
   "estimate.level.part.bathrooms": "Bathrooms",
   "estimate.level.part.heating": "Heating",
   "estimate.level.part.technical": "Other technical fittings",
+  "estimate.points.notNeeded": "Modernisation points are not needed: built in {year}.",
   "estimate.points.title": "Work out the modernisation points",
   "estimate.points.intro": "Give points for what has been renewed; fewer for older or partial work.",
   "estimate.points.upTo": "{part} (up to {max})",

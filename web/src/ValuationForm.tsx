@@ -21,6 +21,7 @@ import {
 
 type FormProps = {
   propertyType: string;
+  yearBuilt: number | null;
   valuation: Valuation;
   draft: EstimateDraft;
   onDraft: (next: (current: EstimateDraft) => EstimateDraft) => void;
@@ -34,7 +35,7 @@ function saved(valuation: Valuation, key: FormKey): string {
   return typeof value === "number" ? plain(value) : String(value);
 }
 
-export function ValuationForm({ propertyType, valuation, draft, onDraft, onSave }: FormProps) {
+export function ValuationForm({ propertyType, yearBuilt, valuation, draft, onDraft, onSave }: FormProps) {
   const [invalid, setInvalid] = useState<NumberKey[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,10 +63,13 @@ export function ValuationForm({ propertyType, valuation, draft, onDraft, onSave 
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const read = valuationPatch(draft);
+    // Points typed before the year was corrected have no field now, so they are not sent.
+    const { modernisationPoints: typedPoints, ...rest } = draft;
+    const sent = valuation.modernisationPointsNeeded || typedPoints === undefined ? draft : rest;
+    const read = valuationPatch(sent);
     setInvalid(read.invalid);
     if (read.invalid.length) return;
-    if (Object.keys(read.patch).length) send(draft, { valuation: read.patch });
+    if (Object.keys(read.patch).length) send(sent, { valuation: read.patch });
   }
 
   function number(key: NumberKey) {
@@ -125,8 +129,14 @@ export function ValuationForm({ propertyType, valuation, draft, onDraft, onSave 
             <LevelHelper onUse={(level) => set("standardLevel", plain(level))} />
           </>
         ) : null}
-        {number("modernisationPoints")}
-        <PointsHelper onUse={(points) => set("modernisationPoints", String(points))} />
+        {valuation.modernisationPointsNeeded ? (
+          <>
+            {number("modernisationPoints")}
+            <PointsHelper onUse={(points) => set("modernisationPoints", String(points))} />
+          </>
+        ) : (
+          <p className="meta">{t("estimate.points.notNeeded", { year: String(yearBuilt) })}</p>
+        )}
         {house ? number("outdoorWorksEur") : null}
       </fieldset>
       <fieldset>

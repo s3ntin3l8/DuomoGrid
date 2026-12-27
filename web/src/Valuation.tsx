@@ -56,7 +56,7 @@ export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [
           <Headline valuation={valuation} parkingEur={row.analysis.parkingEur} priceEur={listing.priceEur} />
           <ul className="estimate-methods">
             {METHODS.filter((method) => valuation[method]).map((method) => (
-              <Method key={method} method={method} valuation={valuation} onOpen={open}>
+              <Method key={method} method={method} valuation={valuation} yearBuilt={listing.yearBuilt ?? null} onOpen={open}>
                 {method === "income" ? (
                   <RentIndexPanel
                     estimate={valuation.rentIndex}
@@ -73,7 +73,7 @@ export function Valuation({ row, draft, onDraft, onSave, onFact, rentIndexes = [
           </ul>
           <details className="estimate-form" open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}>
             <summary>{t("estimate.yourFigures")}</summary>
-            <ValuationForm propertyType={listing.propertyType} valuation={valuation} draft={draft} onDraft={onDraft} onSave={onSave} />
+            <ValuationForm propertyType={listing.propertyType} yearBuilt={listing.yearBuilt ?? null} valuation={valuation} draft={draft} onDraft={onDraft} onSave={onSave} />
           </details>
         </>
       )}
@@ -124,11 +124,13 @@ function Headline({ valuation, parkingEur, priceEur }: { valuation: Estimate; pa
 function Method({
   method,
   valuation,
+  yearBuilt,
   onOpen,
   children,
 }: {
   method: ValuationMethod;
   valuation: Estimate;
+  yearBuilt: number | null;
   onOpen: (target: Target) => void;
   children?: ReactNode;
 }) {
@@ -160,7 +162,7 @@ function Method({
       ) : (
         <details>
           <summary>{t("estimate.calculation", { method: t(`estimate.method.${method}`) })}</summary>
-          <ValuationSteps method={method} valuation={valuation} />
+          <ValuationSteps method={method} valuation={valuation} yearBuilt={yearBuilt} />
         </details>
       )}
       {children}

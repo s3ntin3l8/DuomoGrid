@@ -107,6 +107,7 @@ export const valuationDe: Record<keyof typeof valuationEn, string> = {
   "estimate.level.part.bathrooms": "Sanitäreinrichtungen",
   "estimate.level.part.heating": "Heizung",
   "estimate.level.part.technical": "Sonstige technische Ausstattung",
+  "estimate.points.notNeeded": "Modernisierungspunkte sind nicht nötig: Baujahr {year}.",
   "estimate.points.title": "Modernisierungspunkte berechnen",
   "estimate.points.intro": "Vergeben Sie Punkte für Erneuertes; weniger für ältere oder teilweise Arbeiten.",
   "estimate.points.upTo": "{part} (bis {max})",

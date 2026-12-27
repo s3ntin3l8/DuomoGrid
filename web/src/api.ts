@@ -324,6 +324,7 @@ export type Valuation = {
     constructionCostIndex: ResolvedInput<number>;
   };
   rentIndex: RentIndexEstimate | null;
+  modernisationPointsNeeded: boolean;
   cost:
     | {
         value: number;

@@ -79,18 +79,9 @@ export function landValue({
   return landEurPerM2 * plotAreaM2 * (ownershipShare ?? 1);
 }
 
-/** Remaining life in years (ImmoWertV Anlage 2), or null for points that are not 0 to 20. */
-export function remainingLife({
-  age,
-  modernisationPoints,
-}: {
-  age: number;
-  modernisationPoints: number;
-}): number | null {
-  const row = Number.isInteger(modernisationPoints)
-    ? MODERNISATION_TABLE[modernisationPoints]
-    : undefined;
-  if (!row || !Number.isFinite(age)) return null;
+type ModernisationRow = (typeof MODERNISATION_TABLE)[number];
+
+function lifeOf(row: ModernisationRow, age: number): number {
   // The formula is a parabola that rises again past the total life, which would make a very old
   // house nearly new, so an older building counts as exactly as old as the total life.
   const years = Math.min(Math.max(age, 0), TOTAL_LIFE_YEARS);
@@ -99,6 +90,30 @@ export function remainingLife({
       ? TOTAL_LIFE_YEARS - years
       : (row.a * years ** 2) / TOTAL_LIFE_YEARS - row.b * years + row.c * TOTAL_LIFE_YEARS;
   return Math.min(Math.max(life, 0), TOTAL_LIFE_YEARS);
+}
+
+/** False when the points change the remaining life by less than 0.1 year at this age, as for a new building. */
+export function pointsMatter(age: number): boolean {
+  const lives = MODERNISATION_TABLE.map((row) => lifeOf(row, age));
+  return Math.max(...lives) - Math.min(...lives) >= 0.1;
+}
+
+/**
+ * Remaining life in years (ImmoWertV Anlage 2), or null for points that are not 0 to 20. Without
+ * points (null) it is null too, unless they do not matter at this age.
+ */
+export function remainingLife({
+  age,
+  modernisationPoints,
+}: {
+  age: number;
+  modernisationPoints: number | null;
+}): number | null {
+  if (!Number.isFinite(age)) return null;
+  // Where the points do not matter, every row says the same, so the one for no points stands in.
+  const points = modernisationPoints ?? (pointsMatter(age) ? null : 0);
+  const row = points != null && Number.isInteger(points) ? MODERNISATION_TABLE[points] : undefined;
+  return row ? lifeOf(row, age) : null;
 }
 
 /** Fallback factor of BewG Anlage 25, interpolated over the land value and the preliminary value. */
@@ -134,10 +149,12 @@ export function costValue(input: CostInput): CostResult {
   const index = positive(input.constructionCostIndex);
   const validLevel = level != null && level >= 1 && level <= 5 ? level : null;
   const validAge = age != null && Number.isFinite(age) ? age : null;
-  const validPoints =
-    modernisationPoints != null && MODERNISATION_TABLE[modernisationPoints] !== undefined
-      ? modernisationPoints
-      : null;
+  // Absent points are asked for only at a known age where they change something: an unknown age may
+  // turn out not to need them. Points that were given and are unusable are always named.
+  const pointsUsable =
+    modernisationPoints == null
+      ? validAge == null || !pointsMatter(validAge)
+      : MODERNISATION_TABLE[modernisationPoints] !== undefined;
   const ownFactor = positive(input.marketFactor);
 
   const required: [keyof CostInput, unknown][] = [
@@ -152,7 +169,7 @@ export function costValue(input: CostInput): CostResult {
     ["level", validLevel],
     ["constructionCostIndex", index],
     ["age", validAge],
-    ["modernisationPoints", validPoints],
+    ["modernisationPoints", pointsUsable ? true : null],
     // Optional, but a factor that was given and is unusable must not fall back to the tax table.
     ["marketFactor", input.marketFactor == null ? "taxTable" : ownFactor],
   ];
@@ -169,13 +186,12 @@ export function costValue(input: CostInput): CostResult {
     !attic ||
     validLevel == null ||
     index == null ||
-    validAge == null ||
-    validPoints == null
+    validAge == null
   ) {
     return { value: null, missing };
   }
 
-  const life = remainingLife({ age: validAge, modernisationPoints: validPoints });
+  const life = remainingLife({ age: validAge, modernisationPoints: modernisationPoints ?? null });
   if (life == null) return { value: null, missing: ["modernisationPoints"] };
 
   const land = landValue({ landEurPerM2, plotAreaM2, ownershipShare: share });
