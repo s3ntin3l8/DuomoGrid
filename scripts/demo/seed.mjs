@@ -124,7 +124,8 @@ const DEMO_RENT_INDEX = {
   id: "musterstadt-demo",
   name: "Invented Mietspiegel of Musterstadt",
   state: "BY",
-  municipalities: ["Musterstadt"],
+  // Augsburg is where the demo's rental is, so that its page shows the comparative rent.
+  municipalities: ["Musterstadt", "Augsburg"],
   validFrom: "2025-01-01",
   validUntil: "2027-12-31",
   source: "Invented for the demo",

@@ -476,3 +476,15 @@ export function rentIndexEstimate({ indexes, place, home, choice, point, censusT
     ...rentFromIndex(index, home, choice?.options ?? [], today),
   };
 }
+
+export type LocalRentRange = { lowEurPerM2: number; highEurPerM2: number };
+
+/**
+ * The range a rental's page shows. Null for a borrowed index (not local), an expired one (not current), one
+ * without a `spread` and a calculation with no value.
+ */
+export function localRentRange(estimate: RentIndexEstimate | null): LocalRentRange | null {
+  if (!estimate || estimate.borrowed || estimate.expired || estimate.value == null || !estimate.spread) return null;
+  const { lowEurPerM2, highEurPerM2 } = estimate.spread;
+  return { lowEurPerM2, highEurPerM2 };
+}

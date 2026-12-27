@@ -78,11 +78,17 @@ function homeFigures(row: DeskListing, budgetEur: number | null): FigureProps[] 
   ];
 }
 
+/** The local comparative rent where the response carries it, else what a purchase shows there. */
+function rentPerM2Sub(row: DeskListing): string | null {
+  const range = row.localRentRange;
+  return range ? t("listing.localRent", { low: num(range.lowEurPerM2, 2), high: num(range.highEurPerM2, 2) }) : perM2Sub(row);
+}
+
 function rentFigures(row: DeskListing): (FigureProps | null)[] {
   const { listing, analysis } = row;
   return [
     known(t("detail.coldRent"), stated(row).coldRentEur ?? listing.priceEur, eur, changeSub(row)),
-    known(t("compare.perM2"), analysis.rentPerM2, (value) => perM2Text(false, value)!, { sub: perM2Sub(row) }),
+    known(t("compare.perM2"), analysis.rentPerM2, (value) => perM2Text(false, value)!, { sub: rentPerM2Sub(row) }),
     known(t("detail.warmRent"), listing.warmRentEur, eur),
     known(t("kind.toMoveIn"), cashToMoveIn(listing), eur, { sub: t("kind.toMoveInSub") }),
   ];

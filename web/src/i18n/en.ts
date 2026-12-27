@@ -986,6 +986,7 @@ export const en = {
   "listing.draftQuestions": "Draft questions for the agent",
   "listing.changeOn": "{amount} on {date}",
   "listing.district": "district {band}",
+  "listing.localRent": "local comparative rent {low} to {high}",
   "listing.limit": "your limit {amount}",
   "listing.tab.overview": "Overview",
   "listing.tab.costs": "Costs",
