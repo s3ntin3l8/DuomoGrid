@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Assumptions, MarketSnapshot, Provenance, StateOption, Suggestion, Suggestions } from "./api";
 import { Building, buildingSummary } from "./assumptions/Building";
 import { BuyingCosts, buyingSummary } from "./assumptions/BuyingCosts";
+import { AssumptionsLayout, SECTIONS, useCards, type Section } from "./assumptions/Layout";
 import { valueOf, type MarketDraft, type MarketField } from "./assumptions/draft";
 import { Financing, financingSummary } from "./assumptions/Financing";
 import { Heating, heatingSummary } from "./assumptions/Heating";
@@ -18,8 +19,6 @@ import { useAutoSave } from "./ui/useAutoSave";
 import "./assumptions.css";
 
 type SaveOptions = { accept?: MarketField[]; pin?: MarketField[] };
-
-type Section = "money" | "financing" | "buying" | "heating" | "owning" | "building" | "market" | "where";
 
 /** The assumptions field each market-ish value and its origin are kept in. */
 const FIELD_KEYS = {
@@ -118,6 +117,12 @@ export function AssumptionsForm({
     if (name) document.querySelector<HTMLElement>(`input[name="${name}"]`)?.focus();
   }, [section]);
 
+  // A section the page does not have shows its top.
+  useEffect(() => {
+    if (section && !SECTIONS.some((item) => item.id === section)) window.scrollTo?.(0, 0);
+  }, [section]);
+  const cards = useCards();
+
   function set<K extends keyof Assumptions>(key: K, value: Assumptions[K]) {
     form.change({ ...draft, [key]: value });
   }
@@ -169,34 +174,50 @@ export function AssumptionsForm({
   }
 
   const marketForm: MarketDraft = { draft, set, suggestions, setValueOf, accept, pin };
-  const block = (id: Section, title: string, summary: string, children: ReactNode) => (
-    <Disclosure title={title} summary={summary} open={open[id]} onOpenChange={(next) => setOpen((current) => ({ ...current, [id]: next }))}>
-      <Fragment key={generation}>{children}</Fragment>
-    </Disclosure>
-  );
+  const figures: Record<Section, string> = {
+    money: moneySummary(draft),
+    financing: financingSummary(draft),
+    buying: buyingSummary(draft, states),
+    heating: heatingSummary(marketForm),
+    owning: owningSummary(),
+    building: buildingSummary(draft),
+    market: marketSummary(market),
+    where: whereSummary(draft, states),
+  };
+  const content: Record<Section, ReactNode> = {
+    money: <Money draft={draft} set={set} />,
+    financing: <Financing {...marketForm} />,
+    buying: <BuyingCosts {...marketForm} states={states} />,
+    heating: <Heating {...marketForm} />,
+    owning: <Owning draft={draft} set={set} />,
+    building: <Building draft={draft} set={set} />,
+    market: <Market form={marketForm} onClearIndex={clearIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
+    where: <Where draft={draft} set={set} states={states} />,
+  };
 
   return (
-    <div className="assumptions">
+    <AssumptionsLayout section={section} figures={figures}>
       <h1>{t("settings.title")}</h1>
       <p className="lede">{t("settings.lede")}</p>
       {sets?.(page)}
 
       <div className="assumptions-sections" ref={fields} inert={held}>
-        {block("money", t("settings.money"), moneySummary(draft), <Money draft={draft} set={set} />)}
-        {block("financing", t("settings.financing"), financingSummary(draft), <Financing {...marketForm} />)}
-        <h2 className="assumptions-rare">{t("settings.rare")}</h2>
-        {block("buying", t("settings.buyingCosts"), buyingSummary(draft, states), <BuyingCosts {...marketForm} states={states} />)}
-        {block("heating", t("settings.heating"), heatingSummary(marketForm), <Heating {...marketForm} />)}
-        {block("owning", t("settings.owning"), owningSummary(), <Owning draft={draft} set={set} />)}
-        {block("building", t("settings.building"), buildingSummary(draft), <Building draft={draft} set={set} />)}
-        {block(
-          "market",
-          t("settings.market"),
-          marketSummary(market),
-          <Market form={marketForm} onClearIndex={clearIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
-        )}
-        {block("where", t("settings.context"), whereSummary(draft, states), <Where draft={draft} set={set} states={states} />)}
+        {SECTIONS.map((item) => (
+          <Fragment key={item.id}>
+            {item.id === "buying" ? <h2 className="assumptions-rare">{t("settings.rare")}</h2> : null}
+            <Disclosure
+              card={cards}
+              id={`assumptions-${item.id}`}
+              title={t(item.title)}
+              summary={figures[item.id]}
+              open={open[item.id]}
+              onOpenChange={(next) => setOpen((current) => ({ ...current, [item.id]: next }))}
+            >
+              <Fragment key={generation}>{content[item.id]}</Fragment>
+            </Disclosure>
+          </Fragment>
+        ))}
       </div>
-    </div>
+    </AssumptionsLayout>
   );
 }

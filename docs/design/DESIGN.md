@@ -224,8 +224,11 @@ group "Location" follows when the household has places.
 
 ### Assumptions
 
-"Your money" and "Financing" are open. Buying costs, Heating, Owning and renting, Market today and
-Where you look are collapsed and show their key figure in the closed header.
+The sections are Your money, Financing, Buying costs, Heating, Owning and renting, Building a house,
+Market today and Where you look. From 1100 px every section is an open card, with a sticky list of
+the sections on the left, as in Settings; each entry shows the section's key figure under its name
+and links to `#/assumptions/<section>`. Below 1100 px the sections are collapsible: "Your money" and
+"Financing" are open, the others show their key figure in the closed header.
 
 ## Saving and feedback
 
@@ -375,10 +378,11 @@ The score sits on the right. Marks never rely on colour alone.
 What a feature's issue calls "Settings" is one of two pages now.
 
 - **Assumptions** (`#/assumptions`): every figure the analysis uses. The building price per m² and
-  its ancillary percentage go in a collapsed section "Building a house"; the construction price index
-  goes in "Market today" with its suggestion.
+  its ancillary percentage go in the section "Building a house"; the construction price index
+  goes in "Market today" with its suggestion. From 1100 px the page is cards beside a list of
+  sections, like Settings.
 - **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
-  1200 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  1100 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
   Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
   `PhoneSettings.html`). On a phone each card is a row that opens its own page.
 
