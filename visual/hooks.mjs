@@ -103,6 +103,7 @@ export async function beforeScene({ context, page, scene }) {
     await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
   }
   // A toast leaves after four seconds, one about a failure after eight, which a slow machine can take to get to the shot.
+  // This drops every timer of that length: in `unreachable` also the places-nearby retry (useNearby.ts), if one is pending.
   const toastMs = { "toast-saved": 4000, unreachable: 8000 }[scene.name];
   if (toastMs) {
     await context.addInitScript((leaves) => {

@@ -447,22 +447,23 @@ export function ListingMap({
         const justPlaced = placed.current !== null && ids.has(placed.current);
         fitted.current = key;
         if (justPlaced) placed.current = null;
-        if (hold || justPlaced) return;
-        const bounds = new maplibregl.LngLatBounds();
-        for (const row of pins) {
-          if (row.listing.longitude != null && row.listing.latitude != null) {
-            bounds.extend([row.listing.longitude, row.listing.latitude]);
+        if (!hold && !justPlaced) {
+          const bounds = new maplibregl.LngLatBounds();
+          for (const row of pins) {
+            if (row.listing.longitude != null && row.listing.latitude != null) {
+              bounds.extend([row.listing.longitude, row.listing.latitude]);
+            }
           }
+          const fit = () => {
+            const only = pins.length === 1 ? pins[0]?.listing : null;
+            if (only?.longitude != null && only.latitude != null) map.jumpTo({ center: [only.longitude, only.latitude], zoom: 13 });
+            else map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
+          };
+          fit();
+          refit.current = fit;
+          // The fit changed the zoom, so the pins have to be spread again. It has already ended: there is nothing to wait for.
+          spread(map);
         }
-        const fit = () => {
-          const only = pins.length === 1 ? pins[0]?.listing : null;
-          if (only?.longitude != null && only.latitude != null) map.jumpTo({ center: [only.longitude, only.latitude], zoom: 13 });
-          else map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
-        };
-        fit();
-        refit.current = hold ? null : fit;
-        // The fit changed the zoom, so the pins have to be spread again. It has already ended: there is nothing to wait for.
-        spread(map);
       }
       // For the visual check: the pins are on the map and the view is set.
       if (host.current) host.current.dataset.synced = "true";
