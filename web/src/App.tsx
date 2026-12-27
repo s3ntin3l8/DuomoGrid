@@ -41,6 +41,7 @@ import {
 } from "./api";
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
+import { AssumptionsLayout } from "./assumptions/Layout";
 import { AssumptionSets } from "./assumptions/Sets";
 import { useLastVisit } from "./ChangesButton";
 import { AskPanel } from "./AskPanel";
@@ -909,11 +910,11 @@ export function App() {
       ) : (
         <main className="main">
           {screen === "assumptions" && !loaded ? (
-            <div className="assumptions">
+            <AssumptionsLayout section={route.section}>
               <h1>{t("settings.title")}</h1>
               <p className="lede">{t("settings.lede")}</p>
               <LoadState load={deskLoad} title={t("load.assumptions")} onRetry={retry} placeholder={<AssumptionsSections />} />
-            </div>
+            </AssumptionsLayout>
           ) : null}
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm

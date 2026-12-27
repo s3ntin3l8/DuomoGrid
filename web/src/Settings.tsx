@@ -1,15 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { copyText } from "./copy";
 import { NUMBER_SAMPLES, saveNumberStyle, useNumberStyle } from "./format";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
 import { PhoneAndBrowser } from "./PhoneAndBrowser";
 import { formatRoute } from "./route";
+import { SectionCards } from "./SectionCards";
 import { saveThemeChoice, useThemeChoice } from "./theme";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
 import { Chip } from "./ui/Chip";
 import { useAutoSave } from "./ui/useAutoSave";
-import "./settings.css";
 
 /** Each language is named in itself, so it can be found from either one. */
 const LANGUAGES = [
@@ -78,12 +78,6 @@ export function Settings({
 }) {
   const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people, places, "rent-indexes": rentIndexes };
   const shown = SECTIONS.filter((item) => !(item.id in content) || content[item.id]);
-  const present = shown.some((item) => item.id === section);
-
-  useEffect(() => {
-    if (section && present) document.getElementById(`settings-${section}`)?.scrollIntoView?.();
-  }, [section, present]);
-
   const card = (id: SectionId, children: ReactNode) => (
     <Card id={`settings-${id}`} className="settings-card">
       {children}
@@ -91,36 +85,34 @@ export function Settings({
   );
 
   return (
-    <div className="settings">
-      <nav className="settings-nav" aria-label={t("settings.sections")}>
-        {shown.map((item) => (
-          <a key={item.id} href={formatRoute({ screen: "settings", section: item.id })} aria-current={section === item.id ? "true" : undefined}>
-            {t(item.title)}
-          </a>
-        ))}
+    <SectionCards
+      label={t("settings.sections")}
+      entries={shown.map((item) => ({ id: item.id, href: formatRoute({ screen: "settings", section: item.id }), title: t(item.title) }))}
+      current={section}
+      prefix="settings"
+      note={
         <a className="settings-nav-note" href={formatRoute({ screen: "assumptions" })}>
           {t("settings.seeAssumptions")}
         </a>
-      </nav>
-      <div className="settings-cards">
-        <h1>{t("nav.settings")}</h1>
-        {/* Below 1200 px the navigation has no entry for the assumptions. */}
-        <div className="settings-links">
-          <a href={formatRoute({ screen: "assumptions" })}>
-            <span>{t("nav.assumptions")}</span>
-            <span aria-hidden="true">›</span>
-          </a>
-        </div>
-        {calendar ? card("calendar", calendar) : null}
-        {model ? card("model", model) : null}
-        {card("tools", <OtherTools />)}
-        {people ? card("people", people) : null}
-        {places ? card("places", places) : null}
-        {rentIndexes ? card("rent-indexes", rentIndexes) : null}
-        {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
-        {card("phone-and-browser", <PhoneAndBrowser />)}
+      }
+    >
+      <h1>{t("nav.settings")}</h1>
+      {/* Below 1200 px the navigation has no entry for the assumptions. */}
+      <div className="settings-links">
+        <a href={formatRoute({ screen: "assumptions" })}>
+          <span>{t("nav.assumptions")}</span>
+          <span aria-hidden="true">›</span>
+        </a>
       </div>
-    </div>
+      {calendar ? card("calendar", calendar) : null}
+      {model ? card("model", model) : null}
+      {card("tools", <OtherTools />)}
+      {people ? card("people", people) : null}
+      {places ? card("places", places) : null}
+      {rentIndexes ? card("rent-indexes", rentIndexes) : null}
+      {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
+      {card("phone-and-browser", <PhoneAndBrowser />)}
+    </SectionCards>
   );
 }
 

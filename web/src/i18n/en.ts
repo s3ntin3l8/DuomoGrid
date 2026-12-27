@@ -697,6 +697,7 @@ export const en = {
   "settings.rare": "Changed less often",
   "settings.transferTax": "Property transfer tax: {percent} in {state}.",
   "settings.sections": "Sections",
+  "settings.assumptionSections": "Sections of the assumptions",
   "settings.seeAssumptions": "Rates, equity and costs are under Assumptions.",
   "summary.aMonth": "{amount} a month",
   "summary.years.one": "{count} year",

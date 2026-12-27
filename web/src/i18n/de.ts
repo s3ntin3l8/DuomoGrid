@@ -704,6 +704,7 @@ export const de: Record<keyof typeof en, string> = {
   "settings.rare": "Seltener geändert",
   "settings.transferTax": "Grunderwerbsteuer: {percent} in {state}.",
   "settings.sections": "Abschnitte",
+  "settings.assumptionSections": "Abschnitte der Annahmen",
   "settings.seeAssumptions": "Zinsen, Eigenkapital und Kosten stehen unter Annahmen.",
   "summary.aMonth": "{amount} im Monat",
   "summary.years.one": "{count} Jahr",
