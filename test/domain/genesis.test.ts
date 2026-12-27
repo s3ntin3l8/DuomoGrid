@@ -22,7 +22,7 @@ describe("parseGenesisCsv", () => {
 describe("fetchTable", () => {
   it("sends a password only when there is one, and fails on an error status", async () => {
     const fetcher = vi.fn(async () => new Response("boom", { status: 500 }));
-    await expect(fetchTable("t", { username: "name", password: "word" }, fetcher as unknown as typeof fetch)).rejects.toThrow("500");
+    await expect(fetchTable("t", { username: "name", password: "word" }, fetcher as unknown as typeof fetch)).rejects.toThrow("500"); // pragma: allowlist secret
     expect(fetcher).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ headers: expect.objectContaining({ password: "word" }) }));
   });
 
