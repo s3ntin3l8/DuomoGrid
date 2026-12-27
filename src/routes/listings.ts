@@ -281,7 +281,7 @@ export async function listingsRoute(app: FastifyInstance) {
           if (current && current.descriptionJson === descSnapshot) {
             app.db
               .update(listings)
-              .set(extractionColumns(extracted, units, current.unitsJson))
+              .set(extractionColumns(extracted, units, current))
               .where(eq(listings.id, id))
               .run();
           }

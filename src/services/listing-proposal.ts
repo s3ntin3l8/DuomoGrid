@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { getDb } from "../db/client.js";
 import { listings } from "../db/schema.js";
+import { samePoint } from "../domain/merge.js";
 import { parseUnitList } from "../domain/units.js";
 import { parseValuation, VALUATION_KEYS } from "../domain/valuation/inputs.js";
 import { LISTING_CHANGES_SCHEMA } from "../mcp/listing-changes.js";
@@ -115,7 +116,9 @@ function differences(row: Row, changes: Changes, checked: CheckedPatch): { diffe
     found.push({ field, before, after });
     return true;
   };
-  const moved = row.latitude !== columns.latitude || row.longitude !== columns.longitude;
+  // As `checkListingPatch` judges it. `samePoint` is false without a point, so no point before and after is compared first.
+  const unchanged = row.latitude === columns.latitude && row.longitude === columns.longitude;
+  const moved = !unchanged && !samePoint(row.latitude, row.longitude, checked.columns.latitude ?? null, checked.columns.longitude ?? null);
 
   for (const [key, value] of Object.entries(changes)) {
     let changed: boolean;

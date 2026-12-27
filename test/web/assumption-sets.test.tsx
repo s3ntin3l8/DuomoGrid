@@ -154,6 +154,20 @@ describe("named sets of assumptions", () => {
     expect(dialog()?.textContent).toContain("Use Cautious?");
   });
 
+  it("asks again about a refused figure that is left after the save", async () => {
+    await mountDesk("#/assumptions");
+    refuseSaves = true;
+    await typeAndLeave("Term, years", "25");
+    await typeAndLeave("Interest rate", "many");
+
+    await click(button("Cautious"));
+    refuseSaves = false;
+    await click(button("Save", dialog()!));
+    expect(live.termYears).toBe(25);
+    expect(dialog()?.textContent).toContain("cannot be saved");
+    expect(button("Discard", dialog()!)).toBeDefined();
+  });
+
   it("shows the server's message for a name that is taken and keeps the input", async () => {
     await mountDesk("#/assumptions");
     await click(button("New set"));

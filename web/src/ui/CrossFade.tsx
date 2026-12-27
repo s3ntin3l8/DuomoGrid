@@ -48,8 +48,13 @@ export class CrossFade extends Component<Props> {
     // Where it was on the screen, also when the new content is shorter and the scroller has moved.
     copy.style.top = `${before.top - host.getBoundingClientRect().top}px`;
     copy.style.height = `${before.height}px`;
+    // Not held on to once it is gone, with the pictures cloned into it.
+    const drop = () => {
+      copy.remove();
+      if (this.copy === copy) this.copy = null;
+    };
     const done = (event: Event) => {
-      if (event.target === copy) copy.remove();
+      if (event.target === copy) drop();
     };
     copy.addEventListener("animationend", done);
     copy.addEventListener("animationcancel", done);
@@ -60,7 +65,7 @@ export class CrossFade extends Component<Props> {
       nodes[index]!.scrollTop = top;
     }
     const animation = getComputedStyle(copy).animationName;
-    if (!animation || animation === "none") copy.remove();
+    if (!animation || animation === "none") drop();
 
     // The new content stays the same node, so its fade is started again by hand.
     live.removeAttribute("data-fading");

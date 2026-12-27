@@ -57,10 +57,13 @@ export function suggestionOf(suggestions: Suggestions, field: MarketField): Sugg
 /**
  * Whether the figure on offer differs from the value. The fields carry different scales: a rate in
  * percent and a price per kWh. A relative comparison says "different" for both without a threshold
- * per scale.
+ * per scale. The construction price index is the exception: it is published to one decimal, and a
+ * step of 0.1 on 200 is below that threshold.
  */
-export function differs(suggestion: Suggestion | null, value: number | null): boolean {
+export function differs(suggestion: Suggestion | null, value: number | null, field?: MarketField): boolean {
   if (value == null) return suggestion != null;
+  // Half a step, so that float noise in a difference of 0.1 does not matter.
+  if (field === "constructionCostIndex") return suggestion != null && Math.abs(suggestion.value - value) >= 0.05;
   return suggestion != null && Math.abs(suggestion.value - value) > Math.max(Math.abs(value), Math.abs(suggestion.value)) * 0.001;
 }
 

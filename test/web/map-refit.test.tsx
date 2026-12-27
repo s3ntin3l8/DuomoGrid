@@ -103,6 +103,34 @@ describe("a map whose box changes size", () => {
   });
 });
 
+describe("a map whose pins are all gone", () => {
+  it("does not fit them again when its box changes size, until they are back", () => {
+    let resized = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const show = (rows: DeskListing[]) => act(() => root.render(<ListingMap rows={rows} selectedId={null} onSelect={() => {}} onMove={() => {}} />));
+    show(ROWS);
+    show([]);
+    resized();
+    expect(fake.fits).toBe(1);
+
+    show(ROWS);
+    resized();
+    expect(fake.fits).toBe(2);
+    act(() => root.unmount());
+  });
+});
+
 describe("a map that is not loaded yet", () => {
   it("says the pins are on it only once they are, and fits several of them together", () => {
     fake.loaded = false;

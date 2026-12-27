@@ -885,7 +885,7 @@ export async function executeAgentTool(
     );
     const current = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     db.update(listings)
-      .set(extractionColumns(extracted, units, current?.unitsJson ?? null))
+      .set(extractionColumns(extracted, units, current))
       .where(eq(listings.id, row.id))
       .run();
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];

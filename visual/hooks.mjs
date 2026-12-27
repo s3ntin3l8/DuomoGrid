@@ -149,6 +149,7 @@ export async function beforeScene({ context, page, scene }) {
   if (toastMs) {
     await context.addInitScript((leaves) => {
       const later = window.setTimeout.bind(window);
+      // Returning 0, a dummy timer id, never schedules the callback. It does not mean "after 0 ms".
       window.setTimeout = (run, ms, ...rest) => (ms === leaves ? 0 : later(run, ms, ...rest));
     }, toastMs);
   }

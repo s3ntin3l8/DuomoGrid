@@ -215,9 +215,16 @@ export function findingsFor(
   return found;
 }
 
-/** What an extraction writes. `storedUnits` must be read after the model answered: the user may have edited meanwhile. */
-export function extractionColumns(extracted: StoredLlmExtraction, units: Unit[] | undefined, storedUnits: string | null) {
-  const unitsJson = extractedUnitsColumn(storedUnits, units);
+/**
+ * What an extraction writes. `current` must be read after the model answered: the user may have edited the units, or
+ * made the listing something that has none, meanwhile.
+ */
+export function extractionColumns(
+  extracted: StoredLlmExtraction,
+  units: Unit[] | undefined,
+  current: { offer: string; propertyType: string; unitsJson: string | null } | undefined,
+) {
+  const unitsJson = current && hasUnits(current) ? extractedUnitsColumn(current.unitsJson, units) : null;
   return { llmExtractionJson: JSON.stringify(extracted), ...(unitsJson != null ? { unitsJson } : {}) };
 }
 

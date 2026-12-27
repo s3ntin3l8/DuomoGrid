@@ -129,6 +129,12 @@ describe("the shortlist", () => {
     expect(card.textContent).toContain(t("offline.kept"));
   });
 
+  it("leaves no empty list above the group when every listing is gone", async () => {
+    rows = [row("gone", { offlineSince: SINCE })];
+    await mount("#/");
+    expect(host.querySelectorAll("ul.sl-rows")).toHaveLength(1);
+  });
+
   it("shows no price and no 0 for an unknown one", async () => {
     rows = [row("gone", { offlineSince: SINCE }, null)];
     await mount("#/");

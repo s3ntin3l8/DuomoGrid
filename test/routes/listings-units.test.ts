@@ -1,6 +1,8 @@
+import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../src/app.js";
+import { listings } from "../../src/db/schema.js";
 import { executeAgentTool } from "../../src/mcp/tools.js";
 
 const headers = { authorization: "Bearer test-token" };
@@ -134,6 +136,22 @@ describe("units of a multi-family house", () => {
     expect((await extract(id)).units).toEqual(removed.units);
     await tool("extract_listing_description", { id });
     expect((await read(id)).units).toEqual(removed.units);
+  });
+
+  it("writes no units on a listing that stopped being a multi-family house while the model answered", async () => {
+    const id = await create();
+    modelSays([rented("EG", 700)]);
+    await extract(id);
+    const stored = () => app.db.select().from(listings).where(eq(listings.id, id)).all()[0].unitsJson;
+    const before = stored();
+
+    const answer = { items: [], facts: {}, units: [rented("EG", 999)] };
+    vi.stubGlobal("fetch", async () => {
+      expect((await patch(id, { propertyType: "house" })).statusCode).toBe(200);
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }));
+    });
+    await extract(id);
+    expect(stored()).toBe(before);
   });
 
   it("counts a removal alone, and an empty list, as a correction", async () => {
