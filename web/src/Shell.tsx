@@ -3,6 +3,10 @@ import { t } from "./i18n";
 import { formatRoute, type Screen } from "./route";
 import "./shell.css";
 import { Toaster } from "./ui/Toast";
+import { useMedia } from "./useWide";
+
+/** From here the bar shows the ask and settings entries as icons only, so they name themselves on hover. */
+const TOP_BAR = "(min-width: 1200px)";
 
 const ICONS = {
   shortlist: <path d="M4 6h16M4 12h16M4 18h16" />,
@@ -47,6 +51,7 @@ export function Shell({
   children: ReactNode;
 }) {
   const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen;
+  const topBar = useMedia(TOP_BAR);
   return (
     <div className="frame" data-screen={screen} data-asking={asking || undefined}>
       <header className="desk-bar">
@@ -60,6 +65,11 @@ export function Shell({
               key={entry.screen}
               className={`desk-link desk-link-${entry.screen}`}
               href={formatRoute({ screen: entry.screen })}
+              title={
+                topBar && (entry.screen === "ask" || entry.screen === "settings")
+                  ? t("wide" in entry ? entry.wide : entry.label)
+                  : undefined
+              }
               aria-current={current === entry.screen ? "page" : undefined}
               data-within={WITHIN[current] === entry.screen ? current : undefined}
               onClick={

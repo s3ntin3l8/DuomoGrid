@@ -40,6 +40,12 @@
 
 @media (min-width: 1200px) {
   .desk-link-ask { margin-left: auto; border-color: var(--ink); }
+  /* Ask and settings are icons here; their words stay in the link for its name. */
+  .desk-link-ask, .desk-link-settings { position: relative; }
+  .desk-link-ask svg, .desk-link-settings svg { display: block; }
+  .desk-link-ask .desk-label-wide, .desk-link-settings span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The panel is open: the entry is marked like the current page. */
+  .frame[data-asking] .desk-link-ask { background: var(--ink); color: var(--on-solid); }
 }
 
 @media (max-width: 1199px) {

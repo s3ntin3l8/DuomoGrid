@@ -148,12 +148,13 @@ what a label says, and the German text says the same thing.
 |---|---|---|---|
 | phone | under 760 px | bottom bar: Shortlist, Map, Compare, Ask, Settings | `PhoneList.html` |
 | medium | 760 to 1199 px | rail on the left: Shortlist, Compare, Ask, Settings | `FoldList.html` (an unfolded foldable) |
-| desktop | 1200 px and wider | top bar: Shortlist, Compare, Assumptions, "Ask the assistant", Settings | `Main.html` |
+| desktop | 1200 px and wider | top bar: Shortlist, Compare, Assumptions as words; on the right "Ask the assistant" and Settings as icons (name on hover) | `Main.html` |
 
 The navigation's ask entry depends on the width. On a phone it opens the full page `#/ask`. From 760 px
 a plain click opens the assistant's panel over the current screen, and a second one closes it: from
 1200 px the panel stands beside the page (below 1360 px the shortlist's list then takes its 370 px column,
-so the map stays usable), below that it lies over it. It asks about the listing on a
+so the map stays usable), below that it lies over it. From 1200 px the ask entry is
+outlined, and marked like the current page while the panel is open. It asks about the listing on a
 listing page, the compared listings on Compare, and otherwise all saved listings. A click with Ctrl,
 Cmd, Shift or the middle button still opens the full page.
 
