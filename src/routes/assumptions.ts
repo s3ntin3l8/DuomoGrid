@@ -42,6 +42,8 @@ function presentSet(row: typeof assumptionSets.$inferSelect) {
     id: row.id,
     name: row.name,
     updatedAt: row.updatedAt,
+    // The desk compares these with the live assumptions to mark the set in use.
+    assumptions: body,
     summary: {
       // In percent mode the amount depends on a price, so there is no figure to show.
       equityEur: body.equityMode === "eur" ? body.equityEur : null,

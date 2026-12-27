@@ -381,7 +381,6 @@ Shown in a mockup, but not returned by the server today. Each has its own issue;
 the desk leaves the element out.
 
 - "Since your last visit" and "No longer on the portal" (`Changes`).
-- Named sets of assumptions (`Assumptions`).
 - The table of units in a multi-family house (`MultiFamily`).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that

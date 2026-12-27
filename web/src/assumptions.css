@@ -1,6 +1,6 @@
 /* The assumptions: sections and market fields. Tokens only. */
 
-.assumptions { max-width: 720px; display: grid; gap: var(--space-3); }
+.assumptions { max-width: 720px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .assumptions h1 { margin: 0; font-family: var(--font-title); font-weight: 500; }
 .assumptions .lede { margin: 0; }
 .assumptions .fields { margin: var(--space-2) 0 0; }
@@ -22,6 +22,22 @@
 .market-field-head > div { flex: 1; }
 .market-field-market { display: grid; gap: var(--space-2); border-top: 1px dashed var(--line); padding-top: var(--space-2); }
 .market-field-market .meta { line-height: 1.45; }
+
+.sets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+.sets-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.sets-row > * { flex: none; }
+.sets-set { display: flex; align-items: center; }
+.sets-set .ui-chip, .sets-new { white-space: nowrap; }
+/* The dots sit against their own chip, not halfway to the next one. */
+.sets-options { min-width: var(--control-min); padding: 0 0 0 var(--space-1); text-align: left; }
+.sets-new { border-style: dashed; }
+.sets-menu { display: grid; gap: var(--space-1); }
+.sets .meta { margin: 0; }
+.sets-name { display: grid; gap: var(--space-3); }
+@media (max-width: 759px) {
+  /* The padding leaves room for the focus ring, which a scrolling box would cut off. */
+  .sets-row { flex-wrap: nowrap; overflow-x: auto; min-width: 0; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
+}
 
 /* The placeholders keep the gaps of the form they stand for. */
 .assumptions-sections { display: grid; gap: var(--space-3); }

@@ -139,6 +139,14 @@ const DEMO_RENT_INDEX = {
   spread: { lowPercent: -15, highPercent: 15 },
 };
 
+/** Two named sets: the first matches the live assumptions, which are put back at the end. */
+async function seedSets(app) {
+  await call(app, "POST", "/assumptions/sets", { name: "Everyday" });
+  await call(app, "PUT", "/assumptions", { ...DEMO_ASSUMPTIONS, interestPercent: 5.5 });
+  await call(app, "POST", "/assumptions/sets", { name: "Cautious" });
+  await call(app, "PUT", "/assumptions", DEMO_ASSUMPTIONS);
+}
+
 export async function seedDemo(app) {
   const restore = useCountedIds();
   try {
@@ -169,6 +177,8 @@ export async function seedDemo(app) {
       if (listing.plannedLivingAreaM2) await call(app, "PATCH", `/listings/${id}`, { plannedLivingAreaM2: listing.plannedLivingAreaM2 });
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes, ...listing.offer });
     }
+    // Last, so that their ids do not shift those of everything seeded before.
+    await seedSets(app);
     seedNotifications(app);
   } finally {
     process.env.DEMO_NOW = DEMO_NOW;

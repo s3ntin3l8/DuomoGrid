@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Assumptions, MarketSnapshot, Provenance, StateOption, Suggestion, Suggestions } from "./api";
 import { Building, buildingSummary } from "./assumptions/Building";
 import { BuyingCosts, buyingSummary } from "./assumptions/BuyingCosts";
@@ -8,6 +8,7 @@ import { Heating, heatingSummary } from "./assumptions/Heating";
 import { Market, marketSummary } from "./assumptions/Market";
 import { Money, moneySummary } from "./assumptions/Money";
 import { Owning, owningSummary } from "./assumptions/Owning";
+import type { PageEdits } from "./assumptions/Sets";
 import { Where, whereSummary } from "./assumptions/Where";
 import { t } from "./i18n";
 import { Disclosure } from "./ui/Disclosure";
@@ -44,7 +45,10 @@ export function AssumptionsForm({
   onSave,
   onRefresh,
   section,
+  sets,
 }: {
+  /** The row of named sets, which has to know about the edits on this page. */
+  sets?: (page: PageEdits) => ReactNode;
   /** The section the address names. The market and the building costs have links to them. */
   section?: string;
   initial: Assumptions;
@@ -71,6 +75,22 @@ export function AssumptionsForm({
     },
   });
   const draft = form.value;
+  const fields = useRef<HTMLDivElement>(null);
+  // Another set is being taken, so nothing may be changed meanwhile.
+  const [held, setHeld] = useState(false);
+  // Discarding starts the fields over, which drops what was typed into them and refused.
+  const [generation, setGeneration] = useState(0);
+  const page: PageEdits = {
+    unsaved: () => form.unsaved() || fields.current?.querySelector('[aria-invalid="true"]') != null,
+    canSave: form.unsaved,
+    save: form.resend,
+    discard: () => {
+      form.discard();
+      setGeneration((current) => current + 1);
+    },
+    settled: form.settled,
+    hold: setHeld,
+  };
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFailure, setRefreshFailure] = useState<Failure | null>(null);
   const toast = useSaveToast();
@@ -150,7 +170,7 @@ export function AssumptionsForm({
   const marketForm: MarketDraft = { draft, set, suggestions, setValueOf, accept, pin };
   const block = (id: Section, title: string, summary: string, children: ReactNode) => (
     <Disclosure title={title} summary={summary} open={open[id]} onOpenChange={(next) => setOpen((current) => ({ ...current, [id]: next }))}>
-      {children}
+      <Fragment key={generation}>{children}</Fragment>
     </Disclosure>
   );
 
@@ -158,21 +178,24 @@ export function AssumptionsForm({
     <div className="assumptions">
       <h1>{t("settings.title")}</h1>
       <p className="lede">{t("settings.lede")}</p>
+      {sets?.(page)}
 
-      {block("money", t("settings.money"), moneySummary(draft), <Money draft={draft} set={set} />)}
-      {block("financing", t("settings.financing"), financingSummary(draft), <Financing {...marketForm} />)}
-      <h2 className="assumptions-rare">{t("settings.rare")}</h2>
-      {block("buying", t("settings.buyingCosts"), buyingSummary(draft, states), <BuyingCosts {...marketForm} states={states} />)}
-      {block("heating", t("settings.heating"), heatingSummary(marketForm), <Heating {...marketForm} />)}
-      {block("owning", t("settings.owning"), owningSummary(), <Owning draft={draft} set={set} />)}
-      {block("building", t("settings.building"), buildingSummary(draft), <Building draft={draft} set={set} />)}
-      {block(
-        "market",
-        t("settings.market"),
-        marketSummary(market),
-        <Market draft={draft} onIndex={setIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
-      )}
-      {block("where", t("settings.context"), whereSummary(draft, states), <Where draft={draft} set={set} states={states} />)}
+      <div className="assumptions-sections" ref={fields} inert={held}>
+        {block("money", t("settings.money"), moneySummary(draft), <Money draft={draft} set={set} />)}
+        {block("financing", t("settings.financing"), financingSummary(draft), <Financing {...marketForm} />)}
+        <h2 className="assumptions-rare">{t("settings.rare")}</h2>
+        {block("buying", t("settings.buyingCosts"), buyingSummary(draft, states), <BuyingCosts {...marketForm} states={states} />)}
+        {block("heating", t("settings.heating"), heatingSummary(marketForm), <Heating {...marketForm} />)}
+        {block("owning", t("settings.owning"), owningSummary(), <Owning draft={draft} set={set} />)}
+        {block("building", t("settings.building"), buildingSummary(draft), <Building draft={draft} set={set} />)}
+        {block(
+          "market",
+          t("settings.market"),
+          marketSummary(market),
+          <Market draft={draft} onIndex={setIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
+        )}
+        {block("where", t("settings.context"), whereSummary(draft, states), <Where draft={draft} set={set} states={states} />)}
+      </div>
     </div>
   );
 }
