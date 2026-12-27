@@ -36,6 +36,19 @@ describe("the construction price index in Market today", () => {
     expect(host.textContent).not.toContain("Keep mine");
   });
 
+  it("offers a step of one decimal, and describes the field with its hint", async () => {
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    const form = { draft: { ...DEFAULT_ASSUMPTIONS, constructionCostIndex: 200.2 }, suggestions: { constructionCostIndex: SUGGESTION } };
+    const market = { rates: null, energy: null, oil: null, construction: null, note: null };
+    await act(async () =>
+      root.render(<Market form={form as never} onClearIndex={vi.fn()} market={market as never} refreshing={false} failure={null} onRefresh={vi.fn()} />),
+    );
+    expect([...host.querySelectorAll("button")].map((button) => button.textContent)).toContain("Use 200.1");
+    const described = host.querySelector('input[name="constructionCostIndex"]')!.getAttribute("aria-describedby")!;
+    expect(document.getElementById(described)!.textContent).toBeTruthy();
+  });
+
   it("saves an emptied index as none, with no origin of the owner's", async () => {
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);

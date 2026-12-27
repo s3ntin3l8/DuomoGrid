@@ -169,7 +169,7 @@ export async function aiRoute(app: FastifyInstance) {
       app.db
         .update(listings)
         .set({
-          ...extractionColumns(extracted, units, current?.unitsJson ?? null),
+          ...extractionColumns(extracted, units, current),
           updatedAt: now,
         })
         .where(eq(listings.id, row.id))
@@ -309,7 +309,7 @@ Current financing assumptions: ${JSON.stringify(ctx.model)}${activeContext}`;
         encryption: app.encryption,
         envConfig: app.config,
       };
-      const named = [...listingIds, ...(listingId ? [listingId] : [])];
+      const named = listingIds.length ? listingIds : listingId ? [listingId] : [];
       const proposals = createProposalCollector(app.db, named.length ? new Set(named) : null);
       try {
         const result = await runAgentChat(aiSettings, {

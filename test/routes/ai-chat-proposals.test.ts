@@ -155,6 +155,17 @@ describe("POST /ai/chat proposals", () => {
     }
   });
 
+  it("takes only the listingIds as targets when listingId is given as well", async () => {
+    const { app, id } = await start("openai");
+    try {
+      const other = await save(app, `beside-${Math.random()}`);
+      const { body } = await ask(app, "openai", [[propose(other, { rooms: 4 })]], { listingIds: [id], listingId: other });
+      expect(body.proposals).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("allows any listing when the request names none", async () => {
     const { app, id } = await start("openai");
     try {

@@ -87,8 +87,9 @@ export function AssumptionSets({
     setOpen(false);
     page.save();
     await page.settled();
-    // A save that failed again has said so.
     if (!page.unsaved()) show({ kind: "use", set }, returnTo.current);
+    // A refused entry is all that is left, so ask about it. A save that failed again has said so.
+    else if (!page.canSave()) show({ kind: "unsaved", set }, returnTo.current);
   }
 
   function activate(set: AssumptionSet) {

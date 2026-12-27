@@ -254,7 +254,8 @@ export function ListingMap({
       typeof ResizeObserver === "function"
         ? new ResizeObserver(() => {
             map.resize();
-            refit.current?.();
+            // Not to pins that are gone. The fit is kept for when the same ones come back.
+            if (markers.current.size > 0) refit.current?.();
           })
         : null;
     sized?.observe(container);

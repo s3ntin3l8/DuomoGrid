@@ -167,11 +167,13 @@ export function Shortlist({
               <>
                 <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
                   {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
-                  <ul className="sl-rows">
-                    {listed.map((row) => (
-                      <ShortlistRow key={row.id} {...rowProps(row)} />
-                    ))}
-                  </ul>
+                  {listed.length > 0 ? (
+                    <ul className="sl-rows">
+                      {listed.map((row) => (
+                        <ShortlistRow key={row.id} {...rowProps(row)} />
+                      ))}
+                    </ul>
+                  ) : null}
                   {offline.length > 0 ? (
                     <>
                       <h2 className="sl-gone-title">{t("offline.group")}</h2>

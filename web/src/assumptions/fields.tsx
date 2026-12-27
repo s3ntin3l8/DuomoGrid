@@ -35,7 +35,8 @@ export function MarketFieldRow({
   const provenance = provenanceOf(form.draft, field);
   const suggestion = suggestionOf(form.suggestions, field);
   const source = provenance.source;
-  const moved = differs(suggestion, value);
+  const moved = differs(suggestion, value, field);
+  const hintId = useId();
   return (
     <div className="market-field">
       <div className="market-field-head">
@@ -45,11 +46,16 @@ export function MarketFieldRow({
           name={field}
           check={check}
           optional={onClear != null}
+          describedBy={hint ? hintId : undefined}
           onCommit={(next) => (next != null ? form.setValueOf(field, next) : onClear?.())}
         />
         <Tag tone={SOURCE_TONES[source]}>{t(SOURCE_KEYS[source])}</Tag>
       </div>
-      {hint ? <p className="meta">{hint}</p> : null}
+      {hint ? (
+        <p className="meta" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
       {provenance.asOf ? <p className="meta">{t("market.from", { note: provenance.note ?? t("market.theMarket"), date: provenance.asOf })}</p> : null}
       {suggestion ? (
         <div className="market-field-market">
@@ -92,6 +98,7 @@ export function Field({
   optional = false,
   name,
   hint,
+  describedBy,
   format = plain,
 }: {
   /** How the figure is written while it is not being edited. */
@@ -99,6 +106,8 @@ export function Field({
   name?: string;
   /** Where to find the figure. */
   hint?: string;
+  /** The id of a text outside the field that describes it. */
+  describedBy?: string;
   label: string;
   value: number | null;
   onCommit: (value: number | null) => void;
@@ -132,7 +141,7 @@ export function Field({
           inputMode="decimal"
           value={draft ?? (value == null ? "" : format(value))}
           aria-invalid={error ? true : undefined}
-          aria-describedby={[hint ? hintId : "", error ? errorId : ""].join(" ").trim() || undefined}
+          aria-describedby={[describedBy, hint ? hintId : "", error ? errorId : ""].filter(Boolean).join(" ") || undefined}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {

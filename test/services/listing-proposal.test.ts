@@ -143,6 +143,9 @@ describe("proposal collector", () => {
     expect(propose(collect(), id, { clearPoint: false })).toEqual([]);
     expect(propose(collect(), id, { clearPoint: true })).toMatchObject([{ field: "clearPoint", before: false, after: true }]);
 
+    // Nearer than PATCH tells apart, so it is no move.
+    expect(propose(collect(), id, { latitude: 51.3 + 1e-9, longitude: 12.3 })).toEqual([]);
+
     const moved = collect();
     propose(moved, id, { latitude: 51.3, longitude: 12.4 });
     expect(moved.list()[0].changes).toEqual({ latitude: 51.3, longitude: 12.4 });
