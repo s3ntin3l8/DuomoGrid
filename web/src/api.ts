@@ -610,6 +610,15 @@ export type DeskListing = {
   travelTimes: TravelTimes | null;
   /** The BfG's flood map at the exact point. `null` on the list, and until the detail route was asked. */
   flood: Flood | null;
+  /** The BLfD's heritage map at the exact point, Bavaria only. `null` on the list, and until the detail route was asked. */
+  heritage: Heritage | null;
+};
+
+export type Heritage = {
+  status: "off" | "notCovered" | "needsExactPoint" | "pending" | "failed" | "ready";
+  /** Empty means nothing was found at the point. */
+  items: { kind: "building" | "group" | "site"; id: string; name: string | null; address: string | null }[];
+  checkedAt: string | null;
 };
 
 export type Flood = {

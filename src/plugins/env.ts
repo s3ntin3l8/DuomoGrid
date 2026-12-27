@@ -82,6 +82,12 @@ const schema = {
       default: "on",
       enum: ["on", "off"],
     },
+    // Whether opening a Bavarian listing asks the BLfD's heritage map about its exact point.
+    HERITAGE_LOOKUP: {
+      type: "string",
+      default: "on",
+      enum: ["on", "off"],
+    },
     // Phone notifications through ntfy. An http(s) base URL; empty turns them off.
     NTFY_URL: {
       type: "string",
@@ -236,6 +242,7 @@ declare module "fastify" {
       TRUSTED_AUTH_HEADER: string;
       OVERPASS_URL: string;
       FLOOD_LOOKUP: "on" | "off";
+      HERITAGE_LOOKUP: "on" | "off";
       NTFY_URL: string;
       NTFY_TOKEN: string;
       PUBLIC_URL: string;

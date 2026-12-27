@@ -39,6 +39,7 @@ import { exactPoint, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
   clearedFlood,
+  clearedHeritage,
   findExisting,
   keptBrw,
   mergeIngest,
@@ -54,6 +55,7 @@ import type { getDb } from "../db/client.js";
 import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, listingImages, listings, observations, reactions, settings, travelTimes } from "../db/schema.js";
 import { descriptionDigest, extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createFloodLookup, type FloodView } from "../services/flood.js";
+import { createHeritageLookup, type HeritageView } from "../services/heritage.js";
 import { createNearbyLookup, type NearbyView } from "../services/nearby.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import type { EncryptionService } from "../services/encryption.js";
@@ -558,6 +560,8 @@ export function createListingPresenter(db: DbInstance) {
       travelTimes: null as TravelTimesView | null,
       // Filled by the detail and PATCH routes, which own the lookup.
       flood: null as FloodView | null,
+      // And the heritage map.
+      heritage: null as HeritageView | null,
     };
   }
 
@@ -604,6 +608,7 @@ export async function listingsRoute(app: FastifyInstance) {
 
   const nearby = createNearbyLookup(app);
   const flood = createFloodLookup(app);
+  const heritage = createHeritageLookup(app);
   const travel = createTravelTimes(app);
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
@@ -664,7 +669,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const stored = await ensureBodenrichtwert(row, retry);
     const ctx = context();
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
-    return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry), flood: flood.ensure(stored, retry) };
+    return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry), flood: flood.ensure(stored, retry), heritage: heritage.ensure(stored, ctx.model, retry) };
   });
 
   app.patch<{
@@ -751,7 +756,7 @@ export async function listingsRoute(app: FastifyInstance) {
       longitude,
       locationPrecision,
       ...brw,
-      ...(pointMoved ? clearedFlood() : {}),
+      ...(pointMoved ? { ...clearedFlood(), ...clearedHeritage() } : {}),
       livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
       plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
       rooms: facts.rooms !== undefined ? facts.rooms : row.rooms,
@@ -782,7 +787,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
     const times = travel.cached()(stored);
-    return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times, flood: flood.view(stored) };
+    return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times, flood: flood.view(stored), heritage: heritage.view(stored, ctx.model) };
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.

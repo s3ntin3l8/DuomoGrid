@@ -120,6 +120,7 @@ request showed or named in its marker.
   `duplicates` (which saved rows may be the same home), `places` (the household's places and each listing's straight-line distance to them),
   `travel-times` (the openrouteservice matrix request and its parser),
   `flood` (the BfG flood map request and its parser),
+  `heritage` (the Bavarian heritage map request and its parser),
   `read-capped` (an outside service's answer, read up to 5 MB),
   `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
@@ -136,6 +137,10 @@ request showed or named in its marker.
   the `travel_times` table. The rules are in the skill.
 - **Flood zones** (`src/services/flood.ts`): the BfG lookup behind `GET /listings/:id` and its cache in the
   `listings.flood_*` columns, off with `FLOOD_LOOKUP=off`. The desk line is `listing/Flood.tsx` (`useFlood.ts`). The rules are in the skill.
+- **Heritage protection** (`src/services/heritage.ts`): the BLfD lookup behind `GET /listings/:id` for Bavarian
+  listings and its cache in the `listings.heritage_*` columns, off with `HERITAGE_LOOKUP=off`. It and the flood lookup run
+  on `src/services/point-lookup.ts`. The desk block is `listing/Heritage.tsx` (`useHeritage.ts`, `usePointLookup.ts`). The
+  rules are in the skill.
 - **Notifications** (`src/services/notify.ts`): publishes to each person's ntfy topic when `NTFY_URL` is set. The rules are in the skill.
 - **Attachments** (`src/services/attachment-store.ts`): the household's own photos and PDFs. The rules are in the skill.
 - **Backup** (`src/services/backup.ts`): a daily online copy of the database plus the files named in
