@@ -42,7 +42,7 @@ import type { NearbyView } from "./nearby.js";
 import { districtSaleBandFor } from "./district-band-file.js";
 import type { EncryptionService } from "./encryption.js";
 import { readAttachments, type AttachmentView } from "../routes/attachments.js";
-import { readEvents } from "../routes/events.js";
+import { readEvents } from "./event-store.js";
 import { readOpinions, type Opinions } from "../routes/reactions.js";
 
 /** A saved listing as the API and the tools show it, and the reads they share. */

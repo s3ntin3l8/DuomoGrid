@@ -1098,6 +1098,23 @@ export type ChatResponse = {
   toolCalls: { name: string; args: Record<string, unknown>; summary: string }[];
   /** Changes the assistant proposes. Nothing is saved until the user applies them. */
   proposals: ListingProposal[];
+  /** Viewings and deadlines the assistant proposes, likewise unsaved. */
+  eventProposals: EventProposal[];
+};
+
+export type EventProposalFields = Pick<ListingEvent, "kind" | "title" | "startsAt" | "allDay" | "durationMinutes" | "note">;
+
+export type EventProposal = {
+  id: string;
+  listingId: string;
+  title: string;
+  /** Null for a new entry. */
+  eventId: string | null;
+  before: EventProposalFields | null;
+  /** A valid body for `POST /listings/:id/events`, or for `PATCH` of `eventId`. */
+  after: EventProposalFields;
+  source: "listing" | "description" | "user";
+  note: string;
 };
 
 export type ListingProposal = {

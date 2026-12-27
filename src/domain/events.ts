@@ -49,6 +49,29 @@ export function berlinDate(instant: Date): string {
   return new Date(berlinWall(instant.getTime())).toISOString().slice(0, 10);
 }
 
+/** The Berlin day and time (`HH:MM`) of a stored event. An all-day one has no time. */
+export function berlinParts(event: Pick<ListingEvent, "startsAt" | "allDay">): { date: string; time: string | null } {
+  if (event.allDay) return { date: event.startsAt, time: null };
+  const iso = new Date(berlinWall(Date.parse(event.startsAt))).toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * The UTC instant of a Berlin date (`YYYY-MM-DD`) and time (`HH:MM`). Null for a time that does not exist, such as 02:30
+ * on the day the clocks go forward. A time that comes twice, on the day they go back, is the first of the two.
+ * `web/src/berlin.ts` copies this by hand.
+ */
+export function berlinInstant(date: string, time: string): string | null {
+  if (!isCalendarDate(date) || !CLOCK_TIME.test(time)) return null;
+  const wanted = Date.parse(`${date}T${time}:00Z`);
+  const found = [-86_400_000, 86_400_000]
+    .map((shift) => wanted - (berlinWall(wanted + shift) - (wanted + shift)))
+    .filter((instant) => berlinWall(instant) === wanted);
+  return found.length ? new Date(Math.min(...found)).toISOString() : null;
+}
+
 /** 00:00 in Berlin on `date`, or on the day `addDays` later. The clocks never change at midnight there. */
 export function berlinDayStart(date: string, addDays = 0): Date {
   const wall = Date.parse(`${date}T00:00:00Z`) + addDays * 86_400_000;
@@ -190,4 +213,37 @@ export function readEvent(body: unknown, current?: EventFields): Parsed {
       note: note.slice(0, 1000),
     },
   };
+}
+
+const AGENT_KEYS = ["kind", "title", "date", "time", "durationMinutes", "note"];
+
+/**
+ * Read what an agent sends, `{ kind, title?, date, time?, durationMinutes?, note? }` with a Berlin date and wall-clock
+ * time, so the server and not the model makes the instant. No time means all day. A change keeps every part that is not
+ * sent, and `time: null` makes it all-day. The rest of the rules are `readEvent`'s.
+ */
+export function readAgentEvent(body: unknown, current?: EventFields): Parsed {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Send an event as a JSON object.");
+  const input = body as Record<string, unknown>;
+  const unknown = Object.keys(input).find((key) => !AGENT_KEYS.includes(key));
+  if (unknown !== undefined) return fail(`An event has no field "${unknown}". Send ${AGENT_KEYS.join(", ")}.`);
+
+  const stored = current ? berlinParts(current) : null;
+  const date = Object.hasOwn(input, "date") ? input.date : stored?.date;
+  if (typeof date !== "string" || !isCalendarDate(date)) return fail("An event needs a date as YYYY-MM-DD.");
+  const time = Object.hasOwn(input, "time") ? input.time : (stored?.time ?? null);
+  if (time !== null && (typeof time !== "string" || !CLOCK_TIME.test(time))) {
+    return fail("Time must be HH:MM in Berlin, or null for all day.");
+  }
+
+  let startsAt = date;
+  if (time !== null) {
+    // An unmoved start stays as stored, also the second 02:30 of the night the clocks go back.
+    const instant = current && date === stored?.date && time === stored.time ? current.startsAt : berlinInstant(date, time);
+    if (!instant) return fail(`${time} on ${date} does not exist in Berlin, where the clocks go forward that night.`);
+    startsAt = instant;
+  }
+
+  const { date: _date, time: _time, ...rest } = input;
+  return readEvent({ ...rest, startsAt, allDay: time === null }, current);
 }
