@@ -66,6 +66,25 @@ describe("reporting a gone listing from the background worker", () => {
     expect(await globals.duomoHandleGone(identity, api, fine, now)).toEqual({ status: "reported" });
   });
 
+  it("answers the content script's DUOMO_GONE message with the report's outcome", async () => {
+    let listener: (message: unknown, sender: unknown, sendResponse: (value: unknown) => void) => unknown = () => undefined;
+    const send = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("chrome", { ...chromeWith(on), runtime: { onMessage: { addListener: (added: typeof listener) => (listener = added) } } });
+    vi.stubGlobal("fetch", send);
+    try {
+      vi.resetModules();
+      await import("../../extension/background.js");
+      const answer = await new Promise((resolve) => {
+        expect(listener({ type: "DUOMO_GONE", listing: identity }, {}, resolve)).toBe(true);
+      });
+      expect(answer).toEqual({ status: "reported" });
+      expect(send).toHaveBeenCalledWith("http://nas.local:3000/listings/offline", expect.objectContaining({ method: "POST" }));
+      expect(listener({ type: "OTHER" }, {}, () => {})).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("is what the content script sends for a gone page, after the auto-update check", () => {
     const content = fs.readFileSync(new URL("../../extension/content.js", import.meta.url), "utf8");
     const guard = content.indexOf("if (!autoUpdate) return;");

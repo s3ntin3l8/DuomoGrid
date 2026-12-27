@@ -97,4 +97,15 @@ describe("the popup on a gone listing", () => {
     await vi.waitFor(() => expect(status()).toContain("Marked as offline"));
     expect(posted).toHaveLength(2);
   });
+
+  it("asks the other server again when the address changes, still without sending", async () => {
+    await open();
+    await vi.waitFor(() => expect(doc.querySelector<HTMLButtonElement>("#open")!.hidden).toBe(false));
+    rows = [];
+    const url = doc.querySelector<HTMLInputElement>("#url")!;
+    url.value = "https://other.example";
+    url.dispatchEvent(new doc.defaultView!.Event("change"));
+    await vi.waitFor(() => expect(status()).toContain("This listing is not on your shortlist."));
+    expect(posted).toEqual([]);
+  });
 });
