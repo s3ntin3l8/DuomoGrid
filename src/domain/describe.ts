@@ -1,6 +1,7 @@
 import type { AiSettings, completeJson } from "./ai.js";
 import { fuelOf } from "./analyze.js";
 import { energySourceOf } from "./ingest.js";
+import { sanitizeExtractedUnits, type Unit } from "./units.js";
 import type { DetailPair, ListingDescription, ListingInput } from "./types.js";
 
 /** A fact found in the description text. The snippet is the sentence it came from, as published. */
@@ -350,7 +351,8 @@ export async function extractDescriptionWithLlm(
   details: DetailPair[] = [],
   descriptionJson: string | null = null,
   now = new Date().getUTCFullYear(),
-): Promise<StoredLlmExtraction> {
+  wantUnits = false,
+): Promise<StoredLlmExtraction & { units?: Unit[] }> {
   const hash =
     descriptionDigest(sha256, descriptionJson ?? (description ? JSON.stringify(description) : null)) ?? "empty";
   const regexResult = describeFindings(description, now);
@@ -409,10 +411,17 @@ Rules:
   }
 }`;
 
+  // Only a multi-family house for sale is asked for its units.
+  const unitsPrompt = `
+4. This is a multi-family house. Also add a "units" key to the JSON object: one entry for each unit (flat, shop or office) that the text states, and an empty array when it states none. Fill only what the text states for that unit. Never split a total area or rent among units. "coldRentEur" is the unit's monthly net cold rent, null when not stated and null when the unit is vacant.
+"units": [{ "label": "Short name as in the text, max 60 chars (e.g., 'EG links')", "areaM2": number | null, "coldRentEur": number | null, "vacant": boolean }]`;
+
   const raw = await complete<{
     items?: unknown[];
     facts?: unknown;
-  }>(settings, systemPrompt, sections);
+    units?: unknown;
+  }>(settings, wantUnits ? systemPrompt + unitsPrompt : systemPrompt, sections);
+  const units = wantUnits ? sanitizeExtractedUnits(raw?.units) : undefined;
 
   const facts = sanitizeExtractedFacts(raw?.facts, now);
   const itemsByKey = new Map<DescriptionFindingKey, DescriptionFinding>();
@@ -459,6 +468,7 @@ Rules:
     null;
 
   return {
+    ...(units ? { units } : {}),
     descriptionHash: hash,
     model: settings.model,
     extractedAt: new Date().toISOString(),

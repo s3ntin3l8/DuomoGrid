@@ -1,0 +1,1 @@
+ALTER TABLE `listings` ADD `units_json` text;

@@ -474,6 +474,10 @@ export type DeskListing = {
     source?: "regex" | "llm";
     model?: string | null;
   } | null;
+  /** The units of a multi-family house for sale. Null on the list and for every other listing. */
+  units: { label: string; areaM2: number | null; coldRentEur: number | null; vacant: boolean; origin: "text" | "user" }[] | null;
+  /** Whether `analysis` got the sum of the unit rents or the listing's own cold rent. Null where `units` is. */
+  coldRentSource: "units" | "listing" | null;
   /** Viewings and deadlines in order. Null on the list. */
   events: ListingEvent[] | null;
   /** The earliest one not yet over, on every row. */
@@ -862,6 +866,8 @@ export type ListingPatch = {
   passReason?: DeskListing["passReason"];
   renovationEur?: number | null;
   plannedLivingAreaM2?: number | null;
+  /** The whole list. The server keeps the origin of an unchanged unit and marks every other one as the user's. */
+  units?: Omit<NonNullable<DeskListing["units"]>[number], "origin">[];
   valuation?: Partial<ValuationInputs> | null;
 };
 
