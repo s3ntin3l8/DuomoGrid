@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type RefObject, type T
 import type { DeskListing } from "../api";
 import { t } from "../i18n";
 import { StoredImage } from "../StoredImage";
+import { CrossFade } from "../ui/CrossFade";
 import { Dialog } from "../ui/Dialog";
 import { Tabs } from "../ui/Tabs";
 import "./viewer.css";
@@ -105,7 +106,7 @@ export function Viewer({
           </>
         }
         panel={
-          <>
+          <CrossFade on={kind} className="viewer-content">
             <div className="viewer-row">
               {/* `aria-disabled`, not `disabled`: a disabled button drops the focus, and with it the arrow keys. */}
               <button type="button" className="viewer-button viewer-step" aria-label={t("gallery.previous")} aria-disabled={index === 0} onClick={() => go(index - 1)}>
@@ -146,7 +147,7 @@ export function Viewer({
                 </li>
               ))}
             </ul>
-          </>
+          </CrossFade>
         }
       />
     </Dialog>

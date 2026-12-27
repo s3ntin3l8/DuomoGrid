@@ -13,6 +13,7 @@ import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
 import { ShortlistSkeleton } from "./Skeleton";
 import { Chip } from "./ui/Chip";
+import { CrossFade } from "./ui/CrossFade";
 import { Failed, LoadState, type Load } from "./ui/LoadState";
 import { Tabs } from "./ui/Tabs";
 import { UnplacedList } from "./UnplacedList";
@@ -138,35 +139,37 @@ export function Shortlist({
         <div className="sl-list">
           {question}
           {removed ? <p className="meta" role="status">{t("app.removedTitle")}</p> : null}
-          {empty ? (
-            <ShortlistEmpty wide={wide} />
-          ) : (
-            <>
-              <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
-                {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
-                <ul className="sl-rows">
-                  {visible.map((row) => (
-                    <ShortlistRow
-                      key={row.id}
-                      ref={(node) => {
-                        if (node) items.current.set(row.id, node);
-                        else items.current.delete(row.id);
-                      }}
-                      row={row}
-                      selected={wide && row.id === selectedId}
-                      picked={picked.includes(row.id)}
-                      onPick={() => onPick(row.id)}
-                      onChoose={(how) => {
-                        if (wide) setChosen(row.id);
-                        else if (how === "press") onOpen(row.id);
-                      }}
-                    />
-                  ))}
-                </ul>
-                {unplacedBlock}
-              </LoadState>
-            </>
-          )}
+          <CrossFade on={filters.status}>
+            {empty ? (
+              <ShortlistEmpty wide={wide} />
+            ) : (
+              <>
+                <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
+                  {loaded && visible.length === 0 ? <p className="meta">{t("app.nothingInFilter")}</p> : null}
+                  <ul className="sl-rows">
+                    {visible.map((row) => (
+                      <ShortlistRow
+                        key={row.id}
+                        ref={(node) => {
+                          if (node) items.current.set(row.id, node);
+                          else items.current.delete(row.id);
+                        }}
+                        row={row}
+                        selected={wide && row.id === selectedId}
+                        picked={picked.includes(row.id)}
+                        onPick={() => onPick(row.id)}
+                        onChoose={(how) => {
+                          if (wide) setChosen(row.id);
+                          else if (how === "press") onOpen(row.id);
+                        }}
+                      />
+                    ))}
+                  </ul>
+                  {unplacedBlock}
+                </LoadState>
+              </>
+            )}
+          </CrossFade>
         </div>
       ) : null}
       {showMap ? (

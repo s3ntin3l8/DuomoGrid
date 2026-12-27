@@ -20,7 +20,8 @@ type TabsProps = {
 
 /**
  * Tabs that move with the arrow keys. Only the open tab's content is rendered. With `panel`, one panel serves every
- * tab and stays mounted across a switch, for tabs that only filter what is already there; it needs `value`.
+ * tab and stays mounted across a switch, for tabs that only filter what is already there; it needs `value`, and what
+ * should fade on a switch goes in a `CrossFade`.
  * Otherwise the panels lie in one place, so the one being left can fade out, inert, while the next one fades in.
  */
 export function Tabs(props: TabsProps) {
