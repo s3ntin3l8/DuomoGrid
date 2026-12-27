@@ -37,6 +37,9 @@ jobs:
     uses: s3ntin3l8/.github/.github/workflows/visual-check.yml@main
     with:
       node-version: "26"
+      # A push to main can have to render both sides, about 15 minutes each for the full scene list. A run that is cut
+      # off files no render, so the next push has to render both sides again and is cut off too.
+      timeout-minutes: 60
       # Each push to main is checked against the last rendered commit: a change no merged pull request showed is drift
       # and turns the `drift` job red.
       drift-check: true
