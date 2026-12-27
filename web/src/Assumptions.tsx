@@ -84,6 +84,12 @@ export function AssumptionsForm({
     market: section === "market",
     where: false,
   });
+  // The form stays mounted when only the address changes. Set while rendering, so the field is visible when it gets the focus.
+  const [named, setNamed] = useState(section);
+  if (named !== section) {
+    setNamed(section);
+    if (section === "building" || section === "market") setOpen((current) => ({ ...current, [section]: true }));
+  }
 
   // The value estimate links here for the construction price index, and a plot's costs for the building price.
   useEffect(() => {

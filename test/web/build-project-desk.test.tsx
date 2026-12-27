@@ -170,4 +170,16 @@ describe("the building figures in Settings", () => {
     await enter("Ancillary building costs, % of the building cost", "0");
     expect(puts.at(-1)).toMatchObject({ buildEurPerM2: 3200, buildExtraPercent: 0 });
   });
+
+  it("open when only the address changes while the form is shown", async () => {
+    await mount("#/assumptions/market");
+    const body = () => host.querySelector('input[name="buildEurPerM2"]')!.closest(".ui-disclosure-body")!;
+    expect(body().hasAttribute("hidden")).toBe(true);
+    await run(() => {
+      window.history.replaceState(null, "", "#/assumptions/building");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(body().hasAttribute("hidden")).toBe(false);
+    expect((document.activeElement as HTMLInputElement).name).toBe("buildEurPerM2");
+  });
 });

@@ -148,6 +148,8 @@ const INITIAL: Assumptions = {
   defaultState: null,
   constructionCostIndex: null,
   constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null },
+  buildEurPerM2: null,
+  buildExtraPercent: null,
 };
 
 /** Type a new figure and leave the field, which saves it. */
