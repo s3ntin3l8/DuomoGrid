@@ -96,6 +96,17 @@ function seedNotifications(app) {
   app.db.$client.prepare("UPDATE people SET ntfy_topic = ? WHERE id = ?").run(DEMO_NTFY_TOPIC, DEMO_PERSON_ID);
 }
 
+/**
+ * Set in the database, because only an extraction by a language model marks units as read from the seller's text.
+ * The visual check's merge base may not have the column yet.
+ */
+function seedUnits(app, id, units) {
+  const columns = app.db.$client.prepare("PRAGMA table_info(listings)").all();
+  if (!columns.some((column) => column.name === "units_json")) return;
+  const list = { edited: false, units: units.map((unit) => ({ ...unit, origin: "text" })) };
+  app.db.$client.prepare("UPDATE listings SET units_json = ? WHERE id = ?").run(JSON.stringify(list), id);
+}
+
 /** Invented places around the demo's town. */
 const DEMO_HOUSEHOLD_PLACES = [
   { name: "Alex's work", latitude: 48.3655, longitude: 10.8855 },
@@ -170,6 +181,7 @@ export async function seedDemo(app) {
         id = (await call(app, "POST", "/listings", { ...listing.body, ...change })).id;
       }
       ids.set(listing.body.title, id);
+      if (listing.units) seedUnits(app, id, listing.units);
       if (listing.offlineAt) await reportOffline(app, listing);
       if (listing.sameAs) await linkAsSame(app, id, ids.get(listing.sameAs));
       if (listing.body.title === FILES_OF) {

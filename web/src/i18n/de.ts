@@ -2,6 +2,7 @@ import type { en } from "./en";
 import { filtersDe } from "./filters.de";
 import { loadDe } from "./load";
 import { phoneDe } from "./phone";
+import { unitsDe } from "./units.de";
 import { valuationDe } from "./valuation.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
@@ -1200,4 +1201,5 @@ export const de: Record<keyof typeof en, string> = {
   "print.footTrial": "Enthält probeweise Werte, die nicht gespeichert sind.",
   "print.page": "Seite 1 von 1",
   ...filtersDe,
+  ...unitsDe,
 };

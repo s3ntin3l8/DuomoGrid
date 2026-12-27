@@ -585,6 +585,33 @@
       "settle": ".calc-cols"
     },
     {
+      "name": "listing-costs-multi-units-edit",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Apartment building with four units\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs and return\")"
+        },
+        {
+          "click": ".calc-unit-name >> nth=0"
+        }
+      ],
+      "settle": ".calc-unit-form"
+    },
+    {
       "name": "viewer-photos",
       "path": "/",
       "viewports": [

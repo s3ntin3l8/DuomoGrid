@@ -21,10 +21,17 @@ export function listingKind(listing: DeskListing["listing"]): ListingKind {
   return listing.propertyType === "multi" ? "multi" : "home";
 }
 
-/** Deposit and the first warm month. Unknown when either is. */
+/** What stands under "Rent coming in": with the units' sum in use, how many of them are let. */
+export function rentInSub(row: DeskListing): string {
+  if (row.coldRentSource !== "units" || !row.units) return t("kind.rentInSub");
+  const count = row.units.filter((unit) => !unit.vacant).length;
+  return count === 1 ? t("units.rentInOne") : t("units.rentIn", { count });
+}
+
 /** What the analysis read: the listing with the facts from its description filled in. */
 export const stated = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
 
+/** Deposit and the first warm month. Unknown when either is. */
 export function cashToMoveIn(listing: DeskListing["listing"]): number | null {
   return listing.depositEur == null || listing.warmRentEur == null ? null : listing.depositEur + listing.warmRentEur;
 }

@@ -4,8 +4,9 @@ import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
-import { cashToMoveIn, Line, stated } from "./parts";
+import { cashToMoveIn, Line, rentInSub, stated } from "./parts";
 import { multiRunning } from "./running";
+import { Units } from "./Units";
 import "./calc.css";
 import { shownFlag } from "../analysisText";
 
@@ -286,7 +287,7 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
   );
 }
 
-export function MultiCosts({ row }: { row: DeskListing }) {
+export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body: ListingPatch) => Promise<unknown> | void }) {
   const { analysis } = row;
   const running: Entry[] = multiRunning(row);
   const runningSum = analysis.monthlyRunning ?? sum(running.map((entry) => entry.value));
@@ -304,7 +305,7 @@ export function MultiCosts({ row }: { row: DeskListing }) {
     <div className="calc">
       <Band
         figures={[
-          { label: t("kind.rentIn"), value: rent, sub: t("kind.rentInSub") },
+          { label: t("kind.rentIn"), value: rent, sub: rentInSub(row) },
           { label: t("kind.goingOut"), value: goingOut, sub: t("kind.goingOutSub") },
           { label: resultLabel, value: after, text: resultText },
           { label: t("detail.cashToClose"), value: analysis.cashToCloseEur },
@@ -375,6 +376,7 @@ export function MultiCosts({ row }: { row: DeskListing }) {
               {rent != null ? <p className="note">{t("detail.wholeRentNote")}</p> : null}
             </section>
           ) : null}
+          <Units key={row.id} row={row} onPatch={onPatch} />
         </div>
       </div>
     </div>

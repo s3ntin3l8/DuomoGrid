@@ -275,6 +275,13 @@ export const DEMO_LISTINGS = [
       features: ["Cellar"],
       ...text("Four let units. The roof was renewed in 2015.", "Mixed neighbourhood close to the station."),
     },
+    // As an extraction would store them. The four rents add up to the cold rent above.
+    units: [
+      { label: "Ground floor", areaM2: 68, coldRentEur: 780, vacant: false },
+      { label: "1st floor", areaM2: 76, coldRentEur: 900, vacant: false },
+      { label: "2nd floor", areaM2: 76, coldRentEur: 920, vacant: false },
+      { label: "Top floor", areaM2: 76, coldRentEur: 880, vacant: false },
+    ],
   },
   {
     saves: [{ at: "2026-08-18T08:00:00.000Z" }],

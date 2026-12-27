@@ -381,8 +381,6 @@ Shown in a mockup, but not returned by the server today. Each has its own issue;
 the desk leaves the element out.
 
 - A rental's rent range under its price per m² (`Rent`), as decided below.
-- The table of units in a multi-family house (`MultiFamily`); see "Units of a multi-family house"
-  below (server: issue #329, desk: issue #330).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that
   goes in the note. The calendar is the feed under Settings, not a button on the card.
