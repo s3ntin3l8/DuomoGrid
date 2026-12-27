@@ -11,7 +11,7 @@ import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.j
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const fake = vi.hoisted(() => ({ fits: 0, handlers: new Map<string, (event: unknown) => void>() }));
+const fake = vi.hoisted(() => ({ fits: 0, loaded: true, bounds: 0, pending: [] as (() => void)[], handlers: new Map<string, (event: unknown) => void>() }));
 
 /** jsdom has no WebGL, so the map is a stand-in that counts the fits. */
 vi.mock("maplibre-gl", () => ({
@@ -22,14 +22,19 @@ vi.mock("maplibre-gl", () => ({
     on(name: string, handler: (event: unknown) => void) {
       fake.handlers.set(name, handler);
     }
-    once() {}
+    once(_name: string, handler: () => void) {
+      fake.pending.push(handler);
+    }
     off() {}
     remove() {}
     resize() {}
-    loaded = () => true;
+    loaded = () => fake.loaded;
     project = () => ({ x: 0, y: 0 });
     jumpTo() {
       fake.fits += 1;
+    }
+    fitBounds() {
+      fake.bounds += 1;
     }
   },
   Marker: class {
@@ -59,7 +64,10 @@ const listing = {
 } as unknown as ListingInput;
 const ROWS = [{ id: "a", listing, analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }) } as unknown as DeskListing];
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.assign(fake, { fits: 0, loaded: true, bounds: 0, pending: [] });
+});
 
 describe("a map whose box changes size", () => {
   it("fits the listings again until the person moves it", () => {
@@ -91,6 +99,24 @@ describe("a map whose box changes size", () => {
     fake.handlers.get("movestart")!({ originalEvent: new Event("wheel") });
     resized();
     expect(fake.fits).toBe(3);
+    act(() => root.unmount());
+  });
+});
+
+describe("a map that is not loaded yet", () => {
+  it("says the pins are on it only once they are, and fits several of them together", () => {
+    fake.loaded = false;
+    const rows = [ROWS[0]!, { ...ROWS[0]!, id: "b", listing: { ...listing, longitude: 12.4 } }];
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    act(() => root.render(<ListingMap rows={rows} selectedId={null} onSelect={() => {}} onMove={() => {}} />));
+    const canvas = host.querySelector<HTMLElement>(".map-canvas")!;
+    expect(canvas.dataset.synced).toBeUndefined();
+    expect(fake.bounds).toBe(0);
+
+    act(() => fake.pending.forEach((load) => load()));
+    expect(canvas.dataset.synced).toBe("true");
+    expect(fake.bounds).toBe(1);
     act(() => root.unmount());
   });
 });
