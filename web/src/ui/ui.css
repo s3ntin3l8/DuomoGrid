@@ -80,6 +80,14 @@ button:active:not(:disabled, [aria-disabled="true"], .maplibregl-marker) { scale
 .ui-tabs-panels > .ui-tabs-panel[data-state="inactive"] { animation: var(--motion-fade-out); }
 .ui-tabs-bar > .ui-tabs-list { min-width: 0; }
 
+/* `CrossFade`: the copy of what was there lies over the content that replaced it. Positioned only while there is one,
+   so that at rest it changes nothing about where absolute content inside is contained. */
+.ui-cross:has(> [data-state="inactive"]) { position: relative; }
+.ui-cross-content { display: flow-root; }
+.ui-cross > [data-state="inactive"] { position: absolute; left: 0; right: 0; }
+.ui-cross > [data-state="inactive"] { animation: var(--motion-fade-out); }
+.ui-cross > [data-fading] { animation: var(--motion-fade); }
+
 .ui-scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--scrim) 60%, transparent); }
 .ui-dialog {
   position: fixed;

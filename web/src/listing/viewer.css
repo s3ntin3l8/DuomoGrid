@@ -11,7 +11,9 @@
 .viewer-button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
 .viewer button:focus-visible, .viewer a:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
 .viewer .ui-tabs-list:focus-visible { outline-color: var(--on-band) !important; }
-.viewer .ui-tabs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: 0; }
+.viewer .ui-tabs-panel, .viewer .ui-cross, .viewer .viewer-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.viewer .ui-tabs-panel { padding: 0; }
+.viewer .viewer-content { gap: var(--space-2); }
 
 .viewer-row { flex: 1; min-height: 0; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4); }
 .viewer-stage { flex: 1; min-width: 0; align-self: stretch; position: relative; touch-action: pan-y pinch-zoom; }
