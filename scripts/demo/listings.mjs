@@ -226,6 +226,7 @@ export const DEMO_LISTINGS = [
   },
   {
     saves: [{ at: "2026-09-25T08:00:00.000Z" }],
+    plannedLivingAreaM2: 140,
     body: {
       source: "baupilot",
       externalId: "demo-plot",
@@ -294,6 +295,9 @@ export const DEMO_ASSUMPTIONS = {
   rentGrowthPercent: 2,
   monthlyBudgetEur: 2200,
   constructionCostIndex: 178,
+  // Invented, so the plot has a house to add.
+  buildEurPerM2: 3000,
+  buildExtraPercent: 20,
   targetEurPerM2: 4500,
   defaultState: "BY",
 };

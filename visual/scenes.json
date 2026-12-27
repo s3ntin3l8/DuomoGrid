@@ -1141,6 +1141,19 @@
       "settle": "text=Changed less often"
     },
     {
+      "name": "assumptions-building",
+      "path": "/#/assumptions/building",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Changed less often"
+    },
+    {
       "name": "listing-ask",
       "path": "/",
       "viewports": [

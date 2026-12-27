@@ -55,6 +55,9 @@ export type Assumptions = {
   /** Construction price index for residential buildings, 2010 = 100. */
   constructionCostIndex: number | null;
   constructionCostIndexProvenance: Provenance;
+  /** The owner's building price per m² of living area, and the ancillary costs as a share of it. Null until entered. */
+  buildEurPerM2: number | null;
+  buildExtraPercent: number | null;
 };
 
 /** What the desk can offer for a value, and why. */
@@ -370,6 +373,8 @@ export type DeskListing = {
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
   /** The owner's renovation budget for a purchase. Null when none is entered. */
   renovationEur: number | null;
+  /** The living area of the house planned on a plot. Null when none is entered. */
+  plannedLivingAreaM2: number | null;
   /** When this desk first saved the listing. */
   createdAt: string;
   updatedAt: string;
@@ -539,6 +544,17 @@ export type DeskListing = {
   maxOffer: { budgetPriceEur: number | null; scorePriceEur: number | null; scoreTarget: number } | null;
   /** An estimate, never part of the score. Null on the list, for rentals and for plots. */
   valuation: Valuation | null;
+  /** Plot plus house, for a bought plot on detail responses. Null when any input is unknown, and for everything else. */
+  buildProject: {
+    buildingEur: number;
+    ancillaryEur: number;
+    transferTaxEur: number;
+    purchaseCostsEur: number;
+    totalEur: number;
+    equityEur: number;
+    loanEur: number;
+    monthlyDebt: number;
+  } | null;
   cohort: { count: number; medianEurPerM2: number | null; deltaPct: number | null };
   rentComparison: {
     rentCount: number;
@@ -790,6 +806,7 @@ export type ListingPatch = {
   counterEur?: number | null;
   passReason?: DeskListing["passReason"];
   renovationEur?: number | null;
+  plannedLivingAreaM2?: number | null;
   valuation?: Partial<ValuationInputs> | null;
 };
 

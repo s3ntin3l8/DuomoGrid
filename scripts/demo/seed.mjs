@@ -166,6 +166,7 @@ export async function seedDemo(app) {
       await addChecklist(app, id, listing.checklist ?? []);
       if (listing.valuation) await call(app, "PATCH", `/listings/${id}`, { valuation: listing.valuation });
       if (listing.renovationEur) await call(app, "PATCH", `/listings/${id}`, { renovationEur: listing.renovationEur });
+      if (listing.plannedLivingAreaM2) await call(app, "PATCH", `/listings/${id}`, { plannedLivingAreaM2: listing.plannedLivingAreaM2 });
       if (listing.status) await call(app, "PATCH", `/listings/${id}`, { status: listing.status, notes: listing.notes, ...listing.offer });
     }
     seedNotifications(app);

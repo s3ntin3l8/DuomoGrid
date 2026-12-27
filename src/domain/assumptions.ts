@@ -39,6 +39,17 @@ function numberOrNull(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/** The building figures have no default to fall back to, so an impossible one reads as none. */
+function positiveOrNull(value: unknown): number | null {
+  const parsed = numberOrNull(value);
+  return parsed != null && parsed > 0 ? parsed : null;
+}
+
+function nonNegativeOrNull(value: unknown): number | null {
+  const parsed = numberOrNull(value);
+  return parsed != null && parsed >= 0 ? parsed : null;
+}
+
 /** A price index is about 100 to 300, so anything outside 50 to 500 is a typing mistake and reads as none. */
 function priceIndexOrNull(value: unknown): number | null {
   const parsed = numberOrNull(value);
@@ -115,5 +126,7 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     // No index has no origin.
     constructionCostIndexProvenance:
       constructionCostIndex == null ? BUILTIN_PROVENANCE : provenanceOr(body.constructionCostIndexProvenance),
+    buildEurPerM2: positiveOrNull(body.buildEurPerM2),
+    buildExtraPercent: nonNegativeOrNull(body.buildExtraPercent),
   };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Assumptions, MarketSnapshot, Provenance, StateOption, Suggestion, Suggestions } from "./api";
+import { Building, buildingSummary } from "./assumptions/Building";
 import { BuyingCosts, buyingSummary } from "./assumptions/BuyingCosts";
 import { valueOf, type MarketDraft, type MarketField } from "./assumptions/draft";
 import { Financing, financingSummary } from "./assumptions/Financing";
@@ -17,7 +18,7 @@ import "./assumptions.css";
 
 type SaveOptions = { accept?: MarketField[]; pin?: MarketField[] };
 
-type Section = "money" | "financing" | "buying" | "heating" | "owning" | "market" | "where";
+type Section = "money" | "financing" | "buying" | "heating" | "owning" | "building" | "market" | "where";
 
 /** The assumptions field each market-ish value and its origin are kept in. */
 const FIELD_KEYS = {
@@ -44,7 +45,7 @@ export function AssumptionsForm({
   onRefresh,
   section,
 }: {
-  /** The section the address names. Only the market has a link to it. */
+  /** The section the address names. The market and the building costs have links to them. */
   section?: string;
   initial: Assumptions;
   states: StateOption[];
@@ -79,13 +80,21 @@ export function AssumptionsForm({
     buying: false,
     heating: false,
     owning: false,
+    building: section === "building",
     market: section === "market",
     where: false,
   });
+  // The form stays mounted when only the address changes. Set while rendering, so the field is visible when it gets the focus.
+  const [named, setNamed] = useState(section);
+  if (named !== section) {
+    setNamed(section);
+    if (section === "building" || section === "market") setOpen((current) => ({ ...current, [section]: true }));
+  }
 
-  // The estimate links here for the construction price index.
+  // The value estimate links here for the construction price index, and a plot's costs for the building price.
   useEffect(() => {
-    if (section === "market") document.querySelector<HTMLElement>('input[name="constructionCostIndex"]')?.focus();
+    const name = section === "market" ? "constructionCostIndex" : section === "building" ? "buildEurPerM2" : null;
+    if (name) document.querySelector<HTMLElement>(`input[name="${name}"]`)?.focus();
   }, [section]);
 
   function set<K extends keyof Assumptions>(key: K, value: Assumptions[K]) {
@@ -156,6 +165,7 @@ export function AssumptionsForm({
       {block("buying", t("settings.buyingCosts"), buyingSummary(draft, states), <BuyingCosts {...marketForm} states={states} />)}
       {block("heating", t("settings.heating"), heatingSummary(marketForm), <Heating {...marketForm} />)}
       {block("owning", t("settings.owning"), owningSummary(), <Owning draft={draft} set={set} />)}
+      {block("building", t("settings.building"), buildingSummary(draft), <Building draft={draft} set={set} />)}
       {block(
         "market",
         t("settings.market"),

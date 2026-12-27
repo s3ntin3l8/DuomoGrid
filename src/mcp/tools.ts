@@ -337,6 +337,15 @@ const WRITE_TOOLS: AgentToolDef[] = [
           type: ["number", "null"],
           description: "Construction price index for residential buildings, 2010 = 100, from 50 to 500. null clears it.",
         },
+        buildEurPerM2: {
+          type: ["number", "null"],
+          description: "The owner's price of building a house in EUR per m² of living area, above 0. null clears it.",
+        },
+        buildExtraPercent: {
+          type: ["number", "null"],
+          description:
+            "The owner's ancillary building costs (survey, permits, connections, outdoor works) as a percentage of the building cost, 0 or more. null clears it.",
+        },
         horizonYears: { type: "number" },
         equityReturnPercent: { type: "number" },
         appreciationPercent: { type: "number" },
@@ -799,6 +808,18 @@ export async function executeAgentTool(
       return {
         result: { error: "The construction price index must be from 50 to 500 (2010 = 100), or null." },
         summary: "Invalid construction price index",
+      };
+    }
+    if (args.buildEurPerM2 != null && merged.buildEurPerM2 == null) {
+      return {
+        result: { error: "The building price per m² must be above 0, or null." },
+        summary: "Invalid building price",
+      };
+    }
+    if (args.buildExtraPercent != null && merged.buildExtraPercent == null) {
+      return {
+        result: { error: "The ancillary building costs must be 0 percent or more, or null." },
+        summary: "Invalid ancillary building costs",
       };
     }
     // A value the caller set is the caller's own, so a market refresh never overwrites it. A value

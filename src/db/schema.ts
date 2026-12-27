@@ -101,6 +101,8 @@ export const listings = sqliteTable("listings", {
   passReason: text("pass_reason"),
   // The owner's renovation budget for a purchase. Only PATCH writes it.
   renovationEur: real("renovation_eur"),
+  // The living area of the house the owner would build on a plot. Only PATCH writes it.
+  plannedLivingAreaM2: real("planned_living_area_m2"),
   // What the owner knows for the value estimate and the exposé does not say. Only PATCH writes it.
   valuationJson: text("valuation_json"),
   // The main listing this one is the same home as. Only the duplicate routes write it; a re-save leaves it.

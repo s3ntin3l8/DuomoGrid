@@ -25,7 +25,7 @@ type Props = {
   onTrial: (trial: Trial | null) => void;
   /** Saves new assumptions. False when the list could not be read again afterwards. */
   onKeep?: (next: Assumptions) => Promise<boolean>;
-  /** Saves the renovation budget. Without it there is no field. */
+  /** Saves the renovation budget and a plot's planned living area. Without it there are no fields. */
   onPatch?: (body: ListingPatch) => Promise<unknown> | void;
 };
 
@@ -39,7 +39,7 @@ export function CostsTab(props: Props) {
   if (kind === "rent") return <RentCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} />;
   const inputs = props.row.analysisInputs;
   let costs: ReactNode;
-  if (kind === "plot") costs = <PlotCosts row={props.row} />;
+  if (kind === "plot") costs = <PlotCosts row={props.row} assumptions={props.assumptions} onPatch={props.onPatch} />;
   else if (kind === "multi") costs = <MultiCosts row={props.row} />;
   else costs = inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
   return (
