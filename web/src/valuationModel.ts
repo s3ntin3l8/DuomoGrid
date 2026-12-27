@@ -3,7 +3,7 @@
  * asking price reads against the estimate. No React here.
  */
 import type { Valuation, ValuationInputs, ValuationMethod } from "./api";
-import { parseNumber } from "./format";
+import { parseNumber } from "./numbers";
 
 /** A co-ownership share as `225/1000` or as a decimal, above 0 and at most 1. Null when empty, undefined when unusable. */
 export function parseShare(text: string): number | null | undefined {

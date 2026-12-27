@@ -215,3 +215,17 @@ describe("choosing on the map", () => {
     stage.mockRestore();
   });
 });
+
+describe("modified arrows on a pin", () => {
+  it.each(["altKey", "ctrlKey", "metaKey"])("leaves an arrow with %s to the browser", (modifier) => {
+    const moved: unknown[] = [];
+    act(() => root.render(<ListingMap rows={ROWS} selectedId={null} onSelect={() => {}} onMove={(...args) => moved.push(args)} />));
+    const at = () => (fake.markers[0] as unknown as { getLngLat: () => unknown }).getLngLat();
+    const before = at();
+    const event = key("ArrowLeft", { [modifier]: true });
+    pin().dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft", bubbles: true, [modifier]: true }));
+    expect(event.defaultPrevented).toBe(false);
+    expect(at()).toEqual(before);
+    expect(moved).toEqual([]);
+  });
+});

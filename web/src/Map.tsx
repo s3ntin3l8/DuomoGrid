@@ -379,6 +379,8 @@ export function ListingMap({
             // stopPropagation keeps the map from panning (and Shift+Arrow from rotating).
             // The save waits for the key to be released, so holding the key does not
             // write a point on every repeat.
+            // Alt+Left is the browser's Back, so a modified arrow is left to the browser.
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
             const pixels = event.shiftKey ? 10 : 1;
             const deltas: Record<string, [number, number]> = {
               ArrowUp: [0, -pixels],

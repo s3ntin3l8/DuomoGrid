@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { clearIngestTokenAfterEach } from "../helpers/ingest-token.js";
 
@@ -30,7 +30,6 @@ async function setup() {
 
 describe("a plot's application deadline", () => {
   clearIngestTokenAfterEach();
-  afterEach(() => vi.useRealTimers());
 
   it("is one read-only upcoming entry that a later save moves", async () => {
     const { app, save, upcoming, detail } = await setup();

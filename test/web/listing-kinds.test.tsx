@@ -59,7 +59,7 @@ ROWS.push(
   filled("rent-text", { offer: "rent", livingAreaM2: 61 }, { coldRentEur: 690 }),
   filled("plot-text", { propertyType: "land", priceEur: 172000, plotAreaM2: 640 }, { leasehold: true, groundRentEur: 85 }),
   { ...row("plot-land", { propertyType: "land", priceEur: 9000, plotAreaM2: 640 }), bodenrichtwert: { status: "published", zone: "1", eurPerM2: 12.5, stichtag: null } } as never,
-  { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780, livingAreaM2: 61 }), rentComparison: { rentCount: 3, medianColdRentEur: null, horizon: HORIZON, similarHome: SIMILAR } } as never,
+  { ...row("rent-buy", { offer: "rent", priceEur: 780, coldRentEur: 780, livingAreaM2: 61 }), rentComparison: { rentCount: 0, medianColdRentEur: null, horizon: HORIZON, similarHome: SIMILAR } } as never,
 );
 
 // A renovation budget, on the two kinds with their own cost blocks.

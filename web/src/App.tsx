@@ -483,7 +483,8 @@ export function App() {
   useEffect(() => {
     if (!shownId || !authed || !unreadComments) return;
     setThreadFailed((held) => ({ ...held, [shownId]: undefined }));
-    void readOpinions(shownId, active.opinionRevision);
+    // A late whole-row answer can carry an older row revision than the one the thread is already known to have.
+    void readOpinions(shownId, Math.max(active.opinionRevision, stampsOf(active).thread.at));
   }, [shownId, unreadComments, authed]);
 
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
