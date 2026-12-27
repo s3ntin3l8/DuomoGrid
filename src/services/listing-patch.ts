@@ -40,7 +40,7 @@ function newestPrice(db: Db, listingId: string): number | null {
 }
 
 export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown>): CheckedPatch | { ok: false; error: string } {
-  const parsed = readFacts(body);
+  const parsed = readFacts(body, row);
   if (!parsed.ok) return parsed;
   const facts = parsed.facts;
   const offered = readOffer(body, row);
@@ -108,6 +108,15 @@ export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown
     propertyType: facts.propertyType ?? row.propertyType,
     yearBuilt: facts.yearBuilt !== undefined ? facts.yearBuilt : row.yearBuilt,
     energyClass: facts.energyClass !== undefined ? facts.energyClass : row.energyClass,
+    condoFeeEur: facts.condoFeeEur !== undefined ? facts.condoFeeEur : row.condoFeeEur,
+    commissionPercent: facts.commissionPercent !== undefined ? facts.commissionPercent : row.commissionPercent,
+    commissionText: facts.commissionText !== undefined ? facts.commissionText : row.commissionText,
+    energySource: facts.energySource !== undefined ? facts.energySource : row.energySource,
+    heatingSystem: facts.heatingSystem !== undefined ? facts.heatingSystem : row.heatingSystem,
+    energyKwh: facts.energyKwh !== undefined ? facts.energyKwh : row.energyKwh,
+    yearRefurbished: facts.yearRefurbished !== undefined ? facts.yearRefurbished : row.yearRefurbished,
+    street: facts.street !== undefined ? facts.street : row.street,
+    postalCode: facts.postalCode !== undefined ? facts.postalCode : row.postalCode,
     coldRentEur: priceChanged && row.offer === "rent" ? nextPrice : row.coldRentEur,
   };
   return {
@@ -136,7 +145,7 @@ export function applyListingPatch(
       priceEur: checked.priceChange.to,
       coldRentEur: row.offer === "rent" ? checked.priceChange.to : row.coldRentEur,
       warmRentEur: row.warmRentEur,
-      condoFeeEur: row.condoFeeEur,
+      condoFeeEur: checked.columns.condoFeeEur,
       rawJson,
     }).run();
   });

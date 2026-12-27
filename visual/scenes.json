@@ -818,6 +818,33 @@
       "settle": "text=Save correction"
     },
     {
+      "name": "listing-correct",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Property\")"
+        },
+        {
+          "click": "input[name=street]"
+        }
+      ],
+      "settle": ".correct-group >> nth=2"
+    },
+    {
       "name": "listing-tab-text",
       "path": "/",
       "viewports": [
