@@ -7,7 +7,7 @@
  * the rates, and only an accepted value reaches the analysis.
  */
 
-import { fetchTable, genesisNumber, headerOf, type GenesisCredentials } from "./genesis.js";
+import { fetchTable, genesisNumber, headerOf, type GenesisCredentials, type GenesisFailure } from "./genesis.js";
 
 /** The GENESIS tables this reads. */
 const ELECTRICITY_TABLE = "61243-0001";
@@ -176,6 +176,24 @@ export function findGenesisPeriod(rows: string[][]): string {
   return best;
 }
 
+/** The price of one table, or null with the reason reported. */
+async function fetchPrice(
+  table: string,
+  consumptionClass: string,
+  credentials: GenesisCredentials,
+  fetcher: typeof fetch,
+  onFailure: (failure: GenesisFailure) => void,
+): Promise<GenesisPrice | null> {
+  try {
+    const price = findGenesisPrice(await fetchTable(table, credentials, fetcher), consumptionClass);
+    if (!price) onFailure({ table, reason: "The table holds no usable figure." });
+    return price;
+  } catch (error) {
+    onFailure({ table, reason: (error as Error).message });
+    return null;
+  }
+}
+
 /**
  * Fetch the household energy prices. A table that cannot be read leaves its price null rather
  * than zero, and the other table is still returned.
@@ -184,14 +202,13 @@ export async function fetchEnergyPrices(
   credentials: GenesisCredentials | null,
   fetcher: typeof fetch = fetch,
   now: Date = new Date(),
+  onFailure: (failure: GenesisFailure) => void = () => undefined,
 ): Promise<EnergyPrices | null> {
   if (!credentials || !credentials.username) return null;
-  const [electricity, gas] = await Promise.all([
-    fetchTable(ELECTRICITY_TABLE, credentials, fetcher).catch(() => null),
-    fetchTable(GAS_TABLE, credentials, fetcher).catch(() => null),
+  const [electricityPrice, gasPrice] = await Promise.all([
+    fetchPrice(ELECTRICITY_TABLE, ELECTRICITY_CLASS, credentials, fetcher, onFailure),
+    fetchPrice(GAS_TABLE, GAS_CLASS, credentials, fetcher, onFailure),
   ]);
-  const electricityPrice = electricity ? findGenesisPrice(electricity, ELECTRICITY_CLASS) : null;
-  const gasPrice = gas ? findGenesisPrice(gas, GAS_CLASS) : null;
   if (electricityPrice == null && gasPrice == null) return null;
   return {
     // The two tables cover different spans, so each price carries its own period.

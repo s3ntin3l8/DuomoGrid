@@ -5,7 +5,7 @@
  * quarter is divided by the average of the four quarters of 2010 from the same table.
  */
 
-import { fetchTable, genesisNumber, headerOf, type GenesisCredentials } from "./genesis.js";
+import { fetchTable, genesisNumber, headerOf, type GenesisCredentials, type GenesisFailure } from "./genesis.js";
 
 const TABLE = "61261-0002";
 
@@ -79,11 +79,20 @@ export async function fetchConstructionIndex(
   credentials: GenesisCredentials | null,
   fetcher: typeof fetch = fetch,
   now: Date = new Date(),
+  onFailure: (failure: GenesisFailure) => void = () => undefined,
 ): Promise<ConstructionIndex | null> {
   if (!credentials || !credentials.username) return null;
-  const rows = await fetchTable(TABLE, credentials, fetcher, REQUEST_FIELDS).catch(() => null);
-  const found = rows ? findConstructionIndex(rows) : null;
-  if (!found) return null;
+  let found: ReturnType<typeof findConstructionIndex>;
+  try {
+    found = findConstructionIndex(await fetchTable(TABLE, credentials, fetcher, REQUEST_FIELDS));
+  } catch (error) {
+    onFailure({ table: TABLE, reason: (error as Error).message });
+    return null;
+  }
+  if (!found) {
+    onFailure({ table: TABLE, reason: "The table holds no usable figure." });
+    return null;
+  }
   return {
     ...found,
     source: "Statistisches Bundesamt, Baupreisindizes für Wohngebäude",

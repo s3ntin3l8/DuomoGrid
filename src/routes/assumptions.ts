@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { asc, eq } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
-import { applySuggestion, pinField, readMarketSnapshot, refreshAssumptions, suggestionsFor, type MarketField, type MarketSnapshot } from "../domain/suggestions.js";
+import { applySuggestion, genesisNote, pinField, readMarketSnapshot, refreshAssumptions, suggestionsFor, type EnergyPrices, type MarketField, type MarketSnapshot } from "../domain/suggestions.js";
 import { DEFAULT_ASSUMPTIONS, STATES, type Assumptions } from "../domain/types.js";
 import { assumptionSets, settings } from "../db/schema.js";
 import { now as today } from "../services/clock.js";
@@ -117,11 +117,49 @@ export async function assumptionsRoute(app: FastifyInstance) {
    * The oil price needs no account, so it can be read while the Bundesbank cannot. That read
    * must not replace the rates already known with nothing.
    */
-  function keepRates(fresh: MarketSnapshot): MarketSnapshot {
+  function keepRates(fresh: MarketSnapshot, otherKept: boolean): MarketSnapshot {
     const known = knownSnapshot()?.rates;
     const rates = known?.secured10yPercent != null ? known : fresh.rates;
-    const lastKnown = rates === known ? " The last known values are still in use." : "";
+    const lastKnown = rates === known || otherKept ? " The last known values are still in use." : "";
     return { ...fresh, rates, note: `The interest rates could not be read.${lastKnown}` };
+  }
+
+  /** The energy prices of a new read, each one it lacks taken from the last known ones. */
+  function mergeEnergy(fresh: EnergyPrices | null, known: EnergyPrices | null): EnergyPrices | null {
+    if (!fresh || !known) return fresh ?? known;
+    const electricity = fresh.electricityEurPerKwh != null ? fresh : known;
+    const gas = fresh.gasEurPerKwh != null ? fresh : known;
+    return {
+      ...fresh,
+      asOf: gas.gasAsOf || electricity.electricityAsOf,
+      electricityEurPerKwh: electricity.electricityEurPerKwh,
+      electricityAsOf: electricity.electricityAsOf,
+      gasEurPerKwh: gas.gasEurPerKwh,
+      gasAsOf: gas.gasAsOf,
+    };
+  }
+
+  /**
+   * One GENESIS table can fail while the rest is read. With an account, what the new read lacks
+   * keeps its last known figure, and `missing` says that the read has to be tried again.
+   */
+  function keepGenesis(fresh: MarketSnapshot, account: boolean) {
+    if (!account) return { snapshot: fresh, missing: false, kept: false };
+    const known = knownSnapshot();
+    const lacksElectricity = fresh.energy?.electricityEurPerKwh == null;
+    const lacksGas = fresh.energy?.gasEurPerKwh == null;
+    const keptEnergy =
+      (lacksElectricity && known?.energy?.electricityEurPerKwh != null) || (lacksGas && known?.energy?.gasEurPerKwh != null);
+    const keptIndex = !fresh.construction && known?.construction != null;
+    const kept = keptEnergy || keptIndex;
+    const snapshot: MarketSnapshot = {
+      ...fresh,
+      energy: mergeEnergy(fresh.energy, known?.energy ?? null),
+      construction: fresh.construction ?? known?.construction ?? null,
+      // A missing price counts as not read, even when the other one came through.
+      note: genesisNote(lacksElectricity || lacksGas ? null : fresh.energy, fresh.construction, true, kept),
+    };
+    return { snapshot, missing: lacksElectricity || lacksGas || !fresh.construction, kept };
   }
 
   /**
@@ -131,15 +169,28 @@ export async function assumptionsRoute(app: FastifyInstance) {
    * and never turns a figure into zero.
    */
   async function readSnapshot(): Promise<MarketSnapshot> {
-    const fresh = await readMarketSnapshot(genesisCredentials()).catch(() => null);
+    const credentials = genesisCredentials();
+    const read = await readMarketSnapshot(credentials).catch(() => null);
+    // The failures are for the log. The desk and the stored row get the snapshot alone.
+    let fresh: MarketSnapshot | null = null;
+    if (read) {
+      const { failures, ...rest } = read;
+      fresh = rest;
+      if (failures.length > 0) {
+        const reasons = failures.map(({ table, reason }) => `${table}: ${reason}`).join(" | ");
+        app.log.warn({ failures }, `GENESIS tables could not be read. ${reasons}`);
+      }
+    }
     if (fresh && !isEmpty(fresh)) {
       // The rates come back as an object of nulls when the Bundesbank cannot be read.
       const ratesRead = fresh.rates?.secured10yPercent != null;
-      const next = ratesRead ? fresh : keepRates(fresh);
-      // Without the rates this is not a good read: the freshness clock stays where it was, and
-      // the failure window below brings the next attempt.
-      cached = { snapshot: next, at: ratesRead ? Date.now() : (cached?.at ?? 0) };
-      failed = ratesRead ? null : { snapshot: next, until: Date.now() + FAILED_RETRY_MS };
+      const genesis = keepGenesis(fresh, credentials != null);
+      const next = ratesRead ? genesis.snapshot : keepRates(genesis.snapshot, genesis.kept);
+      const complete = ratesRead && !genesis.missing;
+      // Without the rates, or a GENESIS figure of a configured account, this is not a good read:
+      // the freshness clock stays where it was, and the failure window below brings the next attempt.
+      cached = { snapshot: next, at: complete ? Date.now() : (cached?.at ?? 0) };
+      failed = complete ? null : { snapshot: next, until: Date.now() + FAILED_RETRY_MS };
       writeSetting("market:snapshot", JSON.stringify(next));
       return next;
     }
