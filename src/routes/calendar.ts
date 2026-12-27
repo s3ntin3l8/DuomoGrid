@@ -4,7 +4,7 @@ import { buildCalendar } from "../domain/ical.js";
 import { listings } from "../db/schema.js";
 import { isCalendarSecret } from "../services/calendar-feed.js";
 import { now as today } from "../services/clock.js";
-import { readEvents } from "./events.js";
+import { readEvents } from "../services/event-store.js";
 
 const PAST_DAYS = 30;
 
