@@ -76,6 +76,12 @@ const schema = {
       type: "string",
       default: "https://overpass-api.de/api/interpreter",
     },
+    // Whether opening a listing asks the BfG's flood map about its exact point.
+    FLOOD_LOOKUP: {
+      type: "string",
+      default: "on",
+      enum: ["on", "off"],
+    },
     // Phone notifications through ntfy. An http(s) base URL; empty turns them off.
     NTFY_URL: {
       type: "string",
@@ -229,6 +235,7 @@ declare module "fastify" {
       INGEST_TOKEN: string;
       TRUSTED_AUTH_HEADER: string;
       OVERPASS_URL: string;
+      FLOOD_LOOKUP: "on" | "off";
       NTFY_URL: string;
       NTFY_TOKEN: string;
       PUBLIC_URL: string;

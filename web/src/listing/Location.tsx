@@ -3,6 +3,7 @@ import { LazyMap } from "../LazyMap";
 import { coordinates } from "../format";
 import { t } from "../i18n";
 import { PlaceDistances } from "../PlaceDistances";
+import { Flood } from "./Flood";
 import { Nearby } from "./Nearby";
 import type { Point } from "../points";
 import { Failed } from "../ui/LoadState";
@@ -70,7 +71,8 @@ export function Location({
           <LazyMap single rows={[shown]} selectedId={null} onSelect={() => {}} onMove={(_id, lat, lng) => move(lat, lng)} />
         )}
       </section>
-      {/* The row's own point, not the one under way: distances and places belong to what the server has stored. */}
+      {/* The row's own point, not the one under way: what follows belongs to what the server has stored. */}
+      <Flood row={row} onRetry={onRetryLookups} />
       <PlaceDistances row={row} failure={false} />
       {row.travelTimes?.status === "failed" ? <Failed compact title={t("travel.failed")} onRetry={() => onRetryLookups?.()} /> : null}
       <Nearby row={row} onRetry={onRetryLookups} />

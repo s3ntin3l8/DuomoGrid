@@ -49,6 +49,10 @@ export const listings = sqliteTable("listings", {
   brwEurPerM2: real("brw_eur_per_m2"),
   brwStichtag: text("brw_stichtag"),
   brwSource: text("brw_source"),
+  // The BfG's mapped flood zones at the exact point: "none" or "mapped". A moved or cleared point empties all three.
+  floodStatus: text("flood_status"),
+  floodLikelihood: text("flood_likelihood"),
+  floodCheckedAt: text("flood_checked_at"),
   // Places nearby from OpenStreetMap, with the point they belong to and the date. Only the detail route writes it.
   nearbyJson: text("nearby_json"),
   propertyType: text("property_type").notNull(),

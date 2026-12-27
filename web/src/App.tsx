@@ -76,6 +76,7 @@ import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
 import { closeInAddress, openInAddress } from "./ui/backToClose";
 import { useSaveToast } from "./ui/Toast";
+import { useFlood } from "./useFlood";
 import { useNearby } from "./useNearby";
 import { useTravelTimes } from "./useTravelTimes";
 import { useWide } from "./useWide";
@@ -512,10 +513,10 @@ export function App() {
     setDetailAttempt((held) => held + 1);
   }
 
-  /** Reads the places and travel times again. Only they are taken over, as the hooks that fill them do. */
+  /** Reads the places, travel times and flood zone again. Only they are taken over, as the hooks that fill them do. */
   async function retryLookups(id: string) {
     const fresh = await loadListing(token, id, true);
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes } : row)));
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes, flood: fresh.flood } : row)));
   }
 
   /**
@@ -585,6 +586,7 @@ export function App() {
 
   useNearby(showsDetail && authed ? active : null, token, setRows);
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
+  useFlood(showsDetail && authed ? active : null, token, setRows);
 
   function ask(about: ScopeKind, opener: HTMLElement) {
     askOpener.current = opener;
