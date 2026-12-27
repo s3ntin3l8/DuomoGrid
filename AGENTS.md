@@ -111,7 +111,7 @@ request showed or named in its marker.
   and `places` (GET/PUT the household's important places as one list, kept in `settings.key = "places"`).
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
-  upsert identity, carried extras, point precedence, price observations), `events` (viewing and
+  upsert identity, carried extras, point precedence, price observations), `corrections` (which facts the user corrected and what a re-save keeps of them), `point` (comparing stored points), `events` (viewing and
   deadline input, also as the Berlin date and time an agent sends, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `units` (the units of a multi-family house: validation, what an extraction may write, and the rent they add up to), `listing-facts` (the correctable facts of a listing and their checks), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `messages` (the sentences of flags, score notes and verdicts in English and German), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value

@@ -1,0 +1,1 @@
+ALTER TABLE `listings` ADD `corrections_json` text;

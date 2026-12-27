@@ -1,5 +1,9 @@
+import { COLUMN_FACTS, correctionsAfterSave, parseCorrections, serializeCorrections, type FactColumns } from "./corrections.js";
 import type { ExtraKey } from "./ingest.js";
+import { precisionOf, samePoint } from "./point.js";
 import type { ListingInput } from "./types.js";
+
+export { precisionOf, samePoint };
 
 /**
  * The rules that decide what a re-save of a listing writes. They are pure: the caller reads the
@@ -58,6 +62,20 @@ export type MergeExisting = {
   tenantOccupied: boolean;
   commissionPercent: number | null;
   commissionText: string | null;
+  city: string;
+  district: string | null;
+  postalCode: string | null;
+  state: string | null;
+  propertyType: string;
+  livingAreaM2: number | null;
+  plotAreaM2: number | null;
+  rooms: number | null;
+  yearBuilt: number | null;
+  yearRefurbished: number | null;
+  energyClass: string | null;
+  energyKwh: number | null;
+  /** Which facts the user corrected, `listings.corrections_json`. */
+  correctionsJson: string | null;
 };
 
 /** Columns for an insert. The merge returns these for a listing that is not stored yet. */
@@ -128,6 +146,8 @@ export type ListingWrite = {
   notes: string;
   status: string;
   offlineSince: string | null;
+  /** Only written for a listing with corrections. */
+  correctionsJson?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -170,20 +190,6 @@ export function findExisting<T extends { source: string; externalId: string | nu
     if (parsed.externalId && row.externalId === parsed.externalId && row.source === parsed.source) return true;
     return Boolean(parsed.sourceUrl && parsed.sourceUrl.length > 8 && row.sourceUrl === parsed.sourceUrl);
   });
-}
-
-export function precisionOf(value: string | null): "exact" | "approximate" | null {
-  return value === "exact" || value === "approximate" ? value : null;
-}
-
-export function samePoint(
-  leftLat: number | null,
-  leftLng: number | null,
-  rightLat: number | null,
-  rightLng: number | null,
-): boolean {
-  if (leftLat == null || leftLng == null || rightLat == null || rightLng == null) return false;
-  return Math.abs(leftLat - rightLat) < 1e-8 && Math.abs(leftLng - rightLng) < 1e-8;
 }
 
 export type BrwColumns = {
@@ -273,6 +279,29 @@ function extras(
   };
 }
 
+/**
+ * What a corrected listing keeps through a full save: the stored value of every fact with an entry, and the entries as
+ * the save leaves them. A listing without corrections gets no column at all, so it merges as it always did.
+ */
+function keptCorrections(existing: MergeExisting | undefined, listing: ListingInput) {
+  const stored = parseCorrections(existing?.correctionsJson);
+  if (!existing || Object.keys(stored).length === 0) return { columns: {}, holdsPoint: false };
+  const { corrections, held } = correctionsAfterSave(stored, existing, listing);
+  const columns: Partial<Record<keyof FactColumns | "commissionText" | "correctionsJson", unknown>> = {};
+  for (const fact of COLUMN_FACTS) {
+    if (held.has(fact)) columns[fact] = existing[fact];
+  }
+  // The portal's wording would contradict the corrected figure.
+  if (corrections.commissionPercent) columns.commissionText = null;
+  if (held.has("point")) {
+    columns.latitude = existing.latitude;
+    columns.longitude = existing.longitude;
+    columns.locationPrecision = precisionOf(existing.locationPrecision);
+  }
+  columns.correctionsJson = serializeCorrections(corrections);
+  return { columns: columns as Partial<ListingWrite>, holdsPoint: held.has("point") };
+}
+
 /** A portal bot check answers an exposé URL before the page has loaded. That save names no listing data. */
 function hasListingData(listing: ListingInput): boolean {
   return (
@@ -353,7 +382,10 @@ export function mergeIngest(
   const located = incoming && !keepsExact;
   const nextLatitude = located ? listing.latitude : (existing?.latitude ?? null);
   const nextLongitude = located ? listing.longitude : (existing?.longitude ?? null);
-  const pointKept = existing != null && samePoint(existing.latitude, existing.longitude, nextLatitude, nextLongitude);
+  const corrected = keptCorrections(existing, listing);
+  // A point the user moved or cleared stays, and so does what was looked up for it.
+  const pointKept =
+    existing != null && (corrected.holdsPoint || samePoint(existing.latitude, existing.longitude, nextLatitude, nextLongitude));
   const brw = pointKept ? keptBrw(existing) : clearedBrw();
   const extraCols = extras(listing, provided, existing, !existing || opts.seenPrices <= 1);
   const values: ListingWrite = {
@@ -402,6 +434,7 @@ export function mergeIngest(
     offlineSince: null,
     createdAt: existing?.createdAt ?? opts.now,
     updatedAt: opts.now,
+    ...corrected.columns,
   };
   // A new observation is written only when the price changed or the previous one was null.
   const observation =
@@ -410,7 +443,7 @@ export function mergeIngest(
           priceEur: listing.priceEur,
           coldRentEur: listing.coldRentEur,
           warmRentEur: listing.warmRentEur,
-          condoFeeEur: listing.condoFeeEur,
+          condoFeeEur: values.condoFeeEur,
         }
       : null;
   return existing

@@ -339,14 +339,14 @@ describe("listings", () => {
     expect(resaved.json().listing.longitude).toBe(11.47);
     expect(resaved.json().listing.locationPrecision).toBe("exact");
 
-    // An exact point from the portal still replaces it.
+    // Nor does an exact one: a point the user moved stays.
     const exact = await app.inject({
       method: "POST",
       url: "/listings",
       headers,
       payload: { ...payload, latitude: 48.9, longitude: 11.5, locationPrecision: "exact" },
     });
-    expect(exact.json().listing.latitude).toBe(48.9);
+    expect(exact.json().listing.latitude).toBe(48.83);
     expect(exact.json().listing.locationPrecision).toBe("exact");
     await app.close();
   });
