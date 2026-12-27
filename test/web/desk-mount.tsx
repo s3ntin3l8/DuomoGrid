@@ -35,6 +35,7 @@ const BODIES: Record<string, unknown> = {
   "/auth/session": { mode: "token" },
   "/listings": ROWS,
   "/assumptions": { assumptions: DEFAULT_ASSUMPTIONS, states: [], market, suggestions },
+  "/assumptions/sets": [],
   "/ai/settings": { configured: true, provider: "openai", model: "local", baseUrl: "", hasApiKey: false, autoExtractOnSave: false },
   "/people": { me: "p1", people: [{ id: "p1", name: "Alex", notify: false }], notifications: null },
   "/places": [],

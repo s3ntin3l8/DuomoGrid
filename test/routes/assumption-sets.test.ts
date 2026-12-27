@@ -57,6 +57,7 @@ describe("routes/assumptions sets", () => {
       id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       name: "Everyday",
       updatedAt: expect.any(String),
+      assumptions: expect.objectContaining({ equityEur: 80000, interestPercent: 4.2, monthlyBudgetEur: 2100 }),
       summary: { equityEur: 80000, interestPercent: 4.2, monthlyBudgetEur: 2100 },
     });
     expect(await list(app)).toEqual([res.json()]);

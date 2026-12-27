@@ -41,6 +41,7 @@ import {
 } from "./api";
 import { AiSettingsForm } from "./AiSettings";
 import { AssumptionsForm } from "./Assumptions";
+import { AssumptionSets } from "./assumptions/Sets";
 import { useLastVisit } from "./ChangesButton";
 import { AskPanel } from "./AskPanel";
 import { ChatPanel, useConversation, type ScopeKind } from "./Chat";
@@ -892,6 +893,19 @@ export function App() {
           {screen === "assumptions" && assumptions && market && suggestions ? (
             <AssumptionsForm
               section={route.section}
+              sets={(page) => (
+                <AssumptionSets
+                  token={token}
+                  live={assumptions}
+                  page={page}
+                  onActivated={(next) => {
+                    setAssumptions(next.assumptions);
+                    setMarket(next.market);
+                    setSuggestions(next.suggestions);
+                    void reloadList().catch(loadFailed);
+                  }}
+                />
+              )}
               initial={assumptions}
               states={states}
               market={market}

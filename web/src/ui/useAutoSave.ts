@@ -77,19 +77,45 @@ export function createAutoSaver<T>(initial: T, options: () => AutoSaveOptions<T>
       shown = value;
       unsaved = false;
     },
+    /** Send what is on screen again, if it did not reach the server. */
+    resend() {
+      change(shown);
+    },
+    /** Give up what did not reach the server and show what it holds. */
+    discard() {
+      if (!unsaved) return;
+      unsaved = false;
+      shown = known;
+      show(shown);
+    },
+    /** Resolves once the saves under way have ended. */
+    settled: () => chain,
+    get unsaved() {
+      return unsaved;
+    },
     get shown() {
       return shown;
     },
   };
 }
 
-/** A control that saves by itself: `value` is what to show, `change` saves a new one and says how it went. */
-export function useAutoSave<T>(options: { value: T } & AutoSaveOptions<T>): { value: T; change: (next: T) => void } {
+/**
+ * A control that saves by itself: `value` is what to show, `change` saves a new one and says how it went.
+ * The rest is for what replaces the value from outside, and reads the saver as it is when called.
+ */
+export function useAutoSave<T>(options: { value: T } & AutoSaveOptions<T>) {
   const [, render] = useReducer((count: number) => count + 1, 0);
   const latest = useRef<AutoSaveOptions<T>>(options);
   latest.current = options;
   const toast = useSaveToast();
   const [saver] = useState(() => createAutoSaver(options.value, () => latest.current, render, toast));
   saver.sync(options.value);
-  return { value: saver.shown, change: saver.change };
+  return {
+    value: saver.shown,
+    change: saver.change,
+    unsaved: () => saver.unsaved,
+    settled: saver.settled,
+    resend: saver.resend,
+    discard: saver.discard,
+  };
 }

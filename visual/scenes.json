@@ -1141,6 +1141,60 @@
       "settle": "text=Changed less often"
     },
     {
+      "name": "assumptions-set-use",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sets-row .ui-chip:text-is(\"Cautious\")"
+        }
+      ],
+      "settle": "text=Every listing is recalculated."
+    },
+    {
+      "name": "assumptions-set-menu",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[aria-label=\"Options for Cautious\"]"
+        }
+      ],
+      "settle": "text=Update with current values"
+    },
+    {
+      "name": "assumptions-set-new",
+      "path": "/#/assumptions",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sets-new"
+        }
+      ],
+      "settle": "text=It keeps the assumptions as they are saved now."
+    },
+    {
       "name": "assumptions-building",
       "path": "/#/assumptions/building",
       "viewports": [

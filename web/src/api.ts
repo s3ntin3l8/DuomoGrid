@@ -139,6 +139,8 @@ export type AssumptionSet = {
   id: string;
   name: string;
   updatedAt: string;
+  /** Every value the set holds, to tell whether it is the one in use. */
+  assumptions: Assumptions;
   summary: {
     /** `null` when the set states its equity as a percentage. */
     equityEur: number | null;

@@ -94,6 +94,7 @@ beforeEach(() => {
       "/events/feed": { enabled: false },
       "/people": { people: [], me: null },
       "/places": { places: [] },
+      "/assumptions/sets": [],
       "/rent-indexes": [],
       "/ai/chat": { reply: "Yes.", toolCalls: [] },
       "/ai/models": { models: [] },
