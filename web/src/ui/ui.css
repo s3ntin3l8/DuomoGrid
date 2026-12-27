@@ -60,7 +60,7 @@ button:active:not(:disabled, [aria-disabled="true"], .maplibregl-marker) { scale
 .ui-field-hint, .ui-field-error { margin: 0; font-size: var(--text-secondary); color: var(--muted); }
 .ui-field-error { color: var(--bad); }
 
-.ui-tabs-list { display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--line); padding: var(--space-1); }
+.ui-tabs-list { position: relative; display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--line); padding: var(--space-1); }
 .ui-tabs-tab {
   flex: none;
   border: 0;

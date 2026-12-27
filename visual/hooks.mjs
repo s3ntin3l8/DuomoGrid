@@ -15,9 +15,84 @@ const DARK_BASEMAP = { ...BASEMAP, layers: [{ id: "background", type: "backgroun
 const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#cdbfa8"/></svg>';
 const PHOTO_URL = "https://pictures.immobilienscout24.de/demo/photo.svg";
 
+/** How long nothing may be on its way before the page counts as finished. */
+const QUIET_MS = 300;
+const QUIET_TIMEOUT_MS = 15_000;
+
+/** The requests of each page that have no answer yet, and when that last changed. */
+const traffic = new WeakMap();
+
+function watchRequests(page) {
+  const state = { open: new Set(), changed: Date.now() };
+  const note = (change) => (request) => {
+    change(request);
+    state.changed = Date.now();
+  };
+  page.on("request", note((request) => state.open.add(request)));
+  page.on("requestfinished", note((request) => state.open.delete(request)));
+  page.on("requestfailed", note((request) => state.open.delete(request)));
+  traffic.set(page, state);
+}
+
+/** Playwright's own "networkidle" is about the first load only, not about what a click asks for. */
+async function quiet(page) {
+  const state = traffic.get(page);
+  const until = Date.now() + QUIET_TIMEOUT_MS;
+  while (state.open.size > 0 || Date.now() - state.changed < QUIET_MS) {
+    if (Date.now() > until) throw new Error(`still waiting for ${[...state.open].map((request) => request.url()).join(", ") || "quiet"}`);
+    await page.waitForTimeout(50);
+  }
+}
+
+/** No placeholder is left, and every map has its pins. */
+function drawn(page) {
+  return page.waitForFunction(() => !document.querySelector(".skeleton") && [...document.querySelectorAll(".map-canvas")].every((map) => map.dataset.synced));
+}
+
+/** Waits until the page shows its finished state, at the same scroll position every time. */
+export async function settle({ page, scene }) {
+  // These scenes show a request that never answers.
+  if (scene.name.endsWith("-loading")) return;
+  /* global requestAnimationFrame -- the functions below run in the page */
+  await quiet(page);
+  // The map's code is loaded on demand, and the map says when its pins are on it.
+  await drawn(page);
+  // A picture is asked for when it comes near the window. Pass by all of them now, not while the shot is taken, and
+  // end at the top: a full page draws its sticky and fixed parts where the scroll position puts them.
+  await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const waiting = document.querySelector(".image-box");
+    for (let top = 0; waiting && top < document.documentElement.scrollHeight; top += window.innerHeight) {
+      window.scrollTo(0, top);
+      await frame();
+    }
+    window.scrollTo(0, 0);
+    // A click scrolls the list by however much it was out of view at that moment.
+    document.querySelectorAll(".sl-list").forEach((list) => (list.scrollTop = 0));
+    // The assistant's panel puts the focus on its first control, with or without a ring around it.
+    if (document.activeElement?.matches(".ask-scope")) document.activeElement.blur();
+    await frame();
+  });
+  await quiet(page);
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 export async function beforeScene({ context, page, scene }) {
+  watchRequests(page);
+  // visual-kit measures the page after `settle` and before the shot. A map has been seen without its pins in a shot
+  // all the same, so ask once more when the shot is about to be taken.
+  if (!scene.name.endsWith("-loading")) {
+    const screenshot = page.screenshot.bind(page);
+    page.screenshot = async (options) => {
+      await drawn(page);
+      return screenshot(options);
+    };
+  }
   // The summary is only visible on paper. The print dialog itself does nothing in a headless browser.
   if (scene.name.startsWith("print-summary")) await page.emulateMedia({ media: "print" });
   if (!["gate", "gate-german", "gate-refused"].includes(scene.name)) {
@@ -26,6 +101,15 @@ export async function beforeScene({ context, page, scene }) {
   // The device knows its person, except where the desk is meant to ask.
   if (scene.name !== "who-is-this" && scene.name !== "listing-rate-who") {
     await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
+  }
+  // A toast leaves after four seconds, one about a failure after eight, which a slow machine can take to get to the shot.
+  // This drops every timer of that length: in `unreachable` also the places-nearby retry (useNearby.ts), if one is pending.
+  const toastMs = { "toast-saved": 4000, unreachable: 8000 }[scene.name];
+  if (toastMs) {
+    await context.addInitScript((leaves) => {
+      const later = window.setTimeout.bind(window);
+      window.setTimeout = (run, ms, ...rest) => (ms === leaves ? 0 : later(run, ms, ...rest));
+    }, toastMs);
   }
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
