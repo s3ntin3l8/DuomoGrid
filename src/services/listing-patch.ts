@@ -6,6 +6,7 @@ import { desc, eq } from "drizzle-orm";
 import type { getDb } from "../db/client.js";
 import { listings, observations } from "../db/schema.js";
 import { readPlannedArea } from "../domain/build-project.js";
+import { correctionsAfterPatch, parseCorrections, serializeCorrections } from "../domain/corrections.js";
 import { exactPoint } from "../domain/ingest.js";
 import { readFacts } from "../domain/listing-facts.js";
 import { clearedBrw, clearedFlood, clearedHeritage, keptBrw, precisionOf, samePoint } from "../domain/merge.js";
@@ -136,8 +137,18 @@ export function applyListingPatch(
 ): void {
   // Setting it again keeps the first date.
   const offlineSince = checked.offline === true ? (row.offlineSince ?? now) : checked.offline === false ? null : row.offlineSince;
+  const { corrections, restoredPrecision } = correctionsAfterPatch(parseCorrections(row.correctionsJson), row, {
+    ...row,
+    ...checked.columns,
+  });
+  const columns = {
+    ...checked.columns,
+    // Back on the portal's point, it is as precise as the portal's was.
+    ...(restoredPrecision !== undefined ? { locationPrecision: restoredPrecision } : {}),
+    correctionsJson: serializeCorrections(corrections),
+  };
   db.transaction((tx) => {
-    tx.update(listings).set({ ...checked.columns, offlineSince, updatedAt: now }).where(eq(listings.id, row.id)).run();
+    tx.update(listings).set({ ...columns, offlineSince, updatedAt: now }).where(eq(listings.id, row.id)).run();
     if (!checked.priceChange) return;
     tx.insert(observations).values({
       listingId: row.id,

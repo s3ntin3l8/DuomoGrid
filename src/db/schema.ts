@@ -116,6 +116,8 @@ export const listings = sqliteTable("listings", {
   valuationJson: text("valuation_json"),
   // The units of a multi-family house and whether the user has edited them. Only PATCH and an extraction write it.
   unitsJson: text("units_json"),
+  // The facts the user corrected, each with what the portal last stated. Only PATCH and a full save write it.
+  correctionsJson: text("corrections_json"),
   // The main listing this one is the same home as. Only the duplicate routes write it; a re-save leaves it.
   duplicateOf: text("duplicate_of"),
   // When the desk was first told that the listing left the portal. A client's report or PATCH sets it; a save clears it.

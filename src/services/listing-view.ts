@@ -14,6 +14,7 @@ import {
   type DescriptionFindings,
   type StoredLlmExtraction,
 } from "../domain/describe.js";
+import { parseCorrections } from "../domain/corrections.js";
 import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, withPortalDeadline, type ListingEvent } from "../domain/events.js";
 import { offerView } from "../domain/offer.js";
@@ -401,6 +402,8 @@ export function createListingPresenter(db: DbInstance) {
       // Both null on the list, in ingest responses and for anything but a multi-family house for sale.
       units: full ? units : null,
       coldRentSource: full && units ? (unitRent != null ? ("units" as const) : ("listing" as const)) : null,
+      // The facts the user corrected, with what the portal last stated. Null on the list and in ingest responses.
+      corrections: full ? parseCorrections(row.correctionsJson) : null,
       events: full ? agenda : null,
       nextEvent: nextEvent(agenda, today()),
       eventCount: dated.get(row.id)?.length ?? 0,

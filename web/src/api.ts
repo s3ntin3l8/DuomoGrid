@@ -482,6 +482,21 @@ export type DeskListing = {
   units: { label: string; areaM2: number | null; coldRentEur: number | null; vacant: boolean; origin: "text" | "user" }[] | null;
   /** Whether `analysis` got the sum of the unit rents or the listing's own cold rent. Null where `units` is. */
   coldRentSource: "units" | "listing" | null;
+  /** The facts the user corrected, each with what the portal last stated; `{}` when none. Null on the list. */
+  corrections:
+    | (Partial<
+        Record<
+          | "livingAreaM2" | "plotAreaM2" | "rooms" | "yearBuilt" | "condoFeeEur" | "commissionPercent" | "energyKwh" | "yearRefurbished",
+          { portal: number | null }
+        > &
+          Record<
+            "city" | "district" | "state" | "propertyType" | "energyClass" | "energySource" | "heatingSystem" | "street" | "postalCode",
+            { portal: string | null }
+          >
+      > & {
+        point?: { portal: { latitude: number; longitude: number; locationPrecision: "exact" | "approximate" | null } | null };
+      })
+    | null;
   /** Viewings and deadlines in order. Null on the list. */
   events: ListingEvent[] | null;
   /** The earliest one not yet over, on every row. */
