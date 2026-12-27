@@ -1,12 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   sendChatMessage,
   type ChatMessage,
   type DeskListing,
 } from "./api";
 import { loadLanguage, t } from "./i18n";
+import { formatRoute } from "./route";
 import { Failed, failed, type Failure } from "./ui/LoadState";
 import { usePressed } from "./ui/usePressed";
+import { useMedia, useWide } from "./useWide";
+import "./ask.css";
 
 const PROMPTS = {
   listing: [
@@ -23,6 +26,9 @@ const PROMPTS = {
 
 /** The server takes 24 messages. An odd number keeps a question first. */
 const SENT_MESSAGES = 23;
+
+/** From here the full page has a column beside the conversation (docs/design/DESIGN.md, "Widths"). */
+const BESIDE = "(min-width: 1200px)";
 
 export type ScopeKind = keyof typeof PROMPTS;
 
@@ -106,7 +112,17 @@ export function useConversation() {
 
 export type Conversation = ReturnType<typeof useConversation>;
 
-export function ChatStarters({ chat, token, scope }: { chat: Conversation; token: string; scope: Scope }) {
+export function ChatStarters({
+  chat,
+  token,
+  scope,
+  className,
+}: {
+  chat: Conversation;
+  token: string;
+  scope: Scope;
+  className: string;
+}) {
   return (
     <>
       {PROMPTS[scope.kind].map((key) => {
@@ -115,7 +131,7 @@ export function ChatStarters({ chat, token, scope }: { chat: Conversation; token
           <button
             key={key}
             type="button"
-            className="chip"
+            className={className}
             disabled={chat.busy}
             aria-busy={chat.pressed === prompt || undefined}
             onClick={() => {
@@ -137,19 +153,11 @@ export function ChatLog({ chat }: { chat: Conversation }) {
     <div className="chat-log" aria-live="polite">
       {chat.messages.map((msg, idx) => (
         <div key={idx} className={`chat-bubble ${msg.role}`}>
-          <p className="kicker" style={{ marginBottom: 4 }}>
-            {msg.role === "user" ? t("chat.you") : t("chat.assistant")}
-          </p>
+          <span className="ui-hidden">{msg.role === "user" ? t("chat.you") : t("chat.assistant")}</span>
+          <p className="prose">{msg.content}</p>
           {chat.toolHistory[idx]?.length ? (
-            <div className="chat-tools">
-              {chat.toolHistory[idx].map((tc, tIdx) => (
-                <span key={tIdx} className="badge">
-                  {tc.name}: {tc.summary}
-                </span>
-              ))}
-            </div>
+            <p className="chat-tools">{t("chat.tools", { tools: chat.toolHistory[idx].map((tc) => tc.summary).join("; ") })}</p>
           ) : null}
-          <p className="prose" style={{ marginTop: 0 }}>{msg.content}</p>
         </div>
       ))}
     </div>
@@ -170,97 +178,181 @@ export function ChatFailed({ chat, token, scope }: { chat: Conversation; token: 
   );
 }
 
+/** The full page's heading and, beside or under it, what is passed in. */
+export function ChatHeading({ children }: { children?: React.ReactNode }) {
+  const wide = useWide();
+  return (
+    <header className="assistant-head">
+      <div className="assistant-title">
+        <h1>{wide ? t("chat.title") : t("nav.ask")}</h1>
+        {children}
+      </div>
+      <p className="assistant-lede">{t("chat.lede")}</p>
+    </header>
+  );
+}
+
 export function ChatPanel({
   token,
   active,
   compared = [],
+  saved,
   conversation,
   aiConfigured,
+  model,
   onOpenAiSettings,
 }: {
   token: string;
   active: DeskListing | null;
   compared?: DeskListing[];
+  /** How many listings are saved, once that is known. */
+  saved?: number;
   /** The desk's conversation. Without one the screen keeps its own. */
   conversation?: Conversation;
   aiConfigured: boolean;
+  /** The model that answers. */
+  model?: string;
   onOpenAiSettings: () => void;
 }) {
   const own = useConversation();
   const chat = conversation ?? own;
+  const beside = useMedia(BESIDE);
   const scope = scopeFor(chat.wanted, active, compared);
   const { busy, input, messages, pressed } = chat;
 
+  // The newest message, or the failure under it, is in view.
+  useEffect(() => {
+    if (messages.length > 0) document.documentElement.scrollTop = document.documentElement.scrollHeight;
+  }, [messages.length, chat.error]);
+
   if (!aiConfigured) {
     return (
-      <section className="panel">
-        <p className="kicker">{t("chat.kickerSetup")}</p>
-        <h1>{t("chat.title")}</h1>
-        <p className="lede">{t("chat.setupText")}</p>
-        <button className="primary" type="button" onClick={onOpenAiSettings}>
-          {t("chat.configure")}
-        </button>
+      <section className="assistant-page">
+        <div className="assistant-main">
+          <div className="assistant-column">
+            <ChatHeading />
+            <p>{t("chat.setupText")}</p>
+            <button className="primary" type="button" onClick={onOpenAiSettings}>
+              {t("chat.configure")}
+            </button>
+          </div>
+        </div>
       </section>
     );
   }
 
   const placeholder = {
-    listing: t("chat.askAbout", { title: active?.listing.title ?? "" }),
+    listing: t("ask.aboutListing"),
     compare: t("chat.askCompared"),
     portfolio: t("chat.askPortfolio"),
   }[scope.kind];
 
+  const count = (n: number) => (n === 1 ? t("chat.oneListing") : t("chat.listingCount", { count: n }));
+  const scopes: { kind: ScopeKind; label: string; about?: string }[] = [
+    ...(active ? [{ kind: "listing" as const, label: t("ask.thisListing"), about: active.listing.title }] : []),
+    ...(compared.length >= 2 ? [{ kind: "compare" as const, label: t("chat.compared"), about: count(compared.length) }] : []),
+    { kind: "portfolio", label: t("chat.allListings"), about: saved === undefined ? undefined : count(saved) },
+  ];
+
+  const clear =
+    messages.length > 0 ? (
+      <button className="quiet assistant-clear" type="button" disabled={busy} onClick={chat.clear}>
+        {t("chat.clear")}
+      </button>
+    ) : null;
+
   return (
-    <section className="panel">
-      <p className="kicker">{t("chat.kicker")}</p>
-      <h1>{t("chat.title")}</h1>
-      <p className="lede">{t("chat.lede")}</p>
+    <section className="assistant-page">
+      <div className="assistant-main">
+        <div className="assistant-column">
+          <ChatHeading>
+            {beside ? null : (
+              <select
+                className="ask-scope"
+                aria-label={t("chat.scope")}
+                value={scope.kind}
+                onChange={(event) => chat.setWanted(event.target.value as ScopeKind)}
+              >
+                {scopes.map((item) => (
+                  <option key={item.kind} value={item.kind}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </ChatHeading>
 
-      {active || compared.length >= 2 ? (
-        <div className="filters" role="group" aria-label={t("chat.scope")} style={{ marginBottom: 10 }}>
-          {active ? (
-            <button type="button" className="chip" aria-pressed={scope.kind === "listing"} onClick={() => chat.setWanted("listing")}>
-              {t("chat.thisListing", { title: active.listing.title.slice(0, 36) })}
-            </button>
-          ) : null}
-          {compared.length >= 2 ? (
-            <button type="button" className="chip" aria-pressed={scope.kind === "compare"} onClick={() => chat.setWanted("compare")}>
-              {t("chat.compared")}
-            </button>
-          ) : null}
-          <button type="button" className="chip" aria-pressed={scope.kind === "portfolio"} onClick={() => chat.setWanted("portfolio")}>
-            {t("chat.allListings")}
-          </button>
+          <div className="assistant-talk">
+            <ChatLog chat={chat} />
+            <ChatFailed chat={chat} token={token} scope={scope} />
+            {beside ? null : clear}
+          </div>
+
+          <div className="assistant-foot">
+            {beside ? null : (
+              <div className="assistant-starters">
+                <ChatStarters chat={chat} token={token} scope={scope} className="assistant-starter" />
+              </div>
+            )}
+            <form
+              className="ask-entry"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void chat.submit(token, input, scope);
+              }}
+            >
+              <input
+                type="text"
+                aria-label={t("chat.question")}
+                value={input}
+                placeholder={placeholder}
+                onChange={(event) => chat.setInput(event.target.value)}
+              />
+              <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={(busy && pressed === null) || undefined}>
+                {t("ask.send")}
+              </button>
+            </form>
+            <p className="note">
+              {model ? `${t("chat.answersOn", { model })} ` : null}
+              <a href={formatRoute({ screen: "settings", section: "model" })}>{t("chat.changeModel")}</a>
+            </p>
+          </div>
         </div>
+      </div>
+
+      {beside ? (
+        <aside className="assistant-side">
+          <div className="assistant-side-inner">
+            <div>
+              <h2>{t("chat.talkingAbout")}</h2>
+              <div className="assistant-scopes" role="radiogroup" aria-label={t("chat.scope")}>
+                {scopes.map((item) => (
+                  <label key={item.kind}>
+                    <input
+                      type="radio"
+                      name="assistant-scope"
+                      value={item.kind}
+                      checked={scope.kind === item.kind}
+                      onChange={() => chat.setWanted(item.kind)}
+                    />
+                    <span>
+                      <strong>{item.label}</strong>
+                      {item.about ? <small>{item.about}</small> : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h2>{t("chat.tryAsking")}</h2>
+              <div className="assistant-prompts">
+                <ChatStarters chat={chat} token={token} scope={scope} className="assistant-starter" />
+              </div>
+            </div>
+            {clear}
+          </div>
+        </aside>
       ) : null}
-
-      <ChatLog chat={chat} />
-      <ChatFailed chat={chat} token={token} scope={scope} />
-
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void chat.submit(token, input, scope);
-        }}
-      >
-        <label>
-          {t("chat.question")}
-          <textarea value={input} onChange={(event) => chat.setInput(event.target.value)} placeholder={placeholder} />
-        </label>
-        <div className="filters" style={{ marginTop: 8 }}>
-          <ChatStarters chat={chat} token={token} scope={scope} />
-        </div>
-        <div className="row-actions" style={{ marginTop: 8 }}>
-          <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={(busy && pressed === null) || undefined}>
-            {t("chat.ask")}
-          </button>
-          {messages.length > 0 ? (
-            <button className="quiet" type="button" disabled={busy} onClick={chat.clear}>
-              {t("chat.clear")}
-            </button>
-          ) : null}
-        </div>
-      </form>
     </section>
   );
 }

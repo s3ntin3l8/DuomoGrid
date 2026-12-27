@@ -249,10 +249,13 @@ describe("the assistant panel", () => {
     await mount("#/listing/a");
     await click(opener());
     await click(inPanel("Open as a full page"));
-    const chip = (label: string) => [...host.querySelectorAll("button.chip")].find((found) => found.textContent === label);
-    for (const label of ["Compared listings", "All saved listings"]) {
-      await click(chip(label));
-      expect(chip(label)?.getAttribute("aria-pressed")).toBe("true");
+    const select = () => host.querySelector<HTMLSelectElement>(".assistant-page .ask-scope")!;
+    for (const value of ["compare", "portfolio"]) {
+      await act(async () => {
+        select().value = value;
+        select().dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(select().value).toBe(value);
     }
   });
 });

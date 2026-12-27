@@ -194,13 +194,8 @@ describe("web AI settings, chat panel, and API helpers", () => {
       );
     });
 
-    // Switch scope to listing, then click first suggested prompt chip
-    const listingScopeBtn = Array.from(host.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("This listing:"),
-    );
-    await act(async () => {
-      listingScopeBtn?.click();
-    });
+    // With a listing at hand the scope is that listing.
+    expect(host.querySelector<HTMLSelectElement>(".ask-scope")?.value).toBe("listing");
 
     const promptChip = Array.from(host.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("What if I negotiate 10% off"),
@@ -210,11 +205,11 @@ describe("web AI settings, chat panel, and API helpers", () => {
     });
 
     expect(host.textContent).toContain("1,620 €");
-    expect(host.textContent).toContain("simulate_analysis: Simulated at 400k");
+    expect(host.textContent).toContain("Calculated by the desk, not estimated: Simulated at 400k");
 
     // Clear chat
     const clearChatBtn = Array.from(host.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Clear chat"),
+      b.textContent?.includes("Start a new conversation"),
     );
     await act(async () => {
       clearChatBtn?.click();

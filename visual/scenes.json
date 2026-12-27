@@ -1905,6 +1905,29 @@
       "settle": ".compare table"
     },
     {
+      "name": "assistant-conversation",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "fill": "input[type=text]",
+          "value": "Which of my open listings fit under 1,650 € a month?"
+        },
+        {
+          "click": "button:text-is(\"Send\")"
+        }
+      ],
+      "settle": ".chat-bubble.assistant"
+    },
+    {
       "name": "assistant-german",
       "path": "/#/ask",
       "viewports": [
@@ -2093,7 +2116,7 @@
       "schemes": [
         "light"
       ],
-      "settle": ".panel .load-failed"
+      "settle": ".assistant-page .load-failed"
     },
     {
       "name": "settings-failed",

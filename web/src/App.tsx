@@ -45,7 +45,7 @@ import { AssumptionsLayout } from "./assumptions/Layout";
 import { AssumptionSets } from "./assumptions/Sets";
 import { useLastVisit } from "./ChangesButton";
 import { AskPanel } from "./AskPanel";
-import { ChatPanel, useConversation, type ScopeKind } from "./Chat";
+import { ChatHeading, ChatPanel, useConversation, type ScopeKind } from "./Chat";
 import { AssumptionsSections } from "./AssumptionsSkeleton";
 import { Compare, CompareSkeleton, MAX_COMPARED } from "./Compare";
 import { CalendarFeed } from "./CalendarFeed";
@@ -1003,15 +1003,19 @@ export function App() {
             />
           ) : null}
           {screen === "ask" && !aiSettings ? (
-            <section className="panel">
-              <h1>{t("chat.title")}</h1>
-              <LoadState
-                load={{ loaded: false, failure: partFailures.ai ?? null, pending: !partFailures.ai }}
-                compact
-                title={t("load.part", { name: t("chat.title") })}
-                onRetry={() => void reloadAi(token)}
-                placeholder={<FieldsSkeleton />}
-              />
+            <section className="assistant-page">
+              <div className="assistant-main">
+                <div className="assistant-column">
+                  <ChatHeading />
+                  <LoadState
+                    load={{ loaded: false, failure: partFailures.ai ?? null, pending: !partFailures.ai }}
+                    compact
+                    title={t("load.part", { name: t("ask.title") })}
+                    onRetry={() => void reloadAi(token)}
+                    placeholder={<FieldsSkeleton />}
+                  />
+                </div>
+              </div>
             </section>
           ) : null}
           {screen === "ask" && aiSettings ? (
@@ -1019,8 +1023,10 @@ export function App() {
               token={token}
               active={active}
               compared={compared}
+              saved={loaded ? homes.length : undefined}
               conversation={chat}
               aiConfigured={aiSettings.configured}
+              model={aiSettings.model}
               onOpenAiSettings={() => navigate({ screen: "settings" })}
             />
           ) : null}

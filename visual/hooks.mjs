@@ -212,11 +212,22 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask"].includes(scene.name)) {
-    // The demo has no AI provider. Only the desk is told there is one, and the scene sends nothing to it.
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation"].includes(scene.name)) {
+    // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
         json({ provider: "openai", baseUrl: "http://127.0.0.1:11434/v1", model: "demo-model", hasApiKey: false, autoExtractOnSave: false, configured: true }),
+      ),
+    );
+  }
+  if (scene.name === "assistant-conversation") {
+    await context.route("**/ai/chat", (route) =>
+      route.fulfill(
+        json({
+          reply: "One of them. The flat costs 1,623 € a month all in, 27 € under your limit of 1,650 €.\n\nThe house is over it.",
+          model: "demo-model",
+          toolCalls: [{ name: "list_listings", args: {}, summary: "Listed 5 matching listing(s)" }],
+        }),
       ),
     );
   }

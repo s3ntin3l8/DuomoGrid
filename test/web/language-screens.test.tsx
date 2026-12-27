@@ -450,7 +450,7 @@ describe("the desk's messages in German", () => {
       window.location.hash = "#/ask";
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
-    const prompt = [...host.querySelectorAll<HTMLButtonElement>(".filters .chip")].at(-1);
+    const prompt = [...host.querySelectorAll<HTMLButtonElement>(".assistant-starter")].at(-1);
     await act(async () => prompt?.click());
     expect(host.textContent).toContain("Die Chat-Anfrage ist fehlgeschlagen.");
   });

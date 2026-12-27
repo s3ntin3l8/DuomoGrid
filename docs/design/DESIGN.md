@@ -222,6 +222,15 @@ visible while scrolling: thumbnail, score and remove button on one line, the tit
 of loan and running costs against the limit line), Cash you need, What to check, Price, The property. A
 group "Location" follows when the household has places.
 
+### The assistant's full page
+
+From 1200 px a conversation column (at most 760 px, centred) and a 320 px column with "Talking about"
+(the scope as radios), "Try asking" and "Start a new conversation". Below, one column: the scope is the
+panel's select beside the heading, the starter questions are one row above the input, and "Start a new
+conversation" follows the last message. The scopes are this listing, the compared listings and all saved
+listings; the mockup's "Open listings" and "Choose from the shortlist" do not exist. An answer is plain
+text (no tables or links), with the tools it used on one line under it.
+
 ### Assumptions
 
 The sections are Your money, Financing, Buying costs, Heating, Owning and renting, Building a house,
