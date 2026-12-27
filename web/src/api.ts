@@ -383,6 +383,8 @@ export type DeskListing = {
     counterEur: number | null;
   } | null;
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
+  /** When the desk was first told that the listing left the portal (ISO instant). Null while it is not known to be gone. */
+  offlineSince: string | null;
   /** The owner's renovation budget for a purchase. Null when none is entered. */
   renovationEur: number | null;
   /** The living area of the house planned on a plot. Null when none is entered. */

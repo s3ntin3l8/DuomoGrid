@@ -315,6 +315,22 @@ function rentContract(value: unknown): ListingInput["rentContract"] {
   return null;
 }
 
+/** What names a listing for `findExisting`, normalized the same way for a save and for an offline report. */
+function identityOf(body: Record<string, unknown>): Pick<ListingInput, "source" | "externalId" | "sourceUrl"> {
+  return {
+    source: sourceOf(body.source),
+    sourceUrl: String(body.sourceUrl ?? "").trim(),
+    externalId: textOrNull(body.externalId),
+  };
+}
+
+/** The body of `POST /listings/offline`. `null` when nothing in it could match a stored listing. */
+export function parseIdentity(input: unknown): ReturnType<typeof identityOf> | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const identity = identityOf(input as Record<string, unknown>);
+  return identity.externalId || identity.sourceUrl.length > 8 ? identity : null;
+}
+
 export function parseIngest(input: unknown): IngestResult {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { ok: false, error: "Expected a listing object." };
@@ -337,9 +353,7 @@ export function parseIngest(input: unknown): IngestResult {
   return {
     ok: true,
     listing: {
-      source: sourceOf(body.source),
-      sourceUrl: String(body.sourceUrl ?? "").trim(),
-      externalId: textOrNull(body.externalId),
+      ...identityOf(body),
       title,
       offer,
       priceEur: offer === "rent" ? (coldRent ?? price) : price,

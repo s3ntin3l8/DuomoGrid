@@ -29,6 +29,7 @@ export type MergeExisting = {
   notes: string;
   status: string;
   createdAt: string;
+  offlineSince: string | null;
   coldRentEur: number | null;
   warmRentEur: number | null;
   condoFeeEur: number | null;
@@ -126,6 +127,7 @@ export type ListingWrite = {
   llmExtractionJson: string | null;
   notes: string;
   status: string;
+  offlineSince: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -303,7 +305,9 @@ export function mergeIngest(
     const priceChanged = seen != null && seen > 0 && opts.latestPrice !== seen;
     const listedAt = listing.listedAt ?? existing.listedAt;
     const earlier = existing.portalPreviousPriceEur ?? (opts.seenPrices <= 1 ? listing.portalPreviousPriceEur : null);
-    if (!priceChanged && listedAt === existing.listedAt && earlier === existing.portalPreviousPriceEur) {
+    // A save means the page is on the portal again.
+    const wasOffline = existing.offlineSince != null;
+    if (!wasOffline && !priceChanged && listedAt === existing.listedAt && earlier === existing.portalPreviousPriceEur) {
       return { kind: "unchanged", id: existing.id, observation: null };
     }
     return {
@@ -312,6 +316,7 @@ export function mergeIngest(
       row: {
         listedAt,
         portalPreviousPriceEur: earlier,
+        ...(wasOffline ? { offlineSince: null } : {}),
         // A rental's price is its cold rent, and analysis reads the column.
         ...(priceChanged && existing.offer === "rent" ? { coldRentEur: seen } : {}),
         updatedAt: opts.now,
@@ -394,6 +399,7 @@ export function mergeIngest(
     ...(pointKept ? {} : { ...clearedFlood(), ...clearedHeritage() }),
     notes: existing?.notes ?? "",
     status: existing?.status ?? "open",
+    offlineSince: null,
     createdAt: existing?.createdAt ?? opts.now,
     updatedAt: opts.now,
   };

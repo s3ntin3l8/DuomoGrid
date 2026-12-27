@@ -37,6 +37,7 @@ function stored(overrides: Partial<MergeExisting> = {}): MergeExisting {
     notes: "",
     status: "open",
     createdAt: "2026-01-01T00:00:00.000Z",
+    offlineSince: null,
     coldRentEur: null,
     warmRentEur: null,
     condoFeeEur: null,

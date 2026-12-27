@@ -35,7 +35,7 @@ import { now as today } from "../services/clock.js";
 import { placeDistances, type Place } from "../domain/places.js";
 import { readPlaces } from "../services/places-store.js";
 import { createTravelTimes, type TravelTimesView } from "../services/travel-times.js";
-import { exactPoint, parseIngest } from "../domain/ingest.js";
+import { exactPoint, parseIdentity, parseIngest } from "../domain/ingest.js";
 import {
   clearedBrw,
   clearedFlood,
@@ -477,6 +477,7 @@ export function createListingPresenter(db: DbInstance) {
       notes: row.notes,
       offer: offerView(row),
       passReason: row.passReason,
+      offlineSince: row.offlineSince,
       renovationEur: row.renovationEur,
       plannedLivingAreaM2: row.plannedLivingAreaM2,
       createdAt: row.createdAt,
@@ -698,6 +699,7 @@ export async function listingsRoute(app: FastifyInstance) {
       renovationEur?: unknown;
       plannedLivingAreaM2?: unknown;
       valuation?: unknown;
+      offline?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
     const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
@@ -717,6 +719,9 @@ export async function listingsRoute(app: FastifyInstance) {
     if (!valued.ok) return reply.code(400).send({ error: valued.error });
     const badChoice = checkRentChoicePatch(app.db, body, { ...row, ...facts });
     if (badChoice) return reply.code(400).send({ error: badChoice });
+    if (owns(body, "offline") && typeof body.offline !== "boolean") {
+      return reply.code(400).send({ error: "offline must be true or false." });
+    }
     const notes = typeof body.notes === "string" ? body.notes.slice(0, 4000) : row.notes;
     const nextStatus =
       typeof body.status === "string" && ["open", "visit", "offer", "pass"].includes(body.status) ? body.status : row.status;
@@ -745,9 +750,12 @@ export async function listingsRoute(app: FastifyInstance) {
     const nextPrice = facts.priceEur ?? null;
     const previousPrice = priceTouched ? (prices().get(row.id) ?? null) : null;
     const priceChanged = priceTouched && previousPrice !== nextPrice;
+    // Setting it again keeps the first date.
+    const offlineSince = body.offline === true ? (row.offlineSince ?? now) : body.offline === false ? null : row.offlineSince;
     const next = {
       notes,
       status: nextStatus,
+      offlineSince,
       ...offered.changes,
       ...budgeted.changes,
       ...planned.changes,
@@ -831,6 +839,18 @@ export async function listingsRoute(app: FastifyInstance) {
     app.images.remove(row.id);
     app.attachments.removeListing(row.id);
     return { deleted: true };
+  });
+
+  // A client opened a saved link and the portal says the listing is gone. The server never asks the portal itself.
+  app.post("/listings/offline", async (request, reply) => {
+    const identity = parseIdentity(request.body);
+    if (!identity) return reply.code(400).send({ error: "Send the externalId or the sourceUrl of the listing." });
+    const row = findExisting(app.db.select().from(listings).all(), identity);
+    // Only the first report dates it. An unknown listing is not stored.
+    if (row && row.offlineSince == null) {
+      app.db.update(listings).set({ offlineSince: today().toISOString() }).where(eq(listings.id, row.id)).run();
+    }
+    return reply.code(204).send();
   });
 
   app.post<{ Querystring: { updateOnly?: string } }>("/listings", async (request, reply) => {
