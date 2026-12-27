@@ -215,6 +215,20 @@ describe("POST /ai/chat proposals", () => {
     }
   });
 
+  it("leaves out the estimate for a rental and the text for a listing without one", async () => {
+    const { app } = await start("openai");
+    try {
+      const rental = await save(app, `rental-${Math.random()}`, { offer: "rent", priceEur: 900, description: undefined });
+      const { sent } = await ask(app, "openai", [], { listingId: rental });
+      const system: string = JSON.parse(sent[0]).messages[0].content;
+      expect(system).toContain(rental);
+      expect(system).not.toContain("Missing for the value estimate");
+      expect(system).not.toContain("Description of this listing");
+    } finally {
+      await app.close();
+    }
+  });
+
   it("is not offered or run over MCP", async () => {
     const { app, id } = await start("openai");
     try {
