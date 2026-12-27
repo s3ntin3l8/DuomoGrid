@@ -156,8 +156,8 @@ export async function assumptionsRoute(app: FastifyInstance) {
       ...fresh,
       energy: mergeEnergy(fresh.energy, known?.energy ?? null),
       construction: fresh.construction ?? known?.construction ?? null,
-      // A price that was kept counts as not read, even when the other one came through.
-      note: kept ? genesisNote(keptEnergy ? null : fresh.energy, fresh.construction, true, true) : fresh.note,
+      // A missing price counts as not read, even when the other one came through.
+      note: genesisNote(lacksElectricity || lacksGas ? null : fresh.energy, fresh.construction, true, kept),
     };
     return { snapshot, missing: lacksElectricity || lacksGas || !fresh.construction, kept };
   }

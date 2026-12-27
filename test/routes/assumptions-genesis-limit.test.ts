@@ -65,9 +65,12 @@ describe("/assumptions when a GENESIS table cannot be read", () => {
     const calls = fetcher.mock.calls.length;
     await server.inject({ method: "GET", url: "/assumptions", headers });
     expect(fetcher.mock.calls.length).toBe(calls);
+    const warn = vi.spyOn(server.log, "warn");
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6 * 60 * 1000);
     await server.inject({ method: "GET", url: "/assumptions", headers });
-    await vi.waitFor(() => expect(fetcher.mock.calls.length).toBeGreaterThan(calls));
+    // The background read logs its failed table once it is through, so nothing outlives the server.
+    await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(fetcher.mock.calls.length).toBeGreaterThan(calls);
     await server.close();
   });
 
@@ -79,6 +82,15 @@ describe("/assumptions when a GENESIS table cannot be read", () => {
     const after = await refresh(server);
     expect(after.market.energy).toMatchObject({ electricityEurPerKwh: 0.36, gasEurPerKwh: 0.12, gasAsOf: "2026-H1" });
     expect(after.market.note).toMatch(/energy prices could not be read\. The last known values/);
+    await server.close();
+  });
+
+  it("names a price that is missing on the first read", async () => {
+    stubFetch(failing("61243-0010", () => new Response("boom", { status: 500 })));
+    const server = await app();
+    const body = await refresh(server);
+    expect(body.market.energy).toMatchObject({ electricityEurPerKwh: 0.36, gasEurPerKwh: null });
+    expect(body.market.note).toBe("The energy prices could not be read. The rates are current.");
     await server.close();
   });
 
