@@ -123,7 +123,8 @@ request showed or named in its marker.
   `flood` (the BfG flood map request and its parser),
   `heritage` (the Bavarian heritage map request and its parser),
   `read-capped` (an outside service's answer, read up to 5 MB),
-  `market-rates` (Bundesbank interest rates), `energy-prices` (Destatis household energy prices),
+  `market-rates` (Bundesbank interest rates), `genesis` (the Destatis GENESIS client), `energy-prices` (Destatis household energy prices),
+  `construction-index` (Destatis construction price index),
   `heating-oil` (European Commission Weekly Oil Bulletin), `zip` (archive entry reading),
   `attachments` (file types, name and
   download headers), `suggestions` (what the desk offers and what a refresh may move), `assumptions`, `types`,

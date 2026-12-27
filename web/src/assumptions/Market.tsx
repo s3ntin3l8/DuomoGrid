@@ -3,8 +3,8 @@ import { fixed, num, when, withPercent } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
 import { Failed, type Failure } from "../ui/LoadState";
-import { between, type Draft } from "./draft";
-import { Field } from "./fields";
+import { between, type MarketDraft } from "./draft";
+import { MarketFieldRow } from "./fields";
 
 export function marketSummary(market: MarketSnapshot): string {
   const rate = market.rates?.secured10yPercent;
@@ -13,16 +13,16 @@ export function marketSummary(market: MarketSnapshot): string {
 }
 
 export function Market({
-  draft,
-  onIndex,
+  form,
+  onClearIndex,
   market,
   refreshing,
   failure,
   onRefresh,
 }: {
-  draft: Draft["draft"];
-  /** The index and its origin move together. */
-  onIndex: (value: number | null) => void;
+  form: MarketDraft;
+  /** The index is the one market value that may be empty. */
+  onClearIndex: () => void;
   market: MarketSnapshot;
   refreshing: boolean;
   /** How the latest "read again" failed. */
@@ -42,14 +42,14 @@ export function Market({
         </Button>
       </div>
       <div className="fields">
-        <Field
+        <MarketFieldRow
+          field="constructionCostIndex"
           label={t("settings.costIndex")}
-          value={draft.constructionCostIndex}
-          name="constructionCostIndex"
           hint={t("settings.costIndexHint")}
-          optional
+          unit="index"
           check={between(50, 500)}
-          onCommit={onIndex}
+          onClear={onClearIndex}
+          form={form}
         />
       </div>
     </>

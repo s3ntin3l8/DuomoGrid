@@ -653,6 +653,7 @@ export const de: Record<keyof typeof en, string> = {
   "market.provisional": "Quelle: {source} (vorläufig).",
   "market.asOfProvisional": "Quelle: {source}, {date} (vorläufig).",
   "market.use": "{value} {unit} verwenden",
+  "market.useIndex": "{value} verwenden",
   "market.keepMine": "Eigenen Wert behalten",
   "market.following": "Folgt dem Markt.",
   "ui.close": "Schließen",
@@ -1147,7 +1148,7 @@ export const de: Record<keyof typeof en, string> = {
   "decide.visitHint": "Besichtigungen und Fristen stehen unter „Besichtigung“.",
   "decide.visitOpen": "Besichtigung planen",
 
-  "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Rechnen Sie ihn auf 2010 = 100 um. Der Sachwert eines Hauses braucht ihn.",
+  "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
   ...valuationDe,
   "print.menu": "Übersicht drucken",
   "print.title": "Kaufübersicht · {date}",

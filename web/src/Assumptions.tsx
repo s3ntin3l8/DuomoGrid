@@ -27,10 +27,11 @@ const FIELD_KEYS = {
   notary: ["notaryPercent", "notaryProvenance"],
   register: ["registerPercent", "registerProvenance"],
   commission: ["fallbackCommissionPercent", "commissionProvenance"],
+  constructionCostIndex: ["constructionCostIndex", "constructionCostIndexProvenance"],
 } as const;
 
 function withMarketValue(values: Assumptions, field: MarketField, value: number, provenance: Provenance): Assumptions {
-  if (field === "interest" || field === "notary" || field === "register" || field === "commission") {
+  if (field === "interest" || field === "notary" || field === "register" || field === "commission" || field === "constructionCostIndex") {
     const [key, origin] = FIELD_KEYS[field];
     return { ...values, [key]: value, [origin]: provenance };
   }
@@ -140,17 +141,17 @@ export function AssumptionsForm({
   }
 
   function pin(field: MarketField) {
-    const next = withMarketValue(draft, field, valueOf(draft, field), { source: "user", asOf: null, note: null });
+    const value = valueOf(draft, field);
+    // An empty field has nothing to keep.
+    if (value == null) return;
+    const next = withMarketValue(draft, field, value, { source: "user", asOf: null, note: null });
     asks.set(next, { pin: [field] });
     form.change(next);
   }
 
-  function setIndex(value: number | null) {
-    form.change({
-      ...draft,
-      constructionCostIndex: value,
-      constructionCostIndexProvenance: { source: value == null ? "builtin" : "user", asOf: null, note: null },
-    });
+  /** No index has no origin. */
+  function clearIndex() {
+    form.change({ ...draft, constructionCostIndex: null, constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null } });
   }
 
   function refresh() {
@@ -192,7 +193,7 @@ export function AssumptionsForm({
           "market",
           t("settings.market"),
           marketSummary(market),
-          <Market draft={draft} onIndex={setIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
+          <Market form={marketForm} onClearIndex={clearIndex} market={market} refreshing={refreshing} failure={refreshFailure} onRefresh={refresh} />,
         )}
         {block("where", t("settings.context"), whereSummary(draft, states), <Where draft={draft} set={set} states={states} />)}
       </div>

@@ -175,7 +175,7 @@ describe("market figures that could not be read", () => {
     root = createRoot(host);
     const onRefresh = vi.fn();
     const market = { rates: null, energy: null, oil: null, note: "The market data is not available right now." };
-    await run(() => root.render(<Market draft={DEFAULT_ASSUMPTIONS as never} onIndex={vi.fn()} market={market as never} refreshing={false} failure={null} onRefresh={onRefresh} />), 0);
+    await run(() => root.render(<Market form={{ draft: DEFAULT_ASSUMPTIONS, suggestions: { constructionCostIndex: null } } as never} onClearIndex={vi.fn()} market={market as never} refreshing={false} failure={null} onRefresh={onRefresh} />), 0);
     const box = card("not available right now")!;
     await run(() => box.querySelector("button")!.click(), 0);
     expect(onRefresh).toHaveBeenCalledTimes(1);

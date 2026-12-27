@@ -17,15 +17,18 @@ export function MarketFieldRow({
   hint,
   unit = "percent",
   check = notNegative,
+  onClear,
   form,
 }: {
   field: MarketField;
   label: string;
   /** A line that says what the field is for, shown under it. */
   hint?: string;
-  /** How the value reads: a percentage or a price per kWh. */
-  unit?: "percent" | "perKwh";
+  /** How the value reads: a percentage, a price per kWh or an index. */
+  unit?: "percent" | "perKwh" | "index";
   check?: Check;
+  /** Given for a value that may be left empty: what emptying the field does. */
+  onClear?: () => void;
   form: MarketDraft;
 }) {
   const value = valueOf(form.draft, field);
@@ -36,7 +39,14 @@ export function MarketFieldRow({
   return (
     <div className="market-field">
       <div className="market-field-head">
-        <Field label={label} value={value} check={check} onCommit={(next) => next != null && form.setValueOf(field, next)} />
+        <Field
+          label={label}
+          value={value}
+          name={field}
+          check={check}
+          optional={onClear != null}
+          onCommit={(next) => (next != null ? form.setValueOf(field, next) : onClear?.())}
+        />
         <Tag tone={SOURCE_TONES[source]}>{t(SOURCE_KEYS[source])}</Tag>
       </div>
       {hint ? <p className="meta">{hint}</p> : null}
@@ -55,10 +65,12 @@ export function MarketFieldRow({
           <div className="row-actions">
             {moved ? (
               <Button variant="quiet" onClick={() => form.accept(field, suggestion)}>
-                {t("market.use", { value: fixed(suggestion.value, unit === "perKwh" ? 4 : 2), unit: unit === "perKwh" ? "€/kWh" : "%" })}
+                {unit === "index"
+                  ? t("market.useIndex", { value: fixed(suggestion.value, 1) })
+                  : t("market.use", { value: fixed(suggestion.value, unit === "perKwh" ? 4 : 2), unit: unit === "perKwh" ? "€/kWh" : "%" })}
               </Button>
             ) : null}
-            {source !== "user" ? (
+            {source !== "user" && value != null ? (
               <Button variant="quiet" onClick={() => form.pin(field)}>
                 {t("market.keepMine")}
               </Button>

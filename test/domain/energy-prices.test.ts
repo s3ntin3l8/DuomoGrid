@@ -4,8 +4,8 @@ import {
   GAS_CLASS,
   findGenesisPeriod,
   findGenesisPrice,
-  parseGenesisCsv,
 } from "../../src/domain/energy-prices.js";
+import { parseGenesisCsv } from "../../src/domain/genesis.js";
 
 /**
  * A GENESIS flat file: semicolon-delimited, German decimal comma, one value per record.

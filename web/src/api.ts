@@ -76,6 +76,7 @@ export type Suggestions = {
   notary: Suggestion | null;
   register: Suggestion | null;
   commission: Suggestion | null;
+  constructionCostIndex: Suggestion | null;
   /** The heating rate on offer per fuel. Only electricity, gas and oil have a published price. */
   energy: Partial<Record<EnergyRate, Suggestion>>;
 };
@@ -119,10 +120,20 @@ export type HeatingOilPrice = {
   fetchedAt: string;
 };
 
+export type ConstructionIndex = {
+  /** 2010 = 100. */
+  value: number;
+  /** The quarter, as "YYYY-Qn". */
+  asOf: string;
+  source: string;
+  fetchedAt: string;
+};
+
 export type MarketSnapshot = {
   rates: MarketRates | null;
   energy: EnergyPrices | null;
   oil: HeatingOilPrice | null;
+  construction: ConstructionIndex | null;
   fetchedAt: string;
   note: string | null;
 };

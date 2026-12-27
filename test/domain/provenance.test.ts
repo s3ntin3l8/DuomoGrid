@@ -21,6 +21,7 @@ const SNAPSHOT: MarketSnapshot = {
   },
   energy: null,
   oil: null,
+  construction: null,
   fetchedAt: "2026-11-15T10:00:00.000Z",
   note: null,
 };
@@ -318,6 +319,6 @@ describe("readMarketSnapshot", () => {
     const snapshot = await readMarketSnapshot({ username: "token" }, fetcher);
     expect(snapshot.rates?.secured10yPercent).toBe(3.91);
     expect(snapshot.energy).toBeNull();
-    expect(snapshot.note).toMatch(/energy prices could not be read/);
+    expect(snapshot.note).toMatch(/energy prices and the construction price index could not be read/);
   });
 });
