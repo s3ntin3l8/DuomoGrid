@@ -155,7 +155,7 @@ describe("a waiting button", () => {
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
     await run(() => root.render(<ChatPanel token="t" active={null} aiConfigured onOpenAiSettings={vi.fn()} />), 0);
-    const chip = host.querySelector<HTMLButtonElement>("button.chip")!;
+    const chip = host.querySelector<HTMLButtonElement>(".assistant-starter")!;
     const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     // jsdom lays nothing out: an unchanged text is what keeps the width, and `ui.css` draws the spinner over it.
     const text = chip.textContent;

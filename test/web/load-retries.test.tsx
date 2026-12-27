@@ -138,7 +138,7 @@ describe("a settings card that did not load", () => {
 
 describe("the assistant and the upcoming list", () => {
   it.each([
-    ["#/ask", "/ai/settings", "Ask AI"],
+    ["#/ask", "/ai/settings", "Assistant"],
     ["#/upcoming", "/events", "did not load"],
   ])("%s asks again", async (hash, path, title) => {
     broken.add(path);
@@ -269,7 +269,7 @@ describe("a chat question that failed", () => {
   it("is asked again", async () => {
     broken.add("/ai/chat");
     await render(<ChatPanel token="t" active={null} aiConfigured onOpenAiSettings={vi.fn()} />);
-    await run(() => host.querySelector<HTMLButtonElement>("button.chip")!.click());
+    await run(() => host.querySelector<HTMLButtonElement>(".assistant-starter")!.click());
     broken.clear();
     await tryAgain("Chat request failed");
     expect(asked.filter((path) => path === "/ai/chat")).toHaveLength(2);

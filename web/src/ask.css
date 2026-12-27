@@ -1,4 +1,7 @@
-/* The assistant panel: beside the page from 1200 px, over it below, a sheet on a phone. Tokens only. */
+/*
+ * The assistant: the panel (beside the page from 1200 px, over it below, a sheet on a phone), the messages it shares
+ * with the full page, and that page. Tokens only.
+ */
 
 .ask-panel {
   position: fixed;
@@ -23,15 +26,55 @@
 .ask-title { flex: 1; margin: 0; font-family: var(--font-title); font-size: 20px; font-weight: 600; }
 .ask-panel .ask-scope { width: auto; min-width: 0; min-height: var(--control-min); border-radius: var(--radius-pill); }
 .ask-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); overflow-wrap: anywhere; }
-.ask-body .chat-log { max-height: none; margin: 0; padding: 0; overflow: visible; }
-.ask-body .prose { white-space: pre-wrap; }
 .ask-foot { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .ask-foot .note { margin: 0; }
 .ask-entry { display: flex; gap: var(--space-2); }
-.ask-panel .ask-entry input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-control); }
+.ask-panel .ask-entry input, .assistant-page .ask-entry input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-control); }
 .ask-entry button { min-height: 48px; border-radius: var(--radius-control); }
 .ask-starters { display: flex; gap: var(--space-2); overflow-x: auto; }
 .ask-starters .chip { flex: none; min-height: var(--control-min); border-color: var(--line-strong); border-radius: var(--radius-pill); }
+
+/* The messages, in the panel and on the full page. */
+.chat-log { display: flex; flex-direction: column; gap: var(--space-3); }
+.chat-bubble { position: relative; max-width: 92%; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--sheet); overflow-wrap: anywhere; }
+.chat-bubble.user { align-self: flex-end; max-width: 80%; border-color: var(--band); border-bottom-right-radius: var(--space-1); background: var(--band); color: var(--on-band); }
+.chat-bubble.assistant { align-self: flex-start; }
+.chat-bubble .prose { margin: 0; }
+.chat-tools { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line-soft); color: var(--muted); font-size: var(--text-secondary); }
+
+/* The full page: the conversation, and from 1200 px a column beside it. */
+.main:has(> .assistant-page) { flex: 1; display: flex; flex-direction: column; padding: 0; }
+.assistant-page { flex: 1; display: flex; min-width: 0; }
+.assistant-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: var(--space-5) var(--space-6) 0; }
+.assistant-column { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.assistant-column > p { margin: 0; }
+.assistant-column > button { align-self: flex-start; }
+.assistant-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.assistant-page h1 { margin: 0; font-family: var(--font-title); font-size: var(--text-title); font-weight: 500; letter-spacing: -0.02em; }
+.assistant-page .ask-scope { width: auto; min-width: 0; border-radius: var(--radius-pill); border-color: var(--line-strong); }
+.assistant-lede { margin: var(--space-1) 0 0; color: var(--muted); }
+.assistant-talk { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
+.assistant-page .assistant-clear { border-color: var(--line-strong); border-radius: var(--radius-control); }
+.assistant-talk .assistant-clear { align-self: center; }
+.assistant-foot { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 var(--space-4); background: var(--paper); }
+.assistant-foot .note { margin: 0; }
+.assistant-starters { display: flex; gap: var(--space-2); overflow-x: auto; }
+.assistant-starter { min-height: var(--control-min); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+.assistant-starters .assistant-starter { flex: none; border-radius: var(--radius-pill); background: var(--sheet); white-space: nowrap; }
+.assistant-prompts { display: grid; gap: var(--space-2); }
+.assistant-prompts .assistant-starter { border-radius: var(--radius-control); text-align: left; }
+
+.assistant-side { flex: none; width: 320px; border-left: 1px solid var(--line); background: var(--sheet); }
+/* As high as the window under the top bar, so the button stays in reach beside a long conversation. */
+.assistant-side-inner { position: sticky; top: 0; height: calc(100dvh - var(--control-min) - 2 * var(--space-3) - 1px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-4); }
+.assistant-side h2 { margin: 0 0 var(--space-3); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.assistant-scopes { display: grid; gap: var(--space-2); }
+.assistant-page .assistant-scopes label { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); color: var(--ink); font-size: var(--text-body); cursor: pointer; }
+.assistant-page .assistant-scopes label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.assistant-scopes input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.assistant-scopes span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.assistant-scopes small { color: var(--muted); font-size: var(--text-secondary); }
+.assistant-side .assistant-clear { flex: none; margin-top: auto; }
 
 /* The page narrows beside the panel, and the toast stays with the page. */
 @media (min-width: 1200px) {
@@ -45,6 +88,9 @@
 }
 
 @media (max-width: 759px) {
+  .assistant-main { padding: var(--space-4) var(--space-4) 0; }
+  /* Above the fixed bottom bar. */
+  .assistant-foot { bottom: calc(56px + max(var(--space-1), env(safe-area-inset-bottom))); }
   .ask-panel {
     top: auto;
     left: 0;

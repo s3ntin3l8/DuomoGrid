@@ -146,7 +146,7 @@ export function AskPanel({
                 </button>
               </div>
               <div className="ask-starters">
-                <ChatStarters chat={chat} token={token} scope={scope} />
+                <ChatStarters chat={chat} token={token} scope={scope} className="chip" />
               </div>
               <p className="note">
                 {settings.model} · <a href={formatRoute({ screen: "ask" })}>{t("ask.fullPage")}</a>
