@@ -53,6 +53,9 @@ export const listings = sqliteTable("listings", {
   floodStatus: text("flood_status"),
   floodLikelihood: text("flood_likelihood"),
   floodCheckedAt: text("flood_checked_at"),
+  // The BLfD's heritage map at the exact point: the JSON list of what protects it, empty when nothing was found.
+  heritageJson: text("heritage_json"),
+  heritageCheckedAt: text("heritage_checked_at"),
   // Places nearby from OpenStreetMap, with the point they belong to and the date. Only the detail route writes it.
   nearbyJson: text("nearby_json"),
   propertyType: text("property_type").notNull(),

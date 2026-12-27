@@ -190,6 +190,13 @@
       "when": 1798346619651,
       "tag": "0026_perfect_nick_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1798349301140,
+      "tag": "0027_useful_night_thrasher",
+      "breakpoints": true
     }
   ]
 }

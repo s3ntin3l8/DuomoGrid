@@ -197,6 +197,11 @@ export function clearedFlood() {
   return { floodStatus: null, floodLikelihood: null, floodCheckedAt: null };
 }
 
+/** The heritage columns, likewise. */
+export function clearedHeritage() {
+  return { heritageJson: null, heritageCheckedAt: null };
+}
+
 export function clearedBrw(): BrwColumns {
   return { brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null, brwSource: null };
 }
@@ -386,7 +391,7 @@ export function mergeIngest(
     groundRentEur: listing.groundRentEur,
     ...extraCols,
     ...brw,
-    ...(pointKept ? {} : clearedFlood()),
+    ...(pointKept ? {} : { ...clearedFlood(), ...clearedHeritage() }),
     notes: existing?.notes ?? "",
     status: existing?.status ?? "open",
     createdAt: existing?.createdAt ?? opts.now,

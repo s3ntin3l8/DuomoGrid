@@ -12,6 +12,7 @@ const SAME_IN_BOTH = [
   "app.name", "app.monogram",
   "detail.status",
   "facts.perM2",
+  "heritage.source",
   "land.zone",
   "nearby.kindergarten",
   "row.warm", "shortlist.statusTabs",

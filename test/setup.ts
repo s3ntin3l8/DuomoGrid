@@ -28,6 +28,8 @@ process.env.ATTACHMENT_DIR = tmpAttachments;
 process.env.OVERPASS_URL = "";
 // And for the flood map.
 process.env.FLOOD_LOOKUP = "off";
+// And for the heritage map.
+process.env.HERITAGE_LOOKUP = "off";
 // The same for the travel times: a developer's key must not turn them on.
 process.env.ORS_API_KEY = "";
 // And for notifications.
