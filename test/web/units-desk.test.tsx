@@ -138,6 +138,47 @@ describe("the units of a multi-family house", () => {
     expect(onPatch).toHaveBeenCalledWith({ units: [fields(two[1])] });
   });
 
+  it("edits and removes the row that was opened when two units are identical", async () => {
+    const onPatch = vi.fn(async (_body: ListingPatch) => {});
+    const twins = [unit("", 600), unit("", 600)];
+    render(row(twins), onPatch);
+    await press("Edit Unit 2");
+    type("Cold rent", "650");
+    await press("Save unit");
+    expect(onPatch).toHaveBeenLastCalledWith({ units: [fields(twins[0]), { ...fields(twins[1]), coldRentEur: 650 }] });
+    render(row(twins), onPatch);
+    await press("Edit Unit 2");
+    await press("Remove unit");
+    expect(onPatch).toHaveBeenLastCalledWith({ units: [fields(twins[0])] });
+  });
+
+  it("closes the form on Escape or Cancel and goes back to the unit's button", async () => {
+    const onPatch = vi.fn(async () => {});
+    render(row(two), onPatch);
+    await press("Edit Right");
+    act(() => {
+      input("Name").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(block().querySelector("form")).toBeNull();
+    expect(document.activeElement).toBe(button("Edit Right"));
+    await press("Edit Left");
+    await press("Cancel");
+    expect(document.activeElement).toBe(button("Edit Left"));
+    expect(onPatch).not.toHaveBeenCalled();
+  });
+
+  it("goes back to the server's list on Discard after a failed save", async () => {
+    const onPatch = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    render(row(two), onPatch);
+    await press("Edit Left");
+    await press("Remove unit");
+    await press("Discard");
+    expect(cells().map((cell) => cell[0])).toEqual(["Left", "Right"]);
+    expect(block().textContent).not.toContain("The units are not saved.");
+  });
+
   it("refuses a rent of 0 and keeps the form open", async () => {
     const onPatch = vi.fn(async () => {});
     render(row(two), onPatch);

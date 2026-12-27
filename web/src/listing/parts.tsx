@@ -31,6 +31,7 @@ export function rentInSub(row: DeskListing): string {
 /** What the analysis read: the listing with the facts from its description filled in. */
 export const stated = (row: DeskListing) => row.analysisInputs?.listing ?? row.listing;
 
+/** Deposit and the first warm month. Unknown when either is. */
 export function cashToMoveIn(listing: DeskListing["listing"]): number | null {
   return listing.depositEur == null || listing.warmRentEur == null ? null : listing.depositEur + listing.warmRentEur;
 }

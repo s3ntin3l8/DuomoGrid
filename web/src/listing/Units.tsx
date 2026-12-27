@@ -27,8 +27,16 @@ const rentText = (unit: Fields) =>
 const perM2Text = (unit: Fields) =>
   unit.vacant || unit.coldRentEur == null || unit.areaM2 == null ? "—" : eur(unit.coldRentEur / unit.areaM2, 2);
 
-/** The open form: the unit it started from, or null for a new one. */
-type Editing = { original: Unit | null };
+/** The open form: the unit it started from and its row, both null for a new one. */
+type Editing = { original: Unit | null; at: number | null };
+
+/** The row the form belongs to. Units can be identical, so the opened row counts first; after a reload moved it, its fields do. */
+function rowOf(list: Unit[], editing: Editing | null): number {
+  const original = editing?.original;
+  if (!original) return -1;
+  const opened = editing.at == null ? undefined : list[editing.at];
+  return opened && sameFields(opened, original) ? editing.at! : list.findIndex((unit) => sameFields(unit, original));
+}
 
 /**
  * The units of a multi-family house for sale, with what the rent figure makes of them. Every change sends the whole
@@ -59,7 +67,7 @@ function UnitsBlock({ row, units, onPatch }: { row: DeskListing; units: Unit[]; 
   const list = sending > 0 || unsaved ? saver.value : units;
 
   const [editing, setEditing] = useState<Editing | null>(null);
-  const editedAt = editing?.original ? list.findIndex((unit) => sameFields(unit, editing.original!)) : -1;
+  const editedAt = rowOf(list, editing);
   // The row's button is a new element after the form, so the way back is kept as its place in the list.
   const openedAt = useRef<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -73,7 +81,7 @@ function UnitsBlock({ row, units, onPatch }: { row: DeskListing; units: Unit[]; 
 
   const open = (original: Unit | null, at: number | null) => {
     openedAt.current = at;
-    setEditing({ original });
+    setEditing({ original, at });
   };
   const submit = (next: Fields) => {
     const changed: Unit = { ...next, origin: "user" };
@@ -92,7 +100,7 @@ function UnitsBlock({ row, units, onPatch }: { row: DeskListing; units: Unit[]; 
   const missing = units.flatMap((unit, at) => (!unit.vacant && unit.coldRentEur == null ? [nameOf(unit, at)] : []));
   const form = editing ? (
     <UnitForm
-      key={editing.original ? JSON.stringify(fields(editing.original)) : "new"}
+      key={editing.original ? `${editing.at} ${JSON.stringify(fields(editing.original))}` : "new"}
       unit={editing.original}
       onSubmit={submit}
       onCancel={() => setEditing(null)}
