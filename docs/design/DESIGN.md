@@ -240,6 +240,25 @@ the sections on the left, as in Settings; each entry shows the section's key fig
 and links to `#/assumptions/<section>`. Below 1100 px the sections are collapsible: "Your money" and
 "Financing" are open, the others show their key figure in the closed header.
 
+### A proposal of the assistant
+
+The assistant never writes. An answer that proposes changes to a listing has one card per listing under
+it, in the side panel and on the full page. The card names the listing and has one row per field: a
+checked box with the field's name, the value now, the new value, and where it comes from ("from the
+listing", "from the description", "you said") with the note. Names and units are those of the forms,
+and an empty value reads "empty". A row whose value has changed since the proposal says so and starts
+unchecked; latitude and longitude are checked together.
+
+"Apply" saves only the checked fields, in one request, and is disabled when none is checked; after a
+failed save it reads "Retry" and the card stays. "Dismiss" closes it. Afterwards one line says what
+happened ("3 values saved", "Dismissed"). The toast's Undo puts the earlier values back; it is left
+out when an approximate map point would come back as an exact one. The cards belong to the
+conversation: closing the panel keeps them, "Start a new conversation" removes them.
+
+"Fill in the value estimate" is the first starter for a listing for sale, and a button under the
+Value tab's methods while one of them lists missing figures. The button opens the panel and asks, and
+is hidden while no AI model is set up.
+
 ## Saving and feedback
 
 A change is confirmed in one way everywhere (`States.html`).

@@ -45,7 +45,8 @@ import { AssumptionsLayout } from "./assumptions/Layout";
 import { AssumptionSets } from "./assumptions/Sets";
 import { useLastVisit } from "./ChangesButton";
 import { AskPanel } from "./AskPanel";
-import { ChatHeading, ChatPanel, useConversation, type ScopeKind } from "./Chat";
+import { ChatHeading, ChatPanel, scopeFor, useConversation, type ScopeKind } from "./Chat";
+import { DeskProposals } from "./ChatProposal";
 import { AssumptionsSections } from "./AssumptionsSkeleton";
 import { Compare, CompareSkeleton, MAX_COMPARED } from "./Compare";
 import { CalendarFeed } from "./CalendarFeed";
@@ -488,6 +489,17 @@ export function App() {
     void readOpinions(shownId, Math.max(active.opinionRevision, stampsOf(active).thread.at));
   }, [shownId, unreadComments, authed]);
 
+  /** Reads a listing's detail into its row. */
+  function readDetail(id: string) {
+    const sent = ++requests.current;
+    return withMissed(id, loadListing(token, id), (fresh) => {
+      if (fresh.id !== id) return;
+      if (!takeDetail(id, sent)) return takeOpinions(id, fresh);
+      const merge = eventOrder.merge(id, sent);
+      setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
+    });
+  }
+
   // A trial on the comparison runs `analyze()` on what only the detail response carries.
   const unread = screen === "compare" ? compared.filter((row) => row.listing.offer === "buy" && !row.analysisInputs) : [];
   const unreadStamps = unread.map((row) => `${row.id}:${row.updatedAt}`).join(" ");
@@ -497,15 +509,8 @@ export function App() {
       const key = `compare:${id}:${updatedAt}`;
       if (asked.current.has(key)) continue;
       asked.current.add(key);
-      const sent = ++requests.current;
-      void withMissed(id, loadListing(token, id), (fresh) => {
-        if (fresh.id !== id) return;
-        if (!takeDetail(id, sent)) return takeOpinions(id, fresh);
-        const merge = eventOrder.merge(id, sent);
-        setRows((current) => current.map((item) => (item.id === id ? merge(fresh, item) : item)));
-      })
-        // The column keeps the list's figures, and the next visit asks again.
-        .catch(() => asked.current.delete(key));
+      // The column keeps the list's figures, and the next visit asks again.
+      void readDetail(id).catch(() => asked.current.delete(key));
     }
   }, [unreadStamps, authed, token]);
 
@@ -604,6 +609,14 @@ export function App() {
     if (route.ask) return closeInAddress("ask");
     const about = screen === "listing" && active ? "listing" : screen === "compare" && compared.length >= 2 ? "compare" : "portfolio";
     ask(about, opener);
+  }
+
+  /** The Value tab's button: the panel, with the question already asked. */
+  function fillEstimate(opener: HTMLElement) {
+    const question = t("chat.prompt.estimate");
+    ask("listing", opener);
+    chat.press(question);
+    void chat.submit(token, question, scopeFor("listing", active, []));
   }
 
   function open(id: string) {
@@ -1076,6 +1089,7 @@ export function App() {
               onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
               budgetEur={assumptions?.monthlyBudgetEur ?? null}
               onAsk={(opener) => ask("listing", opener)}
+              onFillEstimate={aiSettings?.configured ? fillEstimate : undefined}
               onBack={() => navigate({ screen: "shortlist" })}
               assumptions={assumptions}
               onAssumptions={keepAssumptions}
@@ -1177,9 +1191,11 @@ export function App() {
   // The same token the API calls send: none behind a sign-in proxy.
   return (
     <DeskToken.Provider value={session === "proxy" ? "" : token}>
-      <DeskPlaces.Provider value={places ?? NO_PLACES}>
-        <DeskHousehold.Provider value={household}>{desk}</DeskHousehold.Provider>
-      </DeskPlaces.Provider>
+      <DeskProposals.Provider value={{ rows, states, save: mutate, read: readDetail }}>
+        <DeskPlaces.Provider value={places ?? NO_PLACES}>
+          <DeskHousehold.Provider value={household}>{desk}</DeskHousehold.Provider>
+        </DeskPlaces.Provider>
+      </DeskProposals.Provider>
     </DeskToken.Provider>
   );
 }

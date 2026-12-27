@@ -2,6 +2,7 @@ import { filtersEn } from "./filters.en";
 import { loadEn } from "./load";
 import { phoneEn } from "./phone";
 import { unitsEn } from "./units.en";
+import { proposalEn } from "./proposal.en";
 import { valuationEn } from "./valuation.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
@@ -1199,4 +1200,5 @@ export const en = {
   "print.page": "Page 1 of 1",
   ...filtersEn,
   ...unitsEn,
+  ...proposalEn,
 };

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   sendChatMessage,
   type ChatMessage,
   type DeskListing,
 } from "./api";
+import { ChatProposal, useProposalCards } from "./ChatProposal";
 import { loadLanguage, t } from "./i18n";
 import { formatRoute } from "./route";
 import { Failed, failed, type Failure } from "./ui/LoadState";
@@ -33,7 +34,7 @@ const BESIDE = "(min-width: 1200px)";
 export type ScopeKind = keyof typeof PROMPTS;
 
 /** What a question is about. */
-export type Scope = { kind: ScopeKind; listingId: string | null; listingIds?: string[] };
+export type Scope = { kind: ScopeKind; listingId: string | null; listingIds?: string[]; /** One listing, for sale. */ forSale?: true };
 
 /**
  * The scope that was chosen, as far as the listings at hand allow it. Nothing chosen, or a choice whose listings
@@ -43,7 +44,9 @@ export function scopeFor(wanted: ScopeKind | null, active: DeskListing | null, c
   if (wanted === "compare" && compared.length >= 2) {
     return { kind: "compare", listingId: null, listingIds: compared.map((row) => row.id) };
   }
-  if (wanted !== "portfolio" && active) return { kind: "listing", listingId: active.id };
+  if (wanted !== "portfolio" && active) {
+    return { kind: "listing", listingId: active.id, ...(active.listing.offer === "buy" ? { forSale: true as const } : {}) };
+  }
   return { kind: "portfolio", listingId: null };
 }
 
@@ -60,6 +63,7 @@ export function useConversation() {
   const [pressed, press] = usePressed<string>(busy);
   const [error, setError] = useState("");
   const [failedAt, setFailedAt] = useState<Failure | null>(null);
+  const proposals = useProposalCards();
   // Counts the clearings, so an answer to a cleared conversation is dropped.
   const generation = useRef(0);
 
@@ -83,6 +87,7 @@ export function useConversation() {
       const assistantIndex = nextMessages.length;
       setFailedAt(null);
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
+      proposals.add(assistantIndex, res.proposals ?? []);
       if (res.toolCalls.length > 0) {
         setToolHistory((current) => ({
           ...current,
@@ -102,12 +107,13 @@ export function useConversation() {
     generation.current += 1;
     setMessages([]);
     setToolHistory({});
+    proposals.clear();
     setInput("");
     setBusy(false);
     setError("");
   }
 
-  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear };
+  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals };
 }
 
 export type Conversation = ReturnType<typeof useConversation>;
@@ -125,7 +131,7 @@ export function ChatStarters({
 }) {
   return (
     <>
-      {PROMPTS[scope.kind].map((key) => {
+      {[...(scope.forSale ? (["chat.prompt.estimate"] as const) : []), ...PROMPTS[scope.kind]].map((key) => {
         const prompt = t(key);
         return (
           <button
@@ -152,13 +158,20 @@ export function ChatLog({ chat }: { chat: Conversation }) {
   return (
     <div className="chat-log" aria-live="polite">
       {chat.messages.map((msg, idx) => (
-        <div key={idx} className={`chat-bubble ${msg.role}`}>
-          <span className="ui-hidden">{msg.role === "user" ? t("chat.you") : t("chat.assistant")}</span>
-          <p className="prose">{msg.content}</p>
-          {chat.toolHistory[idx]?.length ? (
-            <p className="chat-tools">{t("chat.tools", { tools: chat.toolHistory[idx].map((tc) => tc.summary).join("; ") })}</p>
-          ) : null}
-        </div>
+        <Fragment key={idx}>
+          <div className={`chat-bubble ${msg.role}`}>
+            <span className="ui-hidden">{msg.role === "user" ? t("chat.you") : t("chat.assistant")}</span>
+            <p className="prose">{msg.content}</p>
+            {chat.toolHistory[idx]?.length ? (
+              <p className="chat-tools">{t("chat.tools", { tools: chat.toolHistory[idx].map((tc) => tc.summary).join("; ") })}</p>
+            ) : null}
+          </div>
+          {chat.proposals.cards
+            .filter((card) => card.at === idx)
+            .map((card) => (
+              <ChatProposal key={card.proposal.id} card={card} cards={chat.proposals} />
+            ))}
+        </Fragment>
       ))}
     </div>
   );
