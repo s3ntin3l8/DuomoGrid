@@ -284,6 +284,8 @@ function plotFlags(listing: ListingInput, now: string | undefined): Flag[] {
 export type AnalysisContext = {
   /** The owner's renovation budget for a purchase. */
   worksEur?: number | null;
+  /** `coldRentEur` is the sum of the units' rents, so 0 is a known rent (every unit vacant), not a missing one. */
+  coldRentFromUnits?: boolean;
   bodenrichtwert?: Bodenrichtwert | null;
   districtSaleBand?: DistrictSaleBand | null;
   /** Facts read from the description. A few become flags; none is a score input. */
@@ -429,9 +431,11 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const monthlyPartial = knownMonthly.some((part) => part > 0) ? knownMonthly.reduce((sum, part) => sum + part, 0) : null;
   const monthlyComplete = buy && monthlyParts.every((part) => part != null);
   const monthlyTotal = monthlyComplete ? (monthlyParts as number[]).reduce((sum, part) => sum + part, 0) : null;
-  const grossYield = buy && price != null && price > 0 && listing.coldRentEur != null && listing.coldRentEur > 0 ? ((listing.coldRentEur * 12) / price) * 100 : null;
+  // A stored rent of 0 says nothing. The units' 0 says the building is empty.
+  const coldRent = listing.coldRentEur != null && (listing.coldRentEur > 0 || (market.coldRentFromUnits === true && listing.coldRentEur === 0)) ? listing.coldRentEur : null;
+  const grossYield = buy && price != null && price > 0 && coldRent != null ? ((coldRent * 12) / price) * 100 : null;
 
-  const monthlyRentEur = buy && listing.propertyType === "multi" && listing.coldRentEur != null && listing.coldRentEur > 0 ? roundEuro(listing.coldRentEur) : null;
+  const monthlyRentEur = buy && listing.propertyType === "multi" && coldRent != null ? roundEuro(coldRent) : null;
   // Heating is left out because tenants pay it. `monthlyRunning` is every other part besides the loan.
   const monthlyAfterRentEur = monthlyRentEur != null && monthlyDebt != null && monthlyRunning != null ? monthlyRentEur - monthlyDebt - monthlyRunning : null;
 

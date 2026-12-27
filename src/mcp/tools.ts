@@ -10,6 +10,7 @@ import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { cohortRows, purchaseOf, rentAgainstBuy } from "../domain/compare.js";
 import { readRenovation } from "../domain/renovation.js";
+import { hasUnits, parseUnitList, unitRentSum } from "../domain/units.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
 import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
 import { readValuationPatch } from "../domain/valuation/inputs.js";
@@ -28,6 +29,7 @@ import {
   asInput,
   bodenrichtwertView,
   createListingPresenter,
+  extractionColumns,
   findingsFor,
   loadCurrentAiSettings,
   readFacts,
@@ -556,6 +558,9 @@ export async function executeAgentTool(
       ? findingsFor(row.descriptionJson, baseInput.description, row.llmExtractionJson)
       : { items: [], renovatedYear: null, heatingReplacedYear: null };
     const { analysed: baselineInput, filledFields } = mergeExtractedFacts(baseInput, rawFindings);
+    // The same rent as `present()`.
+    const unitRent = row && hasUnits(row) ? unitRentSum(parseUnitList(row.unitsJson).units) : null;
+    if (unitRent != null) baselineInput.coldRentEur = unitRent;
 
     let nextPrice = baselineInput.priceEur;
     if (typeof args.priceEur === "number" && args.priceEur > 0) {
@@ -623,6 +628,7 @@ export async function executeAgentTool(
           nowYear: today().getFullYear(),
           now: today().toISOString(),
           worksEur: row.renovationEur,
+          coldRentFromUnits: unitRent != null,
         }
       : {};
 
@@ -630,6 +636,7 @@ export async function executeAgentTool(
     const simulatedMarket = {
       ...market,
       ...(typeof args.energySource === "string" ? { energySourceFromDescription: false } : {}),
+      ...(typeof args.coldRentEur === "number" ? { coldRentFromUnits: false } : {}),
       ...(typeof args.renovationEur === "number" && args.renovationEur >= 0 ? { worksEur: args.renovationEur } : {}),
     };
     const baselineAnalysis = analyze(baselineInput, ctx.model, market);
@@ -974,14 +981,17 @@ export async function executeAgentTool(
       };
     }
     const input = asInput(row, ctx.priceMap.get(row.id) ?? null);
-    const extracted = await extractDescriptionWithLlm(
+    const { units, ...extracted } = await extractDescriptionWithLlm(
       aiSettings,
       input.description,
       input.details,
       row.descriptionJson,
+      undefined,
+      hasUnits(row),
     );
+    const current = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     db.update(listings)
-      .set({ llmExtractionJson: JSON.stringify(extracted) })
+      .set(extractionColumns(extracted, units, current?.unitsJson ?? null))
       .where(eq(listings.id, row.id))
       .run();
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];

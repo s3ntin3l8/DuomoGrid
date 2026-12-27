@@ -18,10 +18,12 @@ import {
   refineInquiryWithLlm,
 } from "../domain/inquiry.js";
 import type { ListingInput } from "../domain/types.js";
+import { hasUnits } from "../domain/units.js";
 import { executeAgentTool, getAgentTools } from "../mcp/tools.js";
 import {
   asInput,
   createListingPresenter,
+  extractionColumns,
   loadCurrentAiSettings,
 } from "./listings.js";
 import { now as today } from "../services/clock.js";
@@ -124,17 +126,20 @@ export async function aiRoute(app: FastifyInstance) {
     const ctx = presenter.context();
     const input = asInput(row, ctx.priceMap.get(row.id) ?? null);
     try {
-      const extracted = await extractDescriptionWithLlm(
+      const { units, ...extracted } = await extractDescriptionWithLlm(
         aiSettings,
         input.description,
         input.details,
         row.descriptionJson,
+        undefined,
+        hasUnits(row),
       );
+      const current = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
       const now = today().toISOString();
       app.db
         .update(listings)
         .set({
-          llmExtractionJson: JSON.stringify(extracted),
+          ...extractionColumns(extracted, units, current?.unitsJson ?? null),
           updatedAt: now,
         })
         .where(eq(listings.id, row.id))

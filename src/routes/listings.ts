@@ -25,6 +25,7 @@ import { priceHistoryOf } from "../domain/history.js";
 import { nextEvent, withPortalDeadline, type ListingEvent } from "../domain/events.js";
 import { offerView, readOffer } from "../domain/offer.js";
 import { buildProject, readPlannedArea } from "../domain/build-project.js";
+import { extractedUnitsColumn, hasUnits, parseUnitList, readUnitsPatch, unitRentSum, type Unit } from "../domain/units.js";
 import { readRenovation } from "../domain/renovation.js";
 import { censusRentFor, loadCensusRents } from "../services/census-rent-file.js";
 import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-store.js";
@@ -338,6 +339,12 @@ function withoutLongText(body: unknown): unknown {
   return rest;
 }
 
+/** What an extraction writes. `storedUnits` must be read after the model answered: the user may have edited meanwhile. */
+export function extractionColumns(extracted: StoredLlmExtraction, units: Unit[] | undefined, storedUnits: string | null) {
+  const unitsJson = extractedUnitsColumn(storedUnits, units);
+  return { llmExtractionJson: JSON.stringify(extracted), ...(unitsJson != null ? { unitsJson } : {}) };
+}
+
 export function createListingPresenter(db: DbInstance) {
   function assumptions(): Assumptions {
     const row = db.select().from(settings).where(eq(settings.key, "assumptions")).all()[0];
@@ -419,6 +426,10 @@ export function createListingPresenter(db: DbInstance) {
     const rawFindings = findingsFor(row.descriptionJson, input.description, row.llmExtractionJson);
     // Facts read from the text only fill a gap. A stored value from the portal or PATCH always wins.
     const { analysed, filledFields } = mergeExtractedFacts(input, rawFindings);
+    // With every unit vacant or rented, their sum is the rent. The stored figure is left as it is.
+    const units = hasUnits(row) ? parseUnitList(row.unitsJson).units : null;
+    const unitRent = units ? unitRentSum(units) : null;
+    if (unitRent != null) analysed.coldRentEur = unitRent;
     const findings: DescriptionFindings = {
       ...rawFindings,
       filledFields,
@@ -445,6 +456,7 @@ export function createListingPresenter(db: DbInstance) {
     const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
     const market = {
       worksEur: row.renovationEur,
+      coldRentFromUnits: unitRent != null,
       bodenrichtwert: asBodenrichtwert(bodenrichtwert),
       // Flags and score keep the band chosen without the owner's inputs: they must not move them.
       districtSaleBand: districtSaleBandFor(bandQuery),
@@ -492,6 +504,9 @@ export function createListingPresenter(db: DbInstance) {
       photoCount: input.images.filter((image) => image.kind === "photo").length,
       floorPlanCount: input.images.filter((image) => image.kind === "floorplan").length,
       descriptionFindings: full ? findings : null,
+      // Both null on the list, in ingest responses and for anything but a multi-family house for sale.
+      units: full ? units : null,
+      coldRentSource: full && units ? (unitRent != null ? ("units" as const) : ("listing" as const)) : null,
       events: full ? agenda : null,
       nextEvent: nextEvent(agenda, today()),
       eventCount: dated.get(row.id)?.length ?? 0,
@@ -699,6 +714,7 @@ export async function listingsRoute(app: FastifyInstance) {
       renovationEur?: unknown;
       plannedLivingAreaM2?: unknown;
       valuation?: unknown;
+      units?: unknown;
       offline?: unknown;
     };
   }>("/listings/:id", async (request, reply) => {
@@ -715,6 +731,8 @@ export async function listingsRoute(app: FastifyInstance) {
     // A type corrected in the same request counts.
     const planned = readPlannedArea(body, { propertyType: facts.propertyType ?? row.propertyType });
     if (!planned.ok) return reply.code(400).send({ error: planned.error });
+    const united = readUnitsPatch(body, { ...row, propertyType: facts.propertyType ?? row.propertyType });
+    if (!united.ok) return reply.code(400).send({ error: united.error });
     const valued = readValuationPatch(body, row);
     if (!valued.ok) return reply.code(400).send({ error: valued.error });
     const badChoice = checkRentChoicePatch(app.db, body, { ...row, ...facts });
@@ -760,6 +778,7 @@ export async function listingsRoute(app: FastifyInstance) {
       ...budgeted.changes,
       ...planned.changes,
       ...valued.changes,
+      ...united.changes,
       latitude,
       longitude,
       locationPrecision,
@@ -922,13 +941,15 @@ export async function listingsRoute(app: FastifyInstance) {
         listing.description,
         listing.details,
         descSnapshot,
+        undefined,
+        hasUnits(stored),
       )
-        .then((extracted) => {
+        .then(({ units, ...extracted }) => {
           const current = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
           if (current && current.descriptionJson === descSnapshot) {
             app.db
               .update(listings)
-              .set({ llmExtractionJson: JSON.stringify(extracted) })
+              .set(extractionColumns(extracted, units, current.unitsJson))
               .where(eq(listings.id, id))
               .run();
           }
