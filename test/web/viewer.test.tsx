@@ -141,7 +141,8 @@ describe("the viewer", () => {
     await open(pictures("photo", 3));
     await key("Escape");
     expect(viewer()).toBeNull();
-    expect(document.activeElement).toBe(host.querySelector(".shot"));
+    // Radix gives the focus back a timer after the viewer has gone, so a busy runner can be between the two here.
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector(".shot")));
   });
 });
 
