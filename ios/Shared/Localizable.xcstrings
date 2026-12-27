@@ -449,6 +449,22 @@
         }
       }
     },
+    "DuomoGrid was told. If the listing is on your shortlist, it is marked as offline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An DuomoGrid gemeldet. Steht das Inserat auf der Merkliste, ist es dort als offline markiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DuomoGrid was told. If the listing is on your shortlist, it is marked as offline."
+          }
+        }
+      }
+    },
     "Each month" : {
       "localizations" : {
         "de" : {
@@ -593,6 +609,22 @@
         }
       }
     },
+    "No longer online" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr online"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer online"
+          }
+        }
+      }
+    },
     "No plots are available on this page." : {
       "localizations" : {
         "de" : {
@@ -622,6 +654,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No plots found on this page."
+          }
+        }
+      }
+    },
+    "Not reported" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gemeldet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not reported"
           }
         }
       }
@@ -1166,6 +1214,22 @@
         }
       }
     },
+    "Share the link again to report it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Melden den Link erneut teilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the link again to report it."
+          }
+        }
+      }
+    },
     "Signed in, but the server did not hand out its token (%lld). Enter the token under Pairing." : {
       "localizations" : {
         "de" : {
@@ -1210,6 +1274,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
+          }
+        }
+      }
+    },
+    "Telling DuomoGrid…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird an DuomoGrid gemeldet…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telling DuomoGrid…"
           }
         }
       }
@@ -1275,6 +1355,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The pairing could not be stored in the Keychain."
+          }
+        }
+      }
+    },
+    "The portal says this listing is no longer online." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laut Portal ist dieses Inserat nicht mehr online."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The portal says this listing is no longer online."
           }
         }
       }

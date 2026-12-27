@@ -135,6 +135,38 @@
       }
     }
   },
+  "goneTitle": {
+    "message": "No longer online"
+  },
+  "goneText": {
+    "message": "The portal says this listing is no longer online. Its page is not saved."
+  },
+  "goneMark": {
+    "message": "Mark it as offline"
+  },
+  "goneSending": {
+    "message": "Reporting…"
+  },
+  "goneMarked": {
+    "message": "✓ Marked as offline on your shortlist."
+  },
+  "goneReported": {
+    "message": "✓ Reported to your server."
+  },
+  "goneNotSaved": {
+    "message": "This listing is not on your shortlist."
+  },
+  "goneNotReported": {
+    "message": "Nothing was reported."
+  },
+  "goneRejected": {
+    "message": "The server rejected the report ($status$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
   "priceOnRequest": {
     "message": "price on request"
   },

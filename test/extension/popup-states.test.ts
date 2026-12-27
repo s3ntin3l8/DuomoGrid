@@ -303,9 +303,9 @@ describe("the popup's states", () => {
       const page = new JSDOM(read(`./fixtures/${name}`), { url: href }).window.document;
       const globals = globalThis as ExtractGlobals;
       const extracted = href === AREA ? globals.duomoExtractArea(page, href) : globals.duomoExtract(page, href);
-      // A bot-check page has nothing to save, so there is no body to compare.
+      // A bot-check page and a gone listing have nothing to save, so there is no body to compare.
       if (!extracted.ok) {
-        expect(name).toContain("interstitial");
+        expect(name).toMatch(/interstitial|deactivated|deleted/);
         return;
       }
       const expected = "listings" in extracted ? extracted.listings.map((item) => JSON.stringify(item)) : [JSON.stringify(extracted.listing)];

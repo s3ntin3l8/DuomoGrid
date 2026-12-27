@@ -17,6 +17,9 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the
   listing with `POST /listings`. A page without any price, rent, area, plot or rooms (a bot check) is never saved;
   tap **Read again** once the exposé shows.
+- **A listing that is gone:** when a shared ImmoScout24 link leads to a deactivated or deleted exposé, nothing is
+  saved; the app reports it with `POST /listings/offline` and says so. A report that fails is shown and not queued:
+  share the link again.
 - **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the app runs
   `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**;
   nothing is saved before the press, and **Cancel** closes. The plots are sent one after another, and the sheet ends

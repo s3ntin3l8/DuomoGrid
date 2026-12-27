@@ -13,6 +13,8 @@ public struct CaptureSession {
         case save(Listing)
         /// Ask whether to save this area's plots. Nothing is posted before the press.
         case offer(Area)
+        /// Tell the server that this listing is gone.
+        case report(GoneListing)
         /// Evaluate again in a second.
         case retry
         /// The 20 s are up. Offer Capture.
@@ -71,6 +73,10 @@ public struct CaptureSession {
             saving = true
             isLooping = false
             return .offer(area)
+        case .gone(let gone):
+            saving = true
+            isLooping = false
+            return .report(gone)
         case .refused(let reason):
             if manual { return .refused(reason) }
             return afterMiss(reason)
@@ -82,7 +88,7 @@ public struct CaptureSession {
         saving ? .ignore : afterMiss(Self.notLoaded)
     }
 
-    /// The save was rejected. Capture may run again.
+    /// The save was rejected, or a report failed. Capture may run again.
     public mutating func saveRejected() {
         saving = false
     }

@@ -95,6 +95,14 @@ final class ExtractFixtureTests: XCTestCase {
         XCTAssertEqual(list, .refused("Open a single listing on ImmoScout24 or Immowelt, not a results page."))
     }
 
+    func testGonePages() async throws {
+        let href = "https://www.immobilienscout24.de/expose/100000001"
+        for fixture in ["synthetic-is24-deactivated.html", "synthetic-is24-deleted.html"] {
+            guard case .gone(let gone) = try await extract(fixture, href) else { return XCTFail(fixture) }
+            XCTAssertEqual(gone.reason, "The portal says this listing is no longer online.", fixture)
+        }
+    }
+
     private let areaPage = "https://www.baupilot.com/beispieldorf/am-musterhang"
 
     private func assertArea(_ extraction: Extraction, file: StaticString = #filePath, line: UInt = #line) throws {

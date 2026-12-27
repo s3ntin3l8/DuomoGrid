@@ -48,6 +48,27 @@ class ShareSheet(private val activity: Activity) {
                 // The page may need a hand (a cookie banner, a slider) before the loop can read it.
                 if (!state.saving) say(activity.getString(R.string.share_reading_hint))
             }
+            SheetState.Reporting -> {
+                setHeading(R.string.share_reporting)
+                show(progress)
+            }
+            is SheetState.Reported -> {
+                setHeading(R.string.share_reported)
+                say(lines(state.reason.resolve(activity), activity.getString(R.string.share_reported_text)))
+                show(back)
+            }
+            is SheetState.NotReported -> {
+                setHeading(R.string.share_not_reported)
+                say(
+                    lines(
+                        state.reason.resolve(activity),
+                        state.message.resolve(activity),
+                        activity.getString(R.string.share_report_again),
+                    ),
+                )
+                show(back)
+                show(readAgain)
+            }
             is SheetState.Saved -> {
                 setHeading(if (state.created) R.string.share_saved else R.string.share_updated)
                 showCard(state.card)

@@ -1276,10 +1276,27 @@
     return { ok: true, title, listings: [...listings.values()], skipped };
   }
 
+  /** ImmoScout24's page for a deleted listing, or for a mistyped id. Read with the exposé address and no listing data. */
+  function saysNotFound(doc) {
+    return Array.from(doc.querySelectorAll?.(".status-message h3") ?? []).some(
+      (heading) => cleanText(heading.textContent) === "Angebot nicht gefunden",
+    );
+  }
+
+  /** A listing the portal says is gone: its identity from the address, for the report to the server. Nothing is saved. */
+  function gone(detected, href) {
+    return { ok: false, offline: true, reason: "The portal says this listing is no longer online.", ...detected, sourceUrl: href };
+  }
+
   function extractListing(doc, href) {
     if (hostOf(href) === "baupilot.com") return loaded(extractBaupilot(doc, href));
-    if (!detect(href)) return { ok: false, reason: notAListing(href) };
+    const detected = detect(href);
+    if (!detected) return { ok: false, reason: notAListing(href) };
     const blob = scriptBlob(doc);
+    const is24 = detected.source === "immobilienscout24";
+    // A deactivated exposé still carries its price, area and rooms, so this comes before the listing is built.
+    // The exact name: `isFraudReportingDeactivated` is a different variable.
+    if (is24 && /(?:^|[{,\n])\s*"?isDeactivated"?\s*:\s*true\b/.test(blob)) return gone(detected, href);
     const records = [];
     const classified = immoweltClassified(doc);
     if (classified) records.push(immoweltRecord(classified));
@@ -1294,8 +1311,8 @@
     if (Object.keys(labeled).length) records.push(labeled);
     const details = classified ? immoweltDetails(classified) : dlPairs(doc);
     const images = classified ? immoweltImages(classified) : is24Images(blob);
-    const result = buildListing(records, { href, title: pageTitle(doc), text: pageText(doc), details, images });
-    return loaded(result);
+    const result = loaded(buildListing(records, { href, title: pageTitle(doc), text: pageText(doc), details, images }));
+    return !result.ok && is24 && saysNotFound(doc) ? gone(detected, href) : result;
   }
 
   function loaded(result) {

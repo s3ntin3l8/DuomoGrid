@@ -38,13 +38,28 @@ async function get({ apiUrl, ingestToken }, path) {
   }
 }
 
+/** Tells the server that the portal no longer has this listing. It ignores one that is not saved. */
+export async function postOffline({ apiUrl, ingestToken }, { source, externalId, sourceUrl }) {
+  try {
+    const response = await fetch(`${apiUrl}/listings/offline`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${ingestToken}` },
+      body: JSON.stringify({ source, externalId, sourceUrl }),
+    });
+    return response.ok ? { ok: true } : { ok: false, status: response.status };
+  } catch {
+    return { ok: false, unreachable: true };
+  }
+}
+
 /**
- * The stored listing this page would update, by the server's own identity rule (`findExisting`), or null. It only reads:
- * asking with a POST would already have changed the listing.
+ * The stored listing this page would update, by the server's own identity rule (`findExisting`), null when there is
+ * none, or undefined when the list could not be read. It only reads: asking with a POST would already have changed the
+ * listing.
  */
 export async function findSaved(connection, listing) {
   const rows = await get(connection, "/listings");
-  if (!Array.isArray(rows)) return null;
+  if (!Array.isArray(rows)) return undefined;
   return (
     rows.find((row) => {
       const stored = row?.listing;

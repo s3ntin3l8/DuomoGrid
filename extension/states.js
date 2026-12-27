@@ -96,6 +96,14 @@ export function showNothing(reason) {
   ]);
 }
 
+/** The open page says its listing is gone. `note` is what is known about the shortlist, or what happened to the report. */
+export function showGone(note, tone = "") {
+  showStatus(
+    [element("p", getMessage("goneTitle"), "headline"), element("p", getMessage("goneText"), "sub"), note && element("p", note, "sub")],
+    tone,
+  );
+}
+
 /** The confirmation of a save. A figure the server did not send is left out. */
 export function showSaved(created, listing, analysis, limitDeltaEur) {
   const figures = [];

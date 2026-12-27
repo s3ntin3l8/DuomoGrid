@@ -45,6 +45,15 @@ sealed interface SheetState {
     /** The page is loading or being read, or (with [saving]) the listing is on its way to the server. */
     data class Working(val saving: Boolean = false) : SheetState
 
+    /** The portal says the listing is gone, and the server is being told. */
+    data object Reporting : SheetState
+
+    /** The server has the report. */
+    data class Reported(val reason: UiText) : SheetState
+
+    /** The report failed with [message]. Nothing is queued. */
+    data class NotReported(val reason: UiText, val message: UiText) : SheetState
+
     data class Saved(
         val card: ListingCard,
         /** False when the server already had this listing. */
@@ -87,6 +96,7 @@ sealed interface SheetState {
         /** What the sheet shows after a step of the capture loop, or null when the step leaves the sheet to others. */
         fun forNext(next: CaptureSession.Next): SheetState? = when (next) {
             is CaptureSession.Next.RetryIn -> Working()
+            is CaptureSession.Next.Report -> Reporting
             is CaptureSession.Next.Offer -> Area(next.area.title, next.area.listings.size, next.area.skipped)
             is CaptureSession.Next.GaveUp -> Unreadable(next.reason)
             is CaptureSession.Next.Refused -> Unreadable(next.reason)
@@ -98,6 +108,13 @@ sealed interface SheetState {
             is SaveResult.Saved -> Saved(card, result.created, result.figures)
             is SaveResult.Retry -> Queued(card, result.reason, waiting)
             is SaveResult.Rejected -> NotSaved(result.message)
+        }
+
+        /** What the sheet shows after the report of a gone listing. */
+        fun forReport(result: SaveResult, reason: UiText): SheetState = when (result) {
+            is SaveResult.Saved -> Reported(reason)
+            is SaveResult.Retry -> NotReported(reason, result.reason)
+            is SaveResult.Rejected -> NotReported(reason, result.message)
         }
 
         /** How far [monthlyTotalEur] is under the budget. The server has no limit when the budget is unset or 0. */

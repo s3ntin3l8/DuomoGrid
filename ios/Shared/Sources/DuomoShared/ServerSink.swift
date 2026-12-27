@@ -19,9 +19,9 @@ public struct ServerSink: ListingSink {
         return URLSession(configuration: configuration)
     }()
 
-    func request(for body: Data) -> URLRequest? {
+    func request(for body: Data, path: String = "/listings") -> URLRequest? {
         guard !pairing.token.isEmpty,
-              let url = URL(string: pairing.server + "/listings")
+              let url = URL(string: pairing.server + path)
         else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -33,10 +33,18 @@ public struct ServerSink: ListingSink {
     }
 
     public func save(_ body: Data) async -> SaveResult {
+        await post(body, path: "/listings")
+    }
+
+    public func reportOffline(_ identity: Data) async -> SaveResult {
+        await post(identity, path: "/listings/offline")
+    }
+
+    private func post(_ body: Data, path: String) async -> SaveResult {
         guard !pairing.token.isEmpty else {
             return .retry(reason: String(localized: "DuomoGrid is not signed in yet."))
         }
-        guard let request = request(for: body) else { return .retry(reason: String(localized: "The server address is not valid.")) }
+        guard let request = request(for: body, path: path) else { return .retry(reason: String(localized: "The server address is not valid.")) }
         do {
             let (data, response) = try await session.data(for: request, delegate: NoRedirects())
             guard let http = response as? HTTPURLResponse else {

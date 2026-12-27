@@ -1,4 +1,4 @@
-/* DuomoGrid: refresh the price of an already saved listing when the user opens its exposé. Opt-in. Reads only the page that is open. */
+/* DuomoGrid: refresh the price of an already saved listing, or report that the portal no longer has it, when the user opens its exposé. Opt-in. Reads only the page that is open. */
 const THROTTLE_MS = 10 * 60 * 1000;
 const STORE_KEY = "duomoSeen";
 /** Memory is lost whenever Chrome stops an idle service worker, so storage.session holds the same timestamps. */
@@ -41,10 +41,10 @@ async function forget(api, key) {
 }
 
 /**
- * Sends one open exposé to the user's own server, only when the user turned auto-update on. The server treats it as a
- * price check on a listing that is already saved (it answers 204 and stores nothing for an unknown one).
+ * One send about an open exposé to the user's own server, only when the user turned auto-update on, at most once per
+ * window for `prefix` and the listing. `answer` reads a 2xx; a refusal or a failed send may be tried again at once.
  */
-async function handleSeen(listing, api = globalThis.chrome, send = globalThis.fetch, now = () => Date.now()) {
+async function sendOnce(listing, { prefix, path, answer }, api, send, now) {
   const settings = await api.storage.sync.get(["apiUrl", "ingestToken", "autoUpdate"]);
   const apiUrl = String(settings.apiUrl || "").trim().replace(/\/$/, "");
   const token = String(settings.ingestToken || "").trim();
@@ -52,25 +52,25 @@ async function handleSeen(listing, api = globalThis.chrome, send = globalThis.fe
   if (!/^https?:\/\//.test(apiUrl) || !token) return { status: "not-configured" };
   // The portal's own id identifies the exposé, as it does on the server. The address carries per-visit parameters, so it
   // is only the fallback.
-  const key = listing?.source && listing?.externalId ? `${listing.source}:${listing.externalId}` : String(listing?.sourceUrl || "");
-  if (!key) return { status: "skipped" };
+  const id = listing?.source && listing?.externalId ? `${listing.source}:${listing.externalId}` : String(listing?.sourceUrl || "");
+  if (!id) return { status: "skipped" };
+  const key = prefix + id;
   if (inFlight.has(key)) return { status: "throttled" };
   inFlight.add(key);
   try {
     if (await sentRecently(api, key, now())) return { status: "throttled" };
     await remember(api, key, now());
     try {
-      const response = await send(`${apiUrl}/listings?updateOnly=1`, {
+      const response = await send(`${apiUrl}${path}`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify(listing),
       });
-      if (response.status === 204) return { status: "not-saved" };
       if (!response.ok) {
         await forget(api, key);
         return { status: "rejected", code: response.status };
       }
-      return { status: "updated" };
+      return { status: answer(response) };
     } catch {
       await forget(api, key);
       return { status: "unreachable" };
@@ -80,7 +80,22 @@ async function handleSeen(listing, api = globalThis.chrome, send = globalThis.fe
   }
 }
 
+/** A price check on a listing that is already saved: the server answers 204 and stores nothing for an unknown one. */
+function handleSeen(listing, api = globalThis.chrome, send = globalThis.fetch, now = () => Date.now()) {
+  const answer = (response) => (response.status === 204 ? "not-saved" : "updated");
+  return sendOnce(listing, { prefix: "", path: "/listings?updateOnly=1", answer }, api, send, now);
+}
+
+/**
+ * The open page says its listing is gone. Its own key, so a recent price check does not swallow the report. The server
+ * ignores a listing that is not saved, and answers alike.
+ */
+function handleGone(identity, api = globalThis.chrome, send = globalThis.fetch, now = () => Date.now()) {
+  return sendOnce(identity, { prefix: "gone:", path: "/listings/offline", answer: () => "reported" }, api, send, now);
+}
+
 globalThis.duomoHandleSeen = handleSeen;
+globalThis.duomoHandleGone = handleGone;
 /** What a worker restart does: memory goes, storage.session stays. */
 globalThis.duomoResetSeen = () => {
   lastSent.clear();
@@ -89,8 +104,9 @@ globalThis.duomoResetSeen = () => {
 
 if (globalThis.chrome?.runtime?.onMessage) {
   globalThis.chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message?.type !== "DUOMO_SEEN") return undefined;
-    handleSeen(message.listing).then(sendResponse, () => sendResponse({ status: "error" }));
+    const handle = { DUOMO_SEEN: handleSeen, DUOMO_GONE: handleGone }[message?.type];
+    if (!handle) return undefined;
+    handle(message.listing).then(sendResponse, () => sendResponse({ status: "error" }));
     return true;
   });
 }

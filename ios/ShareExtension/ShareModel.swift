@@ -32,6 +32,8 @@ final class ShareModel: NSObject, ObservableObject {
     private var pairing: Pairing?
     private var session = CaptureSession()
     private var loop: Task<Void, Never>?
+    /// The send of what waited in the outbox, done before a report so it cannot clear the mark afterwards.
+    private var flushing: Task<Void, Never>?
 
     private let extractSource: String = Bundle.main.url(forResource: "extract", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
@@ -92,13 +94,15 @@ final class ShareModel: NSObject, ObservableObject {
             return
         }
         guard let pairing else { return }
-        Task { outboxReport = await outbox.flush(through: sinkFactory(pairing)) }
+        flushing = Task { outboxReport = await outbox.flush(through: sinkFactory(pairing)) }
         Task {
             switch await SharedPayload.read(providers) {
             case .page(.listing(let listing)):
                 await save(listing)
             case .page(.area(let area)):
                 offer(area)
+            case .page(.gone(let gone)):
+                await report(gone)
             case .page(.refused(let reason)):
                 state = .unreadable(reason: reason)
             case .link(let url):
@@ -154,6 +158,9 @@ final class ShareModel: NSObject, ObservableObject {
         case .offer(let area):
             canCapture = false
             offer(area)
+        case .report(let gone):
+            canCapture = false
+            await report(gone)
         case .retry:
             state = .working(saving: false)
         case .gaveUp(let reason):
@@ -175,6 +182,17 @@ final class ShareModel: NSObject, ObservableObject {
         loadThumbnail(card)
         let result = await outbox.submit(listing, through: sinkFactory(pairing))
         await finish(result, card: card, pairing: pairing)
+    }
+
+    /// A failed report is not kept: the page may be read again, or the link shared again.
+    private func report(_ gone: GoneListing) async {
+        guard let pairing, !pairing.token.isEmpty else { return }
+        state = .reporting
+        await flushing?.value
+        guard !closed else { return }
+        let result = await sinkFactory(pairing).reportOffline(gone.identity)
+        if case .saved = result {} else { offerCapture() }
+        state = .forReport(result, reason: gone.reason)
     }
 
     /// The press on Try now: send this listing again, then whatever else waits.

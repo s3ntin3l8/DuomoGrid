@@ -1,12 +1,14 @@
 import { isAreaPage, readArea, showArea } from "./area.js";
 import { getMessage } from "./i18n.js";
 import { pairFromPage } from "./pair.js";
-import { findSaved, limitDelta, postListing } from "./server.js";
-import { element, hideFound, money, showCard, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
+import { findSaved, limitDelta, postListing, postOffline } from "./server.js";
+import { element, hideFound, money, showCard, showGone, showNothing, showPriceChanged, showSaved, showStatus } from "./states.js";
 import { isNewer, updateLink } from "./update.js";
 
 let current = null;
 let area = null;
+/** The identity of a page whose listing the portal says is gone. */
+let gone = null;
 let savedId = "";
 /** Raised by every press and change of server, so a slow answer never draws over a newer state. */
 let generation = 0;
@@ -49,6 +51,49 @@ async function lookUp(connection) {
   savedId = deskId(stored.id);
   showPriceChanged(stored, current.priceEur);
   showButtons({ send: getMessage("updateIt"), open: true, openQuiet: true });
+}
+
+/** Nothing is sent from here without the press: this only reads whether the listing is saved. */
+async function showGonePage(connection) {
+  const asked = generation;
+  savedId = "";
+  showGone("");
+  showButtons({ send: getMessage("goneMark") });
+  if (!/^https?:\/\//.test(connection.apiUrl) || !connection.ingestToken) return;
+  const stored = await findSaved(connection, gone);
+  if (asked !== generation) return;
+  if (stored === null) {
+    showGone(getMessage("goneNotSaved"));
+    showButtons({});
+  } else if (stored) {
+    savedId = deskId(stored.id);
+    showButtons({ send: getMessage("goneMark"), open: true, openQuiet: true });
+  }
+}
+
+/** A report that fails is not kept: pressing again, or opening the page again, sends it again. */
+async function reportGone(connection) {
+  generation += 1;
+  saving = true;
+  $("#send").disabled = true;
+  $("#check").hidden = true;
+  showStatus(getMessage("goneSending"));
+  // The server answers a saved and an unknown listing alike, so this asks which one it is.
+  const stored = await findSaved(connection, gone);
+  const result = await postOffline(connection, gone);
+  saving = false;
+  savedId = deskId(stored?.id);
+  if (!result.ok) {
+    const headline = result.unreachable ? getMessage("unreachableYours") : getMessage("goneRejected", result.status);
+    showStatus([element("strong", headline), ` ${getMessage("goneNotReported")}`], "bad");
+    showButtons({ send: getMessage("tryAgain"), check: true, open: true, openQuiet: true });
+    $("#send").focus();
+    return;
+  }
+  if (stored === null) showGone(getMessage("goneNotSaved"));
+  else showGone(stored ? getMessage("goneMarked") : getMessage("goneReported"), "good");
+  showButtons({ open: true });
+  if (savedId) $("#open").focus();
 }
 
 function deskId(id) {
@@ -114,6 +159,11 @@ async function init() {
   const expose = /immobilienscout24\.de\/expose\/|immowelt\.de\/expose\/|^https:\/\/(www\.)?baupilot\.com\//.test(tab.url ?? "");
   try {
     const response = await readTab(tab.id);
+    if (response?.offline) {
+      gone = response;
+      await showGonePage({ apiUrl: stored.apiUrl || "", ingestToken: stored.ingestToken || "" });
+      return;
+    }
     if (!response?.ok) {
       showNothing(expose ? response?.reason || getMessage("notSingleListing") : "");
       return;
@@ -138,8 +188,12 @@ async function remember() {
 
 /** Another server, or another token, knows other listings. */
 async function changeConnection(connection) {
-  if (!current || saving) return;
+  if ((!current && !gone) || saving) return;
   generation += 1;
+  if (gone) {
+    await showGonePage(connection);
+    return;
+  }
   showReady();
   await lookUp(connection);
 }
@@ -218,7 +272,7 @@ async function saveListing(connection) {
 }
 
 $("#send").addEventListener("click", async () => {
-  if (saving || (!current && !area)) return;
+  if (saving || (!current && !area && !gone)) return;
   const connection = await remember();
   const problem = !/^https?:\/\//.test(connection.apiUrl)
     ? getMessage("needUrl")
@@ -228,6 +282,10 @@ $("#send").addEventListener("click", async () => {
   if (problem) {
     showStatus(problem, "bad");
     $("#manual").open = true;
+    return;
+  }
+  if (gone) {
+    await reportGone(connection);
     return;
   }
   if (area) {
