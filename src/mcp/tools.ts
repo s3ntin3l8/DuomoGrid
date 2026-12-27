@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { getDb } from "../db/client.js";
-import { listings, observations, settings } from "../db/schema.js";
+import { listings, settings } from "../db/schema.js";
 import {
   isAiConfigured,
   type AgentToolDef,
@@ -9,12 +9,8 @@ import {
 import { analyze } from "../domain/analyze.js";
 import { normalizeAssumptions } from "../domain/assumptions.js";
 import { cohortRows, purchaseOf, rentAgainstBuy } from "../domain/compare.js";
-import { readRenovation } from "../domain/renovation.js";
 import { hasUnits, parseUnitList, unitRentSum } from "../domain/units.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
-import { OFFER_ANSWERS, PASS_REASONS, readOffer } from "../domain/offer.js";
-import { readValuationPatch } from "../domain/valuation/inputs.js";
-import { checkRentChoicePatch } from "../services/rent-index-store.js";
 import { priceHistoryOf } from "../domain/history.js";
 import {
   buildDueDiligenceInquiry,
@@ -32,9 +28,10 @@ import {
   extractionColumns,
   findingsFor,
   loadCurrentAiSettings,
-  readFacts,
   toCohort,
-} from "../routes/listings.js";
+} from "../services/listing-view.js";
+import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
+import { LISTING_CHANGES_SCHEMA } from "./listing-changes.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import { now as today } from "../services/clock.js";
@@ -225,93 +222,12 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status (open, visit, offer, pass), notes, the offer made (offerEur, offerMadeOn, offerAnswer, counterEur), the reason for passing (passReason), the renovation budget (renovationEur), the owner's figures for the value estimate (valuation), or corrected facts (priceEur, livingAreaM2, plotAreaM2, rooms, city, district, state, propertyType, yearBuilt, energyClass).",
+      "Update a saved listing's workflow status, notes, the offer made, the reason for passing, the renovation budget, the owner's figures for the value estimate, the units of a multi-family house, a plot's planned living area, the map point, the offline mark, or corrected facts such as price, area, address parts, year and energy class. Only the keys sent are changed.",
     inputSchema: {
-      type: "object",
+      ...LISTING_CHANGES_SCHEMA,
       properties: {
-        id: {
-          type: "string",
-          description: "The listing UUID.",
-        },
-        status: {
-          type: "string",
-          enum: ["open", "visit", "offer", "pass"],
-        },
-        notes: {
-          type: "string",
-          description: "User notes on the listing (up to 4000 chars).",
-        },
-        offerEur: {
-          type: ["integer", "null"],
-          description: "The amount offered in EUR, for purchases only. null clears it.",
-        },
-        offerMadeOn: {
-          type: ["string", "null"],
-          description: "The day the offer was made, YYYY-MM-DD. null clears it.",
-        },
-        offerAnswer: {
-          type: ["string", "null"],
-          enum: [...OFFER_ANSWERS, null],
-        },
-        counterEur: {
-          type: ["integer", "null"],
-          description: 'The counter-offer in EUR. Only with offerAnswer "countered"; send null when the answer changes.',
-        },
-        passReason: {
-          type: ["string", "null"],
-          enum: [...PASS_REASONS, null],
-        },
-        renovationEur: {
-          type: ["number", "null"],
-          description: "The owner's renovation budget in EUR, for purchases only. null clears it.",
-        },
-        valuation: {
-          type: ["object", "null"],
-          description:
-            "What the owner knows for the value estimate, for purchases only. Merged key by key: null clears a key, and valuation: null clears all.",
-          properties: {
-            landEurPerM2: { type: ["number", "null"], description: "Land value in EUR per m² of land." },
-            ownershipShare: { type: ["number", "null"], description: "Co-ownership share, above 0 and at most 1." },
-            grossFloorAreaM2: { type: ["number", "null"] },
-            outdoorWorksEur: { type: ["number", "null"] },
-            kind: { type: ["string", "null"], enum: ["detached", "end", "middle", null] },
-            storeys: { type: ["integer", "null"], enum: [1, 2, null] },
-            cellar: { type: ["boolean", "null"] },
-            attic: { type: ["string", "null"], enum: ["converted", "unconverted", "flat", null] },
-            standardLevel: { type: ["number", "null"], description: "1 to 5, decimals allowed." },
-            modernisationPoints: { type: ["integer", "null"], description: "0 to 20." },
-            costMarketFactor: { type: ["number", "null"], description: "0.1 to 5." },
-            yieldPercent: { type: ["number", "null"], description: "Above 0, at most 15." },
-            rentEurPerM2: { type: ["number", "null"], description: "Monthly cold rent per m²." },
-            parkingRentEur: { type: ["number", "null"], description: "Monthly rent of all parking spaces." },
-            homes: { type: ["integer", "null"] },
-            comparableEurPerM2: { type: ["number", "null"], description: "Sale price per m² of similar homes." },
-            sourceNote: { type: ["string", "null"], description: "Where the figures come from, up to 200 chars." },
-            rentIndex: {
-              type: ["object", "null"],
-              description:
-                "The home's Mietspiegel features: the id of a stored rent index and the keys of the options that apply.",
-              properties: { id: { type: "string" }, options: { type: "array", items: { type: "string" } } },
-              required: ["id", "options"],
-            },
-          },
-        },
-        priceEur: { type: "number" },
-        livingAreaM2: { type: "number" },
-        plotAreaM2: { type: "number" },
-        rooms: { type: "number" },
-        city: { type: "string" },
-        district: { type: "string" },
-        state: { type: "string" },
-        propertyType: {
-          type: "string",
-          enum: ["apartment", "house", "land", "multi", "other"],
-        },
-        yearBuilt: { type: "number" },
-        energyClass: {
-          type: "string",
-          enum: ["A+", "A", "B", "C", "D", "E", "F", "G", "H"],
-        },
+        id: { type: "string", description: "The listing UUID." },
+        ...LISTING_CHANGES_SCHEMA.properties,
       },
       required: ["id"],
     },
@@ -872,87 +788,21 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const parsed = readFacts(args);
-    if (!parsed.ok) {
+    const { id: _id, ...changes } = args;
+    const unknown = Object.keys(changes).find((key) => !Object.hasOwn(LISTING_CHANGES_SCHEMA.properties, key));
+    const checked =
+      unknown === undefined
+        ? checkListingPatch(db, row, changes)
+        : { ok: false as const, error: `update_listing has no field "${unknown}".` };
+    if (!checked.ok) {
       return {
-        result: { error: parsed.error },
-        summary: `Invalid listing update: ${parsed.error}`,
+        result: { error: checked.error },
+        summary: `Invalid listing update: ${checked.error}`,
       };
     }
-    const facts = parsed.facts;
-    const offered = readOffer(args, row);
-    if (!offered.ok) {
-      return {
-        result: { error: offered.error },
-        summary: `Invalid listing update: ${offered.error}`,
-      };
-    }
-    const budgeted = readRenovation(args, row);
-    if (!budgeted.ok) {
-      return {
-        result: { error: budgeted.error },
-        summary: `Invalid listing update: ${budgeted.error}`,
-      };
-    }
-    const valued = readValuationPatch(args, row);
-    if (!valued.ok) {
-      return {
-        result: { error: valued.error },
-        summary: `Invalid listing update: ${valued.error}`,
-      };
-    }
-    const badChoice = checkRentChoicePatch(db, args, { ...row, ...facts });
-    if (badChoice) {
-      return {
-        result: { error: badChoice },
-        summary: `Invalid listing update: ${badChoice}`,
-      };
-    }
-    const notes = typeof args.notes === "string" ? args.notes.slice(0, 4000) : row.notes;
-    const nextStatus =
-      typeof args.status === "string" && ["open", "visit", "offer", "pass"].includes(args.status)
-        ? args.status
-        : row.status;
-    const now = today().toISOString();
-    const priceTouched = facts.priceEur !== undefined;
-    const nextPrice = facts.priceEur ?? null;
-    const previousPrice = priceTouched ? (ctx.priceMap.get(row.id) ?? null) : null;
-    const priceChanged = priceTouched && previousPrice !== nextPrice;
-
-    db.transaction((tx) => {
-      tx.update(listings)
-        .set({
-          notes,
-          status: nextStatus,
-          ...offered.changes,
-          ...budgeted.changes,
-          ...valued.changes,
-          livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
-          plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
-          rooms: facts.rooms !== undefined ? facts.rooms : row.rooms,
-          city: facts.city !== undefined ? facts.city : row.city,
-          district: facts.district !== undefined ? facts.district : row.district,
-          state: facts.state !== undefined ? facts.state : row.state,
-          propertyType: facts.propertyType ?? row.propertyType,
-          yearBuilt: facts.yearBuilt !== undefined ? facts.yearBuilt : row.yearBuilt,
-          energyClass: facts.energyClass !== undefined ? facts.energyClass : row.energyClass,
-          coldRentEur: priceChanged && row.offer === "rent" ? nextPrice : row.coldRentEur,
-          updatedAt: now,
-        })
-        .where(eq(listings.id, row.id))
-        .run();
-      if (!priceChanged) return;
-      tx.insert(observations)
-        .values({
-          listingId: row.id,
-          seenAt: now,
-          priceEur: nextPrice,
-          coldRentEur: row.offer === "rent" ? nextPrice : row.coldRentEur,
-          warmRentEur: row.warmRentEur,
-          condoFeeEur: row.condoFeeEur,
-          rawJson: JSON.stringify({ source: "mcp_update", priceEur: nextPrice }),
-        })
-        .run();
+    applyListingPatch(db, row, checked, {
+      now: today().toISOString(),
+      rawJson: JSON.stringify({ source: "mcp_update", priceEur: checked.priceChange?.to ?? null }),
     });
 
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];

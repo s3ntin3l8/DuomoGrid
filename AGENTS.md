@@ -112,7 +112,7 @@ request showed or named in its marker.
   All of these but `calendar` are guarded by `src/auth/guard.ts`; `calendar` is opened by the secret in its address. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `events` (viewing and
-  deadline input, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `units` (the units of a multi-family house: validation, what an extraction may write, and the rent they add up to), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
+  deadline input, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `units` (the units of a multi-family house: validation, what an extraction may write, and the rent they add up to), `listing-facts` (the correctable facts of a listing and their checks), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `messages` (the sentences of flags, score notes and verdicts in English and German), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
@@ -131,6 +131,9 @@ request showed or named in its marker.
   `valuation/` (pure income, comparison and cost value estimates, the cost tables in `tables`, the owner's figures in `inputs`, the census rent lookup in `census-rent`, the Mietspiegel format and calculation in `rent-index`, and `valuationOf` in `index`, which the detail response calls).
 - **MCP** (`src/mcp/`): `tools` (shared deterministic tool definitions and executors), `server`
   (JSON-RPC 2.0 MCP handler), `stdio` (`npm run mcp` local stdio runner).
+- **Listing view and changes** (`src/services/`): `listing-view` is the presenter (`createListingPresenter`) and the row
+  helpers the routes and the MCP tools share; `listing-patch` checks and applies a change for `PATCH /listings/:id` and
+  `update_listing`, whose schema is `src/mcp/listing-changes.ts`.
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
 - **Places nearby** (`src/services/nearby.ts`): the Overpass lookup behind `GET /listings/:id` and its cache in

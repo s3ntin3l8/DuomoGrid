@@ -14,7 +14,7 @@ import {
 } from "../domain/viewing-checklist.js";
 import { checklistItems, listings } from "../db/schema.js";
 import { now as today } from "../services/clock.js";
-import { createListingPresenter } from "./listings.js";
+import { createListingPresenter } from "../services/listing-view.js";
 
 export async function checklistRoute(app: FastifyInstance) {
   installIngestGuard(app, "/listings");
