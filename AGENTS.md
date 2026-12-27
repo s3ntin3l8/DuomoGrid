@@ -164,7 +164,7 @@ request showed or named in its marker.
   The assistant is `Chat.tsx` (the full page at `#/ask`, and the conversation, which `App.tsx` holds) and `AskPanel.tsx`
   (beside a listing or Compare: non-modal from 1200 px, modal below, a sheet on a phone; `ask.css`). `POST /ai/chat`
   takes `listingId` or up to four `listingIds` as context.
-  The estimated value is on the Value tab (`Valuation.tsx`, with `ValuationForm.tsx` and `ValuationSteps.tsx`; its pure parts, such as the share, floor area, level and points helpers, are `valuationModel.ts`).
+  The estimated value is on the Value tab (`Valuation.tsx`, with `ValuationForm.tsx` and `ValuationSteps.tsx`; its pure parts, such as the share, floor area, level and points helpers, are `valuationModel.ts`, which reads typed figures through the React-free `numbers.ts`).
   The Mietspiegel is loaded on a Settings card (`RentIndexSettings.tsx`) and a home's features are chosen under the income value (`RentIndexPanel.tsx`); their pure parts are `rentIndexModel.ts`. The desk shows the server's figures and calculates no rent.
   Suggestions and links between listings of the same home are `listing/Duplicates.tsx`, above the tabs.
   Ratings (`listing/Rating.tsx`, at the top of the verdict card), comments (`listing/Comments.tsx`, below the tabs) and the row's marks (`OpinionMarks.tsx`) read one context, `opinions.ts`, and `opinionRevisions.ts` orders the answers by the server's revision; `returnReload.ts` reads the list again when the page becomes visible.

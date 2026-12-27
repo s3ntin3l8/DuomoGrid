@@ -768,7 +768,7 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
     const aiSettings = loadCurrentAiSettings(db, envConfig, encryption);
     const inquiry =
       args.useLlm === true && isAiConfigured(aiSettings)
@@ -985,7 +985,7 @@ export async function executeAgentTool(
       .where(eq(listings.id, row.id))
       .run();
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
-    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
     return {
       result: {
         id: detail.id,

@@ -10,7 +10,7 @@ describe("places in the agent tools", () => {
     vi.unstubAllGlobals();
   });
 
-  it("answers an extraction after reading the listing with its distances", async () => {
+  it("answers an extraction with its descriptionFindings", async () => {
     process.env.INGEST_TOKEN = "test-token";
     process.env.AI_PROVIDER = "anthropic";
     process.env.AI_API_KEY = ["test", "key", "1234"].join("-"); // pragma: allowlist secret
