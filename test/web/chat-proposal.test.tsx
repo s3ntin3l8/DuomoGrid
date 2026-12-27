@@ -187,6 +187,17 @@ describe("a proposal of the assistant", () => {
     expect(card().textContent).toBe("Home a: 3 values saved");
   });
 
+  it("retries from the toast with what is checked then", async () => {
+    await ask();
+    failPatch = true;
+    await click(button("Apply", card()));
+    failPatch = false;
+    await click(boxes()[1]);
+    await click(button("Retry", toast()!));
+    expect(patches[1]).toEqual({ rooms: 4, valuation: { landEurPerM2: 700 } });
+    expect(card().textContent).toBe("Home a: 2 values saved");
+  });
+
   it("unchecks a value that has changed since it was proposed", async () => {
     proposals = [proposal([field("status", "open", "pass"), field("rooms", 3, 4)], { status: "pass", rooms: 4 })];
     await ask();

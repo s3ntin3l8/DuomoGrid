@@ -38,6 +38,8 @@ export function useProposalCards() {
   const [cards, setCards] = useState<ProposalCard[]>([]);
   // A toast's Retry and Undo act on the cards as they are then, not as they were when it appeared.
   const held = useRef(cards);
+  // What each card would send now, so that a toast's Retry follows the boxes.
+  const latest = useRef(new Map<string, Apply>());
   const toast = useSaveToast();
 
   function change(next: (current: ProposalCard[]) => ProposalCard[]) {
@@ -60,7 +62,7 @@ export function useProposalCards() {
   function apply(sent: Apply) {
     const { id, body, back, count, save } = sent;
     const card = held.current.find((item) => item.proposal.id === id);
-    if (card?.phase !== "open") return;
+    if (card?.phase !== "open" || count === 0) return;
     const { listingId } = card.proposal;
     patch(id, { phase: "saving", error: null });
     void save(listingId, body).then(
@@ -70,7 +72,7 @@ export function useProposalCards() {
       },
       (reason: unknown) => {
         patch(id, { phase: "open", error: reason instanceof Error ? reason.message : t("correct.failed") });
-        toast.failed({ retry: () => apply(sent) });
+        toast.failed({ retry: () => apply(latest.current.get(id) ?? sent) });
       },
     );
   }
@@ -88,6 +90,7 @@ export function useProposalCards() {
         current.map((card) => (card.proposal.id === id ? { ...card, choices: { ...card.choices, ...choices } } : card)),
       ),
     dismiss: (id: string) => patch(id, { phase: "dismissed" }),
+    offer: (request: Apply) => void latest.current.set(request.id, request),
     apply,
     clear: () => change(() => []),
   };
@@ -242,6 +245,11 @@ export function ChatProposal({ card, cards }: { card: ProposalCard; cards: Propo
   });
   const chosen: ProposalField[] = fields.filter((field) => field.checked).map((field) => field.item);
   const busy = phase === "saving";
+  const request =
+    row && !waiting
+      ? { id: proposal.id, body: applyBody(proposal, chosen), back: undoBody(row, chosen), count: chosen.length, save: desk.save }
+      : null;
+  if (request) cards.offer(request);
 
   function check(field: string, checked: boolean) {
     const linked = together(proposal, field);
@@ -289,15 +297,7 @@ export function ChatProposal({ card, cards }: { card: ProposalCard; cards: Propo
             disabled={busy || waiting || chosen.length === 0}
             aria-busy={busy || undefined}
             aria-describedby={titleId}
-            onClick={() =>
-              cards.apply({
-                id: proposal.id,
-                body: applyBody(proposal, chosen),
-                back: undoBody(row, chosen),
-                count: chosen.length,
-                save: desk.save,
-              })
-            }
+            onClick={() => request && cards.apply(request)}
           >
             {t(card.error ? "toast.retry" : "proposal.apply")}
           </Button>
