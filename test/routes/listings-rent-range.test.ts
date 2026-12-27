@@ -89,6 +89,7 @@ describe("a rental's local comparative rent", () => {
     ["a borrowed index", index, { city: "Anderswo" }],
     ["an expired index", { ...index, validUntil: "2001-12-31" }, {}],
     ["no living area", index, { livingAreaM2: null }],
+    ["a rented plot", index, { propertyType: "land" }],
     ["a purchase", index, { listingKind: "sale", priceEur: 300000, coldRentEur: null }],
   ])("is null with %s", async (_name, stored, extra) => {
     if (stored) await put(stored);

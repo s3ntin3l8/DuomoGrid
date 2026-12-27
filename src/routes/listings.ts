@@ -546,7 +546,8 @@ export function createListingPresenter(db: DbInstance) {
                 bodenrichtwert?.status === "published" ? { eurPerM2: bodenrichtwert.eurPerM2 } : null,
               constructionCostIndex: model.constructionCostIndex,
               censusRent: point ? censusRentFor({ ...analysed, ...point }) : null,
-              rentIndex: rentIndexOf(),
+              // A rental has no value estimate, and reads the index once, for the range below.
+              rentIndex: row.offer === "rent" ? null : rentIndexOf(),
               saleBand: districtSaleBand,
               rows: everyone,
               parkingEur: analysis.parkingEur,
