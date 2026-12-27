@@ -62,6 +62,12 @@
         <item quantity="other">The server refused the token (401), so %1$d plots were not sent. Open DuomoGrid, tap Pairing, then share this page again.</item>
     </plurals>
 
+    <string name="share_reporting">Telling DuomoGrid…</string>
+    <string name="share_reported">No longer online</string>
+    <string name="share_reported_text">DuomoGrid was told. If the listing is on your shortlist, it is marked as offline.</string>
+    <string name="share_not_reported">Not reported</string>
+    <string name="share_report_again">Share the link again to report it.</string>
+
     <string name="share_unreadable">Could not read this page</string>
     <string name="share_unreadable_text">This is not a single listing that can be read.</string>
     <string name="share_read_again">Read again</string>
@@ -101,6 +107,7 @@
     <string name="page_single_plot">Open a single building plot on baupilot.com. The browser extension can save all available plots of a development area.</string>
     <string name="page_area_only">Open a development area page on baupilot.com.</string>
     <string name="page_no_plots">No plots found on this page.</string>
+    <string name="page_gone">The portal says this listing is no longer online.</string>
     <string name="page_other_reason">%1$s</string>
 
     <string name="save_unreachable">The server cannot be reached.</string>

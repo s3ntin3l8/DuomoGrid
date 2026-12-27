@@ -33,13 +33,21 @@ class ServerSink(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : ListingSink {
 
-    override fun save(body: String): SaveResult {
+    override fun save(body: String): SaveResult = post("/listings", body)
+
+    /**
+     * `POST <server>/listings/offline` with the identity of a gone listing. [SaveResult.Saved] means the server has
+     * the report. It is never queued: sharing the link again reports again.
+     */
+    fun reportOffline(identity: String): SaveResult = post("/listings/offline", identity)
+
+    private fun post(path: String, body: String): SaveResult {
         val bearer = token()
         if (bearer.isBlank()) {
             return SaveResult.Rejected(401, UiText(R.string.share_not_signed_in))
         }
         val conn = try {
-            connect(URL(server.trimEnd('/') + "/listings"))
+            connect(URL(server.trimEnd('/') + path))
         } catch (e: IOException) {
             return SaveResult.Retry(UiText(R.string.save_unreachable))
         }

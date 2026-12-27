@@ -19,6 +19,9 @@ App Store build.
   (`duomogrid://listing/<id>`, desk address `#/listing/<id>`). The desk has no such addresses yet (#172), so for now
   it opens without selecting the listing. A queued one shows how many are waiting and
   **Try now**. The colours are in `Shared/Sources/DuomoShared/Colors.xcassets`.
+- **A listing that is gone:** when the page is a deactivated or deleted ImmoScout24 exposé, nothing is saved; the
+  extension reports it with `POST /listings/offline` and says so. A report that fails is shown and not queued: share
+  the link again.
 - **A whole development area:** share a baupilot.com area page (`/<town>/<area>`) and the extension runs
   `duomoExtractArea` instead. The sheet shows the area's name and how many plots are available, with **Save N plots**
   and **Cancel**; nothing is saved before the press. All plots are put in the outbox first and then sent one after

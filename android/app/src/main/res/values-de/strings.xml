@@ -62,6 +62,12 @@
         <item quantity="other">Der Server hat das Token abgelehnt (401), daher wurden %1$d Grundstücke nicht gesendet. DuomoGrid öffnen, „Kopplung“ antippen und diese Seite erneut teilen.</item>
     </plurals>
 
+    <string name="share_reporting">Wird an DuomoGrid gemeldet…</string>
+    <string name="share_reported">Nicht mehr online</string>
+    <string name="share_reported_text">An DuomoGrid gemeldet. Steht das Inserat auf der Merkliste, ist es dort als offline markiert.</string>
+    <string name="share_not_reported">Nicht gemeldet</string>
+    <string name="share_report_again">Zum Melden den Link erneut teilen.</string>
+
     <string name="share_unreadable">Seite konnte nicht gelesen werden</string>
     <string name="share_unreadable_text">Dies ist kein einzelnes Inserat, das gelesen werden kann.</string>
     <string name="share_read_again">Erneut lesen</string>
@@ -101,6 +107,7 @@
     <string name="page_single_plot">Ein einzelnes Baugrundstück auf baupilot.com öffnen. Die Browser-Erweiterung kann alle verfügbaren Grundstücke eines Baugebiets speichern.</string>
     <string name="page_area_only">Eine Baugebietsseite auf baupilot.com öffnen.</string>
     <string name="page_no_plots">Auf dieser Seite wurden keine Grundstücke gefunden.</string>
+    <string name="page_gone">Laut Portal ist dieses Inserat nicht mehr online.</string>
     <string name="page_other_reason">%1$s</string>
 
     <string name="save_unreachable">Der Server ist nicht erreichbar.</string>

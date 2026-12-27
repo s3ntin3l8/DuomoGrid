@@ -10,6 +10,7 @@ public enum Refusal {
         "Open a single building plot on baupilot.com. The browser extension can save all available plots of a development area.",
         "Open a development area page on baupilot.com.",
         "No plots found on this page.",
+        "The portal says this listing is no longer online.",
     ]
     static let known = Set(fromExtractScript + [Extraction.unreadable, CaptureSession.notLoaded])
 

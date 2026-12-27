@@ -52,10 +52,18 @@ public struct Area: Equatable, Sendable {
     public let skipped: Int
 }
 
+/// A listing the portal says is gone. `identity` is the body of `POST /listings/offline`, as JSON. Nothing of the page
+/// is saved.
+public struct GoneListing: Equatable, Sendable {
+    public let identity: Data
+    public let reason: String
+}
+
 /// What one run of `duomoExtract`, or of `duomoExtractArea` on an area page, gave back.
 public enum Extraction: Equatable, Sendable {
     case listing(Listing)
     case area(Area)
+    case gone(GoneListing)
     case refused(String)
 
     public static let unreadable = "This page cannot be read."
@@ -65,6 +73,14 @@ public enum Extraction: Equatable, Sendable {
         guard let data = json?.data(using: .utf8),
               let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         else { return .refused(unreadable) }
+        if object["offline"] as? Bool == true {
+            let identity = object.filter { ["source", "externalId", "sourceUrl"].contains($0.key) }
+            let options: JSONSerialization.WritingOptions = [.sortedKeys, .withoutEscapingSlashes]
+            guard let body = try? JSONSerialization.data(withJSONObject: identity, options: options) else {
+                return .refused(unreadable)
+            }
+            return .gone(GoneListing(identity: body, reason: object["reason"] as? String ?? unreadable))
+        }
         guard object["ok"] as? Bool == true else {
             return .refused(object["reason"] as? String ?? unreadable)
         }

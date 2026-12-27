@@ -180,6 +180,10 @@ class ShareActivity : Activity() {
                 main.removeCallbacks(tick)
                 area = next.area
             }
+            is CaptureSession.Next.Report -> {
+                main.removeCallbacks(tick)
+                report(next.gone)
+            }
             is CaptureSession.Next.RetryIn -> {
                 // At most one pending tick, ever.
                 main.removeCallbacks(tick)
@@ -208,6 +212,25 @@ class ShareActivity : Activity() {
             main.post {
                 if (isDestroyed || load != session.load) return@post
                 finishSave(result, card, waiting, current, load)
+            }
+        }
+    }
+
+    /** On [io] behind the flush, so a queued save of this listing cannot arrive after the report and clear it. */
+    private fun report(gone: Extracted.Gone) {
+        val current = pairing ?: return
+        SheetState.forPairing(current)?.let {
+            show(it)
+            return
+        }
+        val load = session.load
+        io.execute {
+            val result = ServerSink(current.server, { current.token }).reportOffline(gone.identity)
+            main.post {
+                if (isDestroyed || load != session.load) return@post
+                if (result !is SaveResult.Saved) session.onSaveRejected()
+                show(SheetState.forReport(result, gone.reason))
+                if (result is SaveResult.Saved) vibrate()
             }
         }
     }

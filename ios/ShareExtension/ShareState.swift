@@ -10,6 +10,12 @@ enum ShareState: Equatable {
 
     /// The page is loading or being read, or (with `saving`) the listing is on its way to the server.
     case working(saving: Bool)
+    /// The portal says the listing is gone, and the server is being told.
+    case reporting
+    /// The server has the report. `reason` comes from `extract.js`.
+    case reported(reason: String)
+    /// The report failed with `message`. Nothing is queued.
+    case notReported(reason: String, message: String)
     /// `limitDeltaEur` is the monthly budget minus the monthly cost, negative when over. Nil when either is unknown.
     case saved(ListingCard, created: Bool, figures: ServerFigures?, limitDeltaEur: Double?)
     case queued(ListingCard, reason: String, waiting: Int)
@@ -46,6 +52,15 @@ enum ShareState: Equatable {
         }
     }
 
+    /// What the sheet shows after the report of a gone listing.
+    static func forReport(_ result: SaveResult, reason: String) -> ShareState {
+        switch result {
+        case .saved: return .reported(reason: reason)
+        case .rejected(_, let message): return .notReported(reason: reason, message: message)
+        case .retry(let message), .notStored(let message): return .notReported(reason: reason, message: message)
+        }
+    }
+
     /// How far `monthlyTotalEur` is under the budget. There is no limit when the budget is unset or 0.
     static func limitDelta(budgetEur: Double?, monthlyTotalEur: Double?) -> Double? {
         guard let budgetEur, budgetEur > 0, let monthlyTotalEur else { return nil }
@@ -56,6 +71,12 @@ enum ShareState: Equatable {
         switch self {
         case .working(let saving):
             return saving ? String(localized: "Saving to your shortlist…") : String(localized: "Reading the exposé")
+        case .reporting:
+            return String(localized: "Telling DuomoGrid…")
+        case .reported:
+            return String(localized: "No longer online")
+        case .notReported:
+            return String(localized: "Not reported")
         case .saved(_, let created, _, _):
             return created
                 ? String(localized: "Saved to your shortlist") : String(localized: "Updated on your shortlist")
@@ -77,8 +98,14 @@ enum ShareState: Equatable {
         case .working(let saving):
             // The page may need a hand (a cookie banner, a slider) before it can be read.
             return saving ? nil : String(localized: "If the page asks, decline cookies or solve the check.")
-        case .saved:
+        case .saved, .reporting:
             return nil
+        case .reported(let reason):
+            let told = String(localized: "DuomoGrid was told. If the listing is on your shortlist, it is marked as offline.")
+            return "\(Refusal.localized(reason))\n\(told)"
+        case .notReported(let reason, let message):
+            let again = String(localized: "Share the link again to report it.")
+            return "\(Refusal.localized(reason))\n\(message)\n\(again)"
         case .queued(_, let reason, _):
             let sent = String(localized: "It is sent when the server answers, the next time you open DuomoGrid or share; costs and score appear then.")
             return "\(reason) \(sent)"

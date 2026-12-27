@@ -183,7 +183,7 @@ request showed or named in its marker.
   at `/fonts/`. Every write reports through
   one toast (`ui/Toast.tsx`, mounted in the shell); controls that save by themselves use `ui/useAutoSave.ts`. Every visible text is in
   the catalog `web/src/i18n/` (`en.ts`, `de.ts`; the estimated value and rent index texts are in `valuation.en.ts` and `valuation.de.ts`, spread into them), shown with `t()`.
-- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
+- **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; a listing ImmoScout24 says is gone is reported to `/listings/offline` instead, by the worker or the popup (both apps' share screens do the same); `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
   origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired

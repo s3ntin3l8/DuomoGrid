@@ -25,6 +25,12 @@ sealed interface Extracted {
      */
     data class Area(val title: String, val listings: List<JSONObject>, val skipped: Int) : Extracted
 
+    /**
+     * The portal says the listing is gone. [identity] is the body of `POST /listings/offline`, as JSON. Nothing of
+     * the page is saved.
+     */
+    data class Gone(val identity: String, val reason: UiText) : Extracted
+
     /** Not saveable (yet): a refusal from `duomoExtract`, or a page without any listing data. */
     data class NotReady(val reason: UiText) : Extracted
 
@@ -57,6 +63,7 @@ sealed interface Extracted {
                 "development area." to R.string.page_single_plot,
             "Open a development area page on baupilot.com." to R.string.page_area_only,
             "No plots found on this page." to R.string.page_no_plots,
+            "The portal says this listing is no longer online." to R.string.page_gone,
         )
 
         private fun refusal(reason: String): UiText = when {
@@ -70,6 +77,11 @@ sealed interface Extracted {
 
         /** Parse the JSON object `duomoExtract` returned. */
         fun fromResult(result: JSONObject): Extracted {
+            if (result.optBoolean("offline", false)) {
+                val identity = JSONObject()
+                for (key in listOf("source", "externalId", "sourceUrl")) identity.put(key, result.opt(key))
+                return Gone(identity.toString(), refusal(result.optString("reason")))
+            }
             if (!result.optBoolean("ok", false)) {
                 return NotReady(refusal(result.optString("reason")))
             }

@@ -21,6 +21,9 @@ class CaptureSession(
         /** Ask whether to save this area's plots. Nothing is posted before the press. */
         data class Offer(val area: Extracted.Area) : Next
 
+        /** Tell the server that this listing is gone. */
+        data class Report(val gone: Extracted.Gone) : Next
+
         /** Evaluate again in [delayMillis]. */
         data class RetryIn(val delayMillis: Long, val reason: UiText) : Next
 
@@ -83,12 +86,19 @@ class CaptureSession(
         if (forLoad != load) return Next.Ignore
         evaluating = false
         if (saving) return Next.Ignore
-        if (result is Extracted.Ready || result is Extracted.Area) {
-            saving = true
-            looping = false
-            return if (result is Extracted.Area) Next.Offer(result) else Next.Save(result as Extracted.Ready)
+        val reason = when (result) {
+            is Extracted.NotReady -> result.reason
+            else -> {
+                saving = true
+                looping = false
+                return when (result) {
+                    is Extracted.Ready -> Next.Save(result)
+                    is Extracted.Area -> Next.Offer(result)
+                    is Extracted.Gone -> Next.Report(result)
+                    is Extracted.NotReady -> Next.Ignore
+                }
+            }
         }
-        val reason = (result as Extracted.NotReady).reason
         if (manual) return Next.Refused(reason)
         if (!looping) return Next.Ignore
         if (clock() < deadline) return Next.RetryIn(1_000, reason)
@@ -106,7 +116,7 @@ class CaptureSession(
         return Next.GaveUp(Extracted.NOT_LOADED)
     }
 
-    /** The save was rejected (401, 400, ...). Capture may run again. */
+    /** The save was rejected (401, 400, ...), or a report failed. Capture may run again. */
     fun onSaveRejected() {
         saving = false
     }

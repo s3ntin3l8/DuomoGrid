@@ -135,6 +135,38 @@
       }
     }
   },
+  "goneTitle": {
+    "message": "Nicht mehr online"
+  },
+  "goneText": {
+    "message": "Laut Portal ist dieses Inserat nicht mehr online. Die Seite wird nicht gespeichert."
+  },
+  "goneMark": {
+    "message": "Als offline markieren"
+  },
+  "goneSending": {
+    "message": "Wird gemeldet…"
+  },
+  "goneMarked": {
+    "message": "✓ Auf der Merkliste als offline markiert."
+  },
+  "goneReported": {
+    "message": "✓ An deinen Server gemeldet."
+  },
+  "goneNotSaved": {
+    "message": "Dieses Inserat steht nicht auf der Merkliste."
+  },
+  "goneNotReported": {
+    "message": "Es wurde nichts gemeldet."
+  },
+  "goneRejected": {
+    "message": "Der Server hat die Meldung abgelehnt ($status$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
   "priceOnRequest": {
     "message": "Preis auf Anfrage"
   },

@@ -4,6 +4,9 @@ import Foundation
 public protocol ListingSink: Sendable {
     /// Save one listing. `body` is `result.listing` from `duomoExtract`, as JSON.
     func save(_ body: Data) async -> SaveResult
+    /// Report a gone listing. `identity` is its `GoneListing.identity`; `.saved` means the server has the report. It is
+    /// never queued: sharing the link again reports again.
+    func reportOffline(_ identity: Data) async -> SaveResult
 }
 
 public enum SaveResult: Equatable, Sendable {

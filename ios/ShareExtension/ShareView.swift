@@ -51,7 +51,7 @@ struct ShareView: View {
     private var announcement: String {
         let state = model.state
         switch state {
-        case .working, .savingPlots: return state.heading
+        case .working, .reporting, .savingPlots: return state.heading
         default: return [state.heading, state.message].compactMap { $0 }.joined(separator: ". ")
         }
     }
@@ -114,7 +114,7 @@ struct ShareView: View {
 
     private var isWorking: Bool {
         switch model.state {
-        case .working, .savingPlots: return true
+        case .working, .reporting, .savingPlots: return true
         default: return false
         }
     }
@@ -173,9 +173,11 @@ struct ShareView: View {
             } else {
                 backButton
             }
-        case .savingPlots:
+        case .reporting, .savingPlots:
             EmptyView()
-        case .unreadable, .notSaved:
+        case .reported:
+            backButton
+        case .unreadable, .notSaved, .notReported:
             backButton
             if model.canCapture { readButton("Read again") }
         case .plotsDone, .blocked:
