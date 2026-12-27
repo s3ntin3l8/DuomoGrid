@@ -131,8 +131,9 @@ describe("value estimate", () => {
     const { valuation } = await get();
     expect(valuation).toMatchObject({ lead: null, low: null, high: null, askingVsLeadPercent: null, reason: null });
     expect(valuation.cost.missing).toEqual(
-      expect.arrayContaining(["landEurPerM2", "grossFloorAreaM2", "kind", "storeys", "cellar", "attic", "level", "age", "modernisationPoints"]),
+      expect.arrayContaining(["landEurPerM2", "grossFloorAreaM2", "kind", "storeys", "cellar", "attic", "level", "age"]),
     );
+    expect(valuation.cost.missing).not.toContain("modernisationPoints");
     expect(valuation.income.missing).toEqual(
       expect.arrayContaining(["rentEurPerM2", "landValueEur", "landValueEurPerM2", "remainingLifeYears"]),
     );

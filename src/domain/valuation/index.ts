@@ -7,7 +7,7 @@ import type { DistrictSaleBand } from "../district-band.js";
 import type { Offer, PropertyType } from "../types.js";
 import type { CensusRent } from "./census-rent.js";
 import { comparisonValue, type ComparisonValue } from "./comparison.js";
-import { costValue, landValue, remainingLife, type CostInput, type CostResult } from "./cost.js";
+import { costValue, landValue, pointsMatter, remainingLife, type CostInput, type CostResult } from "./cost.js";
 import { incomeValue, type IncomeMissing, type IncomeValue } from "./income.js";
 import { VALUATION_KEYS, type ValuationInputs } from "./inputs.js";
 import type { RentIndexEstimate } from "./rent-index.js";
@@ -42,6 +42,8 @@ export type Valuation = {
   inputs: ResolvedInputs;
   /** The local comparative rent (Mietspiegel), also when the owner's own rent goes before it. */
   rentIndex: RentIndexEstimate | null;
+  /** False when the building is so new that the points change nothing. True while its age is unknown. */
+  modernisationPointsNeeded: boolean;
   /** Null for anything but a house, and for a leasehold. */
   cost: CostResult | null;
   income: IncomeEstimate | null;
@@ -189,7 +191,7 @@ function incomeOf(subject: ValuationSubject, inputs: ResolvedInputs): IncomeEsti
       landEurPerM2 != null && plotAreaM2 != null && ownershipShare != null ? landValue({ landEurPerM2, plotAreaM2, ownershipShare }) : null,
     landValueEurPerM2: landEurPerM2,
     yieldPercent: inputs.yieldPercent.value,
-    remainingLifeYears: age != null && modernisationPoints != null ? remainingLife({ age, modernisationPoints }) : null,
+    remainingLifeYears: age != null ? remainingLife({ age, modernisationPoints }) : null,
     homes: inputs.homes.value,
   });
   if (result.value !== null || !result.missing.includes("landValueEur")) return result;
@@ -220,7 +222,8 @@ function askingAgainst(asking: number, { low, high }: Range): number {
 export function valuationOf(subject: ValuationSubject, context: ValuationContext): Valuation | null {
   if (subject.offer !== "buy" || subject.propertyType === "land") return null;
   const inputs = resolveInputs(subject, context);
-  const none = { inputs, rentIndex: context.rentIndex, cost: null, income: null, comparison: null, lead: null, low: null, high: null, askingVsLeadPercent: null };
+  const modernisationPointsNeeded = inputs.age.value == null || pointsMatter(inputs.age.value);
+  const none = { inputs, modernisationPointsNeeded, rentIndex: context.rentIndex, cost: null, income: null, comparison: null, lead: null, low: null, high: null, askingVsLeadPercent: null };
   if (subject.leasehold) return { ...none, reason: "leasehold" };
 
   const estimates = {
@@ -253,6 +256,7 @@ export function valuationOf(subject: ValuationSubject, context: ValuationContext
 
   return {
     inputs,
+    modernisationPointsNeeded,
     rentIndex: context.rentIndex,
     ...estimates,
     lead,

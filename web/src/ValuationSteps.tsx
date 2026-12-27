@@ -34,6 +34,11 @@ const perM2 = (value: number | null) => t("estimate.perM2", { amount: eur(value,
 const percent = (value: number) => withPercent(upTo(value, 2));
 const years = (value: number) => t("estimate.years", { count: upTo(value, 1) });
 
+function pointsStep({ inputs, modernisationPointsNeeded }: Valuation, yearBuilt: number | null): Step {
+  if (!modernisationPointsNeeded) return { label: t("estimate.step.points"), value: t("estimate.points.notNeeded", { year: String(yearBuilt) }) };
+  return input(t("estimate.step.points"), inputs.modernisationPoints, (value) => num(value));
+}
+
 function landSteps({ inputs }: Valuation, total: number): Step[] {
   return [
     input(t("estimate.step.landEurPerM2"), inputs.landEurPerM2, perM2),
@@ -43,7 +48,7 @@ function landSteps({ inputs }: Valuation, total: number): Step[] {
   ];
 }
 
-function costSteps(valuation: Valuation, cost: Extract<NonNullable<Valuation["cost"]>, { value: number }>): Step[] {
+function costSteps(valuation: Valuation, cost: Extract<NonNullable<Valuation["cost"]>, { value: number }>, yearBuilt: number | null): Step[] {
   const { inputs } = valuation;
   const house = [
     inputs.kind.value ? t(`estimate.kind.${inputs.kind.value}`) : "",
@@ -60,7 +65,7 @@ function costSteps(valuation: Valuation, cost: Extract<NonNullable<Valuation["co
     input(t("estimate.step.index"), inputs.constructionCostIndex, (value) => upTo(value, 1)),
     { label: t("estimate.step.newBuild"), value: eur(cost.newBuildCostEur), total: true },
     input(t("estimate.step.age"), inputs.age, years),
-    input(t("estimate.step.points"), inputs.modernisationPoints, (value) => num(value)),
+    pointsStep(valuation, yearBuilt),
     { label: t("estimate.step.remaining"), value: years(cost.remainingLifeYears) },
     { label: t("estimate.step.ageFactor"), value: fixed(cost.ageFactor, 3), origin: "published" },
     { label: t("estimate.step.building"), value: eur(cost.buildingEur), total: true },
@@ -76,7 +81,7 @@ function costSteps(valuation: Valuation, cost: Extract<NonNullable<Valuation["co
   ];
 }
 
-function incomeSteps(valuation: Valuation, income: Extract<NonNullable<Valuation["income"]>, { value: number }>): Step[] {
+function incomeSteps(valuation: Valuation, income: Extract<NonNullable<Valuation["income"]>, { value: number }>, yearBuilt: number | null): Step[] {
   const { inputs } = valuation;
   const parking = inputs.parkingRentEur.value;
   return [
@@ -97,7 +102,7 @@ function incomeSteps(valuation: Valuation, income: Extract<NonNullable<Valuation
     { label: t("estimate.step.yield"), value: percent(income.yieldPercent), origin: income.yieldBasis === "owner" ? "yours" : "tax" },
     { label: t("estimate.step.landReturn"), value: eur(-income.landReturnEur) },
     { label: t("estimate.step.buildingRent"), value: eur(income.buildingNetRentEur), total: true },
-    input(t("estimate.step.points"), inputs.modernisationPoints, (value) => num(value)),
+    pointsStep(valuation, yearBuilt),
     { label: t("estimate.step.remaining"), value: years(income.remainingLifeYears) },
     { label: t("estimate.step.factor"), value: fixed(income.annuityFactor, 2) },
     { label: t("estimate.step.building"), value: eur(income.buildingValueEur), total: true },
@@ -151,18 +156,18 @@ function comparisonSteps(valuation: Valuation, comparison: Extract<NonNullable<V
   ];
 }
 
-function stepsOf(method: ValuationMethod, valuation: Valuation): Step[] {
+function stepsOf(method: ValuationMethod, valuation: Valuation, yearBuilt: number | null): Step[] {
   const { cost, income, comparison } = valuation;
-  if (method === "cost") return cost && cost.value !== null ? costSteps(valuation, cost) : [];
-  if (method === "income") return income && income.value !== null ? incomeSteps(valuation, income) : [];
+  if (method === "cost") return cost && cost.value !== null ? costSteps(valuation, cost, yearBuilt) : [];
+  if (method === "income") return income && income.value !== null ? incomeSteps(valuation, income, yearBuilt) : [];
   return comparison && comparison.value !== null ? comparisonSteps(valuation, comparison) : [];
 }
 
 /** A method's calculation, line by line, each figure that goes in with where it comes from. */
-export function ValuationSteps({ method, valuation }: { method: ValuationMethod; valuation: Valuation }): ReactNode {
+export function ValuationSteps({ method, valuation, yearBuilt }: { method: ValuationMethod; valuation: Valuation; yearBuilt: number | null }): ReactNode {
   return (
     <dl className="estimate-steps">
-      {stepsOf(method, valuation).map((step) => (
+      {stepsOf(method, valuation, yearBuilt).map((step) => (
         <div key={step.label} className={step.total ? "estimate-step total" : "estimate-step"}>
           <dt>{step.label}</dt>
           <dd>

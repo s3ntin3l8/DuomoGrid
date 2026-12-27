@@ -112,13 +112,17 @@ describe("gaps", () => {
     expect(gaps(["remainingLifeYears"], inputs)).toEqual([]);
   });
 
+  it("asks for the points once the year is known", () => {
+    const inputs = { age: { value: 20 }, modernisationPoints: { value: null } } as unknown as Valuation["inputs"];
+    expect(gaps(["remainingLifeYears"], inputs)).toEqual([{ need: "modernisationPoints", target: { field: "modernisationPoints" } }]);
+  });
+
   it("names each need once and where it is entered", () => {
     const inputs = { age: { value: null }, modernisationPoints: { value: null } } as unknown as Valuation["inputs"];
     const missing = ["landValueEur", "landValueEurPerM2", "remainingLifeYears", "level", "constructionCostIndex", "age", "plotAreaM2"];
     expect(gaps(missing, inputs)).toEqual([
       { need: "landEurPerM2", target: { field: "landEurPerM2" } },
       { need: "yearBuilt", target: { fact: "yearBuilt" } },
-      { need: "modernisationPoints", target: { field: "modernisationPoints" } },
       { need: "standardLevel", target: { field: "standardLevel" } },
       { need: "constructionCostIndex", target: { index: true } },
       { need: "plotAreaM2", target: { fact: "plotAreaM2" } },
