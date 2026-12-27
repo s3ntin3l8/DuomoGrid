@@ -192,6 +192,11 @@ export type BrwColumns = {
   brwSource: string | null;
 };
 
+/** The flood columns after the point moved or was cleared. A point that stays leaves them alone. */
+export function clearedFlood() {
+  return { floodStatus: null, floodLikelihood: null, floodCheckedAt: null };
+}
+
 export function clearedBrw(): BrwColumns {
   return { brwStatus: null, brwZone: null, brwEurPerM2: null, brwStichtag: null, brwSource: null };
 }
@@ -338,10 +343,8 @@ export function mergeIngest(
   const located = incoming && !keepsExact;
   const nextLatitude = located ? listing.latitude : (existing?.latitude ?? null);
   const nextLongitude = located ? listing.longitude : (existing?.longitude ?? null);
-  const brw =
-    existing && samePoint(existing.latitude, existing.longitude, nextLatitude, nextLongitude)
-      ? keptBrw(existing)
-      : clearedBrw();
+  const pointKept = existing != null && samePoint(existing.latitude, existing.longitude, nextLatitude, nextLongitude);
+  const brw = pointKept ? keptBrw(existing) : clearedBrw();
   const extraCols = extras(listing, provided, existing, !existing || opts.seenPrices <= 1);
   const values: ListingWrite = {
     id,
@@ -383,6 +386,7 @@ export function mergeIngest(
     groundRentEur: listing.groundRentEur,
     ...extraCols,
     ...brw,
+    ...(pointKept ? {} : clearedFlood()),
     notes: existing?.notes ?? "",
     status: existing?.status ?? "open",
     createdAt: existing?.createdAt ?? opts.now,

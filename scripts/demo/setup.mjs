@@ -33,6 +33,14 @@ function demoTravelTimes(url, body) {
   return new Response(JSON.stringify({ durations: [seconds] }), { headers: { "content-type": "application/json" } });
 }
 
+/** The flood map's address begins with this. The demo answers it itself: one invented zone for every point. */
+const DEMO_FLOOD_URL = "https://geoportal.bafg.de/";
+
+function demoFlood() {
+  const zone = '<FIELDS LikelihoodOfOccurrence="medium" NaturalHazardCategory="flood" SpecificHazardType="fluvial"></FIELDS>';
+  return new Response(`<FeatureInfoResponse xmlns="http://www.esri.com/wms">${zone}</FeatureInfoResponse>`, { headers: { "content-type": "text/xml" } });
+}
+
 /** Category tags, and each place's offset from the listing's point in degrees. All names are invented. */
 const DEMO_PLACES = [
   [{ shop: "supermarket", name: "Demo Market" }, 0.0031],
@@ -100,6 +108,7 @@ export function demoEnv(dir) {
     DESTATIS_API_USER: "",
     DESTATIS_API_PASSWORD: "",
     OVERPASS_URL: DEMO_OVERPASS_URL,
+    FLOOD_LOOKUP: "on",
     // Not a key: the demo answers its own stub host.
     ORS_API_KEY: "demo-key", // pragma: allowlist secret
     ORS_URL: DEMO_ORS_URL,
@@ -112,13 +121,14 @@ export function demoEnv(dir) {
 
 /**
  * Every outgoing lookup (market data, land values, AI, image downloads) goes through `fetch`. In the demo it always
- * fails, which the server treats as "not readable". The exceptions never leave the process: the invented places
- * and travel times.
+ * fails, which the server treats as "not readable". The exceptions never leave the process: the invented places,
+ * travel times and flood zone.
  */
 export function blockOutgoingRequests() {
   globalThis.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : (input.url ?? String(input));
     if (url === DEMO_OVERPASS_URL) return demoPlaces(init.body);
+    if (url.startsWith(DEMO_FLOOD_URL)) return demoFlood();
     if (url.startsWith(`${DEMO_ORS_URL}/`)) return demoTravelTimes(url, init.body);
     throw new Error(`The demo makes no outgoing requests (${new URL(url).host}).`);
   };

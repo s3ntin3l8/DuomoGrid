@@ -608,6 +608,14 @@ export type DeskListing = {
   nearby: Nearby | null;
   /** Travel times to the household's places. `null` where the server did not answer for them. */
   travelTimes: TravelTimes | null;
+  /** The BfG's flood map at the exact point. `null` on the list, and until the detail route was asked. */
+  flood: Flood | null;
+};
+
+export type Flood = {
+  status: "off" | "needsExactPoint" | "pending" | "failed" | "none" | "mapped";
+  likelihood: "high" | "medium" | "low" | null;
+  checkedAt: string | null;
 };
 
 export type TravelMode = "car" | "bicycle" | "foot";
