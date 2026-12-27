@@ -85,6 +85,21 @@ describe("/assumptions when a GENESIS table cannot be read", () => {
     await server.close();
   });
 
+  it("keeps the last known electricity price when only its table fails", async () => {
+    stubFetch(genesisAnswer);
+    const server = await app();
+    const good = await refresh(server);
+    stubFetch(failing("61243-0001", () => new Response("boom", { status: 500 })));
+    const after = await refresh(server);
+    expect(after.market.energy).toMatchObject({
+      electricityEurPerKwh: 0.36,
+      electricityAsOf: good.market.energy.electricityAsOf,
+      gasEurPerKwh: 0.12,
+    });
+    expect(after.market.note).toMatch(/energy prices could not be read\. The last known values/);
+    await server.close();
+  });
+
   it("names a price that is missing on the first read", async () => {
     stubFetch(failing("61243-0010", () => new Response("boom", { status: 500 })));
     const server = await app();

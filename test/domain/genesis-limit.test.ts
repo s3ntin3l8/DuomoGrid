@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchConstructionIndex } from "../../src/domain/construction-index.js";
 import { fetchTable, genesisRetry } from "../../src/domain/genesis.js";
 import { readMarketSnapshot } from "../../src/domain/suggestions.js";
 import { energyCsv, genesisAnswer, LIMIT_BODY, limitResponse } from "../fixtures/genesis-limit.js";
@@ -84,5 +85,46 @@ describe("the GENESIS request limit", () => {
       expect(error.message).not.toContain(secrets.password);
       expect(error.cause).toBeUndefined();
     }
+  });
+
+  it("waits for real between attempts unless a test replaces the pause", async () => {
+    vi.useFakeTimers();
+    try {
+      let done = false;
+      const pause = originalWait(2000).then(() => {
+        done = true;
+      });
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await pause;
+      expect(done).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("names the status of a refusal that is not readable JSON", async () => {
+    const fetcher = (async () => new Response("{not json", { status: 502 })) as typeof fetch;
+    await expect(fetchTable("t", credentials, fetcher)).rejects.toThrow("GENESIS lookup failed (502).");
+  });
+
+  it("passes on a failure that is not an Error", async () => {
+    const fetcher = (() => Promise.reject("socket closed")) as typeof fetch;
+    await expect(fetchTable("t", credentials, fetcher)).rejects.toThrow("socket closed");
+  });
+
+  it("says that an index table holds no usable figure", async () => {
+    const snapshot = await readMarketSnapshot(
+      credentials,
+      market((init) => (String(init?.body).includes("61261-0002") ? new Response(energyCsv()) : genesisAnswer(init))),
+    );
+    expect(snapshot.construction).toBeNull();
+    expect(snapshot.failures).toEqual([{ table: "61261-0002", reason: "The table holds no usable figure." }]);
+  });
+
+  it("has no index, without a failure handler, when the request fails", async () => {
+    const fetcher = (async () => new Response("boom", { status: 500 })) as typeof fetch;
+    await expect(fetchConstructionIndex(credentials, fetcher)).resolves.toBeNull();
   });
 });
