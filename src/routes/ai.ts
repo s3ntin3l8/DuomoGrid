@@ -25,7 +25,7 @@ import {
   createListingPresenter,
   extractionColumns,
   loadCurrentAiSettings,
-} from "./listings.js";
+} from "../services/listing-view.js";
 import { now as today } from "../services/clock.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 
