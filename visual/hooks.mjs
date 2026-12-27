@@ -44,6 +44,11 @@ async function quiet(page) {
   }
 }
 
+/** No placeholder is left, and every map has its pins. */
+function drawn(page) {
+  return page.waitForFunction(() => !document.querySelector(".skeleton") && [...document.querySelectorAll(".map-canvas")].every((map) => map.dataset.synced));
+}
+
 /** Waits until the page shows its finished state, at the same scroll position every time. */
 export async function settle({ page, scene }) {
   // These scenes show a request that never answers.
@@ -51,7 +56,7 @@ export async function settle({ page, scene }) {
   /* global requestAnimationFrame -- the functions below run in the page */
   await quiet(page);
   // The map's code is loaded on demand, and the map says when its pins are on it.
-  await page.waitForFunction(() => !document.querySelector(".skeleton") && [...document.querySelectorAll(".map-canvas")].every((map) => map.dataset.synced));
+  await drawn(page);
   // A picture is asked for when it comes near the window. Pass by all of them now, not while the shot is taken, and
   // end at the top: a full page draws its sticky and fixed parts where the scroll position puts them.
   await page.evaluate(async () => {
@@ -79,6 +84,15 @@ const json = (body) => ({ status: 200, contentType: "application/json", body: JS
 
 export async function beforeScene({ context, page, scene }) {
   watchRequests(page);
+  // visual-kit measures the page after `settle` and before the shot. A map has been seen without its pins in a shot
+  // all the same, so ask once more when the shot is about to be taken.
+  if (!scene.name.endsWith("-loading")) {
+    const screenshot = page.screenshot.bind(page);
+    page.screenshot = async (options) => {
+      await drawn(page);
+      return screenshot(options);
+    };
+  }
   // The summary is only visible on paper. The print dialog itself does nothing in a headless browser.
   if (scene.name.startsWith("print-summary")) await page.emulateMedia({ media: "print" });
   if (!["gate", "gate-german", "gate-refused"].includes(scene.name)) {
@@ -88,12 +102,13 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name !== "who-is-this" && scene.name !== "listing-rate-who") {
     await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
   }
-  // The toast leaves after four seconds, which a slow machine can take to get to the shot.
-  if (scene.name === "toast-saved") {
-    await context.addInitScript(() => {
+  // A toast leaves after four seconds, one about a failure after eight, which a slow machine can take to get to the shot.
+  const toastMs = { "toast-saved": 4000, unreachable: 8000 }[scene.name];
+  if (toastMs) {
+    await context.addInitScript((leaves) => {
       const later = window.setTimeout.bind(window);
-      window.setTimeout = (run, ms, ...rest) => (ms === 4000 ? 0 : later(run, ms, ...rest));
-    });
+      window.setTimeout = (run, ms, ...rest) => (ms === leaves ? 0 : later(run, ms, ...rest));
+    }, toastMs);
   }
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));

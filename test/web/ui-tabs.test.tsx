@@ -12,11 +12,11 @@ describe("Tabs", () => {
     // jsdom lays nothing out: a row 200 px wide with tabs of 100 px each.
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      const list = this.closest('[role="tablist"]')!;
-      const at = this === list ? 0 : [...list.children].indexOf(this) * 100 - list.scrollLeft;
-      return { left: at } as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+      return [...this.parentElement!.children].indexOf(this) * 100;
     });
+    // A pressed tab is drawn smaller, which must not move the row.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 1 } as DOMRect);
     const tabs = ["a", "b", "c", "d"].map((id) => ({ id, label: id, content: id }));
     const host = await mount(<Tabs label="Listing" defaultValue="c" tabs={tabs} />);
     const list = host.querySelector('[role="tablist"]')!;

@@ -36,10 +36,8 @@ export function Tabs(props: TabsProps) {
     const row = list.current;
     const open = row?.querySelector<HTMLElement>('[data-state="active"]');
     if (!row || !open) return;
-    // Measured from the start of the row, so that where it stood before does not change the rounding.
-    row.scrollLeft = 0;
-    const from = open.getBoundingClientRect().left - row.getBoundingClientRect().left;
-    row.scrollLeft = Math.round(from - (row.clientWidth - open.offsetWidth) / 2);
+    // Layout offsets, not rectangles: the tab just pressed is still drawn a little smaller, which would move the row.
+    row.scrollLeft = Math.round(open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2);
   }, [current, ids]);
   return (
     <Radix.Root
