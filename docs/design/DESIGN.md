@@ -381,6 +381,7 @@ Shown in a mockup, but not returned by the server today. Each has its own issue;
 the desk leaves the element out.
 
 - "No longer on the portal" (`Changes`, `Overlays`), as decided below.
+- A rental's rent range under its price per m² (`Rent`), as decided below.
 - The table of units in a multi-family house (`MultiFamily`); see "Units of a multi-family house"
   below (server: issue #329, desk: issue #330).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
@@ -426,6 +427,22 @@ Decided by the repository owner on 2026-12-27.
   unknown rent is not. The "Vacancy allowance" line in the `MultiFamily` mockup is therefore not built:
   the empty unit's rent is already missing from what comes in, so an allowance would count it twice.
 
+### A rental's rent range
+
+Decided by the repository owner on 2026-12-27; not built yet (issue #332).
+
+- **Source:** the owner's rent index (`docs/rent-index.md`) where one covers the listing, because it is
+  the only candidate that is both local and current. The range is its `spread` around the result. The
+  census figure is one average of contracts from 2022 and not a range, and a handful of saved rentals is
+  not a district.
+- **Label:** "local comparative rent", as in "local comparative rent 10.50 to 13.00"; in German
+  "ortsübliche Vergleichsmiete 10,50 bis 13,00". Never "district": the range is for a home like this
+  one, not for the district.
+- **Left out:** without an index that covers the listing, or without a `spread`, the line is left out
+  and the card shows the living area there, as it does today. An unknown range is never shown as `0`.
+  The same applies to a borrowed index (it is not local), an expired one (it is not current) and a
+  calculation with no result.
+
 ## Accessibility
 
 - Text contrast of at least 4.5:1 against its background; the tokens above meet it on `--paper` and
@@ -447,6 +464,8 @@ no longer holds.
 - `Changes.html` draws no map pin for the listing that is no longer on the portal; the listing keeps its
   pin. Left for the same reason as the other mockup differences: the mockup is a drawing, and "A listing that
   has left the portal" decides.
+- `Rent.html` writes "district 10,50 to 13,00" and "Inside the district range". Left for the same reason:
+  "A rental's rent range" decides, and a rental is not scored.
 - The mockups draw field borders in `#b9b0a1`, which is below 3:1. Left: the mockups are drawings, and the
   desk uses `--line-field`.
 - Some small buttons in the mockups are 36 or 40 px high. Left for the same reason; the desk's are 44 px.
