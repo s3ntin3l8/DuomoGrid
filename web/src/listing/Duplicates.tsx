@@ -87,7 +87,7 @@ export function Duplicates({ row, others, actions }: { row: DeskListing; others:
         <div className="block" key={other.id}>
           <h2>{t("duplicate.maybe", { title: other.listing.title })}</h2>
           <Other other={other} />
-          {/* The server's words, in English like the flags. */}
+          {/* The server's words, in English. */}
           <p className="note">{reasons.join(", ")}</p>
           {choosing === other.id ? (
             <div role="group" aria-label={t("duplicate.which")}>

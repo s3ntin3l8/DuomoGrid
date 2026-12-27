@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { scoreBand } from "../format";
 import { t } from "../i18n";
 import { cx } from "./cx";
+import { shownVerdict } from "../analysisText";
 
 /**
  * A score with its verdict words. Without a score (a rental, a plot) there is no number.
@@ -32,7 +33,7 @@ export function ScoreRing({
       <span className="ui-score-ring" style={{ "--score": score } as CSSProperties}>
         <span className="ui-score-number">{score}</span>
       </span>
-      {verdict ? <span className="ui-score-verdict">{verdict}</span> : null}
+      {verdict ? <span className="ui-score-verdict">{shownVerdict(verdict)}</span> : null}
     </div>
   );
 }

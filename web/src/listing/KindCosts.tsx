@@ -7,6 +7,7 @@ import { BuildProject } from "./BuildProject";
 import { cashToMoveIn, Line, stated } from "./parts";
 import { multiRunning } from "./running";
 import "./calc.css";
+import { shownFlag } from "../analysisText";
 
 /** The Costs tab of a rental, a plot and a multi-family house. A figure the response does not carry gets no line. */
 
@@ -267,12 +268,15 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
             <section className="block">
               <h3>{t("kind.decides")}</h3>
               <ul className="flags">
-                {open.map((flag) => (
-                  <li key={flag.title} className={flag.severity}>
-                    <strong>{flag.title}</strong>
-                    <span>{flag.detail}</span>
-                  </li>
-                ))}
+                {open.map((flag) => {
+                  const { title, detail } = shownFlag(flag);
+                  return (
+                    <li key={flag.title} className={flag.severity}>
+                      <strong>{title}</strong>
+                      <span>{detail}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}

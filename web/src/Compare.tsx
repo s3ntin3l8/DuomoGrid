@@ -20,6 +20,7 @@ import { Tag } from "./ui/Tag";
 import { useWide } from "./useWide";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "./whatIf";
 import "./compare.css";
+import { shownFlag, shownVerdict } from "./analysisText";
 
 export const MAX_COMPARED = 4;
 /** The narrowest a column gets on a phone, from four columns on. */
@@ -251,7 +252,7 @@ function TrySection({
 
 function ColumnHead({ row, onRemove }: { row: DeskListing; onRemove: () => void }) {
   const { listing, analysis } = row;
-  const verdict = listing.offer === "rent" ? t("offer.rent") : analysis.score == null || listing.propertyType === "land" ? t("ui.notScored") : analysis.verdict;
+  const verdict = listing.offer === "rent" ? t("offer.rent") : analysis.score == null || listing.propertyType === "land" ? t("ui.notScored") : shownVerdict(analysis.verdict);
   return (
     <>
       <span className="cmp-head-line">
@@ -360,7 +361,7 @@ function tableGroups(rows: DeskListing[], limit: number | null, tried: Assumptio
       title: t("compare.group.check"),
       rows: [
         row("points", "compare.points", (item) => cell(points.get(item.id)!.length, (count) => String(count)), "fewest"),
-        row("first", "compare.firstPoint", (item) => ({ text: points.get(item.id)![0]?.title ?? t("compare.noPoint") })),
+        row("first", "compare.firstPoint", (item) => ({ text: points.get(item.id)![0] ? shownFlag(points.get(item.id)![0]!).title : t("compare.noPoint") })),
         row("rentOrBuy", "compare.rentOrBuy", (item) => {
           if (item.listing.offer === "rent") return NOT_APPLICABLE;
           const answer = rentOrBuy(item, tried);

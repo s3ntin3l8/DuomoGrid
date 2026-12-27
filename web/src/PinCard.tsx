@@ -5,6 +5,7 @@ import { shownScore } from "./mapModel";
 import { ScoreBadge } from "./ScoreBadge";
 import { priceText } from "./ShortlistRow";
 import { StoredImage } from "./StoredImage";
+import { shownVerdict } from "./analysisText";
 
 /** The card of the chosen listing, over the map. The other pins stay in view to compare against. */
 export function PinCard({
@@ -26,7 +27,7 @@ export function PinCard({
   const { listing, analysis } = row;
   const buy = listing.offer === "buy";
   const detail = [
-    shownScore(row) == null ? null : analysis.verdict,
+    shownScore(row) == null ? null : shownVerdict(analysis.verdict),
     perM2Text(buy, buy ? analysis.pricePerLivingM2 : analysis.rentPerM2),
     listing.livingAreaM2 != null ? area(listing.livingAreaM2) : null,
   ]

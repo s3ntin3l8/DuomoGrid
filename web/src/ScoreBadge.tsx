@@ -1,6 +1,7 @@
 import type { DeskListing } from "./api";
 import { t } from "./i18n";
 import { pinLook, shownScore } from "./mapModel";
+import { shownVerdict } from "./analysisText";
 
 /** The score in the colour of its band. A rental says "Rent" and a plot shows a dash, never a number. */
 export function ScoreBadge({ row }: { row: DeskListing }) {
@@ -18,9 +19,9 @@ export function ScoreBadge({ row }: { row: DeskListing }) {
     );
   }
   return (
-    <span className={`sl-score ${pinLook(row).className}`} title={verdict}>
+    <span className={`sl-score ${pinLook(row).className}`} title={shownVerdict(verdict)}>
       {score}
-      <span className="sr-only">, {verdict}</span>
+      <span className="sr-only">, {shownVerdict(verdict)}</span>
     </span>
   );
 }

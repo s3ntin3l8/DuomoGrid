@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { shownFlag } from "../analysisText";
 import type { DeskListing } from "../api";
 import { eur } from "../format";
 import { t } from "../i18n";
@@ -10,12 +11,15 @@ export function Overview({ row, notes, onNotes }: { row: DeskListing; notes: str
     <>
       {analysis.flags.length > 0 ? (
         <ul className="flags">
-          {analysis.flags.map((flag) => (
-            <li key={flag.title} className={flag.severity}>
-              <strong>{flag.title}</strong>
-              <span>{flag.detail}</span>
-            </li>
-          ))}
+          {analysis.flags.map((flag) => {
+            const { title, detail } = shownFlag(flag);
+            return (
+              <li key={flag.title} className={flag.severity}>
+                <strong>{title}</strong>
+                <span>{detail}</span>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       <MaxOffer row={row} />

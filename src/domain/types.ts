@@ -268,6 +268,9 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
 
 export type Flag = {
   severity: "bad" | "warn" | "info" | "good";
+  /** The sentence in `messages.ts`; `title` and `detail` are its English text filled with `params`. */
+  code: string;
+  params: Record<string, string | number>;
   title: string;
   detail: string;
 };
@@ -278,5 +281,8 @@ export type Subscore = {
   score: number;
   weight: number;
   note: string;
+  /** The sentence `note` was written from, in `messages.ts`, and its values. */
+  noteCode: string | null;
+  noteParams: Record<string, string | number>;
   applicable: boolean;
 };
