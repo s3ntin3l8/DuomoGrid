@@ -4,7 +4,7 @@ import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eve
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
 import { Rating } from "./Rating";
-import { cashToMoveIn, listingKind, money, stated } from "./parts";
+import { cashToMoveIn, listingKind, money, stated, rentInSub } from "./parts";
 import { shownFlag } from "../analysisText";
 
 const SEVERITY: Flag["severity"][] = ["bad", "warn", "good", "info"];
@@ -107,7 +107,7 @@ function multiFigures(row: DeskListing): (FigureProps | null)[] {
   return [
     known(t("detail.price"), listing.priceEur, eur, changeSub(row)),
     known(t("compare.perM2"), analysis.pricePerLivingM2, (value) => perM2Text(true, value)!, { sub: perM2Sub(row) }),
-    known(t("kind.rentIn"), analysis.monthlyRentEur, eur, { sub: t("kind.rentInSub") }),
+    known(t("kind.rentIn"), analysis.monthlyRentEur, eur, { sub: rentInSub(row) }),
     known(t("kind.grossYield"), analysis.grossYield, (value) => withPercent(num(value, 1))),
   ];
 }

@@ -37,6 +37,21 @@
 .calc-col:empty { display: none; }
 .calc-limit { margin-top: var(--space-4); }
 
+/* The units of a multi-family house. The name is the way into a unit, so it is a whole control. */
+.calc-units table { width: 100%; border-collapse: collapse; font-size: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.calc-units th, .calc-units td { text-align: right; padding: var(--space-1) 0 var(--space-1) var(--space-2); border-bottom: 1px solid var(--line-soft); }
+.calc-units th { color: var(--muted); font-weight: 400; }
+.calc-units th:first-child, .calc-units td:first-child { text-align: left; padding-left: 0; overflow-wrap: anywhere; }
+.calc-units td[colspan] { text-align: left; padding-block: var(--space-3); }
+.calc-unit-name { min-height: var(--control-min); min-width: var(--control-min); padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; text-decoration: underline; cursor: pointer; }
+.calc-unit-name:focus-visible, .calc-unit-vacant input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.calc-unit-mark { display: block; color: var(--muted); }
+.calc-unit-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-3); align-items: start; }
+.calc-unit-vacant { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-min); }
+.calc-unit-vacant input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--cedar); }
+.calc-unit-form .row-actions { grid-column: 1 / -1; }
+.calc-units > .row-actions, .calc-unit-add { margin-top: var(--space-3); }
+
 @media (max-width: 759px) {
   .calc-cols { grid-template-columns: minmax(0, 1fr); }
   .calc-blocks { grid-template-columns: minmax(0, 1fr); grid-template-areas: "buying" "financing" "running"; grid-template-rows: none; }
