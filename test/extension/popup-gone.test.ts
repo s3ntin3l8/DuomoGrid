@@ -13,6 +13,7 @@ describe("the popup on a gone listing", () => {
   let rows: unknown[];
   let report: () => Promise<Response>;
   let posted: { url: string; body: unknown }[];
+  let listFails: boolean;
 
   async function open() {
     await import("../../extension/popup.js");
@@ -26,10 +27,14 @@ describe("the popup on a gone listing", () => {
     doc = new JSDOM(html).window.document;
     rows = SAVED;
     posted = [];
+    listFails = false;
     report = async () => new Response(null, { status: 204 });
     vi.stubGlobal("document", doc);
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-      if (init?.method !== "POST") return new Response(JSON.stringify(rows));
+      if (init?.method !== "POST") {
+        if (listFails) throw new TypeError("offline");
+        return new Response(JSON.stringify(rows));
+      }
       posted.push({ url, body: JSON.parse(init.body as string) });
       return report();
     });
@@ -66,6 +71,17 @@ describe("the popup on a gone listing", () => {
     await vi.waitFor(() => expect(status()).toContain("This listing is not on your shortlist."));
     expect(send().hidden).toBe(true);
     expect(posted).toEqual([]);
+  });
+
+  it("reports without claiming a mark when the saved listings cannot be read", async () => {
+    listFails = true;
+    await open();
+    expect(send().hidden).toBe(false);
+    send().click();
+    await vi.waitFor(() => expect(status()).toContain("✓ Reported to your server."));
+    expect(status()).not.toContain("Marked as offline");
+    expect(status()).not.toContain("not on your shortlist");
+    expect(posted).toHaveLength(1);
   });
 
   it.each([

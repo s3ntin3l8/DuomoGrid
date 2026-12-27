@@ -189,6 +189,7 @@ final class ShareModel: NSObject, ObservableObject {
         guard let pairing, !pairing.token.isEmpty else { return }
         state = .reporting
         await flushing?.value
+        guard !closed else { return }
         let result = await sinkFactory(pairing).reportOffline(gone.identity)
         if case .saved = result {} else { offerCapture() }
         state = .forReport(result, reason: gone.reason)
