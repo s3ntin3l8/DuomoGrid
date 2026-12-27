@@ -142,6 +142,8 @@ export function ListingMap({
   /** The listing's own point, which a spread pin does not change. */
   const truth = useRef(new Map<string, [number, number]>());
   const fitted = useRef("");
+  /** Makes the fit of the listings again. Null once the view is the person's, or follows a chosen pin. */
+  const refit = useRef<(() => void) | null>(null);
   const onSelectRef = useRef(onSelect);
   const onMoveRef = useRef(onMove);
   const rowsRef = useRef(rows);
@@ -242,8 +244,19 @@ export function ListingMap({
       ready.current = true;
     });
     mapRef.current = map;
+    // Only the person's own moves carry an event: a resize does not.
+    map.on("movestart", (event) => {
+      if ("originalEvent" in event && event.originalEvent) refit.current = null;
+    });
     // MapLibre skips its observer's first report, so a box that gained its width after the map was made stays narrow.
-    const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => map.resize()) : null;
+    // A fit that nobody has moved away from is made again: a bar above the map changes its height after the first one.
+    const sized =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(() => {
+            map.resize();
+            refit.current?.();
+          })
+        : null;
     sized?.observe(container);
     return () => {
       gone = true;
@@ -254,6 +267,8 @@ export function ListingMap({
       tooltips.current.forEach((tooltip) => tooltip.remove());
       tooltips.current.clear();
       signatures.current.clear();
+      refit.current = null;
+      fitted.current = "";
       map.remove();
       mapRef.current = null;
     };
@@ -271,6 +286,8 @@ export function ListingMap({
     const map = mapRef.current;
     const target = placingRef.current;
     if (!map || !target) return;
+    // While a point is placed the view is the person's.
+    refit.current = null;
     if (target.view) map.jumpTo({ center: [target.view.longitude, target.view.latitude], zoom: target.view.zoom });
     map.getCanvas().focus({ preventScroll: true });
   }, [placingId]);
@@ -344,7 +361,10 @@ export function ListingMap({
             if (!at || !element.matches(":focus-visible")) return;
             const pin = element.getBoundingClientRect();
             const stage = map.getContainer().getBoundingClientRect();
-            if (pin.top < stage.top || pin.bottom > stage.bottom || pin.left < stage.left || pin.right > stage.right) map.panTo(at, { animate: false });
+            if (pin.top < stage.top || pin.bottom > stage.bottom || pin.left < stage.left || pin.right > stage.right) {
+              refit.current = null;
+              map.panTo(at, { animate: false });
+            }
           });
           // The card takes the pin's place as the preview. Enter, Space and a screen reader send a click with no
           // pointer, which the map must not see a second time.
@@ -428,23 +448,31 @@ export function ListingMap({
         fitted.current = key;
         if (justPlaced) placed.current = null;
         if (hold || justPlaced) return;
-        if (pins.length === 1 && pins[0]?.listing.longitude != null && pins[0]?.listing.latitude != null) {
-          map.jumpTo({ center: [pins[0].listing.longitude, pins[0].listing.latitude], zoom: 13 });
-        } else {
-          const bounds = new maplibregl.LngLatBounds();
-          for (const row of pins) {
-            if (row.listing.longitude != null && row.listing.latitude != null) {
-              bounds.extend([row.listing.longitude, row.listing.latitude]);
-            }
+        const bounds = new maplibregl.LngLatBounds();
+        for (const row of pins) {
+          if (row.listing.longitude != null && row.listing.latitude != null) {
+            bounds.extend([row.listing.longitude, row.listing.latitude]);
           }
-          map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
         }
-        // The fit changed the zoom, so the pins have to be spread again.
-        map.once("moveend", () => spread(map));
+        const fit = () => {
+          const only = pins.length === 1 ? pins[0]?.listing : null;
+          if (only?.longitude != null && only.latitude != null) map.jumpTo({ center: [only.longitude, only.latitude], zoom: 13 });
+          else map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
+        };
+        fit();
+        refit.current = hold ? null : fit;
+        // The fit changed the zoom, so the pins have to be spread again. It has already ended: there is nothing to wait for.
+        spread(map);
       }
+      // For the visual check: the pins are on the map and the view is set.
+      if (host.current) host.current.dataset.synced = "true";
     };
     if (ready.current || map.loaded()) sync();
-    else map.once("load", sync);
+    else {
+      // An earlier pass, over no rows yet, may have said the pins were on the map.
+      delete host.current?.dataset.synced;
+      map.once("load", sync);
+    }
     const onMoveEnd = () => spread(map);
     map.on("moveend", onMoveEnd);
     return () => {
@@ -478,6 +506,7 @@ export function ListingMap({
     if (!map || !at) return;
     // The card lies over the lower part, so a pin there or out of view moves above it.
     if (!map.getBounds().contains(at) || map.project(at).y > map.getContainer().clientHeight - CARD_HEIGHT) {
+      refit.current = null;
       map.panTo(at, { offset: [0, -CARD_HEIGHT / 2] });
     }
   }, [selectedId]);

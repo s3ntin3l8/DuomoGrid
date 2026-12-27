@@ -1,11 +1,30 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Tabs } from "../../web/src/ui/Tabs";
 import { mount, press, step } from "./ui-mount";
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("Tabs", () => {
+  it("keeps the open tab in the middle of a row that scrolls", async () => {
+    // jsdom lays nothing out: a row 200 px wide with tabs of 100 px each.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const list = this.closest('[role="tablist"]')!;
+      const at = this === list ? 0 : [...list.children].indexOf(this) * 100 - list.scrollLeft;
+      return { left: at } as DOMRect;
+    });
+    const tabs = ["a", "b", "c", "d"].map((id) => ({ id, label: id, content: id }));
+    const host = await mount(<Tabs label="Listing" defaultValue="c" tabs={tabs} />);
+    const list = host.querySelector('[role="tablist"]')!;
+    expect(list.scrollLeft).toBe(150);
+    await step(() => host.querySelectorAll<HTMLButtonElement>('[role="tab"]')[3]!.focus());
+    expect(list.scrollLeft).toBe(250);
+  });
+
   it("moves with the arrow keys", async () => {
     const host = await mount(
       <Tabs

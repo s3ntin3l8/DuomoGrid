@@ -1,5 +1,5 @@
 import * as Radix from "@radix-ui/react-tabs";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 
 type TabName = { id: string; label: ReactNode };
@@ -28,6 +28,19 @@ export function Tabs(props: TabsProps) {
   const { tabs, label, value, defaultValue, onValueChange, className, aside } = props;
   const [ownValue, setOwnValue] = useState(defaultValue ?? tabs[0]?.id ?? "");
   const current = value ?? ownValue;
+  const list = useRef<HTMLDivElement>(null);
+  const ids = tabs.map((tab) => tab.id).join();
+  // A row too long to fit keeps the open tab in its middle. Left to the browser, where it stands depends on how the
+  // tab was reached, and a tab named in the address can be out of sight.
+  useLayoutEffect(() => {
+    const row = list.current;
+    const open = row?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!row || !open) return;
+    // Measured from the start of the row, so that where it stood before does not change the rounding.
+    row.scrollLeft = 0;
+    const from = open.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollLeft = Math.round(from - (row.clientWidth - open.offsetWidth) / 2);
+  }, [current, ids]);
   return (
     <Radix.Root
       className={cx("ui-tabs", className)}
@@ -38,7 +51,7 @@ export function Tabs(props: TabsProps) {
       }}
     >
       <div className="ui-tabs-bar">
-        <Radix.List className="ui-tabs-list" aria-label={label}>
+        <Radix.List ref={list} className="ui-tabs-list" aria-label={label}>
           {tabs.map((tab) => (
             <Radix.Trigger key={tab.id} value={tab.id} className="ui-tabs-tab">
               {tab.label}
