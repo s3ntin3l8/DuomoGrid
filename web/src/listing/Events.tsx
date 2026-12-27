@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { FieldsSkeleton } from "../Skeleton";
 import type { DeskListing, EventInput, EventKind, ListingEvent } from "../api";
 import { berlinInputs, berlinInstant, isOver } from "../berlin";
-import { eventWhen } from "../format";
+import { eventName, eventWhen } from "../format";
 import { failure, say, t, type Message } from "../i18n";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
@@ -36,10 +36,6 @@ function read(draft: Draft, editing: ListingEvent | null): EventInput | Message 
   const startsAt = stored?.date === date && stored.time === time ? editing!.startsAt : berlinInstant(date, time);
   if (!startsAt) return { key: "events.noSuchTime", params: { time } };
   return { kind, startsAt, allDay: false, durationMinutes: duration === "" ? null : Number(duration), note };
-}
-
-function name(event: ListingEvent): string {
-  return event.title || t(`event.${event.kind}`);
 }
 
 /** The viewings and deadlines of one listing, and the form that adds and changes them. */
@@ -118,40 +114,43 @@ export function Events({ row, actions, onVisit }: { row: DeskListing; actions: E
   }
 
   function item(event: ListingEvent) {
-    const entry = `${name(event)}, ${eventWhen(event)}`;
+    const entry = `${eventName(event)}, ${eventWhen(event)}`;
     const length = event.allDay ? t("events.allDay") : event.durationMinutes ? t("events.minutes", { count: event.durationMinutes }) : null;
     return (
       <li key={event.id} className="ev-item">
         <div className="ev-text">
-          <strong>{name(event)}</strong>
+          <strong>{eventName(event)}</strong>
           <span>{[eventWhen(event), length].filter(Boolean).join(" · ")}</span>
           {event.note ? <span className="ev-note">{event.note}</span> : null}
         </div>
-        <div className="ev-actions">
-          <Button
-            variant="quiet"
-            aria-label={t("events.editOf", { entry })}
-            disabled={busy}
-            onClick={() => {
-              fill(event);
-              form.current?.querySelector("select")?.focus();
-            }}
-          >
-            {t("events.edit")}
-          </Button>
-          <Button
-            variant="quiet"
-            aria-label={t("events.deleteOf", { entry })}
-            disabled={busy}
-            onClick={(clicked) => {
-              // A click does not focus a button in every browser, and the dialog gives the focus back to what had it.
-              clicked.currentTarget.focus();
-              setAsked({ listing: row.id, id: event.id, entry });
-            }}
-          >
-            {t("events.delete")}
-          </Button>
-        </div>
+        {/* The listing states this one, so there is nothing to change here. */}
+        {event.origin === "portal" ? null : (
+          <div className="ev-actions">
+            <Button
+              variant="quiet"
+              aria-label={t("events.editOf", { entry })}
+              disabled={busy}
+              onClick={() => {
+                fill(event);
+                form.current?.querySelector("select")?.focus();
+              }}
+            >
+              {t("events.edit")}
+            </Button>
+            <Button
+              variant="quiet"
+              aria-label={t("events.deleteOf", { entry })}
+              disabled={busy}
+              onClick={(clicked) => {
+                // A click does not focus a button in every browser, and the dialog gives the focus back to what had it.
+                clicked.currentTarget.focus();
+                setAsked({ listing: row.id, id: event.id, entry });
+              }}
+            >
+              {t("events.delete")}
+            </Button>
+          </div>
+        )}
       </li>
     );
   }

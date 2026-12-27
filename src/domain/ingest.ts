@@ -1,3 +1,4 @@
+import { isCalendarDate } from "./events.js";
 import { parseState } from "./reference.js";
 import { IMAGE_HOSTS, IMAGE_QUOTA } from "./types.js";
 import type { DetailPair, EnergyCert, ImageRef, ListingDescription, ListingInput, Offer, ParkingType, PropertyType, Source } from "./types.js";
@@ -20,6 +21,8 @@ export const EXTRA_KEYS = [
   "description",
   "details",
   "images",
+  "applicationDeadline",
+  "buildingObligation",
   // Not added later, but a baupilot.com area save cannot read them and must not blank what a plot page stored.
   "snippet",
   "leasehold",
@@ -159,6 +162,17 @@ export function energySourceOf(value: unknown): string | null {
 function heatingSystemOf(value: unknown): string | null {
   const text = textOrNull(value);
   return text && !ABSENT.test(text) ? text.slice(0, 80) : null;
+}
+
+/** A day as `YYYY-MM-DD`. Anything else, or a day that does not exist, is null. */
+function calendarDateOf(value: unknown): string | null {
+  const text = textOrNull(value);
+  return text && isCalendarDate(text) ? text : null;
+}
+
+function buildingObligationOf(value: unknown): string | null {
+  const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+  return text && !ABSENT.test(text) ? text.slice(0, 300) : null;
 }
 
 function parkingTypeOf(value: unknown): ParkingType | null {
@@ -379,6 +393,8 @@ export function parseIngest(input: unknown): IngestResult {
       description: descriptionOf(body.description),
       details: detailsOf(body.details),
       images,
+      applicationDeadline: calendarDateOf(body.applicationDeadline),
+      buildingObligation: buildingObligationOf(body.buildingObligation),
     },
     provided,
   };

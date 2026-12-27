@@ -242,6 +242,8 @@ export const DEMO_LISTINGS = [
       latitude: 48.4232,
       longitude: 10.8789,
       features: ["Developed"],
+      applicationDeadline: "2026-10-15",
+      buildingObligation: "Start building within 5 years of the purchase.",
       ...text("Fully developed plot. The development plan allows two full storeys.", "New development area in the north."),
     },
   },

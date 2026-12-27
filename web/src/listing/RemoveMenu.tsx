@@ -14,7 +14,7 @@ function goesWith(row: DeskListing): string {
     t("detail.goes.notes"),
     row.attachmentCount ? t("detail.goes.files") : null,
     // Loaded events follow edits made here; the list's row only has the count.
-    (row.events ? row.events.length : row.eventCount) ? t("detail.goes.events") : null,
+    (row.events ? row.events.filter((event) => event.origin !== "portal").length : row.eventCount) ? t("detail.goes.events") : null,
   ].filter(Boolean);
   return t("detail.goes.and", { first: parts.join(", "), last: t("detail.goes.history") });
 }

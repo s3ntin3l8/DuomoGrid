@@ -239,6 +239,12 @@ export function scoreBand(verdict: string): ScoreBand | null {
 }
 
 /** When a viewing or deadline is: the day, and the time in Germany unless it takes all day. */
+/** What an entry is called: its own title, or else its kind. The listing's deadline has a name of its own. */
+export function eventName(event: { kind: "viewing" | "deadline" | "other"; title: string | null; origin?: "user" | "portal" }): string {
+  if (event.origin === "portal") return t("events.portalDeadline");
+  return event.title || t(`event.${event.kind}`);
+}
+
 export function eventWhen(event: { startsAt: string; allDay: boolean }): string {
   // An all-day date is a calendar day, so no time zone may move it.
   const date = new Date(event.allDay ? `${event.startsAt}T00:00:00Z` : event.startsAt);

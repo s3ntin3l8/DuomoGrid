@@ -84,6 +84,8 @@ export const listings = sqliteTable("listings", {
   bathrooms: integer("bathrooms"),
   bedrooms: integer("bedrooms"),
   availableFrom: text("available_from"),
+  applicationDeadline: text("application_deadline"),
+  buildingObligation: text("building_obligation"),
   listedAt: text("listed_at"),
   portalPreviousPriceEur: real("portal_previous_price_eur"),
   portalMarketEurPerM2: real("portal_market_eur_per_m2"),

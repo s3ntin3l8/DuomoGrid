@@ -548,6 +548,8 @@ export async function executeAgentTool(
           description: null,
           details: [],
           images: [],
+          applicationDeadline: null,
+          buildingObligation: null,
         };
 
     const rawFindings = row
@@ -619,6 +621,7 @@ export async function executeAgentTool(
             now: today(),
           }),
           nowYear: today().getFullYear(),
+          now: today().toISOString(),
           worksEur: row.renovationEur,
         }
       : {};

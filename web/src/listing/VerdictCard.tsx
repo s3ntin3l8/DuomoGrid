@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { DeskListing, Flag } from "../api";
-import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eventWhen, withPercent } from "../format";
+import { area, eur, landDigits, num, perM2Text, statusLabel, STATUSES, when, eventName, eventWhen, withPercent } from "../format";
 import { t } from "../i18n";
 import { ScoreRing } from "../ui/ScoreRing";
 import { Rating } from "./Rating";
@@ -168,7 +168,7 @@ export function VerdictCard({
         {details}
         {next ? (
           <p className="meta lp-next">
-            {next.title || t(`event.${next.kind}`)} · {eventWhen(next)}
+            {eventName(next)} · {eventWhen(next)}
           </p>
         ) : null}
         <button className="lp-accent" type="button" onClick={onQuestions}>

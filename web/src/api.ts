@@ -188,6 +188,8 @@ export type ListingEvent = {
   note: string;
   createdAt: string;
   updatedAt: string;
+  /** `portal` is computed from what the listing states and cannot be changed. */
+  origin: "user" | "portal";
 };
 
 /** A row of `GET /events`: the event with the listing it belongs to. */
@@ -420,6 +422,9 @@ export type DeskListing = {
     bathrooms: number | null;
     bedrooms: number | null;
     availableFrom: string | null;
+    /** The last day to apply for a plot, `YYYY-MM-DD`. */
+    applicationDeadline: string | null;
+    buildingObligation: string | null;
     listedAt: string | null;
     portalPreviousPriceEur: number | null;
     portalMarketEurPerM2: number | null;

@@ -1,3 +1,4 @@
+import { berlinDate } from "./events.js";
 import { annuityMonthly, lookupBenchmark, remainingBalance, resolveState, roundEuro, stateById } from "./reference.js";
 import type { Bodenrichtwert } from "./bodenrichtwert.js";
 import type { DescriptionFinding } from "./describe.js";
@@ -258,6 +259,31 @@ function districtBandFlag(
   return { severity: "info", title: "Inside the district sale band", detail };
 }
 
+const DEADLINE_WARN_DAYS = 21;
+
+/** A plot's application deadline and duty to build. They change no score. */
+function plotFlags(listing: ListingInput, now: string | undefined): Flag[] {
+  const found: Flag[] = [];
+  const deadline = listing.applicationDeadline;
+  if (deadline) {
+    const today = berlinDate(now ? new Date(now) : new Date());
+    const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000);
+    if (days < 0) {
+      found.push({ severity: "info", title: "Application deadline has passed", detail: `Applications closed on ${deadline}.` });
+    } else if (days <= DEADLINE_WARN_DAYS) {
+      found.push({
+        severity: "warn",
+        title: `Application deadline in ${days} ${days === 1 ? "day" : "days"}`,
+        detail: `Apply by ${deadline}.`,
+      });
+    }
+  }
+  if (listing.buildingObligation) {
+    found.push({ severity: "info", title: "Duty to build", detail: `The seller states: "${listing.buildingObligation}"` });
+  }
+  return found;
+}
+
 export type AnalysisContext = {
   /** The owner's renovation budget for a purchase. */
   worksEur?: number | null;
@@ -274,6 +300,8 @@ export type AnalysisContext = {
   history?: Pick<PriceHistory, "firstKnownPriceEur" | "totalChangeEur" | "totalChangePct" | "reductions" | "daysOnMarket" | "startedBasis"> | null;
   /** For tests. Defaults to the current year. */
   nowYear?: number;
+  /** The moment of the analysis as an ISO instant, for days counted in Europe/Berlin. Defaults to now. */
+  now?: string;
 };
 
 export function analyze(listing: ListingInput, assumptions: Assumptions, market: AnalysisContext = {}): Analysis {
@@ -543,6 +571,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       detail: `The listing is not marked as leasehold, but the description says: "${leaseText.snippet}" Check the land register before you rely on the price per square meter.`,
     });
   }
+
+  if (buy) flags.push(...plotFlags(listing, market.now));
 
   const energyApplicable = listing.propertyType !== "land" && buy;
   let energyScore = 35;
