@@ -116,6 +116,8 @@ export const listings = sqliteTable("listings", {
   valuationJson: text("valuation_json"),
   // The main listing this one is the same home as. Only the duplicate routes write it; a re-save leaves it.
   duplicateOf: text("duplicate_of"),
+  // When the desk was first told that the listing left the portal. A client's report or PATCH sets it; a save clears it.
+  offlineSince: text("offline_since"),
   notes: text("notes").notNull().default(""),
   status: text("status").notNull().default("open"),
   createdAt: text("created_at").notNull(),

@@ -99,7 +99,7 @@ request showed or named in its marker.
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget/planned living area), `events` (viewings and deadlines:
+  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget/planned living area/offline, `POST /listings/offline` for a client's report that the portal no longer has it), `events` (viewings and deadlines:
   `/listings/:id/events`, `GET /events`, and the calendar feed's address at `/events/feed`), `calendar` (the
   iCalendar feed at `/calendar/<secret>.ics`), `checklist` (the viewing checklist under `/listings/:id/checklist`), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
