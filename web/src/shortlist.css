@@ -180,7 +180,8 @@
   .frame:has(.sl) { height: 100vh; height: 100dvh; }
   .frame:has(.sl) .frame-body { min-height: 0; }
   .sl-split { display: grid; grid-template-columns: 370px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .sl-split .sl-list { overflow-y: auto; }
+  /* Positioned, or the rows' .sr-only texts belong to the page and make it scroll. */
+  .sl-split .sl-list { position: relative; overflow-y: auto; }
   .sl-split .sl-map { border-left: 1px solid var(--line); }
 }
 
