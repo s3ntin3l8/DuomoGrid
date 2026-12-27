@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_ASSUMPTIONS } from "../../src/domain/types.js";
+import { AssumptionsForm } from "../../web/src/Assumptions";
 import { Market } from "../../web/src/assumptions/Market";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -33,5 +34,37 @@ describe("the construction price index in Market today", () => {
     expect(accept).toHaveBeenCalledWith("constructionCostIndex", SUGGESTION);
     // An empty field has no figure of its own to keep.
     expect(host.textContent).not.toContain("Keep mine");
+  });
+
+  it("saves an emptied index as none, with no origin of the owner's", async () => {
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    const onSave = vi.fn(async () => {});
+    const market = { rates: null, energy: null, oil: null, construction: null, note: null, fetchedAt: "2026-12-27T10:00:00.000Z" };
+    await act(async () =>
+      root.render(
+        <AssumptionsForm
+          initial={{ ...DEFAULT_ASSUMPTIONS, constructionCostIndex: 170 } as never}
+          states={[]}
+          market={market as never}
+          suggestions={{ constructionCostIndex: null } as never}
+          onSave={onSave}
+          onRefresh={vi.fn(async () => {})}
+        />,
+      ),
+    );
+    const head = [...host.querySelectorAll<HTMLButtonElement>(".ui-disclosure-head")].find((found) => found.textContent?.startsWith("Market today"))!;
+    await act(async () => head.click());
+    const input = host.querySelector<HTMLInputElement>('input[name="constructionCostIndex"]')!;
+    await act(async () => input.focus());
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => input.blur());
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({ constructionCostIndex: null, constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null } }),
+      expect.anything(),
+    );
   });
 });
