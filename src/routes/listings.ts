@@ -29,7 +29,7 @@ import { extractedUnitsColumn, hasUnits, parseUnitList, readUnitsPatch, unitRent
 import { readRenovation } from "../domain/renovation.js";
 import { censusRentFor, loadCensusRents } from "../services/census-rent-file.js";
 import { checkRentChoicePatch, readRentIndexes } from "../services/rent-index-store.js";
-import { rentIndexEstimate } from "../domain/valuation/rent-index.js";
+import { localRentRange, rentIndexEstimate } from "../domain/valuation/rent-index.js";
 import { valuationOf } from "../domain/valuation/index.js";
 import { parseValuation, readValuationPatch } from "../domain/valuation/inputs.js";
 import { now as today } from "../services/clock.js";
@@ -483,6 +483,17 @@ export function createListingPresenter(db: DbInstance) {
     );
     const subject = toCohort(row, priceEur);
     const point = row.latitude != null && row.longitude != null ? { latitude: row.latitude, longitude: row.longitude } : null;
+    // For the value estimate of a purchase and the comparative rent of a rental. Only detail responses call it.
+    const rentIndexOf = () =>
+      rentIndexEstimate({
+        indexes: readRentIndexes(db),
+        place: analysed,
+        home: analysed,
+        choice: owner.rentIndex,
+        point,
+        censusTable: point ? loadCensusRents() : null,
+        now: today(),
+      });
     return {
       id: row.id,
       status: row.status,
@@ -535,15 +546,8 @@ export function createListingPresenter(db: DbInstance) {
                 bodenrichtwert?.status === "published" ? { eurPerM2: bodenrichtwert.eurPerM2 } : null,
               constructionCostIndex: model.constructionCostIndex,
               censusRent: point ? censusRentFor({ ...analysed, ...point }) : null,
-              rentIndex: rentIndexEstimate({
-                indexes: readRentIndexes(db),
-                place: analysed,
-                home: analysed,
-                choice: owner.rentIndex,
-                point,
-                censusTable: point ? loadCensusRents() : null,
-                now: today(),
-              }),
+              // A rental has no value estimate, and reads the index once, for the range below.
+              rentIndex: row.offer === "rent" ? null : rentIndexOf(),
               saleBand: districtSaleBand,
               rows: everyone,
               parkingEur: analysis.parkingEur,
@@ -551,6 +555,8 @@ export function createListingPresenter(db: DbInstance) {
             },
           )
         : null,
+      // A rented plot is no home, so the index has nothing to say about it.
+      localRentRange: full === true && row.offer === "rent" && row.propertyType !== "land" ? localRentRange(rentIndexOf()) : null,
       duplicateOf: row.duplicateOf,
       duplicates: saved.filter((item) => item.duplicateOf === row.id).map((item) => item.id),
       duplicateCandidates:

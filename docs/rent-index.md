@@ -1,6 +1,6 @@
 # Rent index (Mietspiegel) format
 
-Many cities publish how to work out the local comparative rent of a home: a base rent by living area (sometimes also by year built), then percentages added or subtracted for features and location. You copy the tables of the cities you care about into your own server as JSON, and the value estimate uses them.
+Many cities publish how to work out the local comparative rent of a home: a base rent by living area (sometimes also by year built), then percentages added or subtracted for features and location. You copy the tables of the cities you care about into your own server as JSON, and the value estimate uses them. A rental's page shows the range from `spread` under its price per m², when the index is its town's own and has not expired.
 
 **The repository holds no city's figures.** Publications often reserve all rights, also for storage in electronic systems, so keep your copy on your own server and do not commit it. The server fetches nothing: no city website or online calculator is contacted. The result is an orientation, not legal advice on a rent increase.
 

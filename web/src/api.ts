@@ -576,6 +576,8 @@ export type DeskListing = {
   maxOffer: { budgetPriceEur: number | null; scorePriceEur: number | null; scoreTarget: number } | null;
   /** An estimate, never part of the score. Null on the list, for rentals and for plots. */
   valuation: Valuation | null;
+  /** The local comparative rent (Mietspiegel) per m² for a home like this rental. Null on the list, for a purchase and without a current index of its town with a spread. */
+  localRentRange: { lowEurPerM2: number; highEurPerM2: number } | null;
   /** Plot plus house, for a bought plot on detail responses. Null when any input is unknown, and for everything else. */
   buildProject: {
     buildingEur: number;

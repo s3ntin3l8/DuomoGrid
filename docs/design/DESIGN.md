@@ -380,7 +380,6 @@ What a feature's issue calls "Settings" is one of two pages now.
 Shown in a mockup, but not returned by the server today. Each has its own issue; until it is built,
 the desk leaves the element out.
 
-- A rental's rent range under its price per m² (`Rent`), as decided below.
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that
   goes in the note. The calendar is the feed under Settings, not a button on the card.
@@ -426,7 +425,7 @@ Decided by the repository owner on 2026-12-27.
 
 ### A rental's rent range
 
-Decided by the repository owner on 2026-12-27; not built yet (issue #332).
+Decided by the repository owner on 2026-12-27.
 
 - **Source:** the owner's rent index (`docs/rent-index.md`) where one covers the listing, because it is
   the only candidate that is both local and current. The range is its `spread` around the result. The

@@ -993,6 +993,7 @@ export const de: Record<keyof typeof en, string> = {
   "listing.draftQuestions": "Fragen an den Makler entwerfen",
   "listing.changeOn": "{amount} am {date}",
   "listing.district": "Kreis {band}",
+  "listing.localRent": "ortsübliche Vergleichsmiete {low} bis {high}",
   "listing.limit": "dein Limit {amount}",
   "listing.tab.overview": "Überblick",
   "listing.tab.costs": "Kosten",
