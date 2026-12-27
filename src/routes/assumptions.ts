@@ -14,7 +14,7 @@ const SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const FAILED_RETRY_MS = 5 * 60 * 1000;
 
 /** Every field a refresh may move, in the order the desk shows them. */
-const MARKET_FIELDS: MarketField[] = ["interest", "notary", "register", "commission", "electric", "gas", "district", "oil", "biomass", "unknown"];
+const MARKET_FIELDS: MarketField[] = ["interest", "notary", "register", "commission", "constructionCostIndex", "electric", "gas", "district", "oil", "biomass", "unknown"];
 
 /** The longest name a set may have, counted in characters rather than UTF-16 units. */
 const SET_NAME_MAX = 40;
@@ -102,7 +102,8 @@ export async function assumptionsRoute(app: FastifyInstance) {
     const hasRates = snapshot.rates?.secured10yPercent != null;
     const hasEnergy = snapshot.energy?.electricityEurPerKwh != null || snapshot.energy?.gasEurPerKwh != null;
     const hasOil = snapshot.oil?.eurPerKwh != null;
-    return !hasRates && !hasEnergy && !hasOil;
+    const hasIndex = snapshot.construction?.value != null;
+    return !hasRates && !hasEnergy && !hasOil && !hasIndex;
   }
 
   /** The snapshot we already have, from memory or from the stored row. */
@@ -153,7 +154,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
     // would push the next attempt six hours out instead of five minutes.
     const stale: MarketSnapshot = fallback
       ? { ...fallback, note: "The market data could not be read. The last known values are still in use." }
-      : { rates: null, energy: null, oil: null, fetchedAt: today().toISOString(), note: "The market data could not be read." };
+      : { rates: null, energy: null, oil: null, construction: null, fetchedAt: today().toISOString(), note: "The market data could not be read." };
     failed = { snapshot: stale, until: Date.now() + FAILED_RETRY_MS };
     return stale;
   }
@@ -216,10 +217,12 @@ export async function assumptionsRoute(app: FastifyInstance) {
     const rates = row.rates && typeof row.rates === "object" ? (row.rates as Record<string, unknown>) : null;
     const energy = row.energy && typeof row.energy === "object" ? (row.energy as Record<string, unknown>) : null;
     const oil = row.oil && typeof row.oil === "object" ? (row.oil as Record<string, unknown>) : null;
+    const construction = row.construction && typeof row.construction === "object" ? (row.construction as Record<string, unknown>) : null;
     const numberOrNull = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
     const text = (value: unknown): string => (typeof value === "string" ? value : "");
     const oilEurPerKwh = numberOrNull(oil?.eurPerKwh);
     const oilEurPer1000Litres = numberOrNull(oil?.eurPer1000Litres);
+    const indexValue = numberOrNull(construction?.value);
     const history = Array.isArray(rates?.history)
       ? rates.history.flatMap((point) => {
           const item = point && typeof point === "object" ? (point as Record<string, unknown>) : null;
@@ -267,6 +270,16 @@ export async function assumptionsRoute(app: FastifyInstance) {
               fetchedAt: text(oil.fetchedAt),
             }
           : null,
+      // A snapshot stored before there was an index has none.
+      construction:
+        construction && indexValue != null
+          ? {
+              value: indexValue,
+              asOf: text(construction.asOf),
+              source: text(construction.source),
+              fetchedAt: text(construction.fetchedAt),
+            }
+          : null,
       fetchedAt: text(row.fetchedAt),
       note: typeof row.note === "string" ? row.note : null,
     };
@@ -304,7 +317,7 @@ export async function assumptionsRoute(app: FastifyInstance) {
     for (const field of MARKET_FIELDS) {
       if (!accepted.includes(field)) continue;
       const suggestion =
-        field === "interest" || field === "notary" || field === "register" || field === "commission"
+        field === "interest" || field === "notary" || field === "register" || field === "commission" || field === "constructionCostIndex"
           ? suggestions[field]
           : suggestions.energy[field] ?? null;
       next = applySuggestion(next, field, suggestion);

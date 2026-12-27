@@ -2,7 +2,7 @@ import type { Assumptions, EnergyRate, Provenance, Suggestion, Suggestions } fro
 import type { Message } from "../i18n";
 
 /** The fields that can follow the market. */
-export type MarketField = "interest" | "notary" | "register" | "commission" | EnergyRate;
+export type MarketField = "interest" | "notary" | "register" | "commission" | "constructionCostIndex" | EnergyRate;
 
 /**
  * The heating rates, in the order they are shown. The texts are `field.<fuel>` and `fuel.<fuel>`.
@@ -28,7 +28,8 @@ export interface MarketDraft extends Draft {
 }
 
 /** The value of a market-ish field, whatever kind it is. */
-export function valueOf(draft: Assumptions, field: MarketField): number {
+export function valueOf(draft: Assumptions, field: MarketField): number | null {
+  if (field === "constructionCostIndex") return draft.constructionCostIndex;
   if (field === "interest") return draft.interestPercent;
   if (field === "notary") return draft.notaryPercent;
   if (field === "register") return draft.registerPercent;
@@ -42,11 +43,14 @@ export function provenanceOf(draft: Assumptions, field: MarketField): Provenance
   if (field === "notary") return draft.notaryProvenance;
   if (field === "register") return draft.registerProvenance;
   if (field === "commission") return draft.commissionProvenance;
+  if (field === "constructionCostIndex") return draft.constructionCostIndexProvenance;
   return draft.energyRates[`${field}Provenance`];
 }
 
 export function suggestionOf(suggestions: Suggestions, field: MarketField): Suggestion | null {
-  if (field === "interest" || field === "notary" || field === "register" || field === "commission") return suggestions[field];
+  if (field === "interest" || field === "notary" || field === "register" || field === "commission" || field === "constructionCostIndex") {
+    return suggestions[field] ?? null;
+  }
   return suggestions.energy?.[field] ?? null;
 }
 
@@ -55,7 +59,8 @@ export function suggestionOf(suggestions: Suggestions, field: MarketField): Sugg
  * percent and a price per kWh. A relative comparison says "different" for both without a threshold
  * per scale.
  */
-export function differs(suggestion: Suggestion | null, value: number): boolean {
+export function differs(suggestion: Suggestion | null, value: number | null): boolean {
+  if (value == null) return suggestion != null;
   return suggestion != null && Math.abs(suggestion.value - value) > Math.max(Math.abs(value), Math.abs(suggestion.value)) * 0.001;
 }
 

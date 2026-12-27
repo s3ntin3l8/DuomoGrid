@@ -4,7 +4,9 @@ import { build } from "esbuild";
 const excludedFiles = [
   "src/domain/ai.ts",
   "src/domain/market-rates.ts",
+  "src/domain/genesis.ts",
   "src/domain/energy-prices.ts",
+  "src/domain/construction-index.ts",
   "src/domain/heating-oil.ts",
   "src/domain/zip.ts",
   "src/domain/bodenrichtwert.ts",

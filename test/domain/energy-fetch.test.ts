@@ -1,6 +1,7 @@
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { fetchEnergyPrices, readZipCsv } from "../../src/domain/energy-prices.js";
+import { fetchEnergyPrices } from "../../src/domain/energy-prices.js";
+import { readZipCsv } from "../../src/domain/genesis.js";
 
 /**
  * Build a zip holding one csv, the way GENESIS answers. `deflate` is the compression GENESIS uses.

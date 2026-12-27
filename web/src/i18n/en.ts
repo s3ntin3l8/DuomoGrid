@@ -646,6 +646,7 @@ export const en = {
   "market.provisional": "Source: {source} (provisional).",
   "market.asOfProvisional": "Source: {source}, {date} (provisional).",
   "market.use": "Use {value} {unit}",
+  "market.useIndex": "Use {value}",
   "market.keepMine": "Keep mine",
   "market.following": "Following the market.",
   "ui.close": "Close",
@@ -1140,7 +1141,7 @@ export const en = {
   "decide.visitHint": "Viewings and deadlines are under Visit.",
   "decide.visitOpen": "Plan a viewing",
 
-  "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. Convert it to 2010 = 100. The cost value of a house needs it.",
+  "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
   ...valuationEn,
   "print.menu": "Print summary",
   "print.title": "Purchase summary · {date}",
