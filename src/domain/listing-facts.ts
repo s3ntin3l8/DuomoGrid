@@ -1,4 +1,5 @@
 /** The facts of a listing that can be corrected, checked for the route and the MCP tool alike. */
+import { energySourceOf } from "./ingest.js";
 import { STATES } from "./types.js";
 import type { ListingInput, PropertyType } from "./types.js";
 
@@ -16,6 +17,16 @@ export type FactPatch = {
   yearBuilt?: number | null;
   energyClass?: string | null;
   priceEur?: number | null;
+  condoFeeEur?: number | null;
+  commissionPercent?: number | null;
+  /** Cleared with the percentage, so the portal's wording does not contradict the figure. */
+  commissionText?: null;
+  energySource?: string | null;
+  heatingSystem?: string | null;
+  energyKwh?: number | null;
+  yearRefurbished?: number | null;
+  street?: string | null;
+  postalCode?: string | null;
 };
 
 function owns(body: object, key: string) {
@@ -28,7 +39,25 @@ function optionalPositive(value: unknown, label: string): { ok: true; value: num
   return { ok: false, error: `${label} must be a positive number, or empty.` };
 }
 
-export function readFacts(body: Record<string, unknown>): { ok: true; facts: FactPatch } | { ok: false; error: string } {
+/** A text to store, `null` for an empty one. Too long is refused, not cut. */
+function optionalText(value: unknown, label: string, max: number): { ok: true; value: string | null } | { ok: false; error: string } {
+  if (value === null) return { ok: true, value: null };
+  if (typeof value !== "string") return { ok: false, error: `${label} must be text, or empty.` };
+  const text = value.trim();
+  if (text.length > max) return { ok: false, error: `${label} must be at most ${max} characters.` };
+  return { ok: true, value: text || null };
+}
+
+function optionalYear(value: unknown, label: string): { ok: true; value: number | null } | { ok: false; error: string } {
+  if (value === null || value === "") return { ok: true, value: null };
+  if (typeof value === "number" && Number.isInteger(value) && value >= 1600 && value <= 2100) return { ok: true, value };
+  return { ok: false, error: `${label} must be an integer from 1600 to 2100, or empty.` };
+}
+
+export function readFacts(
+  body: Record<string, unknown>,
+  row: { offer: string },
+): { ok: true; facts: FactPatch } | { ok: false; error: string } {
   const facts: FactPatch = {};
   if (owns(body, "livingAreaM2")) {
     const parsed = optionalPositive(body.livingAreaM2, "Living area");
@@ -77,16 +106,64 @@ export function readFacts(body: Record<string, unknown>): { ok: true; facts: Fac
     else return { ok: false, error: "Unknown property type." };
   }
   if (owns(body, "yearBuilt")) {
-    const value = body.yearBuilt;
-    if (value === null || value === "") facts.yearBuilt = null;
-    else if (typeof value === "number" && Number.isInteger(value) && value >= 1600 && value <= 2100) facts.yearBuilt = value;
-    else return { ok: false, error: "Year built must be an integer from 1600 to 2100, or empty." };
+    const parsed = optionalYear(body.yearBuilt, "Year built");
+    if (!parsed.ok) return parsed;
+    facts.yearBuilt = parsed.value;
+  }
+  if (owns(body, "yearRefurbished")) {
+    const parsed = optionalYear(body.yearRefurbished, "Year refurbished");
+    if (!parsed.ok) return parsed;
+    facts.yearRefurbished = parsed.value;
   }
   if (owns(body, "energyClass")) {
     const value = body.energyClass;
     if (value === null || value === "") facts.energyClass = null;
     else if (typeof value === "string" && ENERGY_CLASSES.has(value)) facts.energyClass = value;
     else return { ok: false, error: "Energy class must be A+ to H, or empty." };
+  }
+  if (owns(body, "condoFeeEur")) {
+    const parsed = optionalPositive(body.condoFeeEur, "Condo fee");
+    if (!parsed.ok) return parsed;
+    if (parsed.value != null && row.offer === "rent") return { ok: false, error: "A rental has no condo fee." };
+    facts.condoFeeEur = parsed.value;
+  }
+  if (owns(body, "commissionPercent")) {
+    const value = body.commissionPercent === "" ? null : body.commissionPercent;
+    if (value !== null && !(typeof value === "number" && value >= 0 && value <= 10)) {
+      return { ok: false, error: "Commission must be a number from 0 to 10 percent, or empty." };
+    }
+    if (value !== null && row.offer === "rent") return { ok: false, error: "A rental has no commission." };
+    facts.commissionPercent = value;
+    facts.commissionText = null;
+  }
+  if (owns(body, "energySource")) {
+    const value = body.energySource;
+    if (value !== null && typeof value !== "string") return { ok: false, error: "The heating's fuel must be text, or empty." };
+    facts.energySource = energySourceOf(value);
+  }
+  if (owns(body, "heatingSystem")) {
+    const parsed = optionalText(body.heatingSystem, "Heating system", 80);
+    if (!parsed.ok) return parsed;
+    facts.heatingSystem = parsed.value;
+  }
+  if (owns(body, "energyKwh")) {
+    const value = body.energyKwh === "" ? null : body.energyKwh;
+    if (value !== null && !(typeof value === "number" && value > 0 && value <= 1000)) {
+      return { ok: false, error: "Energy demand must be above 0 and at most 1000 kWh per m² and year, or empty." };
+    }
+    facts.energyKwh = value;
+  }
+  if (owns(body, "street")) {
+    const parsed = optionalText(body.street, "Street", 120);
+    if (!parsed.ok) return parsed;
+    facts.street = parsed.value;
+  }
+  if (owns(body, "postalCode")) {
+    const parsed = optionalText(body.postalCode, "Postal code", 120);
+    if (!parsed.ok || (parsed.value != null && !/^\d{5}$/.test(parsed.value))) {
+      return { ok: false, error: "Postal code must be five digits, or empty." };
+    }
+    facts.postalCode = parsed.value;
   }
   return { ok: true, facts };
 }

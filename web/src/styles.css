@@ -131,6 +131,10 @@ dl { margin: 0; }
 .panel { max-width: 640px; }
 .fields { display: grid; gap: 12px; margin: 16px 0; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 12px; }
+.correct-group { min-width: 0; margin: var(--space-4) 0 0; padding: 0; border: 0; }
+.correct-group legend { padding: 0; font-weight: 650; }
+.correct-field { display: grid; gap: var(--space-1); align-content: start; }
+.correct-field .meta { margin: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .choice { display: flex; gap: 14px; color: var(--ink); }
 .choice label { display: flex; gap: 6px; align-items: center; color: var(--ink); }

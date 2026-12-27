@@ -223,7 +223,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status, notes, the offer made, the reason for passing, the renovation budget, the owner's figures for the value estimate, the units of a multi-family house, a plot's planned living area, the map point, the offline mark, or corrected facts such as price, area, address parts, year and energy class. Only the keys sent are changed.",
+      "Update a saved listing's workflow status, notes, the offer made, the reason for passing, the renovation budget, the owner's figures for the value estimate, the units of a multi-family house, a plot's planned living area, the map point, the offline mark, or corrected facts such as price, area, address, years, condo fee, commission, heating and energy figures. Only the keys sent are changed.",
     inputSchema: {
       ...LISTING_CHANGES_SCHEMA,
       properties: {

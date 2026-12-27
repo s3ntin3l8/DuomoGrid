@@ -72,6 +72,28 @@ export const LISTING_CHANGES_SCHEMA = {
     propertyType: { type: "string", enum: ["apartment", "house", "land", "multi", "other"] },
     yearBuilt: { type: ["integer", "null"], description: "Year built, 1600 to 2100. null clears it." },
     energyClass: { type: ["string", "null"], enum: [...ENERGY_CLASSES, null], description: "null clears it." },
+    condoFeeEur: {
+      type: ["number", "null"],
+      description: "The condo fee (Hausgeld) in EUR per month, above 0, for purchases only. null clears it.",
+    },
+    commissionPercent: {
+      type: ["number", "null"],
+      description:
+        "The buyer's commission in percent of the price, 0 to 10, for purchases only. 0 means no commission; null clears it.",
+    },
+    energySource: {
+      type: ["string", "null"],
+      description: "The heating's fuel, such as Gas, Öl, Fernwärme, Wärmepumpe, Pellets or Strom. null clears it.",
+    },
+    heatingSystem: { type: ["string", "null"], maxLength: 80, description: "Kind of heating, up to 80 characters. null clears it." },
+    energyKwh: { type: ["number", "null"], description: "Energy figure in kWh per m² and year, above 0, at most 1000. null clears it." },
+    yearRefurbished: { type: ["integer", "null"], description: "Year of the last refurbishment, 1600 to 2100. null clears it." },
+    street: {
+      type: ["string", "null"],
+      maxLength: 120,
+      description: "Street and house number. Does not move the map point. null clears it.",
+    },
+    postalCode: { type: ["string", "null"], description: "Five digits. Does not move the map point. null clears it." },
     latitude: {
       type: "number",
       description: "Latitude of the map point in decimal degrees (WGS 84). Send it together with longitude.",

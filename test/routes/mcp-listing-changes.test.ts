@@ -133,9 +133,9 @@ describe("update_listing changes what PATCH changes", () => {
   it("refuses an unknown key by name and writes nothing", async () => {
     const id = await create();
     const before = row(id);
-    const answer = await update(id, { notes: "not written", condoFeeEur: 300 });
+    const answer = await update(id, { notes: "not written", warmRentEur: 900 });
     expect(answer.isError).toBe(true);
-    expect(answer.result.error).toContain('"condoFeeEur"');
+    expect(answer.result.error).toContain('"warmRentEur"');
     expect(row(id)).toEqual(before);
   });
 

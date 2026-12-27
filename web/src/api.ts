@@ -428,6 +428,9 @@ export type DeskListing = {
     energyCert: string | null;
     heating: string | null;
     condoFeeEur: number | null;
+    commissionPercent: number | null;
+    commissionText: string | null;
+    yearRefurbished: number | null;
     coldRentEur: number | null;
     warmRentEur: number | null;
     depositEur: number | null;
@@ -863,6 +866,14 @@ export type ListingPatch = {
   yearBuilt?: number | null;
   energyClass?: string | null;
   priceEur?: number | null;
+  condoFeeEur?: number | null;
+  commissionPercent?: number | null;
+  energySource?: string | null;
+  heatingSystem?: string | null;
+  energyKwh?: number | null;
+  yearRefurbished?: number | null;
+  street?: string | null;
+  postalCode?: string | null;
   offerEur?: number | null;
   offerMadeOn?: string | null;
   offerAnswer?: NonNullable<DeskListing["offer"]>["answer"];
