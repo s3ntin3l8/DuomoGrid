@@ -381,7 +381,8 @@ Shown in a mockup, but not returned by the server today. Each has its own issue;
 the desk leaves the element out.
 
 - "No longer on the portal" (`Changes`, `Overlays`), as decided below.
-- The table of units in a multi-family house (`MultiFamily`).
+- The table of units in a multi-family house (`MultiFamily`); see "Units of a multi-family house"
+  below (server: issue #329, desk: issue #330).
 - A viewing or deadline has a kind, a date, a time, a duration and a note, as `Status.html` draws
   them; these come with the viewings feature. There is no separate field for who comes along: that
   goes in the note. The calendar is the feed under Settings, not a button on the card.
@@ -405,6 +406,25 @@ Decided by the repository owner on 2026-12-27; not built yet.
      moves it to Passed.
    - **The map:** it stays, because the home is still where it was and the saved copy is still in use.
    - **The cohort medians:** it stays in them, because its last asking price is still a real one.
+
+### Units of a multi-family house
+
+Decided by the repository owner on 2026-12-27.
+
+- **Where the units come from: both.** The language model proposes units from the seller's text, shown
+  as "from the seller's text", and the user can correct them and add their own; a corrected unit is
+  never overwritten by a later extraction. Reason: the portals rarely list units as fields, and what a
+  model reads from free text can be wrong or incomplete.
+- **Where they are stored: a JSON column on the listing**, holding
+  `{ label, areaM2, coldRentEur | null }` per unit, plus marks for a vacant and a corrected unit.
+  Reason: the units are only read and written together with the listing, so a table brings nothing.
+- **What the analysis does with them: the sum of the unit rents replaces the listing's rent only when
+  every unit has a stated rent**; otherwise the listing's own figure stays and the table says what is
+  missing. Reason: a sum over only some of the units would understate what the house brings in.
+- **How an empty unit is counted: as no rent today**, and it is shown as vacant; a unit with an unknown
+  rent is "not stated", never `0`. Reason: an empty unit is a known fact about today's income, while an
+  unknown rent is not. The "Vacancy allowance" line in the `MultiFamily` mockup is therefore not built:
+  the empty unit's rent is already missing from what comes in, so an allowance would count it twice.
 
 ## Accessibility
 
