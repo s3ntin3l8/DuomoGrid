@@ -150,6 +150,13 @@ what a label says, and the German text says the same thing.
 | medium | 760 to 1199 px | rail on the left: Shortlist, Compare, Ask, Settings | `FoldList.html` (an unfolded foldable) |
 | desktop | 1200 px and wider | top bar: Shortlist, Compare, Assumptions, "Ask the assistant", Settings | `Main.html` |
 
+The navigation's ask entry depends on the width. On a phone it opens the full page `#/ask`. From 760 px
+a plain click opens the assistant's panel over the current screen, and a second one closes it: from
+1200 px the panel stands beside the page (below 1360 px the shortlist's list then takes its 370 px column,
+so the map stays usable), below that it lies over it. It asks about the listing on a
+listing page, the compared listings on Compare, and otherwise all saved listings. A click with Ctrl,
+Cmd, Shift or the middle button still opens the full page.
+
 The apps show the desk in a web view, so these widths are also the apps' layouts. On a phone and at
 medium width, Assumptions is reached from Settings. The 880 px width of the foldable mockups is an
 assumption, not a measured device width; the layout must hold across the whole medium range.
@@ -164,7 +171,7 @@ assumption, not a measured device width; the layout must hold across the whole m
 | Compare | `#/compare` | `Compare`, `PhoneCompare` |
 | Assumptions | `#/assumptions` | `Assumptions`, `PhoneAssumptions` |
 | Assistant, full page | `#/ask` | `Assistant`, `PhoneAsk` |
-| Assistant, side panel | over a listing or Compare | `DetailAsk`, `PhoneDetailAsk` |
+| Assistant, side panel | over every screen but `#/ask`, from a listing's or Compare's button or, from 760 px, the navigation | `DetailAsk`, `PhoneDetailAsk` |
 | Settings | `#/settings` | `Settings`, `PhoneSettings` |
 | Upcoming | `#/upcoming` | none; a single column of days |
 | Saved, loading, failed | every screen | `States` |

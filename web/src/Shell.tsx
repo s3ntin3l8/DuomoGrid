@@ -32,7 +32,20 @@ const ENTRIES = [
 const WITHIN: Partial<Record<Screen, Screen>> = { map: "shortlist", assumptions: "settings" };
 
 /** The frame of every screen: the navigation, the bars that belong to the whole desk, and the screen. */
-export function Shell({ screen, bars, asking, children }: { screen: Screen; bars?: ReactNode; asking?: boolean; children: ReactNode }) {
+export function Shell({
+  screen,
+  bars,
+  asking,
+  onAsk,
+  children,
+}: {
+  screen: Screen;
+  bars?: ReactNode;
+  asking?: boolean;
+  /** Takes a plain click on the ask entry, which otherwise follows its link to the full page. */
+  onAsk?: (opener: HTMLElement) => void;
+  children: ReactNode;
+}) {
   const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen;
   return (
     <div className="frame" data-screen={screen} data-asking={asking || undefined}>
@@ -49,6 +62,16 @@ export function Shell({ screen, bars, asking, children }: { screen: Screen; bars
               href={formatRoute({ screen: entry.screen })}
               aria-current={current === entry.screen ? "page" : undefined}
               data-within={WITHIN[current] === entry.screen ? current : undefined}
+              onClick={
+                entry.screen === "ask" && onAsk
+                  ? (event) => {
+                      // A modified click is the browser's, and opens the full page somewhere else.
+                      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      onAsk(event.currentTarget);
+                    }
+                  : undefined
+              }
             >
               {entry.screen === "assumptions" ? null : (
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

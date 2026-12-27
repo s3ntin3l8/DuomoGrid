@@ -256,3 +256,97 @@ describe("the assistant panel", () => {
     }
   });
 });
+
+describe("the navigation's ask entry", () => {
+  const entry = () => host.querySelector<HTMLAnchorElement>('nav a[href="#/ask"]');
+  const press = (init: MouseEventInit = {}) =>
+    act(async () => {
+      entry()!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
+      await settle();
+    });
+  const question = () => panel()?.querySelector<HTMLInputElement>(".ask-entry input");
+
+  it("opens the panel over the shortlist, and closes it at a second press", async () => {
+    width(true);
+    await mount("#/");
+    const shortlist = host.querySelector(".sl");
+    await press();
+    expect(panel()).not.toBeNull();
+    expect(window.location.hash).toBe("#/?ask=1");
+    expect(host.querySelector(".sl")).toBe(shortlist);
+    expect(scope()?.value).toBe("portfolio");
+    await press();
+    expect(panel()).toBeNull();
+    expect(window.location.hash).toBe("#/");
+  });
+
+  it("is closed by Back", async () => {
+    width(true);
+    await mount("#/");
+    await press();
+    await act(async () => {
+      window.history.back();
+      await settle();
+    });
+    await vi.waitFor(() => expect(panel()).toBeNull());
+    expect(window.location.hash).toBe("#/");
+  });
+
+  it.each(["ctrlKey", "metaKey", "shiftKey"])("leaves a click with %s to the link", async (key) => {
+    width(true);
+    await mount("#/");
+    // jsdom would follow the link; what matters is that the desk let the click through.
+    const passed = vi.fn((event: Event) => {
+      const left = !event.defaultPrevented;
+      event.preventDefault();
+      return left;
+    });
+    window.addEventListener("click", passed, { once: true });
+    await press({ [key]: true });
+    expect(passed).toHaveReturnedWith(true);
+    expect(panel()).toBeNull();
+  });
+
+  it("asks about the listing on screen", async () => {
+    width(true);
+    await mount("#/listing/a");
+    await press();
+    expect(scope()?.value).toBe("listing");
+    await click(inPanel("Is the price fair?"));
+    expect(chats[0]).toMatchObject({ listingId: "a" });
+  });
+
+  it("asks about the compared listings", async () => {
+    width(true);
+    sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b"]));
+    await mount("#/compare");
+    await press();
+    expect(scope()?.value).toBe("compare");
+    expect(question()).not.toBeNull();
+  });
+
+  it.each(["#/settings", "#/assumptions", "#/upcoming", "#/map", "#/compare"])("asks about all saved listings on %s", async (address) => {
+    width(true);
+    await mount(address);
+    await press();
+    expect(window.location.hash).toBe(`${address}?ask=1`);
+    expect(scope()?.value).toBe("portfolio");
+  });
+
+  it("goes to the full page on a phone", async () => {
+    width(false);
+    await mount("#/");
+    await press();
+    await act(settle);
+    expect(window.location.hash).toBe("#/ask");
+    expect(panel()).toBeNull();
+  });
+
+  it("stays the current page on the full page", async () => {
+    width(true);
+    await mount("#/ask");
+    await press();
+    expect(entry()?.getAttribute("aria-current")).toBe("page");
+    expect(panel()).toBeNull();
+  });
+});
