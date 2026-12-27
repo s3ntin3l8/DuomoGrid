@@ -27,8 +27,8 @@ export function floodUrl(latitude: number, longitude: number): string {
  * body, a likelihood nobody knows) throws, so it is a failed lookup and never "no zone".
  */
 export function parseFlood(body: string): FloodResult {
-  const text = body.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, "").trim();
-  const root = /^<FeatureInfoResponse\b[^>]*?(?:\/>|>([\s\S]*)<\/FeatureInfoResponse>)$/.exec(text);
+  // The service sends no comments, so none are stripped: one would fail the lookup.
+  const root = /^(?:<\?xml[^>]*\?>\s*)?<FeatureInfoResponse\b[^>]*?(?:\/>|>([\s\S]*)<\/FeatureInfoResponse>)$/.exec(body.trim());
   if (!root) throw new Error("Flood answer is not a FeatureInfoResponse.");
   const found = new Set<string>();
   const rest = (root[1] ?? "").replace(/<FIELDS\b([^>]*?)(?:\/>|>\s*<\/FIELDS>)/g, (_zone, attributes: string) => {
