@@ -32,6 +32,7 @@ import {
 } from "../services/listing-view.js";
 import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
 import { LISTING_CHANGES_SCHEMA } from "./listing-changes.js";
+import { MAX_SOURCE_NOTE, PROPOSAL_SOURCES, type ProposalCollector } from "../services/listing-proposal.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { districtSaleBandFor } from "../services/district-band-file.js";
 import { now as today } from "../services/clock.js";
@@ -301,10 +302,39 @@ const WRITE_TOOLS: AgentToolDef[] = [
   },
 ];
 
+/** Offered to the desk's chat only, never over MCP: it writes nothing, and the owner applies what it proposes. */
+const PROPOSE_TOOL: AgentToolDef = {
+  name: "propose_listing_update",
+  description:
+    "Propose a change to a saved listing for the user to apply. Nothing is saved. Propose only figures that the listing, its description or the user states, and give a source for every field.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      id: { type: "string", description: "The listing UUID." },
+      changes: LISTING_CHANGES_SCHEMA,
+      sources: {
+        type: "array",
+        description: "One entry for every field of `changes`.",
+        items: {
+          type: "object",
+          properties: {
+            field: { type: "string", description: "A key of `changes`, or `valuation.<key>` for each key under `valuation`." },
+            source: { type: "string", enum: [...PROPOSAL_SOURCES] },
+            note: { type: "string", maxLength: MAX_SOURCE_NOTE, description: "Where the figure is stated." },
+          },
+          required: ["field", "source", "note"],
+        },
+      },
+    },
+    required: ["id", "changes", "sources"],
+  },
+};
+
 const READ_TOOL_NAMES = new Set(READ_TOOLS.map((tool) => tool.name));
 
-export function getAgentTools(opts: { readOnly?: boolean } = {}): AgentToolDef[] {
-  return opts.readOnly ? READ_TOOLS : [...READ_TOOLS, ...WRITE_TOOLS];
+export function getAgentTools(opts: { readOnly?: boolean; propose?: boolean } = {}): AgentToolDef[] {
+  const tools = opts.readOnly ? READ_TOOLS : [...READ_TOOLS, ...WRITE_TOOLS];
+  return opts.propose ? [...tools, PROPOSE_TOOL] : tools;
 }
 
 /** The desk's calculator inputs repeat the listing, so a model is not sent them. */
@@ -316,8 +346,22 @@ export async function executeAgentTool(
   deps: AgentDeps,
   name: string,
   args: Record<string, unknown>,
-  opts: { readOnly?: boolean } = {},
+  opts: { readOnly?: boolean; proposals?: ProposalCollector } = {},
 ): Promise<{ result: unknown; summary: string }> {
+  // Only a caller that collects proposals has the tool; for any other it does not exist.
+  if (name === PROPOSE_TOOL.name && opts.proposals) {
+    const proposed = opts.proposals.propose(args);
+    if (!proposed.ok) return { result: { error: proposed.error }, summary: `Refused proposal: ${proposed.error}` };
+    return {
+      result: {
+        fields: proposed.fields,
+        note: proposed.fields.length
+          ? "Proposed, not saved. The user has to apply it."
+          : "Nothing would change: the listing already holds these values.",
+      },
+      summary: `Proposed ${proposed.fields.length} change(s)`,
+    };
+  }
   if (opts.readOnly && !READ_TOOL_NAMES.has(name)) {
     return {
       result: { error: `Tool "${name}" is not allowed in read-only mode.` },

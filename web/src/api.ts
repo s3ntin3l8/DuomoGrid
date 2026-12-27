@@ -1085,6 +1085,18 @@ export type ChatMessage = {
 export type ChatResponse = {
   reply: string;
   toolCalls: { name: string; args: Record<string, unknown>; summary: string }[];
+  /** Changes the assistant proposes. Nothing is saved until the user applies them. */
+  proposals: ListingProposal[];
+};
+
+export type ListingProposal = {
+  id: string;
+  listingId: string;
+  title: string;
+  /** `field` is a key of `changes`, or `valuation.<key>`. */
+  fields: { field: string; before: unknown; after: unknown; source: "listing" | "description" | "user"; note: string }[];
+  /** A valid body for `PATCH /listings/:id`. */
+  changes: Record<string, unknown>;
 };
 
 export function loadAiSettings(token: string) {
