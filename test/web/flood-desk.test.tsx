@@ -66,11 +66,13 @@ describe("the flood line", () => {
     expect(render(<Flood row={row(zone(status))} />).textContent).toBe(t("flood.title") + t(`flood.${status}`));
   });
 
-  it("offers another try after a failure", () => {
+  it("offers another try after a failure", async () => {
     const retry = vi.fn(async () => {});
     const host = render(<Flood row={row(zone("failed"))} onRetry={retry} />);
     expect(host.textContent).toContain(t("flood.failed"));
-    act(() => host.querySelector("button")!.click());
+    await act(async () => {
+      host.querySelector("button")!.click();
+    });
     expect(retry).toHaveBeenCalled();
   });
 });
