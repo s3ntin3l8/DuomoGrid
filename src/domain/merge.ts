@@ -210,6 +210,11 @@ export function clearedFlood() {
   return { floodStatus: null, floodLikelihood: null, floodCheckedAt: null };
 }
 
+/** The broadband columns, likewise. */
+export function clearedBroadband() {
+  return { broadbandJson: null, broadbandCheckedAt: null };
+}
+
 /** The heritage columns, likewise. */
 export function clearedHeritage() {
   return { heritageJson: null, heritageCheckedAt: null };
@@ -433,7 +438,7 @@ export function mergeIngest(
     groundRentEur: listing.groundRentEur,
     ...extraCols,
     ...brw,
-    ...(pointKept ? {} : { ...clearedFlood(), ...clearedHeritage() }),
+    ...(pointKept ? {} : { ...clearedFlood(), ...clearedHeritage(), ...clearedBroadband() }),
     notes: existing?.notes ?? "",
     status: existing?.status ?? "open",
     offlineSince: null,

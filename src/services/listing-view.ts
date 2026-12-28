@@ -37,6 +37,7 @@ import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInpu
 import type { getDb } from "../db/client.js";
 import { duplicateDismissals, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest } from "./description-extraction.js";
+import type { BroadbandView } from "./broadband.js";
 import { floodFact, type FloodView } from "./flood.js";
 import { heritageFact, type HeritageView } from "./heritage.js";
 import type { NearbyView } from "./nearby.js";
@@ -484,6 +485,8 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
       flood: null as FloodView | null,
       // And the heritage map.
       heritage: null as HeritageView | null,
+      // And the Breitbandatlas.
+      broadband: null as BroadbandView | null,
     };
   }
 

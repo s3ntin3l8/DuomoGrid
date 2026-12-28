@@ -56,6 +56,9 @@ export const listings = sqliteTable("listings", {
   // The BLfD's heritage map at the exact point: the JSON list of what protects it, empty when nothing was found.
   heritageJson: text("heritage_json"),
   heritageCheckedAt: text("heritage_checked_at"),
+  // The Breitbandatlas at the exact point: the data date and the share class per speed, as JSON.
+  broadbandJson: text("broadband_json"),
+  broadbandCheckedAt: text("broadband_checked_at"),
   // Places nearby from OpenStreetMap, with the point they belong to and the date. Only the detail route writes it.
   nearbyJson: text("nearby_json"),
   propertyType: text("property_type").notNull(),

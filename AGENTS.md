@@ -125,6 +125,7 @@ request showed or named in its marker.
   `duplicates` (which saved rows may be the same home), `places` (the household's places and each listing's straight-line distance to them),
   `travel-times` (the openrouteservice matrix request and its parser),
   `flood` (the BfG flood map request and its parser),
+  `broadband` (the Breitbandatlas requests and the reading of its map colours, the PNG decoder is `src/services/png.ts`),
   `heritage` (the Bavarian heritage map request and its parser),
   `read-capped` (an outside service's answer, read up to 5 MB),
   `market-rates` (Bundesbank interest rates), `genesis` (the Destatis GENESIS client), `energy-prices` (Destatis household energy prices),
@@ -153,6 +154,9 @@ request showed or named in its marker.
   the `travel_times` table. The rules are in the skill.
 - **Flood zones** (`src/services/flood.ts`): the BfG lookup behind `GET /listings/:id` and its cache in the
   `listings.flood_*` columns, off with `FLOOD_LOOKUP=off`. The desk line is `listing/Flood.tsx` (`useFlood.ts`). The rules are in the skill.
+- **Broadband** (`src/services/broadband.ts`): the Breitbandatlas lookup behind `GET /listings/:id` for an exact point and
+  its cache in the `listings.broadband_*` columns, off with `BROADBAND_LOOKUP=off`, on `src/services/point-lookup.ts`. The
+  desk block is `listing/Broadband.tsx` (`useBroadband.ts`). The rules are in the skill.
 - **Heritage protection** (`src/services/heritage.ts`): the BLfD lookup behind `GET /listings/:id` for Bavarian
   listings and its cache in the `listings.heritage_*` columns, off with `HERITAGE_LOOKUP=off`. It and the flood lookup run
   on `src/services/point-lookup.ts`. The desk block is `listing/Heritage.tsx` (`useHeritage.ts`, `usePointLookup.ts`). The

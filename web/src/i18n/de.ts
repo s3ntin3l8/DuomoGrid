@@ -2,6 +2,7 @@ import type { en } from "./en";
 import { filtersDe } from "./filters.de";
 import { loadDe } from "./load";
 import { phoneDe } from "./phone";
+import { broadbandDe } from "./broadband.de";
 import { unitsDe } from "./units.de";
 import { offersDe } from "./offers.de";
 import { proposalDe } from "./proposal.de";
@@ -1217,6 +1218,7 @@ export const de: Record<keyof typeof en, string> = {
   ...secondLoanDe,
   ...printDe,
   ...filtersDe,
+  ...broadbandDe,
   ...unitsDe,
   ...offersDe,
   ...proposalDe,

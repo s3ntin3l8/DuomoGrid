@@ -3,6 +3,7 @@ import { LazyMap } from "../LazyMap";
 import { coordinates } from "../format";
 import { t } from "../i18n";
 import { PlaceDistances } from "../PlaceDistances";
+import { Broadband } from "./Broadband";
 import { Flood } from "./Flood";
 import { Heritage } from "./Heritage";
 import { LandValue } from "./LandValue";
@@ -83,6 +84,7 @@ export function Location({
       <LandValue row={row} pending={landPending} miss={landMiss} onRetry={onRetryLand} />
       <Flood row={row} onRetry={onRetryLookups} />
       <Heritage row={row} onRetry={onRetryLookups} />
+      <Broadband row={row} onRetry={onRetryLookups} />
       <PlaceDistances row={row} failure={false} />
       {row.travelTimes?.status === "failed" ? <Failed compact title={t("travel.failed")} onRetry={() => onRetryLookups?.()} /> : null}
       <Nearby row={row} onRetry={onRetryLookups} />

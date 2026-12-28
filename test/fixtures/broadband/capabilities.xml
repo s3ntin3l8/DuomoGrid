@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms">
+<Capability>
+<Layer>
+<Name></Name>
+<Title><![CDATA[wms]]></Title>
+<Layer>
+<Name>Festnetz</Name>
+<Title><![CDATA[Festnetz]]></Title>
+<Layer>
+<Name>Krankenhäuser</Name>
+<Title><![CDATA[Krankenhäuser]]></Title>
+<Layer>
+<Name>Glasfaser_FTTB/H1914011238</Name>
+<Title><![CDATA[Glasfaser FTTB/H]]></Title>
+<Layer>
+<Name>Festnetz__Gemeinden__Glasfaser_(FTTB/H)_≥_1000_Mbit/s5819853003</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+</Layer>
+<Layer>
+<Name>Schulen</Name>
+<Title><![CDATA[Schulen]]></Title>
+<Layer>
+<Name>Glasfaser_FTTB/H1914011238</Name>
+<Title><![CDATA[Glasfaser FTTB/H]]></Title>
+<Layer>
+<Name>Festnetz__Gemeinden__Glasfaser_(FTTB/H)_≥_1000_Mbit/s5819853003</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+</Layer>
+<Layer>
+<Name>Gewerbegebiete</Name>
+<Title><![CDATA[Gewerbegebiete]]></Title>
+<Layer>
+<Name>Glasfaser_FTTB/H1914011238</Name>
+<Title><![CDATA[Glasfaser FTTB/H]]></Title>
+<Layer>
+<Name>Festnetz__Gemeinden__Glasfaser_(FTTB/H)_≥_1000_Mbit/s5819853003</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+</Layer>
+<Layer>
+<Name>Alle_Unternehmen1292</Name>
+<Title><![CDATA[Alle Unternehmen]]></Title>
+<Layer>
+<Name>Glasfaser_FTTB/H1914011238</Name>
+<Title><![CDATA[Glasfaser FTTB/H]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Glasfaser_(FTTB/H)_≥_1000_Mbit/s722963448</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Glasfaser_(FTTB/H)_≥_1000_Mbit/s5819853003</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__1000_Mbit/s6184922207</Name>
+<Title><![CDATA[≥ 1000 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Alle_Unternehmen_≥_1000_Mbit/s23376</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Alle Unternehmen ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Alle Unternehmen ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Alle_Unternehmen_≥_1000_Mbit/s36971</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Alle Unternehmen ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Alle Unternehmen ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+</Layer>
+<Layer>
+<Name>Privathaushalte</Name>
+<Title><![CDATA[Privathaushalte]]></Title>
+<Layer>
+<Name>Glasfaser_FTTB/H19140</Name>
+<Title><![CDATA[Glasfaser FTTB/H]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Glasfaser_(FTTB/H)_≥_1000_Mbit/s7229</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Glasfaser_(FTTB/H)_≥_1000_Mbit/s58198</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Glasfaser (FTTB/H) ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__1000_Mbit/s61849</Name>
+<Title><![CDATA[≥ 1000 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Privathaushalte_≥_1000_Mbit/s37730</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Privathaushalte_≥_1000_Mbit/s42409</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 1000 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 1000 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__400_Mbit/s34628</Name>
+<Title><![CDATA[≥ 400 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Privathaushalte_≥_400_Mbit/s48503</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 400 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 400 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Privathaushalte_≥_400_Mbit/s57652</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 400 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 400 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__200_Mbit/s31106</Name>
+<Title><![CDATA[≥ 200 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Privathaushalte_≥_200_Mbit/s26417</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 200 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 200 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Privathaushalte_≥_200_Mbit/s23666</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 200 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 200 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__100_Mbit/s32449</Name>
+<Title><![CDATA[≥ 100 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Privathaushalte_≥_100_Mbit/s61362</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 100 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 100 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Privathaushalte_≥_100_Mbit/s57841</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 100 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 100 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+<Layer>
+<Name>__50_Mbit/s35693</Name>
+<Title><![CDATA[≥ 50 Mbit/s]]></Title>
+<Layer>
+<Name>Festnetz__100m_Gitter__Privathaushalte_≥_50_Mbit/s16070</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 50 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, 100m Gitter, Privathaushalte ≥ 50 Mbit/s]]></Title>
+</Style>
+</Layer>
+<Layer>
+<Name>Festnetz__Gemeinden__Privathaushalte_≥_50_Mbit/s63613</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 50 Mbit/s]]></Title>
+<CRS>EPSG:4326</CRS>
+<Style>
+<Name>default</Name>
+<Title><![CDATA[Festnetz, Gemeinden, Privathaushalte ≥ 50 Mbit/s]]></Title>
+</Style>
+</Layer>
+</Layer>
+</Layer>
+</Layer>
+</Layer>
+</Capability>
+</WMS_Capabilities>

@@ -8,9 +8,10 @@ import { eq } from "drizzle-orm";
 import { listings } from "../db/schema.js";
 import type { GeoPoint } from "../domain/distance.js";
 import { precisionOf, samePoint } from "../domain/merge.js";
-import { readCapped } from "../domain/read-capped.js";
+import { readCapped, readCappedBytes } from "../domain/read-capped.js";
 
-const TIMEOUT_MS = 8000;
+/** The desk reads a pending lookup again after 9 s (`web/src/usePointLookup.ts`), so this has to stay shorter. */
+export const LOOKUP_TIMEOUT_MS = 8000;
 const RETRY_MS = 5 * 60 * 1000;
 
 /** A point with no stated precision counts as exact, as everywhere else. */
@@ -23,15 +24,25 @@ export function exactPointOf(row: {
   return { latitude: row.latitude, longitude: row.longitude };
 }
 
-/** The text an outside service answers with, inside the limits every such request has. */
-export async function fetchLookupText(url: string, service: string, signal: AbortSignal): Promise<string> {
+/** A request to an outside service, inside the limits every such request has. */
+async function fetchLookup(url: string, service: string, signal: AbortSignal): Promise<Response> {
   const response = await fetch(url, {
     headers: { "user-agent": "DuomoGrid" },
     redirect: "error",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(LOOKUP_TIMEOUT_MS)]),
   });
   if (!response.ok) throw new Error(`${service} lookup failed (${response.status}).`);
-  return readCapped(response, service);
+  return response;
+}
+
+/** The text an outside service answers with, read up to 5 MB. */
+export async function fetchLookupText(url: string, service: string, signal: AbortSignal): Promise<string> {
+  return readCapped(await fetchLookup(url, service, signal), service);
+}
+
+/** The same for an image. */
+export async function fetchLookupBytes(url: string, service: string, signal: AbortSignal): Promise<Buffer> {
+  return readCappedBytes(await fetchLookup(url, service, signal), service);
 }
 
 export function createPointLookup<T>(

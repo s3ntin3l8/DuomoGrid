@@ -10,7 +10,7 @@ import { correctionsAfterPatch, parseCorrections, serializeCorrections } from ".
 import { readHeatingInFee } from "../domain/heating-in-fee.js";
 import { exactPoint } from "../domain/ingest.js";
 import { readFacts } from "../domain/listing-facts.js";
-import { clearedBrw, clearedFlood, clearedHeritage, keptBrw, precisionOf, samePoint } from "../domain/merge.js";
+import { clearedBroadband, clearedBrw, clearedFlood, clearedHeritage, keptBrw, precisionOf, samePoint } from "../domain/merge.js";
 import { readOffer } from "../domain/offer.js";
 import { LISTING_STATUSES } from "../domain/types.js";
 import { readRenovation } from "../domain/renovation.js";
@@ -108,7 +108,7 @@ export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown
     longitude,
     locationPrecision,
     ...brw,
-    ...(pointMoved ? { ...clearedFlood(), ...clearedHeritage() } : {}),
+    ...(pointMoved ? { ...clearedFlood(), ...clearedHeritage(), ...clearedBroadband() } : {}),
     livingAreaM2: facts.livingAreaM2 !== undefined ? facts.livingAreaM2 : row.livingAreaM2,
     plotAreaM2: facts.plotAreaM2 !== undefined ? facts.plotAreaM2 : row.plotAreaM2,
     rooms: facts.rooms !== undefined ? facts.rooms : row.rooms,

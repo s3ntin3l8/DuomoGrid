@@ -1,6 +1,7 @@
 import { filtersEn } from "./filters.en";
 import { loadEn } from "./load";
 import { phoneEn } from "./phone";
+import { broadbandEn } from "./broadband.en";
 import { unitsEn } from "./units.en";
 import { offersEn } from "./offers.en";
 import { proposalEn } from "./proposal.en";
@@ -1211,6 +1212,7 @@ export const en = {
   ...secondLoanEn,
   ...printEn,
   ...filtersEn,
+  ...broadbandEn,
   ...unitsEn,
   ...offersEn,
   ...proposalEn,

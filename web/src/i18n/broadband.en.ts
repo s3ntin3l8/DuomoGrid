@@ -1,0 +1,20 @@
+/** The Internet block of the Location tab, spread into `en.ts`. */
+export const broadbandEn = {
+  "broadband.title": "Internet",
+  "broadband.speed.fibre": "Fibre (FTTB/H)",
+  "broadband.speed.1000": "1,000 Mbit/s or more",
+  "broadband.speed.200": "200 Mbit/s or more",
+  "broadband.speed.100": "100 Mbit/s or more",
+  "broadband.speed.50": "50 Mbit/s or more",
+  "broadband.share.upTo10": "0 to 10 % of households",
+  "broadband.share.over10": "more than 10, up to 50 % of households",
+  "broadband.share.over50": "more than 50, up to 75 % of households",
+  "broadband.share.over75": "more than 75, up to 95 % of households",
+  "broadband.share.over95": "more than 95 % of households",
+  "broadband.share.noHouseholds": "no households recorded",
+  "broadband.noHouseholds": "No households are recorded in the 100 m cell around this point.",
+  "broadband.limits": "Read from the map's colour for the 100 m cell around the point, not for this address. It gives no entitlement to a connection.",
+  "broadband.pending": "Checking internet availability…",
+  "broadband.failed": "Could not check internet availability just now.",
+  "broadband.source": "© BNetzA. Datenstand: {date}.",
+};

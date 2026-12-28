@@ -11,6 +11,7 @@ import { hasUnits } from "../domain/units.js";
 import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, financingOffers, listingImages, listings, observations, reactions, travelTimes } from "../db/schema.js";
 import { now as today } from "../services/clock.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
+import { createBroadbandLookup } from "../services/broadband.js";
 import { createFloodLookup } from "../services/flood.js";
 import { createHeritageLookup } from "../services/heritage.js";
 import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
@@ -43,6 +44,7 @@ export async function listingsRoute(app: FastifyInstance) {
   const nearby = createNearbyLookup(app);
   const flood = createFloodLookup(app);
   const heritage = createHeritageLookup(app);
+  const broadband = createBroadbandLookup(app);
   const travel = createTravelTimes(app);
   const lookupInflight = new Map<string, Promise<ListingRow>>();
   const lookupFailedUntil = new Map<string, number>();
@@ -103,7 +105,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const stored = await ensureBodenrichtwert(row, retry);
     const ctx = context();
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
-    return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry), flood: flood.ensure(stored, retry), heritage: heritage.ensure(stored, ctx.model, retry) };
+    return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry), flood: flood.ensure(stored, retry), heritage: heritage.ensure(stored, ctx.model, retry), broadband: broadband.ensure(stored, retry) };
   });
 
   app.patch<{
@@ -149,7 +151,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
     const times = travel.cached()(stored);
-    return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times, flood: flood.view(stored), heritage: heritage.view(stored, ctx.model) };
+    return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times, flood: flood.view(stored), heritage: heritage.view(stored, ctx.model), broadband: broadband.view(stored) };
   });
 
   // A gallery asks for every picture at once, which would use up the default limit.

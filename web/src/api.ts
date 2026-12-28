@@ -707,6 +707,18 @@ export type DeskListing = {
   flood: Flood | null;
   /** The BLfD's heritage map at the exact point, Bavaria only. `null` on the list, and until the detail route was asked. */
   heritage: Heritage | null;
+  /** The Breitbandatlas at the exact point. `null` on the list, and until the detail route was asked. */
+  broadband: Broadband | null;
+};
+
+export type BroadbandSpeed = "fibre" | "1000" | "200" | "100" | "50";
+
+export type Broadband = {
+  status: "off" | "needsExactPoint" | "pending" | "failed" | "ready";
+  /** The share of the 100 m cell's households per speed. */
+  shares: Record<BroadbandSpeed, "upTo10" | "over10" | "over50" | "over75" | "over95" | "noHouseholds"> | null;
+  dataDate: string | null;
+  checkedAt: string | null;
 };
 
 export type Heritage = {
