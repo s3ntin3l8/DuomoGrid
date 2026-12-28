@@ -74,7 +74,6 @@ const SHOWS: Record<string, MessageKey> = {
   costs: "detail.eachMonth",
   property: "detail.correct",
   text: "description.title",
-  questions: "inquiry.title",
   visit: "events.title",
   location: "listing.tab.location",
   value: "value.similar",
@@ -155,12 +154,35 @@ describe("the verdict card", () => {
   });
 
   it("opens the questions from the card and the phone's bar", async () => {
+    const scrolled: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    const sections = () => scrolled.filter((element) => element.classList.contains("lp-questions")).length;
     await mount("#/listing/a");
     await press(button(t("listing.draftQuestions")));
     expect(window.location.hash).toBe("#/listing/a/questions");
+    expect(openTab()).toBe(t("listing.tab.visit"));
+    expect(sections()).toBe(1);
+    // Pressed again, the address does not change, and the page still goes to the section.
+    await press(button(t("listing.draftQuestions")));
+    expect(sections()).toBe(2);
     await press(tabNamed("overview"));
     await press(button(t("inquiry.title"), host.querySelector(".lp-actions")!));
     expect(window.location.hash).toBe("#/listing/a/questions");
+    expect(sections()).toBe(3);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+});
+
+describe("the old address of the questions", () => {
+  it.each(["a", "r"])("is the Visit tab, with the section above the checklist: %s", async (id) => {
+    await mount(`#/listing/${id}/questions`);
+    expect(openTab()).toBe(t("listing.tab.visit"));
+    const shown = panel();
+    expect(shown).toContain(t("inquiry.title"));
+    expect(shown.indexOf(t("inquiry.title"))).toBeLessThan(shown.indexOf(t("checklist.title")));
+    expect(tabs()).toHaveLength(8);
   });
 });
 

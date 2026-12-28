@@ -45,7 +45,7 @@ export function Questions({
   }
 
   return (
-    <section className="block">
+    <section className="block lp-questions">
       <div className="toolbar" style={{ marginBottom: 6 }}>
         <h3 style={{ margin: 0 }}>
           {t("inquiry.title")}

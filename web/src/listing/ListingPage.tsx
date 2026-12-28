@@ -33,7 +33,7 @@ import "./listing.css";
 export type ListingPageProps = {
   row: DeskListing;
   states: StateOption[];
-  /** The tab in the address. None, or one this listing does not have, is Overview. */
+  /** The tab in the address. None, or one this listing does not have, is Overview; `questions` is a section of Visit. */
   tab?: string;
   onTab: (tab: string | undefined) => void;
   budgetEur?: number | null;
@@ -119,27 +119,21 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     listing.yearBuilt ? t("detail.built", { year: listing.yearBuilt }) : null,
   ].filter(Boolean);
 
-  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist);
+  const questions = props.onLoadInquiry ? (
+    <Questions row={row} aiConfigured={aiConfigured} onLoadInquiry={props.onLoadInquiry} inquiry={inquiry} onInquiry={setInquiry} />
+  ) : null;
+  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist, questions);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
     ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} onPatch={props.onCorrect} />],
     ["property", <Property row={row} states={props.states} onCorrect={props.onCorrect} />],
     ["text", hasSellerText(row) ? <SellerText row={row} aiConfigured={aiConfigured} onExtractAi={props.onExtractAi} /> : null],
-    [
-      "questions",
-      props.onLoadInquiry ? (
-        <Questions row={row} aiConfigured={aiConfigured} onLoadInquiry={props.onLoadInquiry} inquiry={inquiry} onInquiry={setInquiry} />
-      ) : null,
-    ],
     ["visit", visit],
-    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} onRetryLookups={props.onRetryLookups} />],
+    ["location", <Location row={row} point={point.value} onPoint={point.change} onPlace={props.onPlace} onRetryLookups={props.onRetryLookups} landPending={props.landPending} landMiss={props.landMiss} onRetryLand={props.onRetryDetail} />],
     [
       "value",
       <Value
         row={row}
-        landPending={props.landPending}
-        landMiss={props.landMiss}
-        onRetryLand={props.onRetryDetail}
         rentIndexes={props.rentIndexes}
         draft={estimate}
         onDraft={setEstimate}
@@ -186,7 +180,18 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
     }));
   // A purchase of a building. Until the detail response is there the facts read from the description are missing.
   const printable = (kind === "home" || kind === "multi") && row.analysisInputs != null;
-  const shown = tabs.some((item) => item.id === tab) ? tab! : "overview";
+  // The questions were a tab of their own once. Their address opens the Visit tab at their section.
+  const asked = tab === "questions";
+  const shown = asked ? "visit" : tabs.some((item) => item.id === tab) ? tab! : "overview";
+  const scrollToQuestions = () => article.current?.querySelector(".lp-questions")?.scrollIntoView?.();
+  useEffect(() => {
+    if (!asked) return;
+    // As below: the tab's content mounts after this effect.
+    const timer = setTimeout(scrollToQuestions);
+    return () => clearTimeout(timer);
+  }, [asked]);
+  // Asked again, the address stays the same, so the page is scrolled from here.
+  const openQuestions = () => (asked ? scrollToQuestions() : onTab("questions"));
   useEffect(() => {
     if (!fact || shown !== "property") return;
     // The tab's content mounts after this effect, so the field is there a task later.
@@ -249,7 +254,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
           row={shownRow}
           budgetEur={props.budgetEur ?? null}
           onStatus={status.change}
-          onQuestions={() => onTab("questions")}
+          onQuestions={openQuestions}
           onAsk={props.onAsk}
           details={
             props.onDetails ? (
@@ -276,7 +281,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
       />
       <Comments row={row} />
       <div className="lp-actions">
-        <button className="lp-accent" type="button" onClick={() => onTab("questions")}>
+        <button className="lp-accent" type="button" onClick={openQuestions}>
           {t("inquiry.title")}
         </button>
         <button className="quiet" type="button" onClick={(event) => props.onAsk(event.currentTarget)}>
@@ -290,4 +295,4 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   );
 }
 
-type TabId = "overview" | "costs" | "property" | "text" | "questions" | "visit" | "location" | "value" | "history";
+type TabId = "overview" | "costs" | "property" | "text" | "visit" | "location" | "value" | "history";

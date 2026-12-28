@@ -870,7 +870,7 @@
     },
     {
       "name": "listing-tab-questions",
-      "path": "/",
+      "path": "/#/listing/00000000-0000-4000-8000-000000000019/questions",
       "viewports": [
         "phone",
         "medium",
@@ -879,17 +879,7 @@
       "schemes": [
         "light"
       ],
-      "steps": [
-        {
-          "click": "[role=\"tab\"]:has-text(\"Everything\")"
-        },
-        {
-          "click": ".sl-title:has-text(\"Detached house with garden\")"
-        },
-        {
-          "click": "[role=tab]:text-is(\"Questions\")"
-        }
-      ],
+      "steps": [],
       "settle": "text=Draft questions >> nth=1"
     },
     {

@@ -1011,7 +1011,6 @@ export const en = {
   "listing.tab.costs": "Costs",
   "listing.tab.property": "Property",
   "listing.tab.text": "Seller's text",
-  "listing.tab.questions": "Questions",
   "listing.tab.visit": "Visit",
   "listing.tab.location": "Location",
   "listing.tab.value": "Value",

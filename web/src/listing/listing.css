@@ -46,6 +46,7 @@
 .lp-tabs .block { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); min-width: 0; }
 .lp-tabs .flags { margin: 0; padding: var(--space-4); background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .lp-tabs .cols { align-items: start; }
+.lp-questions { scroll-margin-top: var(--space-4); }
 .lp-actions { display: none; }
 .lp-ask { min-height: var(--control-min); border-radius: var(--radius-control); }
 
