@@ -1089,7 +1089,7 @@ export function App() {
             <ChatPanel
               token={token}
               active={pinned ? (pinned.length === 1 ? pinned[0]! : null) : active}
-              compared={pinned && pinned.length > 1 ? pinned : compared}
+              compared={pinned ?? compared}
               saved={loaded ? homes.length : undefined}
               conversation={chat}
               aiConfigured={aiSettings.configured}

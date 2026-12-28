@@ -216,7 +216,8 @@ function seedConversations(app, listings) {
     "INSERT INTO ai_messages (conversation_id, position, role, content, tool_calls_json, had_proposals, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
   for (const [index, { at, question, scope, about, answer = "That depends on figures the listings do not state.", hadProposals }] of DEMO_CONVERSATIONS.entries()) {
-    const id = `demo-conversation-${index + 1}`;
+    // UUID-shaped, as `POST /ai/chat` asks of a conversation that is continued.
+    const id = `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
     conversation.run(id, DEMO_PERSON_ID, question, scope, JSON.stringify(about.map((title) => listings.get(title))), at, at);
     message.run(id, 0, "user", question, "[]", 0, at);
     message.run(id, 1, "assistant", answer, "[]", hadProposals ? 1 : 0, at);

@@ -93,6 +93,20 @@ async function ask(text: string) {
   await run(() => field.form!.requestSubmit(), 20);
 }
 
+/** A native, enabled button in the tab order: the browser turns Enter and Space on it into the click. */
+function expectKeyboardButton(control: HTMLButtonElement) {
+  expect(control.tagName).toBe("BUTTON");
+  expect(control.disabled).toBe(false);
+  expect(control.tabIndex).toBeGreaterThanOrEqual(0);
+}
+
+/** Focus, then the click that a key press makes of it. jsdom does not do that step itself. */
+async function activate(control: HTMLElement | undefined | null) {
+  control!.focus();
+  expect(document.activeElement).toBe(control);
+  await press(control);
+}
+
 async function remove(title: string) {
   await press(find(`.history-more[aria-label="Options for “${title}”"]`));
   await press(button("Delete"));
@@ -132,6 +146,16 @@ describe("earlier conversations", () => {
     await press(entry("Which of the two?"));
     await ask("Why?");
     expect(chats[1]).toMatchObject({ conversationId: "c3", listingIds: ROWS.map((row) => row.id) });
+  });
+
+  it("does not fill in the picks on screen for a listing a comparison has lost", async () => {
+    sessionStorage.setItem("duomo.picks", JSON.stringify(ROWS.map((row) => row.id)));
+    held.p1 = [{ id: "c4", title: "One of them is gone?", scope: "compare", listings: [home("b"), home("gone")] }];
+    await mountDesk("#/ask/history");
+    await press(entry("One of them is gone?"));
+    await ask("And now?");
+    expect(chats[0]).toMatchObject({ conversationId: "c4", listingId: "b" });
+    expect(chats[0]!.listingIds).toBeUndefined();
   });
 
   it("goes back to the conversation", async () => {
@@ -196,12 +220,21 @@ describe("earlier conversations", () => {
 
   it("is operable by keyboard", async () => {
     await mountDesk("#/ask/history");
-    const controls = [...document.querySelectorAll<HTMLElement>(".history-entry, .history-more")];
+    const controls = [...document.querySelectorAll<HTMLButtonElement>(".history-entry, .history-more")];
     expect(controls).toHaveLength(6);
-    for (const control of controls) {
-      expect(control.tagName).toBe("BUTTON");
-      expect(control.tabIndex).toBeGreaterThanOrEqual(0);
-    }
+    for (const control of controls) expectKeyboardButton(control);
+
+    await activate(find('.history-more[aria-label="Options for “Is the roof fine?”"]'));
+    await activate(button("Delete"));
+    const [keep, confirm] = [...document.querySelectorAll<HTMLButtonElement>(".ui-dialog button")];
+    expect([keep!.textContent, confirm!.textContent]).toEqual(["Keep", "Delete"]);
+    expectKeyboardButton(keep!);
+    expectKeyboardButton(confirm!);
+    await activate(keep);
+
+    await activate(entry("Is the roof fine?"));
+    expect(window.location.hash).toBe("#/ask");
+    expect(find(".chat-log")!.textContent).toContain("Answer of c1");
   });
 
   it.each([
