@@ -164,12 +164,11 @@ export function rentOrBuy(row: DeskListing, tried: Assumptions | null): { years:
   const rent = row.rentComparison;
   let horizon = rent?.horizon ?? null;
   if (tried) {
-    const purchase = purchaseOf(row.analysis as Parameters<typeof purchaseOf>[0]);
+    const purchase = purchaseOf(row.analysis as Parameters<typeof purchaseOf>[0], tried.interestPercent);
     horizon =
       purchase && rent?.medianColdRentEur != null
         ? rentVsBuy({
             ...purchase,
-            interestPercent: tried.interestPercent,
             termYears: tried.termYears,
             coldRentEur: rent.medianColdRentEur,
             horizonYears: tried.horizonYears,

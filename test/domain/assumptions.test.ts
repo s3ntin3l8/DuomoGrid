@@ -58,3 +58,20 @@ describe("normalizeAssumptions targets by property type", () => {
     expect(normalizeAssumptions({ targetEurPerM2ByType: { apartment: 0, house: -1, multi: "abc", land: 100 } }).targetEurPerM2ByType).toEqual(none);
   });
 });
+
+describe("normalizeAssumptions second loan", () => {
+  const read = (body: unknown) => {
+    const next = normalizeAssumptions(body);
+    return [next.secondLoanEur, next.secondLoanInterestPercent, next.secondLoanTermYears, next.secondLoanLabel];
+  };
+
+  it("is none for a row or named set saved before the fields existed", () => {
+    expect(read({ interestPercent: 4 })).toEqual([null, 2, 20, null]);
+  });
+
+  it("keeps sound values and falls back for the rest", () => {
+    expect(read({ secondLoanEur: "100000", secondLoanInterestPercent: 0, secondLoanTermYears: 12, secondLoanLabel: "  KfW 300 " })).toEqual([100000, 0, 12, "KfW 300"]);
+    expect(read({ secondLoanEur: -1, secondLoanInterestPercent: -1, secondLoanTermYears: 0, secondLoanLabel: "   " })).toEqual([null, 2, 20, null]);
+    expect(read({ secondLoanLabel: "x".repeat(60) })[3]).toBe("x".repeat(40));
+  });
+});

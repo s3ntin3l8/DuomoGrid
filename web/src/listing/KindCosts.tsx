@@ -7,6 +7,7 @@ import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
 import { HeatingInFee } from "./HeatingInFee";
 import { cashToMoveIn, Line, rentInSub, stated } from "./parts";
+import { loanParts } from "./secondLoan";
 import { multiRunning } from "./running";
 import { Units } from "./Units";
 import "./calc.css";
@@ -223,12 +224,13 @@ function worksEntry({ analysis }: DeskListing): Entry {
 }
 
 /** The loan, and what it looks like once the fixed rate ends. */
-function loanEntries({ analysis }: DeskListing): Entry[] {
+function loanEntries({ analysis }: DeskListing, secondLabel?: string | null): Entry[] {
   const years = analysis.fixedYears;
   const free = analysis.debtFreeAfterYears;
   return [
     { label: t("detail.equity"), value: analysis.equityEur },
     { label: t("detail.loan"), value: analysis.loanEur },
+    ...loanParts(analysis, secondLabel).map((part): Entry => ({ label: part.label, note: part.note, value: part.monthlyEur, text: perMonth })),
     { label: t("calc.loanPayment"), value: analysis.monthlyDebt, text: perMonth },
     { label: t("detail.specialRepayment"), value: free == null ? null : analysis.specialRepaymentEurYear },
     { label: t("detail.stillOwed", { years: num(years, Number.isInteger(years) ? 0 : 1) }), value: analysis.remainingDebtEur },
@@ -263,7 +265,7 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
           <Block
             title={t("kind.financingLand")}
             note={t("kind.onAssumptions")}
-            entries={[...loanEntries(row), { label: t("detail.groundRent"), value: stated(row).leasehold ? stated(row).groundRentEur : null, text: perMonth }]}
+            entries={[...loanEntries(row, assumptions?.secondLoanLabel), { label: t("detail.groundRent"), value: stated(row).leasehold ? stated(row).groundRentEur : null, text: perMonth }]}
           >
             <p className="note">{t("kind.landAlone")}</p>
           </Block>
@@ -292,7 +294,7 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
   );
 }
 
-export function MultiCosts({ row, budget, onPatch }: { row: DeskListing; budget: number | null; onPatch?: (body: ListingPatch) => Promise<unknown> | void }) {
+export function MultiCosts({ row, budget, secondLabel, onPatch }: { row: DeskListing; budget: number | null; secondLabel?: string | null; onPatch?: (body: ListingPatch) => Promise<unknown> | void }) {
   const { analysis } = row;
   const running: Entry[] = multiRunning(row);
   const runningSum = analysis.monthlyRunning ?? sum(running.map((entry) => entry.value));
@@ -334,7 +336,7 @@ export function MultiCosts({ row, budget, onPatch }: { row: DeskListing; budget:
               </dl>
             ) : null}
           </Block>
-          <Block title={t("calc.financing")} note={t("kind.onAssumptions")} entries={loanEntries(row)}>
+          <Block title={t("calc.financing")} note={t("kind.onAssumptions")} entries={loanEntries(row, secondLabel)}>
             {shortfall != null && shortfall > 0 ? <p className="note">{t("kind.shortfall", { amount: eur(shortfall) })}</p> : null}
           </Block>
           <Block

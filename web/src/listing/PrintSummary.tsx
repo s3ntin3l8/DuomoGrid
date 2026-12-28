@@ -6,6 +6,7 @@ import { followImage, type Shown } from "../images";
 import { t } from "../i18n";
 import { DeskToken } from "../StoredImage";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "../whatIf";
+import { loanParts } from "./secondLoan";
 import { heatingText, listingKind, money, stated } from "./parts";
 import { homeRunning, multiRunning } from "./running";
 import "./print.css";
@@ -233,10 +234,14 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
                 [t("detail.specialRepayment"), eur(analysis.specialRepaymentEurYear)] as Entry,
                 [t("detail.paidOffAfter"), t("detail.afterYears", { years: years(analysis.debtFreeAfterYears) })] as Entry,
               ]),
+            ...loanParts(analysis, assumptions?.secondLoanLabel).map((part): Entry => [`${part.label}, ${part.note}`, perMonth(part.monthlyEur)]),
             [
-              next && repayment != null
-                ? t("print.paymentAt", { interest: percent(next.interestPercent), repayment: percent(repayment, 1) })
-                : t("calc.loanPayment"),
+              // One rate and repayment would not describe two loans together.
+              analysis.secondLoan
+                ? t("calc.bothLoans")
+                : next && repayment != null
+                  ? t("print.paymentAt", { interest: percent(next.interestPercent), repayment: percent(repayment, 1) })
+                  : t("calc.loanPayment"),
               perMonth(analysis.monthlyDebt),
               true,
             ],

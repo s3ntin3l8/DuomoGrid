@@ -36,6 +36,10 @@ export type Assumptions = {
   termYears: number;
   fixedYears: number;
   specialRepaymentEurYear: number;
+  secondLoanEur: number | null;
+  secondLoanInterestPercent: number;
+  secondLoanTermYears: number;
+  secondLoanLabel: string | null;
   notaryPercent: number;
   notaryProvenance: Provenance;
   registerPercent: number;
@@ -560,6 +564,8 @@ export type DeskListing = {
     specialRepaymentEurYear: number;
     /** Null without a loan. */
     debtFreeAfterYears: number | null;
+    /** The second loan's part of `loanEur`. Null without one. */
+    secondLoan: { loanEur: number; monthlyEur: number; interestPercent: number; termYears: number; remainingDebtEur: number } | null;
     monthlyDebt: number | null;
     monthlyHeating: number | null;
     /** The heating is part of the condo fee, so `monthlyHeating` is in no sum. */

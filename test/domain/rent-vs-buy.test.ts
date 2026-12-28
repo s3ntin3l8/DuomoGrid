@@ -126,7 +126,7 @@ describe("rentVsBuy", () => {
 
 const rental = (coldRentEur: number | null, city = "Darmstadt", propertyType = "apartment", livingAreaM2: number | null = 70): CohortRow => ({ offer: "rent", city, propertyType, livingAreaM2, priceEur: coldRentEur, coldRentEur });
 const subject = (purchase: PurchaseSnapshot | null) => ({ offer: "buy" as const, city: "Darmstadt", propertyType: "apartment", livingAreaM2: 80, priceEur: 300000, coldRentEur: null, purchase });
-const purchase: PurchaseSnapshot = { purchasePriceEur: 300000, closingCostsEur: 35000, equityPaidEur: 70000, loanEur: 265000, runningMonthlyEur: 300 };
+const purchase: PurchaseSnapshot = { purchasePriceEur: 300000, closingCostsEur: 35000, equityPaidEur: 70000, loanEur: 265000, interestPercent: DEFAULT_ASSUMPTIONS.interestPercent, runningMonthlyEur: 300 };
 
 describe("rentAgainstBuy", () => {
   it("uses the median cold rent of the saved rentals in the same city and type", () => {

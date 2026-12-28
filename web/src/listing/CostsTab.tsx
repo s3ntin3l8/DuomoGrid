@@ -10,6 +10,8 @@ import { Tag } from "../ui/Tag";
 import { useSaveToast } from "../ui/Toast";
 import { EQUITY_STEP, rateText, TrialControls } from "../TrialControls";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "../whatIf";
+import { Chip } from "../ui/Chip";
+import { loanParts, secondLoanName } from "./secondLoan";
 import { Costs } from "./Costs";
 import { HeatingInFee } from "./HeatingInFee";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
@@ -41,7 +43,7 @@ export function CostsTab(props: Props) {
   const inputs = props.row.analysisInputs;
   let costs: ReactNode;
   if (kind === "plot") costs = <PlotCosts row={props.row} assumptions={props.assumptions} onPatch={props.onPatch} />;
-  else if (kind === "multi") costs = <MultiCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} onPatch={props.onPatch} />;
+  else if (kind === "multi") costs = <MultiCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} secondLabel={props.assumptions?.secondLoanLabel} onPatch={props.onPatch} />;
   else costs = inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
   return (
     <div className="calc-tab">
@@ -173,6 +175,9 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch }
               label={<Label text={t("detail.loan")} note={loanToValue == null ? null : t("calc.ofPrice", { percent: num(loanToValue) })} />}
               value={money(analysis.loanEur)}
             />
+            {loanParts(analysis, assumptions?.secondLoanLabel).map((part) => (
+              <Line key={part.key} label={<Label text={part.label} note={part.note} />} value={t("detail.perMonth", { amount: eur(part.monthlyEur) })} />
+            ))}
             {stillOwed ? <Line label={stillOwed} value={eur(analysis.remainingDebtEur)} /> : null}
             {analysis.debtFreeAfterYears != null ? (
               <Line label={t("detail.paidOffAfter")} value={t("detail.afterYears", { years: years(analysis.debtFreeAfterYears) })} />
@@ -276,6 +281,13 @@ function Financing({
           onRepayment={(repaymentPercent) => change({ repaymentPercent })}
           onSpecialRepayment={(specialRepaymentEurYear) => change({ specialRepaymentEurYear })}
         />
+        {(assumptions.secondLoanEur ?? 0) > 0 ? (
+          <div>
+            <Chip pressed={!trial?.secondLoanOff} onPressedChange={(on) => change({ secondLoanOff: !on })}>
+              {t("calc.secondLoan", { name: secondLoanName(assumptions.secondLoanLabel) })}
+            </Chip>
+          </div>
+        ) : null}
       </>
     );
   }
@@ -306,12 +318,17 @@ function Financing({
           initialFocus={cancel}
           returnFocus={keepButton}
           title={t("calc.confirmTitle")}
-          description={t("calc.confirmText", {
-            equity: next.equityMode === "eur" ? eur(next.equityEur) : `${num(next.equityPercent, 1)}%`,
-            interest: rateText(next.interestPercent),
-            special: eur(next.specialRepaymentEurYear),
-            years: years(next.termYears),
-          })}
+          description={[
+            t("calc.confirmText", {
+              equity: next.equityMode === "eur" ? eur(next.equityEur) : `${num(next.equityPercent, 1)}%`,
+              interest: rateText(next.interestPercent),
+              special: eur(next.specialRepaymentEurYear),
+              years: years(next.termYears),
+            }),
+            trial?.secondLoanOff ? t("calc.confirmNoSecondLoan") : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
           actions={
             <>
               <Button ref={cancel} variant="quiet" onClick={() => setConfirming(false)}>

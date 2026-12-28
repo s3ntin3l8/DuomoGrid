@@ -69,20 +69,28 @@ export type PurchaseSnapshot = {
   closingCostsEur: number;
   equityPaidEur: number;
   loanEur: number;
+  interestPercent: number;
   runningMonthlyEur: number;
 };
 
 /** The day-one figures the rent comparison needs. All of them or none: an unknown cost is not 0. */
-export function purchaseOf(analysis: ReturnType<typeof analyze>): PurchaseSnapshot | null {
-  const { cashToCloseEur, extraEur, loanEur, monthlyRunning } = analysis;
+export function purchaseOf(analysis: ReturnType<typeof analyze>, mainInterestPercent: number): PurchaseSnapshot | null {
+  const { cashToCloseEur, extraEur, loanEur, monthlyRunning, secondLoan } = analysis;
   // Renovation money does not come back, so like the fees it is not part of the home's value.
   const worksEur = analysis.worksEur ?? 0;
   if (cashToCloseEur == null || extraEur == null || loanEur == null || monthlyRunning == null) return null;
+  // An approximation: the comparison knows one loan and one rate. It gets the whole amount at the two rates weighted
+  // by amount, over the main loan's term, so a second loan's own term is left out and the payment differs a little.
+  const interestPercent =
+    secondLoan && loanEur > 0
+      ? (mainInterestPercent * (loanEur - secondLoan.loanEur) + secondLoan.interestPercent * secondLoan.loanEur) / loanEur
+      : mainInterestPercent;
   return {
     purchasePriceEur: cashToCloseEur - extraEur - worksEur,
     closingCostsEur: extraEur + worksEur,
     equityPaidEur: cashToCloseEur - loanEur,
     loanEur,
+    interestPercent,
     runningMonthlyEur: monthlyRunning,
   };
 }
@@ -107,7 +115,6 @@ type Subject = CohortRow & {
 function horizonOf(purchase: PurchaseSnapshot, coldRentEur: number, assumptions: Assumptions) {
   return rentVsBuy({
     ...purchase,
-    interestPercent: assumptions.interestPercent,
     termYears: assumptions.termYears,
     coldRentEur,
     horizonYears: assumptions.horizonYears,
@@ -154,7 +161,7 @@ function buyAgainstRent(subject: Subject, rows: CohortRow[], assumptions: Assump
     assumptions,
     { nowYear: home.nowYear },
   );
-  const purchase = purchaseOf(analysis);
+  const purchase = purchaseOf(analysis, assumptions.interestPercent);
   if (purchase == null || analysis.monthlyDebt == null) return null;
   const horizon = horizonOf(purchase, coldRentEur, assumptions);
   if (!horizon) return null;

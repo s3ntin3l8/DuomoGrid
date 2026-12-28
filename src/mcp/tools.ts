@@ -156,6 +156,13 @@ const READ_TOOLS: AgentToolDef[] = [
           type: "number",
           description: "Override the yearly special repayment (Sondertilgung) in EUR, 0 or more.",
         },
+        secondLoanEur: {
+          type: ["number", "null"],
+          description: "Override: Amount of a second loan (KfW, building society, family) out of the borrowed total, in EUR. 0 or null is none.",
+        },
+        secondLoanInterestPercent: { type: "number", description: "Override: The second loan's yearly interest rate in percent." },
+        secondLoanTermYears: { type: "number", description: "Override: The second loan's term in years, above 0." },
+        secondLoanLabel: { type: ["string", "null"], description: "Override: Name of the second loan, at most 40 characters." },
         monthlyBudgetEur: {
           type: "number",
           description: "Override monthly budget in EUR.",
@@ -269,6 +276,13 @@ const WRITE_TOOLS: AgentToolDef[] = [
           type: "number",
           description: "Yearly special repayment (Sondertilgung) in EUR, 0 or more, paid at the end of each loan year.",
         },
+        secondLoanEur: {
+          type: ["number", "null"],
+          description: "Amount of a second loan (KfW, building society, family) out of the borrowed total, in EUR. 0 or null is none.",
+        },
+        secondLoanInterestPercent: { type: "number", description: "The second loan's yearly interest rate in percent." },
+        secondLoanTermYears: { type: "number", description: "The second loan's term in years, above 0." },
+        secondLoanLabel: { type: ["string", "null"], description: "Name of the second loan, at most 40 characters." },
         notaryPercent: { type: "number" },
         registerPercent: { type: "number" },
         fallbackCommissionPercent: { type: "number" },
@@ -612,6 +626,10 @@ export async function executeAgentTool(
       ...(typeof args.termYears === "number" ? { termYears: args.termYears } : {}),
       ...(typeof args.fixedYears === "number" ? { fixedYears: args.fixedYears } : {}),
       ...(typeof args.specialRepaymentEurYear === "number" ? { specialRepaymentEurYear: args.specialRepaymentEurYear } : {}),
+      ...(args.secondLoanEur !== undefined ? { secondLoanEur: args.secondLoanEur } : {}),
+      ...(typeof args.secondLoanInterestPercent === "number" ? { secondLoanInterestPercent: args.secondLoanInterestPercent } : {}),
+      ...(typeof args.secondLoanTermYears === "number" ? { secondLoanTermYears: args.secondLoanTermYears } : {}),
+      ...(args.secondLoanLabel !== undefined ? { secondLoanLabel: args.secondLoanLabel } : {}),
       ...(args.monthlyBudgetEur !== undefined ? { monthlyBudgetEur: args.monthlyBudgetEur } : {}),
     });
 
@@ -672,7 +690,7 @@ export async function executeAgentTool(
         livingAreaM2: simulatedInput.livingAreaM2,
         priceEur: simulatedInput.priceEur,
         coldRentEur: simulatedInput.coldRentEur,
-        purchase: purchaseOf(simulatedAnalysis),
+        purchase: purchaseOf(simulatedAnalysis, simulatedAssumptions.interestPercent),
         home: { listing: simulatedInput, nowYear: today().getFullYear() },
       },
       everyone,
@@ -837,6 +855,13 @@ export async function executeAgentTool(
       return {
         result: { error: "A target price per m² must be above 0, or null." },
         summary: "Invalid target price",
+      };
+    }
+    // Normalizing would turn an impossible amount into none and lose the stored one.
+    if (args.secondLoanEur != null && merged.secondLoanEur == null) {
+      return {
+        result: { error: "The second loan's amount must be 0 or more, or null." },
+        summary: "Invalid second loan",
       };
     }
     // Normalizing would turn an impossible index into none and lose the stored one.

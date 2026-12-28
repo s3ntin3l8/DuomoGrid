@@ -41,6 +41,15 @@ describe("maxOffer budget price", () => {
     expect(at(listing, withBudget, price + 1).monthlyTotal ?? 0).toBeGreaterThan(1800);
   });
 
+  it("converges with a second loan, below and above its amount", () => {
+    const listing = built();
+    const assumptions: Assumptions = { ...withBudget, secondLoanEur: 150000, secondLoanInterestPercent: 1, secondLoanTermYears: 30 };
+    const price = maxOffer(listing, assumptions, { nowYear: 2026 })?.budgetPriceEur ?? 0;
+    expect(price).toBeGreaterThan(maxOffer(listing, withBudget, { nowYear: 2026 })!.budgetPriceEur!);
+    expect(at(listing, assumptions, price).monthlyTotal!).toBeLessThanOrEqual(1800);
+    expect(at(listing, assumptions, price + 1).monthlyTotal!).toBeGreaterThan(1800);
+  });
+
   it("keeps transfer tax, commission and parking as they are for the real listing", () => {
     const listing = built({ parkingPriceEur: 20000, parkingSpaces: 1 });
     const price = maxOffer(listing, withBudget, { nowYear: 2026 })?.budgetPriceEur ?? 0;
