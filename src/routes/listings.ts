@@ -90,7 +90,7 @@ export async function listingsRoute(app: FastifyInstance) {
       .from(listings)
       .all()
       .map((row) => ({
-        ...present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions),
+        ...present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions),
         travelTimes: travelOf(row),
       }));
   });
@@ -102,7 +102,7 @@ export async function listingsRoute(app: FastifyInstance) {
     const retry = request.query.retry === "lookups";
     const stored = await ensureBodenrichtwert(row, retry);
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
     return { ...detail, nearby: nearby.ensure(stored, retry), travelTimes: travel.ensure(stored, retry), flood: flood.ensure(stored, retry), heritage: heritage.ensure(stored, ctx.model, retry) };
   });
 
@@ -146,7 +146,7 @@ export async function listingsRoute(app: FastifyInstance) {
     applyListingPatch(app.db, row, checked, { now: today().toISOString(), rawJson: JSON.stringify(withoutLongText(request.body)) });
     const stored = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const ctx = context();
-    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+    const detail = present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
     // A write never asks the service. With nothing cached for the point this is null and the desk reads the listing.
     const times = travel.cached()(stored);
     return { ...detail, nearby: nearby.view(stored), travelTimes: times.status === "pending" ? null : times, flood: flood.view(stored), heritage: heritage.view(stored, ctx.model) };
@@ -258,7 +258,7 @@ export async function listingsRoute(app: FastifyInstance) {
       const refreshed = app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const fresh = context();
       reply.code(200);
-      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments, fresh.places, fresh.opinions) };
+      return { created: false, ...present(refreshed, fresh.priceMap, fresh.past, fresh.model, fresh.copies, fresh.events, fresh.attachments, fresh.financingOffers, fresh.places, fresh.opinions) };
     }
     // Only another non-empty list retires copies. A save without images, or with all of them refused, removes nothing.
     if (listing.images.length > 0) app.images.prune(id, listing.images.map((image) => image.url));
@@ -296,7 +296,7 @@ export async function listingsRoute(app: FastifyInstance) {
     }
     const ctx = context();
     reply.code(created ? 201 : 200);
-    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions) };
+    const response = { created, ...present(stored, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions) };
     // Not awaited: the save answers before any image is downloaded.
     app.images.sync(id);
     return response;

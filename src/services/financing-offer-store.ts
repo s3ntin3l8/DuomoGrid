@@ -15,3 +15,14 @@ export function financingOfferView({ listingId: _listingId, ...offer }: Financin
 export function readFinancingOffers(db: ReturnType<typeof getDb>, listingId: string): FinancingOfferView[] {
   return db.select().from(financingOffers).where(eq(financingOffers.listingId, listingId)).orderBy(sql`rowid`).all().map(financingOfferView);
 }
+
+/** Every listing's offers, read once per response. Each listing's list is in the order they were added. */
+export function readAllFinancingOffers(db: ReturnType<typeof getDb>): Map<string, FinancingOfferView[]> {
+  const map = new Map<string, FinancingOfferView[]>();
+  for (const row of db.select().from(financingOffers).orderBy(sql`rowid`).all()) {
+    const list = map.get(row.listingId) ?? [];
+    list.push(financingOfferView(row));
+    map.set(row.listingId, list);
+  }
+  return map;
+}
