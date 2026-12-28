@@ -31,7 +31,15 @@ import {
   toCohort,
 } from "../services/listing-view.js";
 import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
+import type { ChecklistProposalCollector } from "../services/checklist-proposal.js";
 import type { EventProposalCollector } from "../services/event-proposal.js";
+import {
+  CHECKLIST_READ_TOOLS,
+  CHECKLIST_WRITE_TOOLS,
+  executeChecklistTool,
+  PROPOSE_CHECKLIST_TOOL,
+  proposeChecklist,
+} from "./checklist-tools.js";
 import { EVENT_READ_TOOLS, EVENT_WRITE_TOOLS, executeEventTool, PROPOSE_EVENT_TOOL, proposeEvent } from "./event-tools.js";
 import { LISTING_CHANGES_SCHEMA } from "./listing-changes.js";
 import { MAX_SOURCE_NOTE, PROPOSAL_SOURCES, type ProposalCollector } from "../services/listing-proposal.js";
@@ -220,6 +228,7 @@ const READ_TOOLS: AgentToolDef[] = [
     },
   },
   ...EVENT_READ_TOOLS,
+  ...CHECKLIST_READ_TOOLS,
 ];
 
 const WRITE_TOOLS: AgentToolDef[] = [
@@ -304,6 +313,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
     },
   },
   ...EVENT_WRITE_TOOLS,
+  ...CHECKLIST_WRITE_TOOLS,
 ];
 
 /** Offered to the desk's chat only, never over MCP: it writes nothing, and the owner applies what it proposes. */
@@ -338,7 +348,7 @@ const READ_TOOL_NAMES = new Set(READ_TOOLS.map((tool) => tool.name));
 
 export function getAgentTools(opts: { readOnly?: boolean; propose?: boolean } = {}): AgentToolDef[] {
   const tools = opts.readOnly ? READ_TOOLS : [...READ_TOOLS, ...WRITE_TOOLS];
-  return opts.propose ? [...tools, PROPOSE_TOOL, PROPOSE_EVENT_TOOL] : tools;
+  return opts.propose ? [...tools, PROPOSE_TOOL, PROPOSE_EVENT_TOOL, PROPOSE_CHECKLIST_TOOL] : tools;
 }
 
 /** The desk's calculator inputs repeat the listing, so a model is not sent them. */
@@ -350,10 +360,16 @@ export async function executeAgentTool(
   deps: AgentDeps,
   name: string,
   args: Record<string, unknown>,
-  opts: { readOnly?: boolean; proposals?: ProposalCollector; eventProposals?: EventProposalCollector } = {},
+  opts: {
+    readOnly?: boolean;
+    proposals?: ProposalCollector;
+    eventProposals?: EventProposalCollector;
+    checklistProposals?: ChecklistProposalCollector;
+  } = {},
 ): Promise<{ result: unknown; summary: string }> {
-  // Only a caller that collects proposals has these two tools; for any other they do not exist.
+  // Only a caller that collects proposals has the propose tools; for any other they do not exist.
   if (name === PROPOSE_EVENT_TOOL.name && opts.eventProposals) return proposeEvent(opts.eventProposals, args);
+  if (name === PROPOSE_CHECKLIST_TOOL.name && opts.checklistProposals) return proposeChecklist(opts.checklistProposals, args);
   if (name === PROPOSE_TOOL.name && opts.proposals) {
     const proposed = opts.proposals.propose(args);
     if (!proposed.ok) return { result: { error: proposed.error }, summary: `Refused proposal: ${proposed.error}` };
@@ -376,6 +392,8 @@ export async function executeAgentTool(
   const { db, encryption, envConfig } = deps;
   const event = executeEventTool(db, name, args);
   if (event) return event;
+  const checklist = executeChecklistTool(db, name, args);
+  if (checklist) return checklist;
   const presenter = createListingPresenter(db);
   const ctx = presenter.context();
 
