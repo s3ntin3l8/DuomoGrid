@@ -1014,6 +1014,7 @@ export const de: Record<keyof typeof en, string> = {
   "listing.changeOn": "{amount} am {date}",
   "listing.district": "Kreis {band}",
   "listing.localRent": "ortsübliche Vergleichsmiete {low} bis {high}",
+  "listing.scoreCappedByBudget": "Bewertung bei {score} gedeckelt: Die monatlichen Kosten liegen über dem Limit.",
   "listing.limit": "dein Limit {amount}",
   "listing.tab.overview": "Überblick",
   "listing.tab.costs": "Kosten",

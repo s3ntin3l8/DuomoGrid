@@ -1008,6 +1008,7 @@ export const en = {
   "listing.changeOn": "{amount} on {date}",
   "listing.district": "district {band}",
   "listing.localRent": "local comparative rent {low} to {high}",
+  "listing.scoreCappedByBudget": "Score held at {score}: the monthly cost is over your limit.",
   "listing.limit": "your limit {amount}",
   "listing.tab.overview": "Overview",
   "listing.tab.costs": "Costs",

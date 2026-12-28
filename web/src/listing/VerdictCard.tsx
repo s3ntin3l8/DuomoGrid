@@ -156,6 +156,7 @@ export function VerdictCard({
           <ScoreRing score={analysis.score} verdict={analysis.score == null ? undefined : analysis.verdict} />
         )}
         {why ? <p className="lp-reason">{why}</p> : null}
+        {analysis.scoreCappedByBudget ? <p className="lp-capped">{t("listing.scoreCappedByBudget", { score: num(analysis.score!, 0) })}</p> : null}
       </div>
       {figures.length > 0 ? (
         <dl className="lp-figures">

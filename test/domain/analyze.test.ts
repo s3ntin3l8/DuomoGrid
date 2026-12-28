@@ -864,3 +864,44 @@ describe("district sale band as the price reference", () => {
     expect(unreadable.subscores).toEqual(analyze(house, assumptions).subscores);
   });
 });
+
+describe("score cap over the monthly budget", () => {
+  // Scores 70 without a budget.
+  const home = listing({ ...darmstadt, priceEur: 300000, energyClass: "C", energyKwh: null });
+  const free = analyze(home, assumptions);
+  const total = free.monthlyTotal!;
+  const withBudget = (monthlyBudgetEur: number) => analyze(home, { ...assumptions, monthlyBudgetEur });
+  const flagged = (result: ReturnType<typeof analyze>) => result.flags.some((flag) => flag.code === "over_budget");
+
+  it("holds a home over the budget at 64 and mixed, and leaves the parts as they are", () => {
+    const result = withBudget(total - 1);
+    const budget = result.subscores.find((part) => part.key === "budget")!;
+    const uncapped = Math.round(result.subscores.reduce((sum, part) => sum + part.score * part.weight, 0));
+    expect(uncapped).toBeGreaterThanOrEqual(65);
+    expect(budget.applicable).toBe(true);
+    expect([result.score, result.verdict, result.scoreCappedByBudget, flagged(result)]).toEqual([64, "mixed", true, true]);
+  });
+
+  it("does not cap a home exactly at the budget, or without one", () => {
+    const at = withBudget(total);
+    expect(at.score).toBeGreaterThanOrEqual(65);
+    expect([at.scoreCappedByBudget, flagged(at)]).toEqual([false, false]);
+    expect([free.scoreCappedByBudget, flagged(free)]).toEqual([false, false]);
+  });
+
+  it("does not claim a cap for a score that is below it anyway", () => {
+    const result = withBudget(100);
+    const low = analyze(listing({ ...home, priceEur: 900000, energyClass: "H" }), { ...assumptions, monthlyBudgetEur: 100 });
+    expect(result.scoreCappedByBudget).toBe(true);
+    expect(low.score).toBeLessThan(64);
+    expect([low.scoreCappedByBudget, flagged(low)]).toEqual([false, true]);
+  });
+
+  it("leaves a rental and a plot unscored", () => {
+    const tight = { ...assumptions, monthlyBudgetEur: 1 };
+    for (const other of [listing({ ...home, offer: "rent", priceEur: 1200 }), listing({ ...home, propertyType: "land", plotAreaM2: 500 })]) {
+      const result = analyze(other, tight);
+      expect([result.score, result.scoreCappedByBudget]).toEqual([null, false]);
+    }
+  });
+});
