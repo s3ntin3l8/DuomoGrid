@@ -62,6 +62,16 @@ describe("the settings cards", () => {
     expect(host.textContent).not.toContain("Forget the token");
   });
 
+  it("offers the export in a browser but not inside the apps", async () => {
+    const buttons = () => [...host.querySelectorAll("button")].map((each) => each.textContent).filter((text) => text === "CSV" || text === "JSON");
+    await render("token");
+    expect(buttons()).toEqual(["CSV", "JSON"]);
+    // The app's "This phone" card is what tells Settings it runs inside an app.
+    await act(async () => root.render(<Settings token="" session="token" onForgetToken={vi.fn()} phone={<h2>Phone</h2>} />));
+    expect(titles()).toContain("This desk");
+    expect(buttons()).toEqual([]);
+  });
+
   it("copies a snippet without a clipboard", async () => {
     vi.stubGlobal("navigator", {});
     Object.defineProperty(document, "execCommand", { value: vi.fn(() => true), configurable: true });
