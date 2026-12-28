@@ -5,6 +5,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { encode } from "uqr";
 import type * as Uqr from "uqr";
+import { PAIR_CODE_TTL_MS } from "../../src/auth/pair-code.js";
 import { ConnectPhone, pairLink } from "../../web/src/ConnectPhone";
 import { PhoneAndBrowser } from "../../web/src/PhoneAndBrowser";
 import { DeskToken } from "../../web/src/StoredImage";
@@ -81,7 +82,7 @@ describe("connecting a phone", () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     await open("token");
     expect(button("New code")).toBeUndefined();
-    await act(async () => void vi.advanceTimersByTime(5 * 60 * 1000 - 2000));
+    await act(async () => void vi.advanceTimersByTime(PAIR_CODE_TTL_MS - 2000));
     expect(code()).not.toBeNull();
     await act(async () => void vi.advanceTimersByTime(3000));
     expect(code()).toBeNull();
