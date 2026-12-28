@@ -1661,6 +1661,57 @@
       "settle": "text=duomogrid.example.org"
     },
     {
+      "name": "intro-name",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "settle": ".intro-step"
+    },
+    {
+      "name": "intro-save",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": ".intro button:text-is(\"Skip\")"
+        }
+      ],
+      "settle": ".intro-sheet"
+    },
+    {
+      "name": "intro-save-german",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".intro button:text-is(\"\u00dcberspringen\")"
+        }
+      ],
+      "settle": ".intro-sheet"
+    },
+    {
       "name": "who-is-this",
       "path": "/",
       "viewports": [

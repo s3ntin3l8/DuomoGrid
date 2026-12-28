@@ -6,7 +6,7 @@ import { sendToApp, useAppDetail } from "./nativeApp";
 import { formatRoute } from "./route";
 import { Button } from "./ui/Button";
 
-export function ThisPhone({ people }: { people: PeopleResponse | null }) {
+export function ThisPhone({ people, onIntroduce }: { people: PeopleResponse | null; onIntroduce: () => void }) {
   const app = useAppDetail();
   const me = people?.people.find((person) => person.id === people.me?.id);
   return (
@@ -28,6 +28,10 @@ export function ThisPhone({ people }: { people: PeopleResponse | null }) {
       <div className="row-actions">
         <Button variant="quiet" onClick={() => sendToApp("changeConnection")}>
           {t("thisPhone.changeConnection")}
+        </Button>
+        {/* It asks who this is, so it waits for the household. */}
+        <Button variant="quiet" disabled={!people} onClick={onIntroduce}>
+          {t("thisPhone.introduce")}
         </Button>
       </div>
     </>

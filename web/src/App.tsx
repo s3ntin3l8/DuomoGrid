@@ -65,6 +65,7 @@ import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters, ty
 import { failure, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 import { PeopleSettings, PersonBar, PersonChoice } from "./People";
 import { DeskPlaces } from "./places";
+import { Introduction, useIntroduction } from "./Introduction";
 import { inApp, sendToApp } from "./nativeApp";
 import { PlacesSettings } from "./PlacesSettings";
 import { RentIndexSettings } from "./RentIndexSettings";
@@ -207,6 +208,7 @@ export function App() {
   // Closing the question lasts until the desk is loaded again.
   const [personAsked, setPersonAsked] = useState(false);
   const peopleRead = useRef(0);
+  const introduction = useIntroduction(loaded, people);
   // The question of who this is, opened by a rating or a comment.
   const [choosing, setChoosing] = useState(false);
   const ratings = useRef(new Map<string, Queue>()).current;
@@ -1004,7 +1006,7 @@ export function App() {
               section={route.section}
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
-              phone={inApp() ? <ThisPhone people={people} /> : undefined}
+              phone={inApp() ? <ThisPhone people={people} onIntroduce={introduction.show} /> : undefined}
               people={part("people", "people.title", people, () => void reloadPeople(token), () => (
                 <PeopleSettings token={token} data={people!} onChanged={() => reloadPeople(token)} />
               ))}
@@ -1214,6 +1216,18 @@ export function App() {
       <Dialog open={choosing && me === null} onOpenChange={setChoosing} title={t("people.who")}>
         <PersonChoice token={token} people={people?.people ?? []} onChanged={() => reloadPeople(token)} />
       </Dialog>
+      <Introduction
+        token={token}
+        people={people}
+        introduction={introduction}
+        // Not asked again above the list until the next start.
+        onSkip={() => setPersonAsked(true)}
+        onChanged={() => reloadPeople(token)}
+        onFinish={() => {
+          introduction.close();
+          if (screen !== "shortlist") navigate({ screen: "shortlist" });
+        }}
+      />
     </Shell>
   );
   // The same token the API calls send: none behind a sign-in proxy.

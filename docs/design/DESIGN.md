@@ -323,6 +323,26 @@ Value tab's methods while one of them lists missing figures. "Fill in my viewing
 starter for a listing, and a quiet button on the Visit tab's checklist. Either button opens the panel
 and asks, and is hidden while no AI model is set up.
 
+### First start in the apps
+
+No mockup. Only inside the Android or iOS app, a full-screen introduction lies over the desk once
+the desk and the people have loaded: the paper ground, a serif title, a solid button at the
+bottom, two progress dots, at most 440 px wide and centred on wider screens.
+
+1. **Who is using this phone?** "Your ratings and comments carry this name." The household's names
+   as chips, a field "Or add a name" (a refusal is said at the field), **Continue** and a quiet
+   **Skip**. Left out, with the dots, when the sign-in or the device already says who it is.
+   After Skip the bar that asks the same question stays closed until the next start.
+2. **Save your first listing.** Three numbered steps (open a listing in the portal's app or the
+   browser; tap Share; pick DuomoGrid), on iOS also that it may be under "More" the first time,
+   and a small drawing of a share sheet with DuomoGrid marked. **Open my shortlist**.
+
+It shows once per phone (`duomo.introduced`, written when it is closed by any way), also to people
+connected before it existed. It opens by itself only when the desk starts at the shortlist, so a
+start at a listing from the share sheet leaves it for the next one. Back, and Escape, go one step
+back and close it from the first. "Show the introduction again" on This phone opens it with both
+steps and the current person chosen.
+
 ## Saving and feedback
 
 A change is confirmed in one way everywhere (`States.html`).
@@ -478,7 +498,8 @@ What a feature's issue calls "Settings" is one of two pages now.
 - **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
   1100 px: This phone (only inside the Android or iOS app: Server, Used by with "Change" leading to
   People, Waiting to be sent, App version, and a quiet "Change connection"; a row the app has not
-  reported is left out, and This desk then does not offer to forget the token), This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  reported is left out, and This desk then does not offer to forget the token; and "Show the
+  introduction again"), This desk (sign-in, language, numbers and dates), People (with phone notifications),
   Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
   `PhoneSettings.html`). On a phone each card is a row that opens its own page.
 - **Connect a phone** (no mockup): the card Phone and browser ends with a quiet button. It opens a

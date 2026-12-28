@@ -31,6 +31,9 @@ const appListener = () => window.duomoApp ?? window.webkit?.messageHandlers?.duo
 
 export const inApp = () => appListener() !== undefined;
 
+/** Only iOS listens through a WebKit message handler. */
+export const onIos = () => window.duomoApp === undefined && inApp();
+
 let detail: AppDetail | null = null;
 const subscribers = new Set<() => void>();
 
