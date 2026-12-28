@@ -41,4 +41,11 @@ export const proposalEn = {
   "proposal.event.changed": "Entry changed",
   "proposal.event.gone": "This entry is no longer there.",
   "proposal.event.past": "This is in the past.",
+  "chat.prompt.notes": "Fill in my viewing notes",
+  "proposal.checklist.title": "Proposed checklist answers for {title}",
+  "proposal.checklist.new": "New entries",
+  "proposal.checklist.reading": "Reading the checklist…",
+  "proposal.checklist.unsaved": "An answer on the Visit tab is not saved yet. Applying this row replaces it.",
+  "proposal.checklist.saved.one": "{count} entry saved",
+  "proposal.checklist.saved.other": "{count} entries saved",
 };

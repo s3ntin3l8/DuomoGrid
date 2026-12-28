@@ -123,6 +123,31 @@ function proposalAnswer(flat) {
   };
 }
 
+/** Two answers to the flat's checklist, one of them a problem, and one new entry. */
+function checklistAnswer(flat, items) {
+  const answer = (key, state, note, said) => {
+    const item = items.find((held) => held.key === key);
+    return { key, itemId: item.id, text: item.text, before: { state: item.state, note: item.note }, after: { state, note }, source: "user", note: said };
+  };
+  return {
+    reply: "I put your notes into the viewing checklist. Nothing is saved until you apply them.",
+    toolCalls: [{ name: "get_checklist", args: {}, summary: "Read the checklist" }],
+    proposals: [],
+    checklistProposals: [
+      {
+        id: "demo-checklist",
+        listingId: flat.id,
+        title: flat.listing.title,
+        answers: [
+          answer("all.light", "ok", "Sun in the living room until the evening.", "Bright all afternoon."),
+          answer("all.damp", "problem", "Stain under the bedroom window.", "A stain under the window."),
+        ],
+        add: [{ text: "Lift", state: "open", note: "Ask when it was last serviced.", source: "user", sourceNote: "The lift looked old." }],
+      },
+    ],
+  };
+}
+
 /** A new viewing for the demo's flat, and its coming one moved to another day. */
 function viewingAnswer(flat, events) {
   const fieldsOf = ({ kind, title, startsAt, allDay, durationMinutes, note }) => ({ kind, title, startsAt, allDay, durationMinutes, note });
@@ -266,7 +291,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "listing-ask-viewing", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "listing-ask-viewing", "listing-ask-checklist", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
@@ -289,6 +314,16 @@ export async function beforeScene({ context, page, scene }) {
       };
       const flat = (await read("/listings")).find((row) => row.listing.title === "Bright three-room flat with balcony");
       return route.fulfill(json(viewingAnswer(flat, (await read(`/listings/${flat.id}`)).events)));
+    });
+  }
+  if (scene.name === "listing-ask-checklist") {
+    await context.route("**/ai/chat", async (route) => {
+      const read = async (path) => {
+        const answer = await page.request.get(new URL(path, route.request().url()).href, { headers: { authorization: `Bearer ${DEMO_TOKEN}` } });
+        return answer.json();
+      };
+      const flat = (await read("/listings")).find((row) => row.listing.title === "Bright three-room flat with balcony");
+      return route.fulfill(json(checklistAnswer(flat, (await read(`/listings/${flat.id}/checklist`)).items)));
     });
   }
   if (scene.name === "assistant-conversation") {

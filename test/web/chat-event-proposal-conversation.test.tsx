@@ -56,7 +56,7 @@ const run = (work: () => void) =>
 describe("the cards of a conversation", () => {
   it("shows the listing changes before the viewing, and keeps neither once it is cleared", async () => {
     const row = { id: "a", events: [], listing: { title: "Home a", offer: "buy", rooms: 3 } } as unknown as DeskListing;
-    const desk: ProposalDesk = { rows: [row], states: [], save: vi.fn(), read: vi.fn(), events: vi.fn() };
+    const desk: ProposalDesk = { rows: [row], states: [], save: vi.fn(), read: vi.fn(), events: vi.fn(), checklist: vi.fn() };
     const root = createRoot(document.body.appendChild(document.createElement("div")));
     await run(() => root.render(<Harness desk={desk} />));
     await run(() => void chat.submit("token", "Plan a viewing", { kind: "listing", listingId: "a" }));

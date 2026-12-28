@@ -1417,6 +1417,34 @@
       "settle": ".chat-proposal li"
     },
     {
+      "name": "listing-ask-checklist",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Bright three-room flat with balcony\")"
+        },
+        {
+          "click": "button:text-is(\"Ask the assistant\") >> visible=true"
+        },
+        {
+          "click": ".ask-panel button:text-is(\"Fill in my viewing notes\")"
+        }
+      ],
+      "settle": ".chat-proposal li"
+    },
+    {
       "name": "assistant-proposal",
       "path": "/#/ask",
       "viewports": [

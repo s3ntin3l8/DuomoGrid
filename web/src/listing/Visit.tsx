@@ -13,12 +13,13 @@ export function visitTab(
   onVisit: () => void,
   checklist: ChecklistApi | undefined,
   questions: ReactNode,
+  onFillNotes?: (opener: HTMLElement) => void,
 ): ReactNode {
   return (
     <>
       {events ? <Events row={row} actions={events} onVisit={onVisit} /> : null}
       {questions}
-      {checklist ? <Checklist key={row.id} listingId={row.id} api={checklist} /> : null}
+      {checklist ? <Checklist key={row.id} listingId={row.id} api={checklist} onFill={onFillNotes} /> : null}
       <Files row={row} onFiles={onFiles} />
     </>
   );

@@ -68,6 +68,45 @@ const itemOf = (listingId: string, ref: string) => get(listingId).items?.find((i
 
 const same = (left: Answer, right: Answer) => left.state === right.state && left.note === right.note;
 
+/** The checklist as the desk holds it now. */
+export const held = get;
+
+/** Resolves once none of these has an answer on its way. */
+function settled(listingId: string, refs: string[]): Promise<void> {
+  const sending = () => refs.some((ref) => get(listingId).drafts[ref]?.sending);
+  if (!sending()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = subscribe(() => {
+      if (sending()) return;
+      stop();
+      resolve();
+    });
+  });
+}
+
+/**
+ * Sends several changes at once and takes the answered list, as a write. With `replace`, an unsaved answer to one of
+ * `refs` is dropped, unless it was changed after this call.
+ */
+export async function applyBatch<T extends { items: ChecklistItem[] }>(
+  listingId: string,
+  refs: string[],
+  replace: boolean,
+  send: () => Promise<T>,
+): Promise<T> {
+  const unsaved = replace ? refs.map((ref) => [ref, get(listingId).drafts[ref]] as const) : [];
+  // An answer still on its way would otherwise arrive after this one and undo it.
+  await settled(listingId, refs);
+  const answered = await send();
+  for (const [ref, before] of unsaved) {
+    const now = get(listingId).drafts[ref];
+    if (before && now && !now.sending && same(now, before)) setDraft(listingId, ref, null);
+  }
+  set(listingId, { loadFailed: false });
+  setItems(listingId, withUnsaved(listingId, answered.items));
+  return answered;
+}
+
 /** Changes what is shown, without saving: a note while it is typed. */
 export function draft(listingId: string, ref: string, change: Partial<Answer>) {
   const item = itemOf(listingId, ref);
@@ -116,7 +155,14 @@ export async function commit(api: ChecklistApi, toast: ReturnType<typeof useSave
   });
 }
 
-export async function load(api: ChecklistApi, listingId: string): Promise<void> {
+/** A list from the server. An unsaved answer keeps its question, even when the listing no longer has it. */
+function withUnsaved(listingId: string, fresh: ChecklistItem[]): ChecklistItem[] {
+  const { items, drafts } = get(listingId);
+  const have = new Set(fresh.map(refOf));
+  return [...fresh, ...(items ?? []).filter((item) => drafts[refOf(item)] && !have.has(refOf(item)))];
+}
+
+export async function load(api: Pick<ChecklistApi, "load">, listingId: string): Promise<void> {
   const seen = writes.get(listingId) ?? 0;
   set(listingId, { loadFailed: false });
   let fresh: ChecklistItem[];
@@ -127,11 +173,7 @@ export async function load(api: ChecklistApi, listingId: string): Promise<void> 
     return;
   }
   if ((writes.get(listingId) ?? 0) !== seen) return load(api, listingId);
-  const { items, drafts } = get(listingId);
-  // An unsaved answer keeps its question, even when the listing no longer has it.
-  const have = new Set(fresh.map(refOf));
-  const unsaved = (items ?? []).filter((item) => drafts[refOf(item)] && !have.has(refOf(item)));
-  set(listingId, { items: [...fresh, ...unsaved] });
+  set(listingId, { items: withUnsaved(listingId, fresh) });
 }
 
 export async function add(api: ChecklistApi, toast: ReturnType<typeof useSaveToast>, listingId: string): Promise<void> {

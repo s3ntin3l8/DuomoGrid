@@ -78,7 +78,7 @@ function actionsOf(over: Partial<EventActions> = {}): EventActions {
 }
 
 function deskOf(rows: DeskListing[], actions: EventActions, read = vi.fn(async () => {})): ProposalDesk {
-  return { rows, states: [], save: vi.fn(async () => {}), read, events: () => actions };
+  return { rows, states: [], save: vi.fn(async () => {}), read, events: () => actions, checklist: vi.fn() };
 }
 
 async function show(desk: ProposalDesk, proposal: EventProposal) {

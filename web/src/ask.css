@@ -45,6 +45,7 @@
 /* A proposal of the assistant, under the answer it came with. */
 .chat-proposal { align-self: stretch; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--sheet); overflow-wrap: anywhere; }
 .chat-proposal h3 { margin: 0 0 var(--space-2); font-size: var(--text-body); font-weight: 600; }
+.chat-proposal h4 { margin: 0 0 var(--space-1); font-size: var(--text-secondary); font-weight: 600; color: var(--muted); }
 .chat-proposal ul { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
 .chat-proposal li { padding: var(--space-2) 0; border-top: 1px solid var(--line-soft); }
 .chat-proposal li label { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--text-body); font-weight: 600; }

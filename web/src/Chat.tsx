@@ -4,6 +4,7 @@ import {
   type ChatMessage,
   type DeskListing,
 } from "./api";
+import { ChatChecklistProposal, useChecklistProposalCards } from "./ChatChecklistProposal";
 import { ChatEventProposal, useEventProposalCards } from "./ChatEventProposal";
 import { ChatProposal, useProposalCards } from "./ChatProposal";
 import { loadLanguage, t } from "./i18n";
@@ -22,6 +23,7 @@ const PROMPTS = {
     "chat.prompt.rates",
     "chat.prompt.questions",
     "chat.prompt.viewing",
+    "chat.prompt.notes",
   ],
   compare: ["chat.prompt.best", "chat.prompt.differ", "chat.prompt.agents"],
   portfolio: ["chat.prompt.topBuys", "chat.prompt.wealth", "chat.prompt.gaps"],
@@ -67,6 +69,7 @@ export function useConversation() {
   const [failedAt, setFailedAt] = useState<Failure | null>(null);
   const proposals = useProposalCards();
   const eventProposals = useEventProposalCards();
+  const checklistProposals = useChecklistProposalCards();
   // Counts the clearings, so an answer to a cleared conversation is dropped.
   const generation = useRef(0);
 
@@ -92,6 +95,7 @@ export function useConversation() {
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
       proposals.add(assistantIndex, res.proposals ?? []);
       eventProposals.add(assistantIndex, res.eventProposals ?? []);
+      checklistProposals.add(assistantIndex, res.checklistProposals ?? []);
       if (res.toolCalls.length > 0) {
         setToolHistory((current) => ({
           ...current,
@@ -113,12 +117,13 @@ export function useConversation() {
     setToolHistory({});
     proposals.clear();
     eventProposals.clear();
+    checklistProposals.clear();
     setInput("");
     setBusy(false);
     setError("");
   }
 
-  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals, eventProposals };
+  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals, eventProposals, checklistProposals };
 }
 
 export type Conversation = ReturnType<typeof useConversation>;
@@ -180,6 +185,11 @@ export function ChatLog({ chat }: { chat: Conversation }) {
             .filter((card) => card.at === idx)
             .map((card) => (
               <ChatEventProposal key={card.proposal.id} card={card} cards={chat.eventProposals} />
+            ))}
+          {chat.checklistProposals.cards
+            .filter((card) => card.at === idx)
+            .map((card) => (
+              <ChatChecklistProposal key={card.proposal.id} card={card} cards={chat.checklistProposals} />
             ))}
         </Fragment>
       ))}

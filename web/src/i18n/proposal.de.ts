@@ -43,4 +43,11 @@ export const proposalDe: Record<keyof typeof proposalEn, string> = {
   "proposal.event.changed": "Eintrag geändert",
   "proposal.event.gone": "Diesen Eintrag gibt es nicht mehr.",
   "proposal.event.past": "Das liegt in der Vergangenheit.",
+  "chat.prompt.notes": "Besichtigungsnotizen eintragen",
+  "proposal.checklist.title": "Vorgeschlagene Antworten zur Checkliste für {title}",
+  "proposal.checklist.new": "Neue Einträge",
+  "proposal.checklist.reading": "Checkliste wird gelesen…",
+  "proposal.checklist.unsaved": "Eine Antwort im Tab „Besichtigung“ ist noch nicht gespeichert. Diese Zeile zu übernehmen ersetzt sie.",
+  "proposal.checklist.saved.one": "{count} Eintrag gespeichert",
+  "proposal.checklist.saved.other": "{count} Einträge gespeichert",
 };

@@ -286,9 +286,20 @@ expected, also when the proposal leaves it alone, and "Apply" sends only what th
 An entry or a listing that is gone leaves only "Dismiss". Undo removes an added entry and puts a
 changed one's earlier fields back.
 
+Proposed answers to the viewing checklist have their own card, after the viewings, headed "Proposed
+checklist answers for {title}". It has one row per answer and per new entry: a checked box with the
+question as the checklist words it, the state and note now, the new state and note, and where it comes
+from. New entries come last under "New entries" and have no "now". A row whose answer has changed
+since the proposal says so and starts unchecked, and so does one with an answer on the Visit tab that
+is not saved yet; an own entry that was deleted cannot be checked. The card reads the checklist, and
+until the desk holds it a failed read shows the compact failed card with "Try again". "Apply" sends
+the checked rows in one request, and Undo puts the earlier answers back and removes the added entries,
+also in one. A listing that is gone leaves only "Dismiss".
+
 "Plan a viewing" is a starter for a listing. "Fill in the value estimate" is the first starter for a listing for sale, and a button under the
-Value tab's methods while one of them lists missing figures. The button opens the panel and asks, and
-is hidden while no AI model is set up.
+Value tab's methods while one of them lists missing figures. "Fill in my viewing notes" is the last
+starter for a listing, and a quiet button on the Visit tab's checklist. Either button opens the panel
+and asks, and is hidden while no AI model is set up.
 
 ## Saving and feedback
 

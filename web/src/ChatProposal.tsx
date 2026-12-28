@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, useRef } from "react";
-import type { DeskListing, ListingPatch, ListingProposal, StateOption } from "./api";
+import type { ChecklistBatch, ChecklistItem, DeskListing, ListingPatch, ListingProposal, StateOption } from "./api";
 import { eur, fixed, plain, propertyLabel, statusLabel, upTo, when, withPercent } from "./format";
 import { plural, t, type MessageKey } from "./i18n";
 import { applyBody, canonical, needsDetail, nowOf, together, undoBody, type ProposalField } from "./proposalModel";
@@ -15,6 +15,11 @@ export type ProposalDesk = {
   read: (id: string) => Promise<void>;
   /** The writes of one listing's viewings and deadlines. */
   events: (listingId: string) => EventActions;
+  /** The viewing checklist of one listing: its read, and several changes at once. */
+  checklist: (listingId: string) => {
+    load: () => Promise<ChecklistItem[]>;
+    batch: (body: ChecklistBatch) => Promise<{ items: ChecklistItem[]; added: string[] }>;
+  };
 };
 
 export const DeskProposals = createContext<ProposalDesk | null>(null);
