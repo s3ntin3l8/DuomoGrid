@@ -108,13 +108,15 @@ function plotFigures(row: DeskListing): (FigureProps | null)[] {
   ];
 }
 
-function multiFigures(row: DeskListing): (FigureProps | null)[] {
+function multiFigures(row: DeskListing, budgetEur: number | null): (FigureProps | null)[] {
   const { listing, analysis } = row;
   return [
     known(t("detail.price"), listing.priceEur, eur, changeSub(row)),
     known(t("compare.perM2"), analysis.pricePerLivingM2, (value) => perM2Text(true, value)!, { sub: perM2Sub(row) }),
     known(t("kind.rentIn"), analysis.monthlyRentEur, eur, { sub: rentInSub(row) }),
+    known(t("kind.ownShare"), analysis.monthlyOwnShareEur, eur, { sub: budgetEur == null ? null : t("listing.limit", { amount: eur(budgetEur) }) }),
     known(t("kind.grossYield"), analysis.grossYield, (value) => withPercent(num(value, 1))),
+    known(t("kind.netYield"), analysis.netYield, (value) => withPercent(num(value, 1))),
   ];
 }
 
@@ -141,7 +143,7 @@ export function VerdictCard({
   let found: (FigureProps | null)[];
   if (kind === "rent") found = rentFigures(row);
   else if (kind === "plot") found = plotFigures(row);
-  else if (kind === "multi") found = multiFigures(row);
+  else if (kind === "multi") found = multiFigures(row, budgetEur);
   else found = homeFigures(row, budgetEur);
   const figures = found.filter((figure): figure is FigureProps => figure != null);
   const why = reason(row);
@@ -156,7 +158,7 @@ export function VerdictCard({
           <ScoreRing score={analysis.score} verdict={analysis.score == null ? undefined : analysis.verdict} />
         )}
         {why ? <p className="lp-reason">{why}</p> : null}
-        {analysis.scoreCappedByBudget ? <p className="lp-capped">{t("listing.scoreCappedByBudget", { score: num(analysis.score!, 0) })}</p> : null}
+        {analysis.scoreCappedByBudget ? <p className="lp-capped">{t(analysis.monthlyOwnShareEur != null ? "listing.scoreCappedByShare" : "listing.scoreCappedByBudget", { score: num(analysis.score!, 0) })}</p> : null}
       </div>
       {figures.length > 0 ? (
         <dl className="lp-figures">

@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 const render = (listing: DeskListing, onPatch?: (body: ListingPatch) => Promise<unknown>) =>
-  act(() => root.render(<MultiCosts row={listing} onPatch={onPatch} />));
+  act(() => root.render(<MultiCosts row={listing} budget={null} onPatch={onPatch} />));
 const block = () => host.querySelector(".calc-units") as HTMLElement;
 const cells = () => [...block().querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent));
 const button = (name: string) =>

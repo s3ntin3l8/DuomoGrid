@@ -4,7 +4,7 @@ import type { DeskListing, Flag } from "../../web/src/api";
 import { bestOf, compareVerdict, monthlyOf, openPoints, rentOrBuy, runningOf, type CompareColumn } from "../../web/src/compareModel";
 
 const column = (name: string, monthlyEur: number | null, score: number | null = null, more: Partial<CompareColumn> = {}): CompareColumn => ({
-  id: name, name, rent: false, score, monthlyEur, knownEur: monthlyEur, ...more,
+  id: name, name, rent: false, score, monthlyEur, knownEur: monthlyEur, ownShareEur: null, ...more,
 });
 
 describe("compareVerdict", () => {
@@ -51,6 +51,24 @@ describe("compareVerdict", () => {
     expect(compareVerdict([column("Open", null, 90, { knownEur: 1800 }), column("Flat", 1600, 72)], 1650)).toBe(
       "Only Flat fits your €1,650 limit. Open scores highest but is at least €150 over.",
     );
+  });
+});
+
+describe("compareVerdict with a multi-family house", () => {
+  const multi = (share: number) => column("Block", 3000, 72, { ownShareEur: share });
+
+  it("sets the owner's share against the limit, not the whole cost", () => {
+    expect(compareVerdict([multi(500)], 2000)).toBe("Block fits your €2,000 limit.");
+  });
+
+  it("counts a share over the limit as over it", () => {
+    expect(compareVerdict([multi(2100), column("Flat", 1600, 60)], 2000)).toBe(
+      "Only Flat fits your €2,000 limit. Block scores highest but is €100 over.",
+    );
+  });
+
+  it("compares the whole cost without a limit", () => {
+    expect(compareVerdict([multi(500), column("Flat", 1600, 60)], null)).toBe("Flat costs least each month: €1,600.");
   });
 });
 

@@ -467,6 +467,19 @@ function monthCell(item: DeskListing, limit: number | null): Cell {
   const cold = item.listing.coldRentEur ?? item.listing.priceEur;
   const running = runningOf(item);
   const incomplete = total == null || running.partial;
+  const share = limit == null || rent ? null : item.analysis.monthlyOwnShareEur;
+  if (share != null) {
+    return {
+      text: JSON.stringify(["share", share]),
+      rank: share,
+      node: (
+        <>
+          <LimitBar compact first={{ label: t("kind.ownShare"), value: share }} limit={limit} />
+          <p className="note">{t("compare.ownShare")}</p>
+        </>
+      ),
+    };
+  }
   const first = rent ? (total == null ? cold : (cold ?? total)) : item.analysis.monthlyDebt;
   const second = rent ? (total == null || first == null ? null : total - first) : running.value;
   return {

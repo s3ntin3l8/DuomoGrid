@@ -216,4 +216,21 @@ describe("units of a multi-family house", () => {
     const list = (await app.inject({ method: "GET", url: "/listings", headers })).json();
     expect(list.every((row: { units: unknown; coldRentSource: unknown }) => row.units === null && row.coldRentSource === null)).toBe(true);
   });
+
+  it("checks the budget with the owner's share after the units' rents", async () => {
+    const put = async (monthlyBudgetEur: number | null) => {
+      const current = (await app.inject({ method: "GET", url: "/assumptions", headers })).json().assumptions;
+      await app.inject({ method: "PUT", url: "/assumptions", headers, payload: { ...current, monthlyBudgetEur } });
+    };
+    await put(2000);
+    const id = await create({ energyClass: "C" });
+    await patch(id, { units: [rented("EG", 1500), rented("OG", 1500), rented("DG", 1500)] });
+    const { analysis } = await read(id);
+    expect(analysis.monthlyTotal).toBeGreaterThan(2000);
+    expect(analysis.monthlyOwnShareEur).toBe(Math.max(0, -analysis.monthlyAfterRentEur));
+    expect(analysis.monthlyOwnShareEur).toBeLessThan(2000);
+    expect(analysis.flags.map((flag: { code: string }) => flag.code)).not.toContain("over_budget");
+    expect(analysis.netYield).toBeGreaterThan(0);
+    await put(null);
+  });
 });

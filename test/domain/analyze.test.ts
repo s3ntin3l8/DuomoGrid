@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyze } from "../../src/domain/analyze.js";
+import { analyze, type AnalysisContext } from "../../src/domain/analyze.js";
 import { normalizeAssumptions } from "../../src/domain/assumptions.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
 
@@ -797,6 +797,59 @@ describe("monthly result of a multi-family house after rent", () => {
     const result = run({ ...partial, coldRentEur: 4000 });
     expect([result.monthlyRentEur, result.monthlyAfterRentEur]).toEqual([null, null]);
     expect(unchanged(result)).toEqual(EXPECTED[name]);
+  });
+});
+
+describe("own share of a multi-family house against the budget", () => {
+  const multi = listing({
+    title: "Multi-family house", offer: "buy", priceEur: 350000, livingAreaM2: 140, propertyType: "multi",
+    city: "Darmstadt", postalCode: "64283", state: "HE", yearBuilt: 1990, energyClass: "C",
+  });
+  const limited = { ...assumptions, monthlyBudgetEur: 1000 };
+  const run = (partial: Partial<ListingInput> = {}, market: AnalysisContext = {}) => analyze({ ...multi, ...partial }, limited, { nowYear: 2026, ...market });
+  const budget = (result: ReturnType<typeof run>) => result.subscores.find((part) => part.key === "budget");
+  const overBudget = (result: ReturnType<typeof run>) => result.flags.find((flag) => flag.code === "over_budget");
+
+  it("is 0 when the rents cover the costs, so the building is inside the budget", () => {
+    const result = run({ coldRentEur: 4000 });
+    expect(result.monthlyTotal).toBeGreaterThan(1000);
+    expect(result.monthlyOwnShareEur).toBe(0);
+    expect(overBudget(result)).toBeUndefined();
+    expect(budget(result)?.score).toBe(100);
+  });
+
+  it("is the difference when the rents fall short, and the flag says it is the share", () => {
+    const result = run({ coldRentEur: 500 });
+    expect(result.monthlyOwnShareEur).toBe(1457 + 163 + 38 + 29 - 500);
+    expect(budget(result)?.noteCode).toBe("budget_over");
+    expect(budget(result)?.noteParams).toEqual({ percent: Math.round((1187 / 1000 - 1) * 100) });
+    expect(overBudget(result)?.detail).toContain("your own share");
+  });
+
+  it("is the whole cost but heating when every unit is vacant", () => {
+    const result = run({ coldRentEur: 0 }, { coldRentFromUnits: true });
+    expect(result.monthlyOwnShareEur).toBe(1457 + 163 + 38 + 29);
+    expect(overBudget(result)).toBeDefined();
+  });
+
+  it("is unknown without a rent, and the whole cost is checked as before", () => {
+    const result = run({ coldRentEur: null });
+    expect([result.monthlyOwnShareEur, result.netYield]).toEqual([null, null]);
+    expect(overBudget(result)?.detail).toContain("Loan, condo fee");
+    expect(budget(result)?.noteParams).toEqual({ percent: Math.round((1810 / 1000 - 1) * 100) });
+  });
+
+  it("leaves a house alone", () => {
+    const result = run({ propertyType: "house", coldRentEur: 4000 });
+    expect([result.monthlyOwnShareEur, result.netYield]).toEqual([null, null]);
+    expect(overBudget(result)).toBeDefined();
+  });
+
+  it("works out a net yield on the cash to close, below the gross yield", () => {
+    const result = run({ coldRentEur: 2000 });
+    expect(result.netYield).toBeCloseTo((((2000 - 230) * 12) / result.cashToCloseEur!) * 100, 10);
+    expect(result.netYield).toBeLessThan(result.grossYield!);
+    expect(run({ coldRentEur: 2000, livingAreaM2: null }).netYield).toBeNull();
   });
 });
 

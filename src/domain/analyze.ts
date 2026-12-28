@@ -10,6 +10,14 @@ import { TARGET_TYPES, type Assumptions, type EnergyRate, type Flag, type Listin
 /** The score from which the verdict reads "worth a look". `maxOffer` solves for the price at this score. */
 export const WORTH_A_LOOK = 65;
 
+/**
+ * The monthly figure the budget is checked against: the owner's share of a multi-family house with rents, else the
+ * whole cost. `maxOffer` reads the same one.
+ */
+export function budgetMonthly(analysis: Pick<Analysis, "monthlyOwnShareEur" | "monthlyTotal">): number | null {
+  return analysis.monthlyOwnShareEur ?? analysis.monthlyTotal;
+}
+
 export type Analysis = {
   offer: ListingInput["offer"];
   stateId: string | null;
@@ -72,8 +80,12 @@ export type Analysis = {
   grossYield: number | null;
   /** The building's monthly cold rent, for a bought multi-family house only. */
   monthlyRentEur: number | null;
-  /** That rent minus the loan and every monthly cost except heating. Positive means the rents cover them. Display only. */
+  /** That rent minus the loan and every monthly cost except heating. Positive means the rents cover them. */
   monthlyAfterRentEur: number | null;
+  /** What the owner of a multi-family house adds each month after the rents, 0 when they cover it all. It is what the budget is checked against. */
+  monthlyOwnShareEur: number | null;
+  /** The year's rent less the running costs, as a percentage of the cash to close. Display only. */
+  netYield: number | null;
   benchmark: { label: string; eurPerM2: number } | null;
   benchmarkDeltaPct: number | null;
   subscores: Subscore[];
@@ -461,6 +473,12 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const monthlyRentEur = buy && listing.propertyType === "multi" && coldRent != null ? roundEuro(coldRent) : null;
   // Heating is left out because tenants pay it. `monthlyRunning` is every other part besides the loan.
   const monthlyAfterRentEur = monthlyRentEur != null && monthlyDebt != null && monthlyRunning != null ? monthlyRentEur - monthlyDebt - monthlyRunning : null;
+  const monthlyOwnShareEur = monthlyAfterRentEur != null ? Math.max(0, -monthlyAfterRentEur) : null;
+  const netYield =
+    monthlyRentEur != null && monthlyRunning != null && cashToCloseEur != null && cashToCloseEur !== 0
+      ? (((monthlyRentEur - monthlyRunning) * 12) / cashToCloseEur) * 100
+      : null;
+  const budgetedMonthly = budgetMonthly({ monthlyOwnShareEur, monthlyTotal });
 
   const flags: Flag[] = [];
   const findings = market.findings ?? [];
@@ -503,8 +521,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     }
   }
   // The budget is the owner's hard limit: the flag and the cap on the score share this.
-  const overBudget = Boolean(buy && assumptions.monthlyBudgetEur && monthlyTotal != null && monthlyTotal > assumptions.monthlyBudgetEur);
-  if (overBudget) flags.push(flagOf("warn", "over_budget"));
+  const overBudget = Boolean(buy && assumptions.monthlyBudgetEur && budgetedMonthly != null && budgetedMonthly > assumptions.monthlyBudgetEur);
+  if (overBudget) flags.push(flagOf("warn", "over_budget", monthlyOwnShareEur != null ? { ownShare: 1 } : {}));
   if (listing.yearBuilt != null && listing.yearBuilt >= 2020) flags.push(flagOf("good", "new_build"));
   if (listing.energyClass && ["A+", "A", "B"].includes(listing.energyClass)) flags.push(flagOf("good", "energy_good", { energyClass: listing.energyClass }));
   if (/zwangsversteigerung|foreclosure/i.test(`${listing.title} ${listing.snippet}`)) flags.push(flagOf("warn", "foreclosure"));
@@ -639,9 +657,9 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
 
   let budgetScore = 60;
   let budgetNote = note("budget_none");
-  const budgetApplicable = Boolean(buy && monthlyTotal != null && assumptions.monthlyBudgetEur && assumptions.monthlyBudgetEur > 0);
-  if (budgetApplicable && assumptions.monthlyBudgetEur && monthlyTotal != null) {
-    const ratio = monthlyTotal / assumptions.monthlyBudgetEur;
+  const budgetApplicable = Boolean(buy && budgetedMonthly != null && assumptions.monthlyBudgetEur && assumptions.monthlyBudgetEur > 0);
+  if (budgetApplicable && assumptions.monthlyBudgetEur && budgetedMonthly != null) {
+    const ratio = budgetedMonthly / assumptions.monthlyBudgetEur;
     budgetScore = clamp(lerp(ratio, [[0.7, 100], [1, 70], [1.15, 40], [1.4, 12]]));
     budgetNote = ratio <= 1 ? note("budget_inside") : note("budget_over", { percent: Math.round((ratio - 1) * 100) });
   }
@@ -686,6 +704,6 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
     specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingCountedInCondoFee, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
-    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
+    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, monthlyOwnShareEur, netYield, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
   };
 }

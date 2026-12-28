@@ -291,7 +291,7 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
   );
 }
 
-export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body: ListingPatch) => Promise<unknown> | void }) {
+export function MultiCosts({ row, budget, onPatch }: { row: DeskListing; budget: number | null; onPatch?: (body: ListingPatch) => Promise<unknown> | void }) {
   const { analysis } = row;
   const running: Entry[] = multiRunning(row);
   const runningSum = analysis.monthlyRunning ?? sum(running.map((entry) => entry.value));
@@ -301,6 +301,8 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
   const resultLabel = after != null && after < 0 ? t("kind.fromPocket") : t("kind.leftOver");
   const resultText = (value: number) => (value < 0 ? minus(value) : eur(value));
   const rent = analysis.monthlyRentEur;
+  const share = analysis.monthlyOwnShareEur;
+  const netYieldText = analysis.netYield == null ? null : withPercent(num(analysis.netYield, 1));
   const wholeBuilding = analysis.monthlyTotal ?? analysis.monthlyPartial;
   const shortfall =
     analysis.equityCoversCosts === false && analysis.extraEur != null && analysis.equityEur != null ? analysis.extraEur - analysis.equityEur : null;
@@ -311,7 +313,9 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
         figures={[
           { label: t("kind.rentIn"), value: rent, sub: rentInSub(row) },
           { label: t("kind.goingOut"), value: goingOut, sub: t("kind.goingOutSub") },
-          { label: resultLabel, value: after, text: resultText },
+          share == null
+            ? { label: resultLabel, value: after, text: resultText }
+            : { label: t("kind.ownShare"), value: share, sub: budget == null ? undefined : t("listing.limit", { amount: eur(budget) }) },
           { label: t("detail.cashToClose"), value: analysis.cashToCloseEur },
         ]}
       />
@@ -379,6 +383,17 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
                       </>
                     }
                     value={yieldText}
+                  />
+                ) : null}
+                {netYieldText != null ? (
+                  <Line
+                    label={
+                      <>
+                        {t("kind.netYield")}
+                        <span className="calc-note"> {t("kind.netYieldSub")}</span>
+                      </>
+                    }
+                    value={netYieldText}
                   />
                 ) : null}
               </dl>

@@ -40,6 +40,18 @@ function leaseholdDetail(language: MessageLanguage): Template {
   return (p) => (has(p, "groundRent") ? text.rent : text.noRent) + (has(p, "quote") ? text.quoted : has(p, "fromDescription") ? text.read : "");
 }
 
+function overBudgetDetail(language: MessageLanguage): Template {
+  const whole = {
+    en: "Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries together sit above the budget you set.",
+    de: "Kreditrate, Hausgeld, Heizung, Erbbauzins, Grundsteuer und bei einem Haus auch Instandhaltung und Versicherung liegen zusammen über dem gesetzten Budget.",
+  };
+  const share = {
+    en: "What the rents leave of the loan and the running costs, your own share each month, is above the budget you set.",
+    de: "Was nach den Mieten von Kreditrate und laufenden Kosten bleibt, dein eigener Anteil im Monat, liegt über dem gesetzten Budget.",
+  };
+  return (p) => (has(p, "ownShare") ? share : whole)[language];
+}
+
 function landTotalsDetail(language: MessageLanguage): Template {
   return (p) => {
     const zone = has(p, "zone") ? " ({zone})" : "";
@@ -204,12 +216,7 @@ export const FLAGS = {
     "Deutlich über dem Richtpreis der Stadt",
     "{percent} Prozent über groben {guide} EUR/m². Ein Neubau oder die Mikrolage kann das rechtfertigen, oder auch nicht.",
   ),
-  over_budget: flag(
-    "Above the monthly budget",
-    "Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries together sit above the budget you set.",
-    "Über dem Monatsbudget",
-    "Kreditrate, Hausgeld, Heizung, Erbbauzins, Grundsteuer und bei einem Haus auch Instandhaltung und Versicherung liegen zusammen über dem gesetzten Budget.",
-  ),
+  over_budget: flag("Above the monthly budget", overBudgetDetail("en"), "Über dem Monatsbudget", overBudgetDetail("de")),
   new_build: flag(
     "New build",
     "Warranty and energy use are usually easier. Still read the condo fee and the maintenance reserve.",
