@@ -76,11 +76,13 @@ describe("the desk inside an app", () => {
     window.duomoApp = listener;
     await mountDesk("#/settings");
     await answer(FIRST);
-    for (const wrong of [null, "0.3", { ...FIRST, platform: "web" }, { ...FIRST, waiting: "2" }, { ...FIRST, server: "nowhere" }, { ...FIRST, version: 3 }]) {
+    const expected = rows();
+    expect(expected).toHaveLength(4);
+    // The platform is on no row, so its case also changes the count.
+    for (const wrong of [null, "0.3", { ...FIRST, platform: "web", waiting: 5 }, { ...FIRST, waiting: "2" }, { ...FIRST, server: "nowhere" }, { ...FIRST, version: 3 }]) {
       await answer(wrong);
+      expect(rows()).toEqual(expected);
     }
-    expect(rows()).toHaveLength(4);
-    expect(rows()[0]).toEqual(["Server", "duomogrid.example.org"]);
   });
 
   it("asks for another connection, through the iOS handler too", async () => {
