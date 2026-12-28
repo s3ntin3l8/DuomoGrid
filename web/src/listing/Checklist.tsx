@@ -29,7 +29,16 @@ function summary(items: ChecklistItem[], drafts: Record<string, Draft>): string 
 }
 
 /** The questions for a viewing, loaded when opened. Each answer saves on its own. */
-export function Checklist({ listingId, api }: { listingId: string; api: ChecklistApi }) {
+export function Checklist({
+  listingId,
+  api,
+  onFill,
+}: {
+  listingId: string;
+  api: ChecklistApi;
+  /** Asks the assistant to take the viewing notes. */
+  onFill?: (opener: HTMLElement) => void;
+}) {
   const list = store.useChecklist(listingId);
   const latest = useRef(api);
   latest.current = api;
@@ -76,6 +85,11 @@ export function Checklist({ listingId, api }: { listingId: string; api: Checklis
       ) : (
         <>
           <p className="meta">{summary(items, list.drafts)}</p>
+          {onFill ? (
+            <Button variant="quiet" onClick={(event) => onFill(event.currentTarget)}>
+              {t("chat.prompt.notes")}
+            </Button>
+          ) : null}
           {groups.map((group: ChecklistGroup) => (
             <section key={group}>
               <h4>{t(`checklist.group.${group}`)}</h4>

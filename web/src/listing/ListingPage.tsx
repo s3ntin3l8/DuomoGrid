@@ -51,6 +51,8 @@ export type ListingPageProps = {
   onAsk: (opener: HTMLElement) => void;
   /** Asks the assistant to fill in the value estimate. Without it the Value tab has no such button. */
   onFillEstimate?: (opener: HTMLElement) => void;
+  /** Asks the assistant to take the viewing notes. Without it the checklist has no such button. */
+  onFillNotes?: (opener: HTMLElement) => void;
   /** Opens the map to place a listing that has no point. */
   onPlace?: () => void;
   /** What a trial figure is worked out with. */
@@ -122,7 +124,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const questions = props.onLoadInquiry ? (
     <Questions row={row} aiConfigured={aiConfigured} onLoadInquiry={props.onLoadInquiry} inquiry={inquiry} onInquiry={setInquiry} />
   ) : null;
-  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist, questions);
+  const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist, questions, props.onFillNotes);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
     ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} onPatch={props.onCorrect} />],

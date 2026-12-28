@@ -985,6 +985,20 @@ export function removeChecklistItem(token: string, listingId: string, itemId: st
   return request<{ deleted: boolean }>(token, `/listings/${listingId}/checklist/${itemId}`, { method: "DELETE" });
 }
 
+type ChecklistEntry = { state: ChecklistState; note: string };
+
+export type ChecklistBatch = {
+  /** A standard question is named by `key`, an entry of one's own by `id`. */
+  answers?: (ChecklistEntry & ({ key: string } | { id: string }))[];
+  add?: (ChecklistEntry & { text: string })[];
+  remove?: string[];
+};
+
+/** Several changes at once, all or nothing. `added` holds the ids of the new entries. */
+export function patchChecklist(token: string, listingId: string, body: ChecklistBatch) {
+  return request<{ items: ChecklistItem[]; added: string[] }>(token, `/listings/${listingId}/checklist`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
 export function attachmentPath(listingId: string, attachmentId: string): string {
   return `/listings/${listingId}/attachments/${attachmentId}`;
 }

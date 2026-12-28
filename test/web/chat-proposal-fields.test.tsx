@@ -33,7 +33,7 @@ const row = {
   listing: { title: "Home a", offer: "buy" },
 } as unknown as DeskListing;
 
-const desk: ProposalDesk = { rows: [row], states: [], save: vi.fn(async () => {}), read: vi.fn(async () => {}), events: vi.fn() };
+const desk: ProposalDesk = { rows: [row], states: [], save: vi.fn(async () => {}), read: vi.fn(async () => {}), events: vi.fn(), checklist: vi.fn() };
 
 function Harness() {
   cards = useProposalCards();

@@ -27,6 +27,7 @@ const row = {
 
 const question = { id: null, key: "all.noise", group: "all", text: "Noise", state: "open", note: "", updatedAt: null };
 let writes: string[];
+let aiConfigured: boolean;
 
 async function server(path: string, init?: RequestInit) {
   const method = init?.method ?? "GET";
@@ -35,6 +36,7 @@ async function server(path: string, init?: RequestInit) {
   if (path.startsWith("/listings/a/checklist")) {
     if (method !== "GET") writes.push(`${method} ${path}`);
     if (method === "GET") return json({ items: [question] });
+    if (method === "PATCH" && path === "/listings/a/checklist") return json({ items: [{ ...question, state: "ok" }], added: [] });
     if (method === "PUT") return json({ ...question, id: "row", ...body });
     if (method === "DELETE") return json({ deleted: true });
     return json({ ...question, id: "own", key: null, group: "own", text: "Hall", ...body });
@@ -43,7 +45,14 @@ async function server(path: string, init?: RequestInit) {
   if (path === "/listings/a") return json(row);
   if (path.startsWith("/events?")) return json([]);
   if (path === "/assumptions") return json({ assumptions: DEFAULT_ASSUMPTIONS, states: [], market: null, suggestions: null });
-  if (path === "/ai/settings") return json(null);
+  if (path === "/ai/settings") return json(aiConfigured ? { configured: true } : null);
+  if (path === "/ai/chat") {
+    const answer = {
+      key: "all.noise", itemId: null, text: "Noise", before: { state: "open", note: "" }, after: { state: "ok", note: "" },
+      source: "user", note: "",
+    };
+    return json({ reply: "Here.", toolCalls: [], checklistProposals: [{ id: "p", listingId: "a", title: "Home a", answers: [answer], add: [] }] });
+  }
   return json({ mode: "token" });
 }
 
@@ -58,17 +67,22 @@ const click = (node: Element) =>
 const button = (label: string, within: ParentNode = document.body) =>
   [...within.querySelectorAll("button")].find((found) => found.textContent === label)!;
 
-beforeEach(async () => {
-  localStorage.setItem("duomo.token", "test-token");
-  writes = [];
-  vi.stubGlobal("fetch", server);
-  window.history.replaceState(null, "", "#/listing/a/visit");
-  host = document.body.appendChild(document.createElement("div"));
+async function mount() {
   root = createRoot(host);
   await act(async () => {
     root.render(<App />);
     await settle();
   });
+}
+
+beforeEach(async () => {
+  localStorage.setItem("duomo.token", "test-token");
+  writes = [];
+  aiConfigured = false;
+  vi.stubGlobal("fetch", server);
+  window.history.replaceState(null, "", "#/listing/a/visit");
+  host = document.body.appendChild(document.createElement("div"));
+  await mount();
 });
 
 afterEach(() => {
@@ -97,5 +111,17 @@ describe("checklist requests of the desk", () => {
       "PATCH /listings/a/checklist/own",
       "DELETE /listings/a/checklist/own",
     ]);
+  });
+
+  it("asks for the viewing notes and applies the proposed answers in one request", async () => {
+    aiConfigured = true;
+    act(() => root.unmount());
+    await mount();
+    // The checklist stays open from the test before it, as it does in the desk.
+    const head = host.querySelector(".cl .ui-disclosure-head")!;
+    if (head.getAttribute("aria-expanded") !== "true") await click(head);
+    await click(button("Fill in my viewing notes", host.querySelector(".cl")!));
+    await click(button("Apply"));
+    expect(writes).toEqual(["PATCH /listings/a/checklist"]);
   });
 });

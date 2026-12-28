@@ -35,6 +35,7 @@ import {
   type Suggestions,
   addChecklistItem,
   loadChecklist,
+  patchChecklist,
   patchChecklistItem,
   putChecklistItem,
   removeChecklistItem,
@@ -611,13 +612,22 @@ export function App() {
     ask(about, opener);
   }
 
-  /** The Value tab's button: the panel, with the question already asked. */
-  function fillEstimate(opener: HTMLElement) {
-    const question = t("chat.prompt.estimate");
+  /** A button that opens the panel with its question already asked. */
+  const askNow = (key: "chat.prompt.estimate" | "chat.prompt.notes") => (opener: HTMLElement) => {
+    const question = t(key);
     ask("listing", opener);
     chat.press(question);
     void chat.submit(token, question, scopeFor("listing", active, []));
-  }
+  };
+
+  const checklistActions = (id: string) => ({
+    load: async () => (await loadChecklist(token, id)).items,
+    put: (key: string, body: Parameters<typeof putChecklistItem>[3]) => putChecklistItem(token, id, key, body),
+    add: (text: string) => addChecklistItem(token, id, text),
+    patch: (itemId: string, body: Parameters<typeof patchChecklistItem>[3]) => patchChecklistItem(token, id, itemId, body),
+    remove: (itemId: string) => removeChecklistItem(token, id, itemId),
+    batch: (body: Parameters<typeof patchChecklist>[2]) => patchChecklist(token, id, body),
+  });
 
   function open(id: string) {
     navigate({ screen: "listing", id });
@@ -1089,7 +1099,8 @@ export function App() {
               onTab={(tab) => navigate({ screen: "listing", id: active.id, tab }, { replace: true })}
               budgetEur={assumptions?.monthlyBudgetEur ?? null}
               onAsk={(opener) => ask("listing", opener)}
-              onFillEstimate={aiSettings?.configured ? fillEstimate : undefined}
+              onFillEstimate={aiSettings?.configured ? askNow("chat.prompt.estimate") : undefined}
+              onFillNotes={aiSettings?.configured ? askNow("chat.prompt.notes") : undefined}
               onBack={() => navigate({ screen: "shortlist" })}
               assumptions={assumptions}
               onAssumptions={keepAssumptions}
@@ -1120,13 +1131,7 @@ export function App() {
                 }
               }}
               events={eventActions(active.id)}
-              checklist={{
-                load: async () => (await loadChecklist(token, active.id)).items,
-                put: (key, body) => putChecklistItem(token, active.id, key, body),
-                add: (text) => addChecklistItem(token, active.id, text),
-                patch: (itemId, body) => patchChecklistItem(token, active.id, itemId, body),
-                remove: (itemId) => removeChecklistItem(token, active.id, itemId),
-              }}
+              checklist={checklistActions(active.id)}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
               // The map cannot place a listing that is gone, and going there would drop what was typed.
@@ -1191,7 +1196,7 @@ export function App() {
   // The same token the API calls send: none behind a sign-in proxy.
   return (
     <DeskToken.Provider value={session === "proxy" ? "" : token}>
-      <DeskProposals.Provider value={{ rows, states, save: mutate, read: readDetail, events: eventActions }}>
+      <DeskProposals.Provider value={{ rows, states, save: mutate, read: readDetail, events: eventActions, checklist: checklistActions }}>
         <DeskPlaces.Provider value={places ?? NO_PLACES}>
           <DeskHousehold.Provider value={household}>{desk}</DeskHousehold.Provider>
         </DeskPlaces.Provider>
