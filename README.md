@@ -2,7 +2,7 @@
 
 Self-hosted desk for homes you are thinking of buying or renting. You open a listing, the extension reads that page, and this server stores it and scores it. It does not crawl portals.
 
-Purchase costs follow the German rules (transfer tax by state, notary, land register, buyer commission) and the desk shows its labels in English or German (**Language**, on the **AI** screen). Rental listings are stored beside purchases and are never ranked on the same score. A purchase can be compared with the cold rent of similar rentals you have already saved.
+Purchase costs follow the German rules (transfer tax by state, notary, land register, buyer commission) and the desk shows its labels in English or German (**Language**, in the **This desk** card under **Settings**). Rental listings are stored beside purchases and are never ranked on the same score. A purchase can be compared with the cold rent of similar rentals you have already saved.
 
 ## Run
 
@@ -145,7 +145,7 @@ The same flat saved from two portals, or listed again under a new number, is two
 
 A saved listing holds one offer and the reason for passing on it. `PATCH /listings/:id` takes `offerEur` and `counterEur` (whole euros), `offerMadeOn` (`YYYY-MM-DD`), `offerAnswer` (`waiting`, `countered`, `accepted` or `declined`) and `passReason` (`price`, `condition`, `location`, `gone` or `other`); `null` clears a field. `counterEur` needs the answer `countered`, and a rental takes no `offerEur`. None of them changes the status, and a re-save keeps them. The MCP tool `update_listing` takes the same fields. In the desk, the buttons under a listing's status hold these: with Offer, the amount, the date, the answer and the counter-offer; with Pass, the reason and a note that is added to the listing's notes. A rental has the reason only. A row of the shortlist shows the offer and its answer, or why it was passed over.
 
-A saved listing can be marked as no longer on the portal. DuomoGrid never asks the portal: a client reports it with `POST /listings/offline` and `{"sourceUrl", "source", "externalId"}` (`externalId` may be `null`; an unknown listing answers 204 and nothing is stored), or you set and clear it with `PATCH /listings/:id` and `{"offline": true | false}`. The first mark sets `offlineSince` and a later one keeps it; a successful save of the listing clears it. An offline listing stays in the list and in the comparisons. The extension and the apps send the report when the page you open or share is one of ImmoScout24's gone pages: a deactivated exposé, which is then not saved, or "Angebot nicht gefunden". The extension sends it by itself only with auto-update on; otherwise the popup offers **Mark it as offline**. The apps send it when you share the link, and do not queue a report that fails: share it again. A gone listing on Immowelt or baupilot.com is not recognised. The desk does not show the mark yet.
+A saved listing can be marked as no longer on the portal. DuomoGrid never asks the portal: a client reports it with `POST /listings/offline` and `{"sourceUrl", "source", "externalId"}` (`externalId` may be `null`; an unknown listing answers 204 and nothing is stored), or you set and clear it with `PATCH /listings/:id` and `{"offline": true | false}`. The first mark sets `offlineSince` and a later one keeps it; a successful save of the listing clears it. An offline listing stays in the list and in the comparisons. The extension and the apps send the report when the page you open or share is one of ImmoScout24's gone pages: a deactivated exposé, which is then not saved, or "Angebot nicht gefunden". The extension sends it by itself only with auto-update on; otherwise the popup offers **Mark it as offline**. The apps send it when you share the link, and do not queue a report that fails: share it again. A gone listing on Immowelt or baupilot.com is not recognised. In the desk, the shortlist lists offline listings that are not passed apart at the end, under **No longer on the portal**, and the listing page says since when; passed ones only carry a **Taken offline** tag. The menu at the top of a listing page sets the mark (**Mark as no longer on the portal**) and clears it (**Mark as back on the portal**).
 
 A home you might buy can carry a renovation budget, your own figure and never an estimate. `PATCH /listings/:id` takes `renovationEur` (a positive number, or `null` to clear it; a rental takes none), as does the MCP tool `update_listing`, and a re-save keeps it. It is added to the cash to close, and so to the loan and the monthly cost, with no transfer tax, notary, land register or commission on it. When buying is compared with renting it counts as money that does not come back, which is the cautious reading. In the desk the field is on a purchase's **Costs** tab.
 
@@ -182,7 +182,7 @@ curl -X POST "http://localhost:3000/listings/<id>/attachments?name=minutes.pdf" 
   -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/pdf" --data-binary @minutes.pdf
 ```
 
-`GET /listings/:id/attachments/:attachmentId` downloads it, `PATCH` with `{"name": "..."}` renames it and `DELETE` removes it. `GET /listings/:id` lists them; `GET /listings` counts them. In the desk they are on a listing's **Visit** tab: **Our photos and documents** adds files (on a computer also by drag and drop), shows the photos, and lists the documents with their size and date. Files can be renamed and, after a question, deleted. The Android and iOS apps may not be able to choose or open files there yet.
+`GET /listings/:id/attachments/:attachmentId` downloads it, `PATCH` with `{"name": "..."}` renames it and `DELETE` removes it. `GET /listings/:id` lists them; `GET /listings` counts them. In the desk they are on a listing's **Visit** tab: **Our photos and documents** adds files (on a computer also by drag and drop), shows the photos, and lists the documents with their size and date. Files can be renamed and, after a question, deleted. In the Android and iOS apps you can also choose files or take a photo, and **Open** shows a PDF.
 
 **The server stores files unchanged, including any location and other data inside them.** The desk scales a photo wider or taller than 2560 px down to a JPEG before uploading it, which removes that data; a smaller photo, one the browser cannot decode, and a file sent through the API keep it. The files go to `ATTACHMENT_DIR` (by default an `attachments` folder next to the database, inside the Docker volume), apart from the portal's image copies. A re-save of the listing does not touch them, deleting the listing deletes them, and the backup includes them.
 
@@ -244,9 +244,7 @@ On a listing's **Value** tab, under the income value, each group of the index is
 
 ## What is not here yet
 
-Trends are the medians of listings you saved. These are tracked as issues:
-
-- A check of the Immowelt rental layout against a real saved rental page (#29).
+Trends are the medians of listings you saved.
 
 The "no requests" rule is about portal pages, which nothing fetches. The extension popup does ask GitHub, at most once an hour, whether a newer release zip exists.
 
