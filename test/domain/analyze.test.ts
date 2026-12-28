@@ -582,19 +582,19 @@ describe("upkeep of a house you own", () => {
   });
 
   it("has no partial monthly amount when no cost is known, rather than 0", () => {
-    const result = analyze(listing({ title: "Flat", offer: "buy", priceEur: null }), assumptions, context);
+    const result = analyze(listing({ title: "Home", offer: "buy", priceEur: null, propertyType: "other" }), assumptions, context);
     expect(result.monthlyPartial).toBeNull();
     expect(result.monthlyTotal).toBeNull();
   });
 
-  it("applies to a multi-family house but not to an apartment, a plot or a rental", () => {
+  it("applies upkeep and insurance to a multi-family house but not to an apartment, a plot or a rental", () => {
     const multi = analyze({ ...house, propertyType: "multi" }, assumptions, context);
     expect(multi.monthlyMaintenance).toBe(163);
     expect(multi.monthlyCondoFee).toBe(0);
     expect(multi.monthlyTotal).toBe((multi.monthlyDebt ?? 0) + (multi.monthlyHeating ?? 0) + 163 + 38 + 29);
     const apartment = analyze({ ...house, propertyType: "apartment", condoFeeEur: 300 }, assumptions, context);
-    expect([apartment.monthlyMaintenance, apartment.monthlyPropertyTax, apartment.monthlyInsurance]).toEqual([null, null, null]);
-    expect(apartment.monthlyTotal).toBe((apartment.monthlyDebt ?? 0) + (apartment.monthlyHeating ?? 0) + 300);
+    expect([apartment.monthlyMaintenance, apartment.monthlyInsurance]).toEqual([null, null]);
+    expect(apartment.monthlyTotal).toBe((apartment.monthlyDebt ?? 0) + (apartment.monthlyHeating ?? 0) + 300 + 21);
     const land = analyze({ ...house, propertyType: "land" }, assumptions, context);
     expect(land.monthlyMaintenance).toBeNull();
     const rent = analyze({ ...house, offer: "rent", priceEur: 1800 }, assumptions, context);
@@ -617,6 +617,21 @@ describe("upkeep of a house you own", () => {
     const noArea = analyze({ ...house, livingAreaM2: null, condoFeeEur: 250 }, assumptions, context);
     expect(noArea.monthlyTotal).toBeNull(); // heating needs the area
     expect(noArea.monthlyPartial).toBe((noArea.monthlyDebt ?? 0) + 250 + 38);
+  });
+
+  it("adds the flat's own property tax on top of the Hausgeld of a bought apartment", () => {
+    const flat = { ...house, propertyType: "apartment" as const, condoFeeEur: 300 };
+    const result = analyze(flat, assumptions, context);
+    // 250 / 12 = 20.8
+    expect(result.monthlyPropertyTax).toBe(21);
+    expect(result.monthlyRunning).toBe(321);
+    expect(result.monthlyTotal).toBe((result.monthlyDebt ?? 0) + (result.monthlyHeating ?? 0) + 321);
+    expect(analyze(flat, { ...assumptions, apartmentPropertyTaxEurYear: 600 }, context).monthlyPropertyTax).toBe(50);
+    expect(analyze({ ...flat, offer: "rent", priceEur: 1200 }, assumptions, context).monthlyPropertyTax).toBeNull();
+    expect(analyze({ ...flat, propertyType: "other" }, assumptions, context).monthlyPropertyTax).toBeNull();
+    expect(analyze({ ...flat, propertyType: "land" }, assumptions, context).monthlyPropertyTax).toBeNull();
+    // The house figure is not the flat's, and the other way round.
+    expect(analyze(house, { ...assumptions, apartmentPropertyTaxEurYear: 9000 }, context).monthlyPropertyTax).toBe(38);
   });
 
   it("follows the assumptions", () => {
@@ -685,9 +700,9 @@ describe("what owning costs apart from the loan and the heating", () => {
     expect(result.monthlyTotal).toBe((result.monthlyDebt ?? 0) + (result.monthlyHeating ?? 0) + 230);
   });
 
-  it("is the Hausgeld of a flat, plus the ground rent of a leasehold, plus property tax for a house that states one", () => {
-    expect(analyze({ ...base, propertyType: "apartment", condoFeeEur: 300 }, assumptions, context).monthlyRunning).toBe(300);
-    expect(analyze({ ...base, propertyType: "apartment", condoFeeEur: 300, leasehold: true, groundRentEur: 90 }, assumptions, context).monthlyRunning).toBe(390);
+  it("is the Hausgeld of a flat, plus the ground rent of a leasehold, plus property tax", () => {
+    expect(analyze({ ...base, propertyType: "apartment", condoFeeEur: 300 }, assumptions, context).monthlyRunning).toBe(300 + 21);
+    expect(analyze({ ...base, propertyType: "apartment", condoFeeEur: 300, leasehold: true, groundRentEur: 90 }, assumptions, context).monthlyRunning).toBe(390 + 21);
     expect(analyze({ ...base, condoFeeEur: 250 }, assumptions, context).monthlyRunning).toBe(250 + 38);
   });
 

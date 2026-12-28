@@ -206,9 +206,9 @@ export const FLAGS = {
   ),
   over_budget: flag(
     "Above the monthly budget",
-    "Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries together sit above the budget you set.",
+    "Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries together sit above the budget you set.",
     "Über dem Monatsbudget",
-    "Kreditrate, Hausgeld, Heizung, Erbbauzins und bei einem Haus auch Instandhaltung, Grundsteuer und Versicherung liegen zusammen über dem gesetzten Budget.",
+    "Kreditrate, Hausgeld, Heizung, Erbbauzins, Grundsteuer und bei einem Haus auch Instandhaltung und Versicherung liegen zusammen über dem gesetzten Budget.",
   ),
   new_build: flag(
     "New build",

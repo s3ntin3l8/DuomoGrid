@@ -73,7 +73,7 @@ describe("the assumptions page", () => {
     for (const [title, figure] of [
       ["Buying costs", "11.07 % in Saxony"],
       ["Heating", "6 fuels"],
-      ["Owning and renting", "7 figures"],
+      ["Owning and renting", "8 figures"],
       ["Market today", "not available"],
       ["Where you look", "Saxony"],
     ] as const) {

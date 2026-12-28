@@ -285,6 +285,10 @@ const WRITE_TOOLS: AgentToolDef[] = [
           description:
             "The owner's ancillary building costs (survey, permits, connections, outdoor works) as a percentage of the building cost, 0 or more. null clears it.",
         },
+        apartmentPropertyTaxEurYear: {
+          type: "number",
+          description: "Grundsteuer of an apartment you own, in EUR per year, 0 or more.",
+        },
         horizonYears: { type: "number" },
         equityReturnPercent: { type: "number" },
         appreciationPercent: { type: "number" },

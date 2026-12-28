@@ -214,6 +214,8 @@ export type Assumptions = {
   maintenanceEurPerM2Year: number;
   /** Grundsteuer for a house you own, per year. */
   propertyTaxEurYear: number;
+  /** Grundsteuer for an apartment you own, per year. The Hausgeld never contains it. */
+  apartmentPropertyTaxEurYear: number;
   /** Building insurance for a house you own, per m2 of living area and year. */
   insuranceEurPerM2Year: number;
   /** How long you would own the home when buying is compared with renting. */
@@ -255,6 +257,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   energyRates: DEFAULT_ENERGY_RATES,
   maintenanceEurPerM2Year: 10,
   propertyTaxEurYear: 450,
+  apartmentPropertyTaxEurYear: 250,
   insuranceEurPerM2Year: 2.5,
   horizonYears: 10,
   equityReturnPercent: 3,

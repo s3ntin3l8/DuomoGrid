@@ -5,6 +5,7 @@ import { Field } from "./fields";
 const FIELDS = [
   { key: "maintenanceEurPerM2Year", label: "settings.maintenance", check: notNegative },
   { key: "propertyTaxEurYear", label: "settings.propertyTax", check: notNegative },
+  { key: "apartmentPropertyTaxEurYear", label: "settings.apartmentPropertyTax", check: notNegative },
   { key: "insuranceEurPerM2Year", label: "settings.insurance", check: notNegative },
   { key: "horizonYears", label: "settings.horizon", check: between(0, 50, true) },
   { key: "equityReturnPercent", label: "settings.equityReturn", check: yearly },

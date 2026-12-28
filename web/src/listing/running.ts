@@ -11,6 +11,7 @@ export type Running = { label: string; note: string | null; value: number | null
 export function homeRunning(row: DeskListing, facts: ListingInput, analysis: DeskListing["analysis"] | Analysis) {
   const house = row.listing.propertyType === "house";
   const ownUpkeep = house && facts.condoFeeEur == null;
+  const propertyTax = house || row.listing.propertyType === "apartment";
   // The server counts an unstated ground rent as 0 in its total, so the total is then only what is known.
   const groundUnknown = facts.leasehold && facts.groundRentEur == null;
   const lines: Running[] = [
@@ -21,7 +22,7 @@ export function homeRunning(row: DeskListing, facts: ListingInput, analysis: Des
       ? [{ label: t("detail.groundRent"), note: groundUnknown ? null : t("calc.stated"), value: groundUnknown ? null : analysis.monthlyGroundRent }]
       : []),
     ...(ownUpkeep ? [{ label: t("detail.maintenance"), note: t("calc.estimated"), value: analysis.monthlyMaintenance }] : []),
-    ...(house ? [{ label: t("detail.propertyTax"), note: t("calc.estimated"), value: analysis.monthlyPropertyTax }] : []),
+    ...(propertyTax ? [{ label: t("detail.propertyTax"), note: t("calc.estimated"), value: analysis.monthlyPropertyTax }] : []),
     ...(ownUpkeep ? [{ label: t("detail.insurance"), note: t("calc.estimated"), value: analysis.monthlyInsurance }] : []),
   ];
   return { lines, groundUnknown };

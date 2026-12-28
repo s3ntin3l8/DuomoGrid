@@ -59,7 +59,7 @@ export type Analysis = {
   monthlyGroundRent: number | null;
   /** House or multi-family house you buy, from living area and building age. Null for anything else, when the area is unknown, and when the exposé states a Hausgeld, which already covers it. */
   monthlyMaintenance: number | null;
-  /** Grundsteuer. Set for every bought house or multi-family house, also with a stated Hausgeld, which never contains it. */
+  /** Grundsteuer. Set for every bought apartment, house or multi-family house, also with a stated Hausgeld, which never contains it. */
   monthlyPropertyTax: number | null;
   /** Same rule as maintenance: null without a living area and when a stated Hausgeld covers it. */
   monthlyInsurance: number | null;
@@ -415,7 +415,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const monthlyGroundRent = listing.leasehold ? roundEuro(listing.groundRentEur ?? 0) : 0;
   // A flat's Hausgeld covers upkeep and insurance. A house you own has none, so these stand in for it.
   // A house in a WEG (a terraced house, say) does state a Hausgeld. That already holds the reserve and the building
-  // insurance, so only the Grundsteuer, which the Hausgeld never contains, is added.
+  // insurance, so only the Grundsteuer, which the Hausgeld never contains, is added. A flat owes it too, at its own figure.
   // Without a living area they are unknown, so the total stays partial. They are never counted as 0.
   const ownsBuilding = buy && (listing.propertyType === "house" || listing.propertyType === "multi");
   const ownsUpkeep = ownsBuilding && listing.condoFeeEur == null;
@@ -423,18 +423,21 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const hasLiving = living != null && living > 0;
   const monthlyMaintenance = ownsUpkeep && hasLiving ? roundEuro((assumptions.maintenanceEurPerM2Year * upkeepFactor * living) / 12) : null;
   const monthlyInsurance = ownsUpkeep && hasLiving ? roundEuro((assumptions.insuranceEurPerM2Year * living) / 12) : null;
-  const monthlyPropertyTax = ownsBuilding ? roundEuro(assumptions.propertyTaxEurYear / 12) : null;
+  const ownsFlat = buy && listing.propertyType === "apartment";
+  const paysPropertyTax = ownsBuilding || ownsFlat;
+  const propertyTaxEurYear = ownsFlat ? assumptions.apartmentPropertyTaxEurYear : assumptions.propertyTaxEurYear;
+  const monthlyPropertyTax = paysPropertyTax ? roundEuro(propertyTaxEurYear / 12) : null;
   const monthlyParts = [
     monthlyDebt,
     monthlyHeating,
     monthlyCondoFee,
     listing.leasehold ? monthlyGroundRent : 0,
     ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []),
-    ...(ownsBuilding ? [monthlyPropertyTax] : []),
+    ...(paysPropertyTax ? [monthlyPropertyTax] : []),
   ];
   // A leasehold with no stated ground rent is counted as 0 in the monthly total, but here that would hide a cost.
   const runningGroundRent = listing.leasehold ? (listing.groundRentEur != null ? monthlyGroundRent : null) : 0;
-  const runningParts = [monthlyCondoFee, runningGroundRent, ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []), ...(ownsBuilding ? [monthlyPropertyTax] : [])];
+  const runningParts = [monthlyCondoFee, runningGroundRent, ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []), ...(paysPropertyTax ? [monthlyPropertyTax] : [])];
   const monthlyRunning = buy && runningParts.every((part) => part != null) ? (runningParts as number[]).reduce((sum, part) => sum + part, 0) : null;
   const knownMonthly = monthlyParts.filter((part): part is number => part != null);
   // Without a lease the ground rent is a 0 that says nothing about the home, so zeros alone are not a known amount.

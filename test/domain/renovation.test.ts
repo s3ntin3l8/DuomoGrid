@@ -46,7 +46,7 @@ describe("renovation budget", () => {
       cashToCloseEur: 446280,
       loanEur: 366280,
       monthlyDebt: 1665,
-      monthlyTotal: 2035,
+      monthlyTotal: 2056,
       remainingDebtEur: 284648,
       score: 75,
       worksEur: null,
