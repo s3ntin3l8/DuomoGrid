@@ -55,7 +55,7 @@ function refusedShape(changes: Changes): string | null {
   const unknown = Object.keys(changes).find((key) => !Object.hasOwn(LISTING_CHANGES_SCHEMA.properties, key));
   if (unknown !== undefined) return `changes has no field "${unknown}".`;
   const statuses = LISTING_CHANGES_SCHEMA.properties.status.enum;
-  if (has(changes, "status") && !statuses.includes(changes.status as string)) return `status must be one of ${statuses.join(", ")}.`;
+  if (has(changes, "status") && !(statuses as readonly unknown[]).includes(changes.status)) return `status must be one of ${statuses.join(", ")}.`;
   if (has(changes, "notes") && typeof changes.notes !== "string") return "notes must be text.";
   if (has(changes, "clearPoint") && typeof changes.clearPoint !== "boolean") return "clearPoint must be true or false.";
   return null;

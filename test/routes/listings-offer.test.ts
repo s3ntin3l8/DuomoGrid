@@ -154,6 +154,37 @@ describe("offer and pass reason", () => {
     await app.close();
   });
 
+  it("accepts the status won and leaves the stored one for an unknown status", async () => {
+    const { app, patch, stored } = await setup();
+    expect((await patch({ status: "won" })).json()).toMatchObject({ status: "won", agreedPriceEur: null, agreedOn: null });
+    expect((await patch({ status: "sold" })).json()).toMatchObject({ status: "won" });
+    expect(stored().status).toBe("won");
+    await app.close();
+  });
+
+  it.each(["sale", "rent"])("checks the agreed price and date, keeps them on a re-save and clears them (%s)", async (listingKind) => {
+    const { app, payload, patch, stored } = await setup({ listingKind });
+    const bad: object[] = [
+      ...[0, -1, 1.5, "280000", true].map((agreedPriceEur) => ({ agreedPriceEur })),
+      ...["2030-02-30", "01.03.2030", "", 20300301].map((agreedOn) => ({ agreedOn })),
+    ];
+    for (const body of bad) {
+      expect((await patch({ notes: "must not stick", ...body })).statusCode, JSON.stringify(body)).toBe(400);
+    }
+    expect(stored()).toMatchObject({ agreedPriceEur: null, agreedOn: null, notes: "" });
+
+    const agreed = { agreedPriceEur: 285000, agreedOn: "2030-03-05" };
+    expect((await patch({ status: "won", ...agreed })).json()).toMatchObject(agreed);
+    const resaved = await app.inject({ method: "POST", url: "/listings", headers, payload: { ...payload, priceEur: 299000 } });
+    expect(resaved.json()).toMatchObject({ status: "won", ...agreed });
+    expect((await patch({ agreedPriceEur: null, agreedOn: null })).json()).toMatchObject({
+      status: "won",
+      agreedPriceEur: null,
+      agreedOn: null,
+    });
+    await app.close();
+  });
+
   it("is refused without the token, and with none configured", async () => {
     const { app, id, stored } = await setup();
     const payload = { offerEur: 280000 };

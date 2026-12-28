@@ -12,6 +12,7 @@ import { exactPoint } from "../domain/ingest.js";
 import { readFacts } from "../domain/listing-facts.js";
 import { clearedBrw, clearedFlood, clearedHeritage, keptBrw, precisionOf, samePoint } from "../domain/merge.js";
 import { readOffer } from "../domain/offer.js";
+import { LISTING_STATUSES } from "../domain/types.js";
 import { readRenovation } from "../domain/renovation.js";
 import { readUnitsPatch } from "../domain/units.js";
 import { readValuationPatch } from "../domain/valuation/inputs.js";
@@ -69,7 +70,7 @@ export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown
   }
   const notes = typeof body.notes === "string" ? body.notes.slice(0, 4000) : row.notes;
   const nextStatus =
-    typeof body.status === "string" && ["open", "visit", "offer", "pass"].includes(body.status) ? body.status : row.status;
+    (LISTING_STATUSES as readonly unknown[]).includes(body.status) ? (body.status as string) : row.status;
   const wantsClear = body.clearPoint === true;
   const wantsMove = Object.prototype.hasOwnProperty.call(body, "latitude") || Object.prototype.hasOwnProperty.call(body, "longitude");
   if (wantsClear && wantsMove) return { ok: false, error: "Send a point or clearPoint, not both." };

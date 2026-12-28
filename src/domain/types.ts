@@ -22,7 +22,9 @@ export type Offer = "buy" | "rent";
 export type PropertyType = "apartment" | "house" | "land" | "multi" | "other";
 export type Source = "immobilienscout24" | "immowelt" | "baupilot" | "manual";
 export type EnergyCert = "consumption" | "demand";
-export type ListingStatus = "open" | "visit" | "offer" | "pass";
+/** `won`: the household bought or rented it. */
+export const LISTING_STATUSES = ["open", "visit", "offer", "won", "pass"] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
 export type ListingInput = {
   source: Source;

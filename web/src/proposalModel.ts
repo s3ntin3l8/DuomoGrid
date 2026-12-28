@@ -45,6 +45,8 @@ export function nowOf(row: DeskListing, { field, before }: ProposalField): unkno
     case "counterEur":
       return row.offer?.counterEur ?? null;
     case "passReason":
+    case "agreedPriceEur":
+    case "agreedOn":
     case "renovationEur":
     case "heatingInCondoFee":
     case "plannedLivingAreaM2":

@@ -108,6 +108,9 @@ export const listings = sqliteTable("listings", {
   offerAnswer: text("offer_answer"),
   counterEur: integer("counter_eur"),
   passReason: text("pass_reason"),
+  // What was agreed on for a listing bought or rented: the price, or the cold rent, and the day. Only PATCH writes these.
+  agreedPriceEur: integer("agreed_price_eur"),
+  agreedOn: text("agreed_on"),
   // The owner's renovation budget for a purchase. Only PATCH writes it.
   renovationEur: real("renovation_eur"),
   // Whether the Hausgeld already holds the heating, as the owner says. Null when not known. Only PATCH writes it.

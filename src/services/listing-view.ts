@@ -390,6 +390,8 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
       notes: row.notes,
       offer: offerView(row),
       passReason: row.passReason,
+      agreedPriceEur: row.agreedPriceEur,
+      agreedOn: row.agreedOn,
       offlineSince: row.offlineSince,
       renovationEur: row.renovationEur,
       heatingInCondoFee: row.heatingInCondoFee,

@@ -74,6 +74,15 @@ describe("a shortlist row", () => {
     expect(showRow(row({}, { offer: { eur: null, answer: null } }))).not.toContain("Offer");
   });
 
+  it("says what a home was bought or rented for, once the price is set", () => {
+    const won = { status: "won", agreedPriceEur: 340000 };
+    expect(showRow(row({}, won))).toContain(t("row.bought", { amount: "€340,000" }));
+    expect(showRow(row({ offer: "rent" }, { ...won, agreedPriceEur: 1150 }))).toContain(t("row.rented", { amount: "€1,150" }));
+    const unpriced = { ...won, agreedPriceEur: null };
+    expect(showRow(row({}, unpriced))).not.toContain(t("row.bought", { amount: "" }));
+    expect(showRow(row({ offer: "rent" }, unpriced))).not.toContain(t("row.rented", { amount: "" }));
+  });
+
   it("colours a price that moved", () => {
     const priceHistory = { points: [], totalChangeEur: -10000, totalChangePct: -3, reductions: 1, increases: 0, daysOnMarket: 20 };
     showRow(row({}, { priceHistory }));

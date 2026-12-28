@@ -1,7 +1,8 @@
 import { isCalendarDate } from "./events.js";
 
 /**
- * The household's one offer on a listing, and why it was passed over. Both are kept apart from the status:
+ * The household's one offer on a listing, what was agreed in the end, and why it was passed over. All are kept apart
+ * from the status:
  * setting the status never fills them, and clearing them never changes the status.
  */
 export const OFFER_ANSWERS = ["waiting", "countered", "accepted", "declined"] as const;
@@ -16,6 +17,9 @@ export type OfferColumns = {
   offerAnswer: string | null;
   counterEur: number | null;
   passReason: string | null;
+  /** The purchase price agreed on, or for a rental the cold rent. */
+  agreedPriceEur: number | null;
+  agreedOn: string | null;
 };
 
 type Read<T> = { ok: true; value: T | null } | { ok: false; error: string };
@@ -26,10 +30,10 @@ function amount(value: unknown, label: string): Read<number> {
   return { ok: false, error: `${label} must be a positive whole number of euros, or null.` };
 }
 
-function day(value: unknown): Read<string> {
+function day(value: unknown, label: string): Read<string> {
   if (value === null) return { ok: true, value: null };
   if (typeof value === "string" && isCalendarDate(value)) return { ok: true, value };
-  return { ok: false, error: "The offer date must be a date written YYYY-MM-DD, or null." };
+  return { ok: false, error: `${label} must be a date written YYYY-MM-DD, or null.` };
 }
 
 function choice<T extends string>(value: unknown, allowed: readonly T[], label: string): Read<T> {
@@ -58,7 +62,7 @@ export function readOffer(
     changes.offerEur = read.value;
   }
   if (has("offerMadeOn")) {
-    const read = day(body.offerMadeOn);
+    const read = day(body.offerMadeOn, "The offer date");
     if (!read.ok) return read;
     changes.offerMadeOn = read.value;
   }
@@ -76,6 +80,16 @@ export function readOffer(
     const read = choice(body.passReason, PASS_REASONS, "The reason for passing");
     if (!read.ok) return read;
     changes.passReason = read.value;
+  }
+  if (has("agreedPriceEur")) {
+    const read = amount(body.agreedPriceEur, "The agreed price");
+    if (!read.ok) return read;
+    changes.agreedPriceEur = read.value;
+  }
+  if (has("agreedOn")) {
+    const read = day(body.agreedOn, "The agreed date");
+    if (!read.ok) return read;
+    changes.agreedOn = read.value;
   }
 
   if (has("counterEur") || has("offerAnswer")) {

@@ -72,7 +72,7 @@ function PriceMove({ row }: { row: DeskListing }) {
 /** What comes next and where an offer stands. */
 function marks(row: DeskListing): string[] {
   const found: string[] = [];
-  // Only a passed row gets here with a date: the others are drawn as `OfflineRow`.
+  // Only a passed, bought or rented row gets here with a date: the others are drawn as `OfflineRow`.
   if (row.offlineSince) found.push(t("offline.tag", { date: monthDay(row.offlineSince) }));
   const event = row.nextEvent;
   if (event) {
@@ -85,6 +85,9 @@ function marks(row: DeskListing): string[] {
   if (offer?.eur != null) {
     const made = t("row.offer", { amount: eur(offer.eur) });
     found.push(offer.answer ? `${made}, ${t(`row.answer.${offer.answer}`)}` : made);
+  }
+  if (row.status === "won" && row.agreedPriceEur != null) {
+    found.push(t(row.listing.offer === "rent" ? "row.rented" : "row.bought", { amount: eur(row.agreedPriceEur) }));
   }
   // The reason outlives the status on the server, but only means something while the listing is passed.
   if (row.status === "pass" && row.passReason) found.push(t("row.passed", { reason: t(`row.reason.${row.passReason}`) }));

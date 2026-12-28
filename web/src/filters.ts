@@ -165,11 +165,11 @@ function judge(row: DeskListing, filters: ListFilters, words: string[], towns: S
 }
 
 /**
- * Splits off the listings the portal no longer has, which the shortlist shows apart at its end. A passed one stays
- * among the passed rows. Both parts keep the order they came in.
+ * Splits off the listings the portal no longer has, which the shortlist shows apart at its end. A passed, bought or rented
+ * one stays among the rows of its status. Both parts keep the order they came in.
  */
 export function splitOffline(rows: DeskListing[]): { listed: DeskListing[]; offline: DeskListing[] } {
-  const apart = (row: DeskListing) => row.offlineSince != null && row.status !== "pass";
+  const apart = (row: DeskListing) => row.offlineSince != null && row.status !== "pass" && row.status !== "won";
   return { listed: rows.filter((row) => !apart(row)), offline: rows.filter(apart) };
 }
 
