@@ -95,6 +95,20 @@ real photos and the real map there.
   the desk does today and the default, or German (`289.000 €`, `3,6 %`, `14.12.2026`), which is
   what the mockups show. It changes how figures are written, never the language of the interface.
 
+## Icon
+
+A two-by-two grid of tiles whose top half is a dome, with one tile in terracotta. Two drawings in
+`design/icon/` are the only source; `make icons` writes the favicon and every PNG from them.
+
+| Drawing | Used for |
+|---|---|
+| `icon.svg` | 32 px and up: the desk's touch icon, the extension at 32, 48 and 128 px (corners rounded at 22 % of the side), both apps |
+| `icon-small.svg` | Below 32 px and the browser tab: wider gaps, larger tiles, its own rounded corners |
+
+Its three colours belong to the icon, not to the tokens: ground `#1c1712`, tiles `#f3efe6`, the one
+tile `#d9694a`. The Android launcher icon (`android/app/src/main/res/drawable/ic_launcher_*.xml`) repeats
+the paths by hand, so change it together with `icon.svg`.
+
 ## Language
 
 The interface is in English or German. The mockups show the English text; it is the reference for

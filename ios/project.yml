@@ -37,6 +37,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DUOMO_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: DuomoGrid/Info.plist
         CODE_SIGN_ENTITLEMENTS: DuomoGrid/DuomoGrid.entitlements
     dependencies:
