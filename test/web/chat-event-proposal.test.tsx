@@ -116,7 +116,7 @@ describe("a card for a new viewing or deadline", () => {
     await show(deskOf([rowOf(null)], actionsOf({ add })), added);
     await run(() => button("Apply").click());
     expect(card().querySelector('[role="alert"]')?.textContent).toBe("No room");
-    await run(() => card().querySelector("button")!.click());
+    await run(() => button("Retry").click());
     expect(add).toHaveBeenCalledTimes(2);
     expect(card().textContent).toBe("Home a: Added");
   });
