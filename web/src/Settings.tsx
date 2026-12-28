@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { ExportRow } from "./ExportRow";
 import { copyText } from "./copy";
 import { NUMBER_SAMPLES, saveNumberStyle, useNumberStyle } from "./format";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
@@ -54,6 +55,7 @@ Content-Type: application/json`;
 
 export function Settings({
   section,
+  token,
   session,
   onForgetToken,
   model,
@@ -65,6 +67,7 @@ export function Settings({
 }: {
   /** The card the address names. */
   section?: string;
+  token: string;
   session: "token" | "proxy";
   onForgetToken: () => void;
   /** The language model's form, once its settings have loaded. */
@@ -115,7 +118,7 @@ export function Settings({
       {people ? card("people", people) : null}
       {places ? card("places", places) : null}
       {rentIndexes ? card("rent-indexes", rentIndexes) : null}
-      {card("desk", <ThisDesk session={session} inApp={Boolean(phone)} onForgetToken={onForgetToken} />)}
+      {card("desk", <ThisDesk token={token} session={session} inApp={Boolean(phone)} onForgetToken={onForgetToken} />)}
       {card("phone-and-browser", <PhoneAndBrowser mode={session} />)}
     </SectionCards>
   );
@@ -155,7 +158,7 @@ function Snippet({ text, name }: { text: string; name: string }) {
   );
 }
 
-function ThisDesk({ session, inApp, onForgetToken }: { session: "token" | "proxy"; inApp: boolean; onForgetToken: () => void }) {
+function ThisDesk({ token, session, inApp, onForgetToken }: { token: string; session: "token" | "proxy"; inApp: boolean; onForgetToken: () => void }) {
   // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
   const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
   // It applies at once and the whole desk shows it, so it has no toast.
@@ -212,6 +215,8 @@ function ThisDesk({ session, inApp, onForgetToken }: { session: "token" | "proxy
           ))}
         </div>
       </div>
+      {/* The apps' web views do not save a blob link, so the buttons would do nothing there. */}
+      {inApp ? null : <ExportRow token={token} />}
     </>
   );
 }

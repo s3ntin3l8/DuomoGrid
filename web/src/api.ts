@@ -865,6 +865,23 @@ export function createPairCode(token: string) {
   return request<{ code: string; expiresAt: string }>(token, "/auth/pair-code", { method: "POST" });
 }
 
+/** The whole shortlist as a file. A plain link cannot send the token, so the desk fetches it and saves the blob. */
+export async function exportListings(token: string, format: "csv" | "json"): Promise<{ blob: Blob; name: string }> {
+  const path = `/listings/export?format=${format}`;
+  const sent = track(path);
+  let response: Response;
+  try {
+    response = await fetch(path, { headers: authHeaders(token) });
+  } catch (reason: unknown) {
+    sent.end();
+    throw reason;
+  }
+  sent.end(response.status);
+  if (!response.ok) throw new ApiError(response.status);
+  const name = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1];
+  return { blob: await response.blob(), name: name ?? `duomogrid.${format}` };
+}
+
 export type Person = {
   id: string;
   name: string;

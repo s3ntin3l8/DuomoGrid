@@ -14,7 +14,7 @@ let host: HTMLDivElement;
 const titles = () => [...host.querySelectorAll("h2")].map((title) => title.textContent);
 const render = (session: "token" | "proxy", section?: string) =>
   act(async () =>
-    root.render(<Settings section={section} session={session} onForgetToken={vi.fn()} model={<h2>Language model</h2>} />),
+    root.render(<Settings token="" section={section} session={session} onForgetToken={vi.fn()} model={<h2>Language model</h2>} />),
   );
 
 beforeEach(() => {
