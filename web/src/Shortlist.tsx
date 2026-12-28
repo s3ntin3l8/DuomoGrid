@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
+import { AddListing } from "./AddListing";
 import { LazyMap } from "./LazyMap";
-import type { DeskListing } from "./api";
+import type { DeskListing, NewListing } from "./api";
 import { Changes, type LastVisitState } from "./ChangesButton";
 import type { Model } from "./changes";
 import { FilterBar } from "./FilterBar";
@@ -13,6 +14,7 @@ import { formatRoute } from "./route";
 import { ShortlistEmpty } from "./ShortlistEmpty";
 import { ShortlistRow } from "./ShortlistRow";
 import { ShortlistSkeleton } from "./Skeleton";
+import { Button } from "./ui/Button";
 import { Chip } from "./ui/Chip";
 import { CrossFade } from "./ui/CrossFade";
 import { Failed, LoadState, type Load } from "./ui/LoadState";
@@ -56,6 +58,7 @@ export function Shortlist({
   onCancelPlacing,
   onSetPoint,
   question,
+  onAdd,
 }: {
   mapRoute: boolean;
   loaded: boolean;
@@ -97,9 +100,18 @@ export function Shortlist({
   onSetPoint: (id: string, latitude: number, longitude: number) => Promise<void>;
   /** Something the desk asks above the list, without blocking it. */
   question?: ReactNode;
+  /** Saves a listing typed by hand and opens it. */
+  onAdd: (body: NewListing) => Promise<void>;
 }) {
   const wide = useWide();
   const [chosen, setChosen] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  // Each opening is a new form, without the last one's entries.
+  const [opening, setOpening] = useState(0);
+  const add = () => {
+    setOpening((count) => count + 1);
+    setAdding(true);
+  };
   const items = useRef(new Map<string, HTMLLIElement>());
   // While a point is placed no card is shown: it would cover the map around the crosshair.
   const selected = placing ? null : (visible.find((row) => row.id === chosen) ?? null);
@@ -162,7 +174,7 @@ export function Shortlist({
           {removed ? <p className="meta" role="status">{t("app.removedTitle")}</p> : null}
           <CrossFade on={filters.status}>
             {empty ? (
-              <ShortlistEmpty wide={wide} />
+              <ShortlistEmpty wide={wide} onAdd={add} />
             ) : (
               <>
                 <LoadState load={load} title={t("load.listings")} onRetry={onReload} placeholder={<ShortlistSkeleton />}>
@@ -263,7 +275,14 @@ export function Shortlist({
           </p>
         ) : null}
       </header>
-      {empty ? null : <FilterBar rows={rows} filters={filters} voters={voters} onChange={onFilters} />}
+      {empty ? null : (
+        <FilterBar rows={rows} filters={filters} voters={voters} onChange={onFilters}>
+          {/* The full words would squeeze the search field on a phone. */}
+          <Button variant="quiet" className="sl-add" aria-label={t("add.button")} onClick={add}>
+            {t(wide ? "add.button" : "add.buttonShort")}
+          </Button>
+        </FilterBar>
+      )}
       {/* On a phone there is nothing to filter before the first save. */}
       {empty && !wide ? (
         body
@@ -305,6 +324,7 @@ export function Shortlist({
           </span>
         </div>
       ) : null}
+      <AddListing key={opening} open={adding} onOpenChange={setAdding} onAdd={onAdd} />
     </main>
   );
 }

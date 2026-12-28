@@ -4,6 +4,7 @@ import { phoneEn } from "./phone";
 import { unitsEn } from "./units.en";
 import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
+import { addEn } from "./add.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
 import { printEn } from "./print.en";
@@ -1197,4 +1198,5 @@ export const en = {
   ...unitsEn,
   ...proposalEn,
   ...correctionsEn,
+  ...addEn,
 };

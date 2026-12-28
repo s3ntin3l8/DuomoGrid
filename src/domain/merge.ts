@@ -181,13 +181,18 @@ export type MergeResult =
   | { kind: "insert"; id: string; row: ListingWrite; observation: MergeObservation | null }
   | { kind: "update"; id: string; row: ListingPatch; observation: MergeObservation | null };
 
-/** Upsert identity: `(source, externalId)`, or else an exact `sourceUrl` longer than 8 chars. */
+/**
+ * Upsert identity: `(source, externalId)`, or else an exact `sourceUrl` longer than 8 chars. A listing typed into the
+ * desk has an id of its own, so its link never matches: two of them with one link stay two, and none overwrites a
+ * portal's listing.
+ */
 export function findExisting<T extends { source: string; externalId: string | null; sourceUrl: string }>(
   rows: readonly T[],
   parsed: Pick<ListingInput, "source" | "externalId" | "sourceUrl">,
 ): T | undefined {
   return rows.find((row) => {
     if (parsed.externalId && row.externalId === parsed.externalId && row.source === parsed.source) return true;
+    if (parsed.source === "manual" && parsed.externalId) return false;
     return Boolean(parsed.sourceUrl && parsed.sourceUrl.length > 8 && row.sourceUrl === parsed.sourceUrl);
   });
 }

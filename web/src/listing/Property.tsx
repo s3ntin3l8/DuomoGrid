@@ -3,6 +3,7 @@ import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
 import { eur, longDay, num, propertyLabel, when, parseNumber, plain } from "../format";
 import { t, type MessageKey } from "../i18n";
+import { handMade } from "../handMade";
 import { useSaveToast } from "../ui/Toast";
 import { heatingText, Line, listingKind, stated } from "./parts";
 import { shownSubscore } from "../analysisText";
@@ -43,7 +44,7 @@ export function Property({ row, states, onCorrect }: { row: DeskListing; states:
       <Gallery row={row} part="floorplans" />
       <section className="block">
         <h3>{t("detail.correct")}</h3>
-        <p className="meta">{t("detail.correctNote")}</p>
+        <p className="meta">{t(handMade(listing) ? "add.correctNote" : "detail.correctNote")}</p>
         <CorrectForm key={row.id} row={row} states={states} onCorrect={onCorrect} />
       </section>
     </>
@@ -379,6 +380,8 @@ function CorrectForm({
     restore();
   }
 
+  // Its earlier values were typed here, not stated by a portal.
+  const typed = handMade(row.listing);
   const corrections = row.corrections as Partial<Record<Field, { portal: PortalValue }>> | null;
 
   /** A control with its label and, below it, where its value comes from. */
@@ -405,16 +408,18 @@ function CorrectForm({
         {entry ? (
           <>
             <p className="meta" id={entryId}>
-              {portal === null ? t("corrections.portalNone") : t("corrections.portalSays", { value: portal })}
+              {portal === null
+                ? t(typed ? "add.beforeNone" : "corrections.portalNone")
+                : t(typed ? "add.before" : "corrections.portalSays", { value: portal })}
             </p>
             <button
               className="quiet"
               type="button"
               disabled={busy}
-              aria-label={t("corrections.usePortalFor", { field: t(FIELD_NAMES[name]) })}
+              aria-label={t(typed ? "add.useBeforeFor" : "corrections.usePortalFor", { field: t(FIELD_NAMES[name]) })}
               onClick={() => goBack(name, entry.portal)}
             >
-              {t("corrections.usePortal")}
+              {t(typed ? "add.useBefore" : "corrections.usePortal")}
             </button>
           </>
         ) : null}

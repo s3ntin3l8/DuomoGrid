@@ -1,5 +1,6 @@
 import type { DeskListing } from "./api";
 import { eur, moveLabel, when } from "./format";
+import { handMade } from "./handMade";
 import { plural, t } from "./i18n";
 
 type History = DeskListing["priceHistory"];
@@ -55,7 +56,9 @@ export function PriceHistoryBlock({ row }: { row: DeskListing }) {
   summary.push(
     history.startedBasis === "portal"
       ? plural(history.daysOnMarket, "history.onPortal.one", "history.onPortal.other", { date: when(history.startedAt) })
-      : plural(history.daysOnMarket, "history.inList.one", "history.inList.other"),
+      : handMade(row.listing)
+        ? plural(history.daysOnMarket, "add.inList.one", "add.inList.other")
+        : plural(history.daysOnMarket, "history.inList.one", "history.inList.other"),
   );
   if (history.points.length < 2) summary.push(t("history.unchanged", { noun }));
   else if (history.totalChangeEur != null && history.firstKnownPriceEur != null) {

@@ -34,6 +34,8 @@ import {
   type StateOption,
   type Suggestions,
   addChecklistItem,
+  createListing,
+  type NewListing,
   loadChecklist,
   patchChecklist,
   patchChecklistItem,
@@ -633,6 +635,13 @@ export function App() {
     navigate({ screen: "listing", id });
   }
 
+  async function addListing(body: NewListing) {
+    const { created: _, ...added } = await createListing(token, body);
+    writeRows((current) => [added, ...current.filter((row) => row.id !== added.id)]);
+    toast.done({ key: "add.done" });
+    open(added.id);
+  }
+
   function togglePick(id: string) {
     setPicked((current) => {
       if (current.includes(id)) return current.filter((item) => item !== id);
@@ -924,6 +933,7 @@ export function App() {
           onPlace={place}
           onCancelPlacing={cancelPlacing}
           onSetPoint={setPoint}
+          onAdd={addListing}
           question={
             people && people.me === null && !personAsked ? (
               <PersonBar token={token} people={people.people} onChanged={() => reloadPeople(token)} onDismiss={() => setPersonAsked(true)} />

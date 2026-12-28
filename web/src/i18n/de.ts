@@ -5,6 +5,7 @@ import { phoneDe } from "./phone";
 import { unitsDe } from "./units.de";
 import { proposalDe } from "./proposal.de";
 import { correctionsDe } from "./corrections.de";
+import { addDe } from "./add.de";
 import { valuationDe } from "./valuation.de";
 import { repaymentDe } from "./repayment.de";
 import { printDe } from "./print.de";
@@ -1203,4 +1204,5 @@ export const de: Record<keyof typeof en, string> = {
   ...unitsDe,
   ...proposalDe,
   ...correctionsDe,
+  ...addDe,
 };

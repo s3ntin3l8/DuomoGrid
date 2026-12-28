@@ -9,6 +9,7 @@
 .sl-find { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
 .sl-search { flex: 1; min-width: 0; max-width: 500px; }
 .sl-filters { flex: none; border-color: var(--line-strong); }
+.sl-add { flex: none; }
 .filters { display: grid; gap: var(--space-3); width: min(328px, calc(100vw - 48px)); max-height: calc(var(--radix-popover-content-available-height) - var(--space-5)); overflow-y: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
 .filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
 .filters legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--text-secondary); color: var(--muted); }
