@@ -45,6 +45,13 @@
   border-radius: var(--radius-control);
 }
 
+/* The code that connects a phone: dark on white in both themes, with its quiet zone inside the drawing. */
+.pair-qr { justify-self: center; width: min(100%, 280px); height: auto; }
+.pair-qr-paper { fill: var(--qr-paper); }
+.pair-qr-ink { fill: var(--qr-ink); }
+.connect-phone { display: grid; gap: var(--space-3); min-width: 0; }
+.connect-phone p { margin: 0; }
+
 /* The address is one long word, and all of it has to be readable on a phone. */
 .calendar-address { overflow-wrap: anywhere; }
 

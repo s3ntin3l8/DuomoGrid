@@ -65,6 +65,8 @@ value in both; a component never names a theme.
 | `--scrim` | `#1c1712` | `#000000` | what covers a screen behind a dialog or the photo viewer, thinned where used |
 | `--print-ink` | `#000000` | `#000000` | text and rules of the printed summary |
 | `--print-paper` | `#ffffff` | `#ffffff` | the page of the printed summary |
+| `--qr-ink` | `#000000` | `#000000` | the dark modules of the QR code |
+| `--qr-paper` | `#ffffff` | `#ffffff` | the ground of the QR code and its quiet zone |
 
 In the dark theme a filled button is light with dark text, so `--on-solid` turns dark. The summary
 band does not turn light; it has its own pair. Every text colour is at least 4.5:1 on `--paper`,
@@ -461,6 +463,13 @@ What a feature's issue calls "Settings" is one of two pages now.
   reported is left out, and This desk then does not offer to forget the token), This desk (sign-in, language, numbers and dates), People (with phone notifications),
   Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
   `PhoneSettings.html`). On a phone each card is a row that opens its own page.
+- **Connect a phone** (no mockup): the card Phone and browser ends with a quiet button. It opens a
+  dialog with one sentence (scan it in the DuomoGrid app), the QR code, and the server's address
+  as text in a sunk box. The code is `--qr-ink` on `--qr-paper`, dark on white in both themes,
+  with a quiet zone of four modules, at most 280px wide. In token mode a line under it says that
+  it works once and for five minutes; once expired, the code gives way to a sentence and
+  **New code**. A desk that is not on https says that the apps need an https address and shows
+  no code.
 
 ## What needs the server
 

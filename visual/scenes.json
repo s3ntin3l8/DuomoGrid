@@ -1616,6 +1616,25 @@
       "settle": ".settings-card form"
     },
     {
+      "name": "settings-pair-code",
+      "path": "/#/settings/phone-and-browser",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "button:text-is(\"Connect a phone\")"
+        }
+      ],
+      "settle": "svg.pair-qr"
+    },
+    {
       "name": "settings-desk-card",
       "path": "/#/settings/desk",
       "viewports": [

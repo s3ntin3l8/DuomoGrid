@@ -116,7 +116,7 @@ export function Settings({
       {places ? card("places", places) : null}
       {rentIndexes ? card("rent-indexes", rentIndexes) : null}
       {card("desk", <ThisDesk session={session} inApp={Boolean(phone)} onForgetToken={onForgetToken} />)}
-      {card("phone-and-browser", <PhoneAndBrowser />)}
+      {card("phone-and-browser", <PhoneAndBrowser mode={session} />)}
     </SectionCards>
   );
 }
