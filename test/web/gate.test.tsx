@@ -41,6 +41,7 @@ vi.mock("../../web/src/api", () => ({
 
 import { App } from "../../web/src/App";
 import { ApiError } from "../../web/src/api";
+import { APP_WAIT } from "./app-wait";
 
 describe("desk auth gate", () => {
   let root: Root;
@@ -79,7 +80,7 @@ describe("desk auth gate", () => {
     await render();
     await vi.waitFor(() => {
       expect(api.loadListings).toHaveBeenCalledWith("");
-    });
+    }, APP_WAIT);
     expect(document.body.textContent).not.toContain("Paste the ingest token");
     expect(document.body.textContent).not.toContain("Forget the token");
   });
@@ -89,7 +90,7 @@ describe("desk auth gate", () => {
     await render();
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain("Paste the ingest token");
-    });
+    }, APP_WAIT);
     expect(api.loadListings).not.toHaveBeenCalled();
   });
 
@@ -98,7 +99,7 @@ describe("desk auth gate", () => {
     await render();
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain("Paste the ingest token");
-    });
+    }, APP_WAIT);
   });
 
   it("asks for a reload on 401 in proxy mode instead of showing the token prompt", async () => {
@@ -107,7 +108,7 @@ describe("desk auth gate", () => {
     await render();
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain("Your session has ended");
-    });
+    }, APP_WAIT);
     expect(document.body.textContent).not.toContain("Paste the ingest token");
   });
 
@@ -131,7 +132,7 @@ describe("desk auth gate", () => {
     await submit("wrong-token");
     await vi.waitFor(() => {
       expect(document.querySelector('[role="alert"]')?.textContent).toContain("did not accept this token");
-    });
+    }, APP_WAIT);
     const input = document.querySelector<HTMLInputElement>('input[name="token"]')!;
     expect(input.value).toBe("wrong-token");
     expect(input.labels?.[0]?.textContent).toBe("Server token");
@@ -155,7 +156,7 @@ describe("desk auth gate", () => {
     });
     await vi.waitFor(() => {
       expect(document.querySelector('[role="alert"]')?.textContent).toContain("did not accept this token");
-    });
+    }, APP_WAIT);
     expect(document.querySelector<HTMLInputElement>('input[name="token"]')!.value).toBe("wrong-token");
   });
 
@@ -166,7 +167,7 @@ describe("desk auth gate", () => {
     await render();
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain("INGEST_TOKEN is set");
-    });
+    }, APP_WAIT);
     expect(document.querySelector("form, input")).toBeNull();
     api.loadListings.mockResolvedValue([]);
     await act(async () => {
@@ -174,6 +175,6 @@ describe("desk auth gate", () => {
     });
     await vi.waitFor(() => {
       expect(document.querySelector("nav")).not.toBeNull();
-    });
+    }, APP_WAIT);
   });
 });

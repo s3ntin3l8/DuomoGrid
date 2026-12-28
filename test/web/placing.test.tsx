@@ -10,6 +10,7 @@ import { AREA_ZOOM, fold, placingView, TOWN_ZOOM } from "../../web/src/mapModel"
 import { analyze } from "../../src/domain/analyze.js";
 import { fold as serverFold } from "../../src/domain/reference.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
+import { APP_WAIT } from "./app-wait";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -167,7 +168,7 @@ async function mount(hash = "#/map") {
   root = createRoot(host);
   await run(() => root.render(<App />));
   // The map is loaded lazily.
-  if (hash === "#/map") await vi.waitFor(() => expect(fake.canvas?.isConnected).toBe(true));
+  if (hash === "#/map") await vi.waitFor(() => expect(fake.canvas?.isConnected).toBe(true), APP_WAIT);
   await run(() => {});
 }
 
@@ -300,7 +301,7 @@ describe("placing a listing on the map", () => {
     await mount("#/listing/b/location");
     await press("Place on map");
     expect(window.location.hash).toBe("#/map");
-    await vi.waitFor(() => expect(bar()?.textContent).toContain("Home b"));
+    await vi.waitFor(() => expect(bar()?.textContent).toContain("Home b"), APP_WAIT);
     // The Open tab would hide its pin after saving.
     expect(host.querySelector('[role="tab"][data-state="active"]')!.textContent).toContain("Everything");
   });

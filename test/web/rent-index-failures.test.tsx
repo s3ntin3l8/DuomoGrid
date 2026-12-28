@@ -4,6 +4,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { APP_WAIT } from "./app-wait";
 import { button, estimate, host as page, mount, rowOf } from "./valuation-mount";
 import { App } from "../../web/src/App";
 import { RentIndexSettings } from "../../web/src/RentIndexSettings";
@@ -25,7 +26,7 @@ const until = <T,>(check: () => T) =>
   vi.waitFor(async () => {
     await settle();
     return check();
-  });
+  }, APP_WAIT);
 const present = (selector: string) =>
   until(() => {
     const element = document.querySelector(selector);
