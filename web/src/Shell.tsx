@@ -50,7 +50,7 @@ export function Shell({
   onAsk?: (opener: HTMLElement) => void;
   children: ReactNode;
 }) {
-  const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen;
+  const current = screen === "listing" || screen === "upcoming" ? "shortlist" : screen === "askHistory" ? "ask" : screen;
   const topBar = useMedia(TOP_BAR);
   return (
     <div className="frame" data-screen={screen} data-asking={asking || undefined}>

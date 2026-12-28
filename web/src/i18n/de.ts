@@ -9,6 +9,7 @@ import { proposalDe } from "./proposal.de";
 import { correctionsDe } from "./corrections.de";
 import { addDe } from "./add.de";
 import { householdMoneyDe } from "./householdMoney.de";
+import { conversationsDe } from "./conversations.de";
 import { valuationDe } from "./valuation.de";
 import { repaymentDe } from "./repayment.de";
 import { secondLoanDe } from "./secondLoan.de";
@@ -491,12 +492,6 @@ export const de: Record<keyof typeof en, string> = {
   "chat.prompt.agents": "Was sollte ich die Makler fragen?",
   "chat.compared": "Verglichene Angebote",
   "chat.askCompared": "Frage zu den verglichenen Angeboten",
-  "ask.title": "Assistent",
-  "ask.close": "Assistent schließen",
-  "ask.thisListing": "Dieses Angebot",
-  "ask.aboutListing": "Frage zu diesem Angebot",
-  "ask.send": "Senden",
-  "ask.fullPage": "Als ganze Seite öffnen",
   "chat.hello": "Was möchtest du wissen?",
   "chat.waiting": "Einen Moment…",
   "chat.stop": "Stopp",
@@ -1212,6 +1207,7 @@ export const de: Record<keyof typeof en, string> = {
   "decide.visitOpen": "Besichtigung planen",
 
   "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
+  ...conversationsDe,
   ...valuationDe,
   ...householdMoneyDe,
   ...repaymentDe,

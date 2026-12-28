@@ -8,6 +8,7 @@ import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
 import { householdMoneyEn } from "./householdMoney.en";
+import { conversationsEn } from "./conversations.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
 import { secondLoanEn } from "./secondLoan.en";
@@ -485,12 +486,6 @@ export const en = {
   "chat.prompt.agents": "What should I ask the agents?",
   "chat.compared": "Compared listings",
   "chat.askCompared": "Ask about the compared listings",
-  "ask.title": "Assistant",
-  "ask.close": "Close the assistant",
-  "ask.thisListing": "This listing",
-  "ask.aboutListing": "Ask about this listing",
-  "ask.send": "Send",
-  "ask.fullPage": "Open as a full page",
   "chat.hello": "What would you like to know?",
   "chat.waiting": "Working it out…",
   "chat.stop": "Stop",
@@ -1206,6 +1201,7 @@ export const en = {
   "decide.visitOpen": "Plan a viewing",
 
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
+  ...conversationsEn,
   ...valuationEn,
   ...householdMoneyEn,
   ...repaymentEn,

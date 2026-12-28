@@ -48,6 +48,7 @@ import { AssumptionsLayout } from "./assumptions/Layout";
 import { AssumptionSets } from "./assumptions/Sets";
 import { useLastVisit } from "./ChangesButton";
 import { AskPanel } from "./AskPanel";
+import { History } from "./History";
 import { ChatHeading, ChatPanel, scopeFor, useConversation, type ScopeKind } from "./Chat";
 import { DeskProposals } from "./ChatProposal";
 import { AssumptionsSections } from "./AssumptionsSkeleton";
@@ -427,6 +428,9 @@ export function App() {
 
   const compared = picked.map((id) => rows.find((row) => row.id === id)).filter((row): row is DeskListing => Boolean(row));
 
+  // A reopened conversation keeps its own listings. What is gone of them is not replaced by what is on screen.
+  const pinned = chat.about && rows.filter((row) => chat.about!.includes(row.id));
+
   // The listings that show their detail now. A reload reads it when its answer arrives, after any navigation.
   const onScreen = useRef<string[]>([]);
   onScreen.current = screen === "listing" ? (active ? [active.id] : []) : screen === "compare" ? picked : [];
@@ -610,6 +614,8 @@ export function App() {
 
   function ask(about: ScopeKind, opener: HTMLElement) {
     askOpener.current = opener;
+    // The panel is about what is on screen, not about what a reopened conversation was.
+    chat.setAbout(null);
     chat.setWanted(about);
     openInAddress("ask", "1");
   }
@@ -905,7 +911,7 @@ export function App() {
   const backToList = <a href={formatRoute({ screen: "shortlist" })}>{t("nav.shortlist")}</a>;
 
   // The full page is the assistant itself.
-  const canAsk = screen !== "ask";
+  const canAsk = screen !== "ask" && screen !== "askHistory";
   const panelShown = route.ask === true && canAsk;
 
   const desk = (
@@ -918,7 +924,7 @@ export function App() {
         <>
           {unreachable ? <Unreachable loadedAt={loadedAt} busy={retrying} onRetry={retry} /> : null}
           {/* Before the first load, a screen that needs the listings says it in its own card. */}
-          {loadError && (loaded || screen === "settings" || screen === "ask" || screen === "upcoming") ? <p className="error desk-error">{say(loadError)}</p> : null}
+          {loadError && (loaded || screen === "settings" || screen === "ask" || screen === "askHistory" || screen === "upcoming") ? <p className="error desk-error">{say(loadError)}</p> : null}
         </>
       }
     >
@@ -1069,11 +1075,21 @@ export function App() {
               </div>
             </section>
           ) : null}
+          {screen === "askHistory" ? (
+            <History
+              token={token}
+              chat={chat}
+              people={people}
+              peopleFailure={partFailures.people ?? null}
+              onPeople={() => reloadPeople(token)}
+              onOpened={() => navigate({ screen: "ask" })}
+            />
+          ) : null}
           {screen === "ask" && aiSettings ? (
             <ChatPanel
               token={token}
-              active={active}
-              compared={compared}
+              active={pinned ? (pinned.length === 1 ? pinned[0]! : null) : active}
+              compared={pinned ?? compared}
               saved={loaded ? homes.length : undefined}
               conversation={chat}
               aiConfigured={aiSettings.configured}

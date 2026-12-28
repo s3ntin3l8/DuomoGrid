@@ -188,7 +188,8 @@ assumption, not a measured device width; the layout must hold across the whole m
 | Compare | `#/compare` | `Compare`, `PhoneCompare` |
 | Assumptions | `#/assumptions` | `Assumptions`, `PhoneAssumptions` |
 | Assistant, full page | `#/ask` | `Assistant`, `PhoneAsk` |
-| Assistant, side panel | over every screen but `#/ask`, from a listing's or Compare's button or, from 760 px, the navigation | `DetailAsk`, `PhoneDetailAsk` |
+| Earlier conversations | `#/ask/history` | none; a single column of days |
+| Assistant, side panel | over every screen but `#/ask` and `#/ask/history`, from a listing's or Compare's button or, from 760 px, the navigation | `DetailAsk`, `PhoneDetailAsk` |
 | Settings | `#/settings` | `Settings`, `PhoneSettings` |
 | Upcoming | `#/upcoming` | none; a single column of days |
 | Saved, loading, failed | every screen | `States` |
@@ -254,6 +255,9 @@ From 1200 px a conversation column (at most 760 px, centred) and a 320 px column
 conversation) on the right of the heading. The scopes are this listing, the compared listings and all
 saved listings; the mockup's "Open listings" and "Choose from the shortlist" do not exist.
 
+A clock button "Earlier conversations" stands left of the "+", from 1200 px beside "Start a new
+conversation", and in the head of the side panel. It opens the full-page list.
+
 An empty conversation shows, near the field, the serif line "What would you like to know?", the sentence
 that every figure comes from the calculator, and below 1200 px the suggestions as full-width lines, each
 with a small accent icon, a hairline between them and no box. The model line is shown only here. Once
@@ -273,6 +277,20 @@ tools it used on one line under it; it may hold bold, italic, lists, inline code
 lines). A link, an image, a table or HTML stays plain text. While an answer is on its way, three dots and
 "Working it out…" stand in its place (still under reduced motion) and the send button stops the request:
 the question leaves the log and is in the field again.
+
+### Earlier conversations
+
+"Conversations", grouped by the day in Berlin: Today, Yesterday, Last week, then months (with the year
+when it is not this one). An entry has its first question in bold and under it what it was about and the
+time; a hairline between entries, no boxes. Its menu has "Delete", confirmed in a dialog; deleting the
+open one starts a new one. Choosing an entry goes back to `#/ask` with that conversation, about the
+listings it had that are still saved (else all saved listings). An answer that came with proposals shows
+"This answer had a proposal. Ask again to get a new one." instead of cards.
+
+Placeholders, a failed card with "Try again", and before the first question a sentence that
+conversations appear here. Without a known person the list shows the choice of names; with one, a quiet
+line at the end says that anybody who can open the desk could choose it. The bottom navigation marks
+"Ask".
 
 ### Assumptions
 

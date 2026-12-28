@@ -329,7 +329,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "assistant-long-question", "assistant-waiting", "listing-ask-proposal", "listing-ask-viewing", "listing-ask-checklist", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "assistant-long-question", "assistant-waiting", "listing-ask-proposal", "listing-ask-viewing", "listing-ask-checklist", "assistant-proposal", "assistant-reopened", "listing-tab-value"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
@@ -364,6 +364,8 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(checklistAnswer(flat, (await read(`/listings/${flat.id}/checklist`)).items)));
     });
   }
+  // The demo's person has conversations; this one shows the list before the first question.
+  if (scene.name === "assistant-history-empty") await context.route("**/ai/conversations", (route) => route.fulfill(json({ conversations: [] })));
   // The answer never comes, so the waiting line and the Stop button stay.
   if (scene.name === "assistant-waiting") await context.route("**/ai/chat", () => {});
   if (scene.name === "assistant-conversation") {
