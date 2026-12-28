@@ -21,7 +21,11 @@ class DeskAppTest {
         }
     }
 
-    private fun detail(script: String) = JSONObject(script.substringAfter("{detail:").substringBeforeLast("}));})();"))
+    private fun detail(script: String): JSONObject {
+        // Without the tail, substringBeforeLast would hand back everything and JSONObject would ignore the rest.
+        assertTrue(script, script.endsWith("}));})();"))
+        return JSONObject(script.substringAfter("{detail:").substringBeforeLast("}));})();"))
+    }
 
     @Test
     fun `the answer says platform, version, server and how many wait, and nothing else`() {
