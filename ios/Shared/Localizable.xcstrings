@@ -273,6 +273,38 @@
         }
       }
     },
+    "Access token" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriffstoken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access token"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
     "Back to the portal" : {
       "localizations" : {
         "de" : {
@@ -337,6 +369,22 @@
         }
       }
     },
+    "Connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        }
+      }
+    },
     "Connecting to the server. If iOS asks for access to your local network, allow it." : {
       "localizations" : {
         "de" : {
@@ -353,18 +401,18 @@
         }
       }
     },
-    "Connecting…" : {
+    "Continue" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung wird hergestellt…"
+            "value" : "Weiter"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecting…"
+            "value" : "Continue"
           }
         }
       }
@@ -381,6 +429,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not read this page"
+          }
+        }
+      }
+    },
+    "Decide together" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsam entscheiden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide together"
           }
         }
       }
@@ -481,6 +545,38 @@
         }
       }
     },
+    "Enter a token instead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stattdessen ein Token eingeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a token instead"
+          }
+        }
+      }
+    },
+    "Enter the access token" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriffstoken eingeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the access token"
+          }
+        }
+      }
+    },
     "Enter the server's https address without a path, for example https://duomogrid.example.org." : {
       "localizations" : {
         "de" : {
@@ -497,6 +593,54 @@
         }
       }
     },
+    "Find the right home, together" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsam das richtige Zuhause finden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the right home, together"
+          }
+        }
+      }
+    },
+    "Get started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht's"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get started"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbergen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
     "If the page asks, decline cookies or solve the check." : {
       "localizations" : {
         "de" : {
@@ -509,22 +653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If the page asks, decline cookies or solve the check."
-          }
-        }
-      }
-    },
-    "Ingest token (optional)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingest-Token (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingest token (optional)"
           }
         }
       }
@@ -910,38 +1038,6 @@
         }
       }
     },
-    "Pair" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koppeln"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pair"
-          }
-        }
-      }
-    },
-    "Pair DuomoGrid" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DuomoGrid koppeln"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pair DuomoGrid"
-          }
-        }
-      }
-    },
     "Pairing" : {
       "localizations" : {
         "de" : {
@@ -970,6 +1066,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plot"
+          }
+        }
+      }
+    },
+    "Purchase costs, loan and energy, as one figure each month." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaufnebenkosten, Kredit und Energie als ein Betrag im Monat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase costs, loan and energy, as one figure each month."
+          }
+        }
+      }
+    },
+    "Ratings, notes and viewings, shared by your household." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertungen, Notizen und Besichtigungen für den ganzen Haushalt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratings, notes and viewings, shared by your household."
           }
         }
       }
@@ -1094,6 +1222,22 @@
         }
       }
     },
+    "Save from the portals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus den Portalen speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save from the portals"
+          }
+        }
+      }
+    },
     "Saved to your shortlist" : {
       "localizations" : {
         "de" : {
@@ -1158,6 +1302,22 @@
         }
       }
     },
+    "See what it really costs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehen, was es wirklich kostet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what it really costs"
+          }
+        }
+      }
+    },
     "Sends the waiting listings now" : {
       "localizations" : {
         "de" : {
@@ -1214,6 +1374,38 @@
         }
       }
     },
+    "Server address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveradresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server address"
+          }
+        }
+      }
+    },
+    "Share a listing from ImmoScout24, Immowelt or baupilot.com." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Inserat von ImmoScout24, Immowelt oder baupilot.com teilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a listing from ImmoScout24, Immowelt or baupilot.com."
+          }
+        }
+      }
+    },
     "Share the link again to report it." : {
       "localizations" : {
         "de" : {
@@ -1226,6 +1418,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share the link again to report it."
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
           }
         }
       }
@@ -1290,6 +1498,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telling DuomoGrid…"
+          }
+        }
+      }
+    },
+    "The access token is this server's INGEST_TOKEN." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Zugriffstoken ist der INGEST_TOKEN dieses Servers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The access token is this server's INGEST_TOKEN."
+          }
+        }
+      }
+    },
+    "The address you open in the browser." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adresse, die du im Browser öffnest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address you open in the browser."
           }
         }
       }
@@ -1439,6 +1679,38 @@
         }
       }
     },
+    "The server does not answer. Is the phone on the right network?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server antwortet nicht. Ist das Telefon im richtigen Netz?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server does not answer. Is the phone on the right network?"
+          }
+        }
+      }
+    },
+    "The server has no INGEST_TOKEN set." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Server ist kein INGEST_TOKEN gesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server has no INGEST_TOKEN set."
+          }
+        }
+      }
+    },
     "The server kept the stored listing: the page had no price, rent, area or rooms (422)." : {
       "localizations" : {
         "de" : {
@@ -1487,6 +1759,22 @@
         }
       }
     },
+    "The server refused this token. Check it and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat dieses Token abgelehnt. Bitte prüfen und erneut versuchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server refused this token. Check it and try again."
+          }
+        }
+      }
+    },
     "The server rejected the listing (%lld)." : {
       "localizations" : {
         "de" : {
@@ -1515,6 +1803,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server rejected the listing (400)."
+          }
+        }
+      }
+    },
+    "The sign-in page in front of this server did not let the token check through." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldeseite vor diesem Server hat die Prüfung des Tokens nicht durchgelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in page in front of this server did not let the token check through."
+          }
+        }
+      }
+    },
+    "There is no DuomoGrid at this address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dieser Adresse läuft kein DuomoGrid."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no DuomoGrid at this address."
           }
         }
       }
@@ -1568,6 +1888,22 @@
         }
       }
     },
+    "This server has no sign-in page; the access token is its INGEST_TOKEN." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server hat keine Anmeldeseite; das Zugriffstoken ist sein INGEST_TOKEN."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server has no sign-in page; the access token is its INGEST_TOKEN."
+          }
+        }
+      }
+    },
     "Try now" : {
       "localizations" : {
         "de" : {
@@ -1616,18 +1952,18 @@
         }
       }
     },
-    "Your DuomoGrid server and its INGEST_TOKEN. The token is kept in the Keychain and is sent only to this server. Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). The app then fetches the token after you sign in." : {
+    "Where is your DuomoGrid?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DuomoGrid-Server und dessen INGEST_TOKEN eingeben. Das Token wird im Schlüsselbund gespeichert und nur an diesen Server gesendet. Bei Anmeldung am DuomoGrid-Server (zum Beispiel über Authentik) kann das Token leer bleiben. Die App holt es dann nach der Anmeldung."
+            "value" : "Wo läuft dein DuomoGrid?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your DuomoGrid server and its INGEST_TOKEN. The token is kept in the Keychain and is sent only to this server. Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). The app then fetches the token after you sign in."
+            "value" : "Where is your DuomoGrid?"
           }
         }
       }
@@ -1661,22 +1997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "careful"
-          }
-        }
-      }
-    },
-    "https://duomogrid.example.org" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://duomogrid.example.org"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://duomogrid.example.org"
           }
         }
       }

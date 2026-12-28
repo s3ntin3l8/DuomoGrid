@@ -6,17 +6,19 @@ final class ServerProbeTests: XCTestCase {
         StubServer.reset()
     }
 
-    private func reach(within limit: Duration) async {
-        await ServerProbe.reach(
-            testPairing.server, within: limit, pause: .milliseconds(10), session: StubServer.session()
+    @discardableResult
+    private func reach(within limit: Duration) async -> (Data, URLResponse)? {
+        let request = URLRequest(url: URL(string: testPairing.server + "/auth/session")!)
+        return await ServerProbe.reach(
+            request, within: limit, pause: .milliseconds(10), session: StubServer.session()
         )
     }
 
-    func testAsksForHealthOnceWithoutTheToken() async {
+    func testAnAnswerIsReturnedAfterOneRequest() async {
         StubServer.handler = { _, _ in (200, "{}") }
-        await reach(within: .seconds(5))
-        XCTAssertEqual(StubServer.requests.map(\.request.url?.path), ["/health"])
-        XCTAssertNil(StubServer.requests.first?.request.value(forHTTPHeaderField: "Authorization"))
+        let answer = await reach(within: .seconds(5))
+        XCTAssertEqual((answer?.1 as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertEqual(StubServer.requests.count, 1)
     }
 
     func testRetriesUntilTheDeadline() async {
@@ -31,7 +33,8 @@ final class ServerProbeTests: XCTestCase {
         // When every request fails, the deadline ends the retries.
         StubServer.reset()
         let started = ContinuousClock.now
-        await reach(within: .milliseconds(200))
+        let answer = await reach(within: .milliseconds(200))
+        XCTAssertNil(answer)
         XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
     }
 
@@ -46,10 +49,10 @@ final class ServerProbeTests: XCTestCase {
     }
 
     func testStopsWhenCancelled() async {
-        let probe = Task { await reach(within: .seconds(60)) }
+        let probe = Task { await reach(within: .seconds(60)) != nil }
         probe.cancel()
         let started = ContinuousClock.now
-        await probe.value
+        _ = await probe.value
         XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
     }
 }

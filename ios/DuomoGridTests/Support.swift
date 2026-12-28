@@ -6,6 +6,8 @@ import WebKit
 final class StubServer: URLProtocol {
     static var handler: ((URLRequest, Data) throws -> (Int, String))?
     static var requests: [(request: URLRequest, body: Data)] = []
+    /// Where a 3xx answer redirects to.
+    static var location: String?
 
     static func session() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
@@ -16,6 +18,7 @@ final class StubServer: URLProtocol {
     static func reset() {
         handler = nil
         requests = []
+        location = nil
     }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -28,7 +31,15 @@ final class StubServer: URLProtocol {
         do {
             guard let handler = Self.handler else { throw URLError(.notConnectedToInternet) }
             let (status, text) = try handler(request, body)
-            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            let redirect = (300..<400).contains(status) ? Self.location : nil
+            let response = HTTPURLResponse(
+                url: request.url!, statusCode: status, httpVersion: nil,
+                headerFields: redirect.map { ["Location": $0] }
+            )!
+            if let redirect, let url = URL(string: redirect) {
+                // The loading system asks the task's delegate; unless it follows, the answer below stands.
+                client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: url), redirectResponse: response)
+            }
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: Data(text.utf8))
             client?.urlProtocolDidFinishLoading(self)

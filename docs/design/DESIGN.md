@@ -200,6 +200,7 @@ assumption, not a measured device width; the layout must hold across the whole m
 | Extension popup | `extension/popup.html` | `Save` |
 | Share screen of the apps | native | `PhoneShare`, `PhoneShareQueued` |
 | First connection of the Android app: welcome, server address, access token | native | none; `sheet` ground, serif titles, the `ink` button at the bottom, quiet outline buttons |
+| First connection of the iOS app: welcome, server address, access token | native | none; `sheet` ground, serif titles, the `ink` button at the bottom, quiet outline buttons |
 
 ### A listing
 

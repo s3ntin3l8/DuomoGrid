@@ -269,7 +269,11 @@ request showed or named in its marker.
   fixture test is compiled in CI but needs a device to run, so it is run by hand (`android/README.md`). ESLint, Vitest,
   detect-secrets and Docker ignore `android/`.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
-  is generated and gitignored. `DuomoGrid/` shows the desk in a `WKWebView` and sets `duomo.token` with a
+  is generated and gitignored. Without a pairing, and behind the **Pairing** button, `DuomoGrid/` shows the setup screens
+  (`SetupView`, `WelcomeScreen`, `ServerScreen`, `TokenScreen`): `Setup` (in `Shared/`) holds the steps and drops late
+  answers, and `ServerCheck` asks `GET /auth/session` and `POST /auth/pair` without following redirects. Nothing is
+  stored before a check passes, and web data is deleted only for another origin. `make icons` also writes the welcome
+  screen's `AppMark` image. When paired, the desk is shown in a `WKWebView`, which sets `duomo.token` with a
   document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
   on the paired origin only (`DeskTheme` in `Shared/`). A PDF's attachment path comes from
   `web/src/nativeFiles.ts` to the `duomoPdf` message handler, which `PdfRequest`/`PdfDownload` (in `Shared/`) check and

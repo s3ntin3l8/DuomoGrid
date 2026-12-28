@@ -3,9 +3,10 @@
 The household's iOS app (SwiftUI, iOS 17+) for saving listings. It is installed from Xcode; there is no TestFlight or
 App Store build.
 
-- **Host app:** the desk from your own DuomoGrid server in a web view. The first launch shows a pairing screen for the
-  server URL and an optional ingest token (`INGEST_TOKEN`). If you leave the token empty and sign in through a
-  forward-auth proxy, the app fetches the token automatically once signed in on the paired origin. Both are kept in one
+- **Host app:** the desk from your own DuomoGrid server in a web view. The first launch shows a welcome screen, asks
+  for the server's address and, for a server without a sign-in page, for its access token (`INGEST_TOKEN`); see
+  [Connecting](#connecting). Behind a forward-auth proxy the app fetches the token itself once you have signed in on the
+  paired origin. Address and token are kept in one
   Keychain item shared with the share extension through an App Group, and once present the token is handed to the desk
   as `localStorage["duomo.token"]` only on the paired server's origin, so the desk runs in bearer mode. A link that
   leaves the server opens in the browser.
@@ -32,6 +33,18 @@ App Store build.
   Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
   be written to the outbox either, the sheet says it was not saved.
+
+## Connecting
+
+An address typed without a scheme gets `https://`. **Continue** asks `GET /auth/session`, without the token and without
+following a redirect. A server that names the mode `token` leads to the token screen; the mode `proxy`, a redirect, 401
+or 403 means a sign-in page stands in front, and the desk opens for you to sign in. Anything else, or no answer within
+15 seconds, keeps you on the screen with the reason. A typed token is checked with `POST /auth/pair`. Nothing is stored
+before a check passes, and Cancel or Back drops a check that is under way.
+
+**Pairing** above the desk opens the address screen again. The desk's web data (name, language, theme, filters, sign-in)
+is kept when the new address has the same origin, and deleted when it has another. If the paired server has a sign-in
+page but does not hand out its token, **Enter a token instead** leads to the token screen.
 
 ## Photos and PDFs
 
@@ -84,11 +97,11 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
    The team id is shown in Xcode under **Settings → Accounts**. The App Group becomes `group.<bundle id>`.
 3. Run `xcodegen`, open `DuomoGrid.xcodeproj`, choose the phone and press **Run**. With a free team the install
    expires after seven days; run it again then (the pairing and the outbox stay).
-4. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
-   ingest token, and tap **Pair**. If your server sits behind a forward-auth proxy (such as Authentik), leave the
-   ingest token empty and tap **Pair**, then sign in to the desk; the app fetches the token automatically once signed
-   in. If iOS asks for access to the local network, **Allow** it: without it, saves to a server at home fail and wait
-   in the outbox. The desk opens. While the token has not been fetched yet, sharing shows that DuomoGrid is not signed
+4. Open **DuomoGrid**, tap **Get started**, enter the server's address (`duomogrid.example.org`) and tap
+   **Continue**. A server without a sign-in page asks for its access token; type it and tap **Connect**. Behind a
+   forward-auth proxy (such as Authentik) the desk opens at once: sign in, and the app fetches the token. If iOS asks
+   for access to the local network, **Allow** it: without it, saves to a server at home fail and wait in the outbox.
+   While the token has not been fetched yet, sharing shows that DuomoGrid is not signed
    in yet and does not queue listings.
 5. Open an exposé in Safari or a portal app, tap **Share** and pick **DuomoGrid** (the first time it may be under
    **More**). The sheet shows **Saved to your shortlist** or **Updated on your shortlist**, why the page could not be
