@@ -8,7 +8,12 @@ data class ServerFigures(
     val score: Int?,
     val verdict: String?,
     val monthlyTotalEur: Double?,
+    /** The owner's share of a multi-family house with rents. Null for every other listing. */
+    val monthlyOwnShareEur: Double? = null,
 ) {
+    /** The figure the budget is checked against, as the server does. */
+    val budgetMonthlyEur: Double? get() = monthlyOwnShareEur ?: monthlyTotalEur
+
     companion object {
         /** The listing in the answer to `POST /listings`, or null when the body does not carry one. */
         fun parse(text: String): ServerFigures? = try {
@@ -23,6 +28,7 @@ data class ServerFigures(
                     score = analysis?.number("score")?.toInt(),
                     verdict = analysis?.takeUnless { it.isNull("verdict") }?.optString("verdict")?.ifBlank { null },
                     monthlyTotalEur = analysis?.number("monthlyTotal"),
+                    monthlyOwnShareEur = analysis?.number("monthlyOwnShareEur"),
                 )
             }
         } catch (e: Exception) {

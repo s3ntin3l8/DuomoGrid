@@ -6,12 +6,18 @@ public struct ServerFigures: Equatable, Sendable {
     public let score: Int?
     public let verdict: String?
     public let monthlyTotalEur: Double?
+    /// The owner's share of a multi-family house with rents. Nil for every other listing.
+    public let monthlyOwnShareEur: Double?
 
-    public init(id: String, score: Int? = nil, verdict: String? = nil, monthlyTotalEur: Double? = nil) {
+    /// The figure the budget is checked against, as the server does.
+    public var budgetMonthlyEur: Double? { monthlyOwnShareEur ?? monthlyTotalEur }
+
+    public init(id: String, score: Int? = nil, verdict: String? = nil, monthlyTotalEur: Double? = nil, monthlyOwnShareEur: Double? = nil) {
         self.id = id
         self.score = score
         self.verdict = verdict
         self.monthlyTotalEur = monthlyTotalEur
+        self.monthlyOwnShareEur = monthlyOwnShareEur
     }
 
     /// The listing in the answer to `POST /listings`. Nil when the answer does not carry one.
@@ -23,7 +29,8 @@ public struct ServerFigures: Equatable, Sendable {
             id: id,
             score: (analysis?["score"] as? NSNumber)?.intValue,
             verdict: verdict.isEmpty ? nil : verdict,
-            monthlyTotalEur: (analysis?["monthlyTotal"] as? NSNumber)?.doubleValue
+            monthlyTotalEur: (analysis?["monthlyTotal"] as? NSNumber)?.doubleValue,
+            monthlyOwnShareEur: (analysis?["monthlyOwnShareEur"] as? NSNumber)?.doubleValue
         )
     }
 }

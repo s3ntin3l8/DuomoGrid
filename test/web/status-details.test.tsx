@@ -150,6 +150,27 @@ describe("what a status holds", () => {
     expect(field(t("decide.yourOffer"))!.value).toBe(eur(270000));
   });
 
+  it.each([
+    ["under", 5000, "decide.shareUnderLimit"],
+    ["over", 500, "decide.shareOverLimit"],
+  ] as const)("checks a multi-family house's offer with the owner's share, %s the limit", async (_side, coldRentEur, key) => {
+    const listing = { ...input("buy", 900000), propertyType: "multi", condoFeeEur: null, coldRentEur } as ListingInput;
+    current = {
+      ...current, status: "offer", listing, analysis: analyze(listing, ASSUMPTIONS, { nowYear: 2026 }),
+      analysisInputs: { listing, market: { nowYear: 2026 } },
+    } as typeof current;
+    await mount();
+    await enter(t("decide.yourOffer"), "800000");
+    const offered = analyze({ ...listing, priceEur: 800000 }, ASSUMPTIONS, { nowYear: 2026 });
+    const share = offered.monthlyOwnShareEur!;
+    // The whole building costs more than the limit either way.
+    expect(offered.monthlyTotal!).toBeGreaterThan(2500);
+    expect(share > 2500).toBe(key === "decide.shareOverLimit");
+    const line = card().querySelector(".lp-at-offer")!.textContent;
+    expect(line).toContain(eur(offered.monthlyTotal));
+    expect(line).toContain(t(key, { share: eur(share), amount: eur(Math.abs(2500 - share)), limit: eur(2500) }));
+  });
+
   it("saves the date on leaving it", async () => {
     current.status = "offer";
     await mount();

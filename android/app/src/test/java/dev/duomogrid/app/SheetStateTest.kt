@@ -103,6 +103,17 @@ class SheetStateTest {
     }
 
     @Test
+    fun `the limit is checked with the owner's share when there is one`() {
+        val house = ServerFigures.parse("""{"id":"a-1","analysis":{"monthlyTotal":6167,"monthlyOwnShareEur":0}}""")!!
+        assertEquals(6167.0, house.monthlyTotalEur!!, 0.0)
+        assertEquals(2200.0, SheetState.limitDelta(2200.0, house.budgetMonthlyEur)!!, 0.0)
+        for (share in listOf("", ""","monthlyOwnShareEur":null""")) {
+            val other = ServerFigures.parse("""{"id":"a-1","analysis":{"monthlyTotal":6167$share}}""")!!
+            assertEquals(-3967.0, SheetState.limitDelta(2200.0, other.budgetMonthlyEur)!!, 0.0)
+        }
+    }
+
+    @Test
     fun `the distance to the limit needs both figures and a budget`() {
         assertEquals(27.0, SheetState.limitDelta(1650.0, 1623.0)!!, 0.0)
         assertEquals(-50.0, SheetState.limitDelta(1500.0, 1550.0)!!, 0.0)

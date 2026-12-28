@@ -84,10 +84,21 @@ final class ShareStateTests: XCTestCase {
     }
 
     func testThereIsNoLimitWithoutABudgetOrACost() {
-        XCTAssertEqual(ShareState.limitDelta(budgetEur: 1650, monthlyTotalEur: 1623), 27)
-        XCTAssertNil(ShareState.limitDelta(budgetEur: 0, monthlyTotalEur: 1623))
-        XCTAssertNil(ShareState.limitDelta(budgetEur: nil, monthlyTotalEur: 1623))
-        XCTAssertNil(ShareState.limitDelta(budgetEur: 1650, monthlyTotalEur: nil))
+        XCTAssertEqual(ShareState.limitDelta(budgetEur: 1650, monthlyEur: 1623), 27)
+        XCTAssertNil(ShareState.limitDelta(budgetEur: 0, monthlyEur: 1623))
+        XCTAssertNil(ShareState.limitDelta(budgetEur: nil, monthlyEur: 1623))
+        XCTAssertNil(ShareState.limitDelta(budgetEur: 1650, monthlyEur: nil))
+    }
+
+    func testTheLimitIsCheckedWithTheOwnersShareWhenThereIsOne() {
+        let house = ServerFigures(json: ["id": "a1", "analysis": ["monthlyTotal": 6167, "monthlyOwnShareEur": 0]])
+        XCTAssertEqual(house?.monthlyTotalEur, 6167)
+        XCTAssertEqual(ShareState.limitDelta(budgetEur: 2200, monthlyEur: house?.budgetMonthlyEur), 2200)
+
+        for analysis: [String: Any] in [["monthlyTotal": 6167], ["monthlyTotal": 6167, "monthlyOwnShareEur": NSNull()]] {
+            let other = ServerFigures(json: ["id": "a1", "analysis": analysis])
+            XCTAssertEqual(ShareState.limitDelta(budgetEur: 2200, monthlyEur: other?.budgetMonthlyEur), -3967)
+        }
     }
 
     func testTheCardReadsTheFactsAndTheFirstHttpsPhoto() {

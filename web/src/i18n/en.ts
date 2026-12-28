@@ -1163,6 +1163,8 @@ export const en = {
   "decide.atOffer": "At your offer, each month",
   "decide.underLimit": "{amount} under your {limit} limit",
   "decide.overLimit": "{amount} over your {limit} limit",
+  "decide.shareUnderLimit": "your share after the rents is {share}, {amount} under your {limit} limit",
+  "decide.shareOverLimit": "your share after the rents is {share}, {amount} over your {limit} limit",
   "decide.answer": "Answer",
   "decide.answer.waiting": "Waiting",
   "decide.answer.countered": "Countered",

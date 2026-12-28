@@ -117,8 +117,8 @@ sealed interface SheetState {
             is SaveResult.Rejected -> NotReported(reason, result.message)
         }
 
-        /** How far [monthlyTotalEur] is under the budget. The server has no limit when the budget is unset or 0. */
-        fun limitDelta(budgetEur: Double?, monthlyTotalEur: Double?): Double? =
-            if (budgetEur == null || budgetEur <= 0 || monthlyTotalEur == null) null else budgetEur - monthlyTotalEur
+        /** How far [monthlyEur] is under the budget. The server has no limit when the budget is unset or 0. */
+        fun limitDelta(budgetEur: Double?, monthlyEur: Double?): Double? =
+            if (budgetEur == null || budgetEur <= 0 || monthlyEur == null) null else budgetEur - monthlyEur
     }
 }

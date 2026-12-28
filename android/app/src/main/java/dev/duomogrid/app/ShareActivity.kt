@@ -323,7 +323,7 @@ class ShareActivity : Activity() {
 
     /** The answer to a save does not carry the budget, so it is read afterwards and fills the third column. */
     private fun loadLimit(saved: SheetState.Saved, current: Pairing, load: Int) {
-        val monthly = saved.figures?.monthlyTotalEur ?: return
+        val monthly = saved.figures?.budgetMonthlyEur ?: return
         extras.execute {
             val delta = SheetState.limitDelta(fetchBudget(current), monthly) ?: return@execute
             main.post {

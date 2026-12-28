@@ -1169,6 +1169,8 @@ export const de: Record<keyof typeof en, string> = {
   "decide.atOffer": "Bei Ihrem Angebot, jeden Monat",
   "decide.underLimit": "{amount} unter Ihrem Limit von {limit}",
   "decide.overLimit": "{amount} über Ihrem Limit von {limit}",
+  "decide.shareUnderLimit": "Ihr Anteil nach den Mieten ist {share}, {amount} unter Ihrem Limit von {limit}",
+  "decide.shareOverLimit": "Ihr Anteil nach den Mieten ist {share}, {amount} über Ihrem Limit von {limit}",
   "decide.answer": "Antwort",
   "decide.answer.waiting": "Offen",
   "decide.answer.countered": "Gegenangebot",

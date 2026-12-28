@@ -114,6 +114,18 @@ describe("the popup's states", () => {
     await vi.waitFor(() => expect(created).toHaveBeenCalledWith({ url: "https://desk.example.home/#/listing/abc-1" }));
   });
 
+  it("checks the limit with the owner's share of a multi-family house, and shows the whole cost", async () => {
+    await open(
+      { ok: true, listing: LISTING },
+      {
+        budget: 2200,
+        post: async () => reply(201, { created: true, id: "abc-1", analysis: { score: 60, monthlyTotal: 6167, monthlyOwnShareEur: 0 } }),
+      },
+    );
+    element<HTMLButtonElement>("#send").click();
+    await vi.waitFor(() => expect(text("#status")).toBe("✓ Saved. Score 60 · €6,167 a month · €2,200 under your limit"));
+  });
+
   it("says when the cost is over the limit, and gives a rental no score", async () => {
     await open(
       { ok: true, listing: { ...LISTING, listingKind: "rent", priceEur: 900 } },
