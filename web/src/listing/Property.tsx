@@ -184,13 +184,26 @@ const FIELD_NAMES: Record<Field, MessageKey> = {
 
 type PortalValue = string | number | null;
 
+/** The unit a field's label carries, to write after the portal's figure. */
+const UNITS: Partial<Record<Field, MessageKey>> = {
+  livingAreaM2: "corrections.squareMetres",
+  plotAreaM2: "corrections.squareMetres",
+  priceEur: "corrections.euro",
+  condoFeeEur: "corrections.euro",
+  commissionPercent: "corrections.percent",
+  energyKwh: "corrections.energyKwh",
+};
+
 /** The fields the description can fill. */
 const HINTED = ["condoFeeEur", "energySource", "heatingSystem", "yearRefurbished"] as const;
 
-/** The portal's value as the form writes it; null where the portal states none. */
+/** The portal's value as the form writes it, with its unit; null where the portal states none. */
 function portalText(name: Field, portal: PortalValue, states: StateOption[]): string | null {
   if (portal === null || portal === "") return null;
-  if (typeof portal === "number") return plain(portal);
+  if (typeof portal === "number") {
+    const unit = UNITS[name];
+    return unit ? t(unit, { value: plain(portal) }) : plain(portal);
+  }
   if (name === "propertyType") return propertyLabel(portal);
   if (name === "state") return states.find((state) => state.id === portal)?.name ?? portal;
   return portal;

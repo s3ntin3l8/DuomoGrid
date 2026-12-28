@@ -71,7 +71,7 @@ function type(name: string, text: string) {
 describe("a corrected fact", () => {
   it("has a line and a button under its own field only, and saves the portal's value alone", async () => {
     const onCorrect = mount(row({ livingAreaM2: 90, rooms: 3 }, { livingAreaM2: { portal: 82 } }));
-    expect(described("livingAreaM2")).toEqual([t("corrections.portalSays", { value: "82" })]);
+    expect(described("livingAreaM2")).toEqual([t("corrections.portalSays", { value: "82 m²" })]);
     expect(portalButtons()).toHaveLength(1);
     expect(portalButtons()[0].getAttribute("aria-label")).toContain(t("correct.livingAreaName"));
     type("rooms", "4");
@@ -112,6 +112,17 @@ describe("a corrected fact", () => {
     expect(portalButtons()).toHaveLength(2);
   });
 
+  it.each([
+    ["plotAreaM2", 400, "400 m²"],
+    ["priceEur", 450000, "450000 euro"],
+    ["commissionPercent", 3.57, "3.57 percent"],
+    ["energyKwh", 120, "120 kWh/m²·a"],
+    ["rooms", 3.5, "3.5"],
+  ])("writes the portal's %s with its unit", (name, portal, value) => {
+    mount(row({ [name]: 1 }, { [name]: { portal } }));
+    expect(described(name)).toEqual([t("corrections.portalSays", { value })]);
+  });
+
   it("names both the description's value and the correction", () => {
     mount(
       row({}, { condoFeeEur: { portal: 210 } }, {
@@ -121,7 +132,7 @@ describe("a corrected fact", () => {
     );
     expect(described("condoFeeEur")).toEqual([
       t("correct.fromDescription", { value: "240" }),
-      t("corrections.portalSays", { value: "210" }),
+      t("corrections.portalSays", { value: "210 euro" }),
     ]);
   });
 
