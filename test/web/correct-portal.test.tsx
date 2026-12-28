@@ -141,4 +141,49 @@ describe("a corrected fact", () => {
     expect(portalButtons()).toHaveLength(0);
     expect(control("livingAreaM2").hasAttribute("aria-describedby")).toBe(false);
   });
+
+  it("writes a text fact, and a state it does not know, as they are", () => {
+    mount(
+      row(
+        { street: "Waldweg 2", state: "BY" },
+        { street: { portal: "Parkweg 1" }, state: { portal: "XX" } },
+      ),
+    );
+    expect(described("street")).toEqual([t("corrections.portalSays", { value: "Parkweg 1" })]);
+    expect(described("state")).toEqual([t("corrections.portalSays", { value: "XX" })]);
+  });
+
+  it.each([
+    ["the server's reason", new Error("Server says no"), "Server says no"],
+    ["a general one", "no reason", t("correct.failed")],
+  ])("keeps the line after a failed save, shows %s and tries again", async (_, failure, shown) => {
+    const onCorrect = saving();
+    onCorrect.mockRejectedValueOnce(failure);
+    mount(row({ livingAreaM2: 90 }, { livingAreaM2: { portal: 82 } }), onCorrect);
+    await press(portalButtons()[0]);
+    expect(host.querySelector(".error")?.textContent).toBe(shown);
+    expect(portalButtons()).toHaveLength(1);
+    const retry = [...host.querySelectorAll("button")].find((button) => button.textContent === t("toast.retry"))!;
+    await press(retry);
+    expect(onCorrect.mock.calls).toEqual([[{ livingAreaM2: 82 }], [{ livingAreaM2: 82 }]]);
+    expect(host.querySelector(".error")).toBeNull();
+  });
+
+  it("keeps what is typed in the field while its portal value is being saved", async () => {
+    let answer = () => {};
+    const onCorrect = saving().mockImplementationOnce(() => new Promise<void>((resolve) => (answer = resolve)));
+    mount(row({ livingAreaM2: 90 }, { livingAreaM2: { portal: 82 } }), onCorrect);
+    await press(portalButtons()[0]);
+    type("livingAreaM2", "95");
+    await act(async () => answer());
+    expect(control("livingAreaM2").value).toBe("95");
+  });
+
+  it("sends an emptied fact as null on Undo", async () => {
+    const onCorrect = mount(row({}, { condoFeeEur: { portal: 210 } }));
+    await press(portalButtons()[0]);
+    const undo = [...host.querySelectorAll("button")].find((button) => button.textContent === t("toast.undo"))!;
+    await press(undo);
+    expect(onCorrect.mock.calls).toEqual([[{ condoFeeEur: 210 }], [{ condoFeeEur: null }]]);
+  });
 });
