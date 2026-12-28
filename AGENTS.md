@@ -166,6 +166,12 @@ request showed or named in its marker.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
+  Inside the Android or iOS app the desk talks to a listener named `duomoApp` (`window.duomoApp`, or the WebKit message
+  handler), through `web/src/nativeApp.ts`. Each message is one JSON string: `{"type":"ready"}` (the desk is on screen,
+  past every sign-in card), `{"type":"gate"}` (a card of `Gate.tsx` is on screen) or `{"type":"changeConnection"}`. The
+  app answers each `ready`, and reports again when its outbox changes, with a `duomo:app` event on `window`, only on the
+  paired origin, whose `detail` is `{platform: "android" | "ios", version, server, waiting}`. The token is in no message.
+  With the listener, Settings shows the "This phone" card (`ThisPhone.tsx`) and no button to forget the token.
   A home from no portal is typed into `web/src/AddListing.tsx` (checks and the `POST /listings` body in `addModel.ts`), opened from the shortlist's bar and the empty state; `handMade.ts` says which listings the portal wording does not apply to.
   Search, filters and the order of the shortlist are `web/src/filters.ts` (pure, kept in `duomo.filters`) and
   `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows. A row with `offlineSince` that

@@ -1629,6 +1629,19 @@
       "settle": ".settings-cards h2:text-is(\"This desk\")"
     },
     {
+      "name": "settings-this-phone",
+      "path": "/#/settings/this-phone",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=duomogrid.example.org"
+    },
+    {
       "name": "who-is-this",
       "path": "/",
       "viewports": [

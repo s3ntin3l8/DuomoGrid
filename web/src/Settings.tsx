@@ -26,6 +26,7 @@ const THEMES = [
 const NUMBER_STYLES = ["en", "de"] as const;
 
 const SECTIONS = [
+  { id: "this-phone", title: "thisPhone.title" },
   { id: "calendar", title: "calendar.title" },
   { id: "model", title: "ai.title" },
   { id: "tools", title: "ai.mcpTitle" },
@@ -60,6 +61,7 @@ export function Settings({
   calendar,
   places,
   rentIndexes,
+  phone,
 }: {
   /** The card the address names. */
   section?: string;
@@ -75,8 +77,10 @@ export function Settings({
   places?: ReactNode;
   /** The loaded rent indexes, once they have loaded. */
   rentIndexes?: ReactNode;
+  /** The app's connection. Only inside the Android or iOS app. */
+  phone?: ReactNode;
 }) {
-  const content: Partial<Record<SectionId, ReactNode>> = { model, calendar, people, places, "rent-indexes": rentIndexes };
+  const content: Partial<Record<SectionId, ReactNode>> = { "this-phone": phone, model, calendar, people, places, "rent-indexes": rentIndexes };
   const shown = SECTIONS.filter((item) => !(item.id in content) || content[item.id]);
   const card = (id: SectionId, children: ReactNode) => (
     <Card id={`settings-${id}`} className="settings-card">
@@ -104,13 +108,14 @@ export function Settings({
           <span aria-hidden="true">›</span>
         </a>
       </div>
+      {phone ? card("this-phone", phone) : null}
       {calendar ? card("calendar", calendar) : null}
       {model ? card("model", model) : null}
       {card("tools", <OtherTools />)}
       {people ? card("people", people) : null}
       {places ? card("places", places) : null}
       {rentIndexes ? card("rent-indexes", rentIndexes) : null}
-      {card("desk", <ThisDesk session={session} onForgetToken={onForgetToken} />)}
+      {card("desk", <ThisDesk session={session} inApp={Boolean(phone)} onForgetToken={onForgetToken} />)}
       {card("phone-and-browser", <PhoneAndBrowser />)}
     </SectionCards>
   );
@@ -150,7 +155,7 @@ function Snippet({ text, name }: { text: string; name: string }) {
   );
 }
 
-function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onForgetToken: () => void }) {
+function ThisDesk({ session, inApp, onForgetToken }: { session: "token" | "proxy"; inApp: boolean; onForgetToken: () => void }) {
   // Kept on the device, so it cannot fail; the toast and its Undo are the same as everywhere.
   const language = useAutoSave({ value: useLanguage(), save: async (next) => saveLanguage(next) });
   // It applies at once and the whole desk shows it, so it has no toast.
@@ -164,7 +169,8 @@ function ThisDesk({ session, onForgetToken }: { session: "token" | "proxy"; onFo
           <strong>{t(session === "token" ? "desk.tokenTitle" : "desk.proxyTitle")}</strong>
           <p className="meta">{t(session === "token" ? "desk.tokenText" : "desk.proxyText")}</p>
         </div>
-        {session === "token" ? (
+        {/* An app puts its token back on the next load, so forgetting it there would not last. */}
+        {session === "token" && !inApp ? (
           <Button variant="quiet" onClick={onForgetToken}>
             {t("desk.forget")}
           </Button>

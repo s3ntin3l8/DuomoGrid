@@ -456,7 +456,9 @@ What a feature's issue calls "Settings" is one of two pages now.
   goes in "Market today" with its suggestion. From 1100 px the page is cards beside a list of
   sections, like Settings.
 - **Settings** (`#/settings`): everything else, as cards with a list of sections on the left from
-  1100 px: This desk (sign-in, language, numbers and dates), People (with phone notifications),
+  1100 px: This phone (only inside the Android or iOS app: Server, Used by with "Change" leading to
+  People, Waiting to be sent, App version, and a quiet "Change connection"; a row the app has not
+  reported is left out, and This desk then does not offer to forget the token), This desk (sign-in, language, numbers and dates), People (with phone notifications),
   Places, Calendar, Rent indexes, Assistant, Other agents, Phone and browser (`Settings.html`,
   `PhoneSettings.html`). On a phone each card is a row that opens its own page.
 
