@@ -567,6 +567,7 @@ export type DeskListing = {
     monthlyRentEur: number | null;
     monthlyAfterRentEur: number | null;
     score: number | null;
+    scoreCappedByBudget: boolean;
     verdict: string;
     flags: Flag[];
     subscores: Subscore[];

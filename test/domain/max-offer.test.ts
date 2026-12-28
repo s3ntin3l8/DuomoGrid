@@ -90,6 +90,20 @@ describe("maxOffer score price", () => {
   });
 });
 
+describe("maxOffer score price with a budget", () => {
+  it("never exceeds the budget price", () => {
+    const listing = built();
+    const generous = { ...DEFAULT_ASSUMPTIONS, targetEurPerM2: 6000 };
+    const assumptions = { ...generous, monthlyBudgetEur: 1500 };
+    // Without the budget the score would still reach 65 at a price the budget does not allow.
+    const free = maxOffer(listing, generous, { nowYear: 2026 })!.scorePriceEur!;
+    const result = maxOffer(listing, assumptions, { nowYear: 2026 })!;
+    expect(free).toBeGreaterThan(result.budgetPriceEur!);
+    expect(result.scorePriceEur).not.toBeNull();
+    expect(result.scorePriceEur!).toBeLessThanOrEqual(result.budgetPriceEur!);
+  });
+});
+
 describe("maxOffer score price from a district sale band", () => {
   const listing = built({ propertyType: "house", city: "Nirgendwo", energyClass: "A", heating: "Wärmepumpe" });
 

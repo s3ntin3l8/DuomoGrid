@@ -76,6 +76,8 @@ export type Analysis = {
   benchmarkDeltaPct: number | null;
   subscores: Subscore[];
   score: number | null;
+  /** The monthly cost is over the budget, and the score would otherwise have read "worth a look" or better. */
+  scoreCappedByBudget: boolean;
   verdict: string;
   flags: Flag[];
 };
@@ -487,7 +489,9 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       flags.push(flagOf("warn", "above_city_guide", { percent: Math.round(benchmarkDeltaPct), guide: benchmark.eurPerM2 }));
     }
   }
-  if (assumptions.monthlyBudgetEur && monthlyTotal != null && monthlyTotal > assumptions.monthlyBudgetEur) flags.push(flagOf("warn", "over_budget"));
+  // The budget is the owner's hard limit: the flag and the cap on the score share this.
+  const overBudget = Boolean(buy && assumptions.monthlyBudgetEur && monthlyTotal != null && monthlyTotal > assumptions.monthlyBudgetEur);
+  if (overBudget) flags.push(flagOf("warn", "over_budget"));
   if (listing.yearBuilt != null && listing.yearBuilt >= 2020) flags.push(flagOf("good", "new_build"));
   if (listing.energyClass && ["A+", "A", "B"].includes(listing.energyClass)) flags.push(flagOf("good", "energy_good", { energyClass: listing.energyClass }));
   if (/zwangsversteigerung|foreclosure/i.test(`${listing.title} ${listing.snippet}`)) flags.push(flagOf("warn", "foreclosure"));
@@ -653,7 +657,9 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const normalized = parts.map((part) => ({ ...part, weight: part.applicable ? part.weight / weightSum : 0, score: Math.round(part.score) }));
   // Rentals and plots are never scored. A plot keeps a verdict of its own, so nothing reads it as a rental.
   const plotListing = listing.propertyType === "land";
-  const score = buy && !plotListing ? Math.round(normalized.filter((part) => part.applicable).reduce((sum, part) => sum + part.score * part.weight, 0)) : null;
+  const weighted = buy && !plotListing ? Math.round(normalized.filter((part) => part.applicable).reduce((sum, part) => sum + part.score * part.weight, 0)) : null;
+  const scoreCappedByBudget = overBudget && weighted != null && weighted >= WORTH_A_LOOK;
+  const score = scoreCappedByBudget ? WORTH_A_LOOK - 1 : weighted;
   const verdict = plotListing ? "not scored" : score == null ? "rent" : score >= 80 ? "workable" : score >= WORTH_A_LOOK ? "worth a look" : score >= 50 ? "mixed" : "careful";
 
   return {
@@ -664,6 +670,6 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
     specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
-    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, verdict, flags,
+    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
   };
 }
