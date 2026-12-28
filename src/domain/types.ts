@@ -187,6 +187,10 @@ export const DEFAULT_ENERGY_RATES: EnergyRateAssumptions = {
   unknownProvenance: BUILTIN_PROVENANCE,
 };
 
+/** The property types a purchase can have a target price of its own for. */
+export const TARGET_TYPES = ["apartment", "house", "multi"] as const;
+export type TargetType = (typeof TARGET_TYPES)[number];
+
 export type Assumptions = {
   equityMode: "percent" | "eur";
   equityPercent: number;
@@ -228,6 +232,8 @@ export type Assumptions = {
   rentGrowthPercent: number;
   monthlyBudgetEur: number | null;
   targetEurPerM2: number | null;
+  /** The owner's target for one property type. Null uses `targetEurPerM2`. */
+  targetEurPerM2ByType: Record<TargetType, number | null>;
   defaultState: StateId | null;
   /** Construction price index for residential buildings, 2010 = 100. Only the value estimate reads it. */
   constructionCostIndex: number | null;
@@ -265,6 +271,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   rentGrowthPercent: 2,
   monthlyBudgetEur: null,
   targetEurPerM2: null,
+  targetEurPerM2ByType: { apartment: null, house: null, multi: null },
   defaultState: null,
   constructionCostIndex: null,
   constructionCostIndexProvenance: BUILTIN_PROVENANCE,

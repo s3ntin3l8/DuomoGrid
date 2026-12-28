@@ -955,3 +955,38 @@ describe("heating inside the condo fee", () => {
     expect(analyze(unknown, assumptions, { heatingInCondoFee: true }).monthlyTotal).not.toBeNull();
   });
 });
+
+describe("analyze target price by property type", () => {
+  const buy = (propertyType: ListingInput["propertyType"], city = "München") =>
+    listing({ title: "Home", offer: "buy", priceEur: 500000, livingAreaM2: 100, city, propertyType });
+  const byType = (house: number | null, general: number | null = null) => ({
+    ...assumptions,
+    targetEurPerM2: general,
+    targetEurPerM2ByType: { apartment: null, house, multi: null },
+  });
+  const price = (input: ListingInput, used: typeof assumptions, market = {}) =>
+    analyze(input, used, market).subscores.find((part) => part.key === "price");
+
+  it("lets the house target win over the general one for a house only", () => {
+    const used = byType(5000, 3000);
+    expect(price(buy("house"), used)?.note).toBe("Against your target for houses of 5000 EUR/m2");
+    expect(price(buy("house"), used)?.score).toBe(price(buy("house"), byType(null, 5000))?.score);
+    for (const type of ["apartment", "multi", "other"] as const) {
+      expect(price(buy(type), used)?.note).toBe("Against your target of 3000 EUR/m2");
+      expect(price(buy(type), used)).toEqual(price(buy(type), byType(null, 3000)));
+    }
+  });
+
+  it("falls back to the general target, then the city guide, then the district band", () => {
+    const band = { name: "Landshut", stateName: "Bayern", year: 2024, band: "3250 und mehr", kind: "apartment" as const, group: "apartment" as const };
+    expect(price(buy("house"), byType(null, 3000))?.note).toBe("Against your target of 3000 EUR/m2");
+    expect(price(buy("apartment"), byType(5000))?.noteCode).toBe("price_guide");
+    expect(price(buy("apartment", "Nirgendwo"), byType(5000), { districtSaleBand: band })?.noteCode).toBe("price_district_band");
+    expect(price(buy("house"), byType(null))?.noteCode).toBe("price_none");
+  });
+
+  it("never reads a target of its own for a plot or another type", () => {
+    const all = { ...assumptions, targetEurPerM2ByType: { apartment: 5000, house: 5000, multi: 5000 } };
+    for (const type of ["land", "other"] as const) expect(price(buy(type), all)).toEqual(price(buy(type), assumptions));
+  });
+});

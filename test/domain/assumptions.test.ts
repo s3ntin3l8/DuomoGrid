@@ -40,3 +40,21 @@ describe("normalizeAssumptions specialRepaymentEurYear", () => {
     for (const value of [-1, "abc", null]) expect(normalizeAssumptions({ specialRepaymentEurYear: value }).specialRepaymentEurYear).toBe(0);
   });
 });
+
+describe("normalizeAssumptions targets by property type", () => {
+  const none = { apartment: null, house: null, multi: null };
+
+  it("reads all three as null for a row saved before they existed", () => {
+    expect(normalizeAssumptions({ targetEurPerM2: 4000 }).targetEurPerM2ByType).toEqual(none);
+    expect(normalizeAssumptions({ targetEurPerM2ByType: "4000" }).targetEurPerM2ByType).toEqual(none);
+  });
+
+  it("keeps a positive number and reads anything else as null", () => {
+    expect(normalizeAssumptions({ targetEurPerM2ByType: { apartment: "5000", house: 3200, multi: 2100 } }).targetEurPerM2ByType).toEqual({
+      apartment: 5000,
+      house: 3200,
+      multi: 2100,
+    });
+    expect(normalizeAssumptions({ targetEurPerM2ByType: { apartment: 0, house: -1, multi: "abc", land: 100 } }).targetEurPerM2ByType).toEqual(none);
+  });
+});

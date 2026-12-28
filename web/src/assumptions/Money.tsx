@@ -1,7 +1,7 @@
 import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import type { Assumptions } from "../api";
-import { notNegative, type Draft } from "./draft";
+import { notNegative, positive, type Draft } from "./draft";
 import { Field } from "./fields";
 
 export function moneySummary(draft: Assumptions): string {
@@ -10,6 +10,12 @@ export function moneySummary(draft: Assumptions): string {
     .filter(Boolean)
     .join(" · ");
 }
+
+const TARGET_FIELDS = [
+  ["apartment", "settings.targetApartment"],
+  ["house", "settings.targetHouse"],
+  ["multi", "settings.targetMulti"],
+] as const;
 
 export function Money({ draft, set }: Draft) {
   return (
@@ -26,6 +32,19 @@ export function Money({ draft, set }: Draft) {
         )}
         <Field label={t("settings.budget")} value={draft.monthlyBudgetEur} optional onCommit={(value) => set("monthlyBudgetEur", value)} />
         <Field label={t("settings.target")} value={draft.targetEurPerM2} optional onCommit={(value) => set("targetEurPerM2", value)} />
+      </div>
+      <div className="pair">
+        {TARGET_FIELDS.map(([type, label]) => (
+          <Field
+            key={type}
+            label={t(label)}
+            hint={t("settings.targetByTypeHint")}
+            value={draft.targetEurPerM2ByType[type]}
+            optional
+            check={positive}
+            onCommit={(value) => set("targetEurPerM2ByType", { ...draft.targetEurPerM2ByType, [type]: value })}
+          />
+        ))}
       </div>
     </div>
   );

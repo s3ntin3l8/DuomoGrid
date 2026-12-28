@@ -93,6 +93,33 @@ describe("listings maximum offer", () => {
   });
 });
 
+describe("listings target price by property type", () => {
+  clearIngestTokenAfterEach();
+
+  it("scores a house against its own target and leaves an apartment on the general one", async () => {
+    process.env.INGEST_TOKEN = "test-token";
+    const app = await buildApp();
+    const headers = { authorization: "Bearer test-token" };
+    const post = async (propertyType: string) => {
+      const payload = { sourceUrl: `https://example.test/${propertyType}`, title: propertyType, priceEur: 300000, livingAreaM2: 80, city: "Darmstadt", state: "HE", propertyType, listingKind: "sale" };
+      const response = await app.inject({ method: "POST", url: "/listings", headers, payload });
+      expect(response.statusCode).toBe(201);
+      return response.json().id as string;
+    };
+    const house = await post("house");
+    const flat = await post("apartment");
+    const saved = await app.inject({ method: "PUT", url: "/assumptions", headers, payload: { targetEurPerM2: 3000, targetEurPerM2ByType: { house: 4500 } } });
+    expect(saved.statusCode).toBe(200);
+    const note = async (id: string) => {
+      const detail = (await app.inject({ method: "GET", url: `/listings/${id}`, headers })).json();
+      return detail.analysis.subscores.find((part: { key: string }) => part.key === "price").note as string;
+    };
+    expect(await note(house)).toBe("Against your target for houses of 4500 EUR/m2");
+    expect(await note(flat)).toBe("Against your target of 3000 EUR/m2");
+    await app.close();
+  });
+});
+
 describe("listings rent comparison", () => {
   clearIngestTokenAfterEach();
 

@@ -359,6 +359,19 @@ const costsNote =
     return `Die Kaufnebenkosten sind {percent} Prozent ${has(p, "parking") ? "von Preis plus Stellplatz" : "des Preises"}${assumed}`;
   };
 
+/** The general target, or the one of the property type named in `targetType`. */
+function targetNote(language: MessageLanguage): Template {
+  const types: Record<string, Both<string>> = {
+    apartment: { en: " for apartments", de: " für Wohnungen" },
+    house: { en: " for houses", de: " für Häuser" },
+    multi: { en: " for multi-family houses", de: " für Mehrfamilienhäuser" },
+  };
+  return (p) => {
+    const type = typeof p.targetType === "string" ? (types[p.targetType]?.[language] ?? "") : "";
+    return language === "en" ? `Against your target${type} of {reference} EUR/m2` : `Gemessen am eigenen Zielpreis${type} von {reference} EUR/m²`;
+  };
+}
+
 export const NOTES = {
   price_none: priced("No target and no city guide price", "Kein Zielpreis und kein Richtpreis der Stadt"),
   price_leasehold: priced("Leasehold — do not compare this price with freehold", "Erbbaurecht: diesen Preis nicht mit Volleigentum vergleichen"),
@@ -366,7 +379,7 @@ export const NOTES = {
     "Leasehold — do not compare this price per square meter with freehold",
     "Erbbaurecht: diesen Quadratmeterpreis nicht mit Volleigentum vergleichen",
   ),
-  price_target: priced("Against your target of {reference} EUR/m2", "Gemessen am eigenen Zielpreis von {reference} EUR/m²"),
+  price_target: priced(targetNote("en"), targetNote("de")),
   price_guide: priced("Against a guide of {reference} EUR/m2", "Gemessen an einem Richtpreis von {reference} EUR/m²"),
   price_district_band: priced(bandNote("en"), bandNote("de")),
   price_plot: priced("Plot, no living-area comparison", "Grundstück, kein Vergleich je Wohnfläche"),

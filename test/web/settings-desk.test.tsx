@@ -146,6 +146,7 @@ const INITIAL: Assumptions = {
   insuranceEurPerM2Year: 2.5,
   monthlyBudgetEur: null,
   targetEurPerM2: null,
+  targetEurPerM2ByType: { apartment: null, house: null, multi: null },
   defaultState: null,
   constructionCostIndex: null,
   constructionCostIndexProvenance: { source: "builtin", asOf: null, note: null },
@@ -213,6 +214,28 @@ describe("web settings screen", () => {
     expect(host.textContent).toContain("Statistisches Bundesamt");
     // The origin of every value is shown.
     expect(host.textContent).toContain("built in");
+  });
+
+  it("shows a stored target of one type and saves another beside it", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    await act(async () => {
+      root.render(
+        <AssumptionsForm
+          initial={{ ...INITIAL, targetEurPerM2ByType: { apartment: 5000, house: null, multi: null } }}
+          states={[]}
+          market={MARKET}
+          suggestions={SUGGESTIONS}
+          onSave={onSave}
+          onRefresh={vi.fn().mockResolvedValue(undefined)}
+        />,
+      );
+    });
+    const field = (name: string) =>
+      Array.from(host.querySelectorAll("label")).find((label) => label.textContent?.startsWith(name))?.querySelector("input");
+
+    expect(field("Target for an apartment")?.value).toBe("5000");
+    await typeAndLeave(field("Target for a house"), "3200");
+    expect(onSave.mock.calls.at(-1)?.[0].targetEurPerM2ByType).toEqual({ apartment: 5000, house: 3200, multi: null });
   });
 
   it("accepts a market figure and saves it as the market value", async () => {
