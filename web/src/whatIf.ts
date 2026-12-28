@@ -47,6 +47,8 @@ export type Trial = {
   /** Repayment in the first year, as a yearly percentage of the loan. */
   repaymentPercent?: number;
   specialRepaymentEurYear?: number;
+  /** Everything at the main loan's terms. */
+  secondLoanOff?: boolean;
 };
 
 /**
@@ -82,6 +84,7 @@ export function trialAssumptions(assumptions: Assumptions, trial: Trial): Assump
     next.equityMode = "eur";
     next.equityEur = trial.equityEur;
   }
+  if (trial.secondLoanOff) next.secondLoanEur = null;
   if (trial.interestPercent != null && trial.interestPercent !== assumptions.interestPercent) {
     next.interestPercent = trial.interestPercent;
     next.interestProvenance = { source: "user", asOf: null, note: null };

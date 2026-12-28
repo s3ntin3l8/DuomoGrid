@@ -20,6 +20,16 @@ export function budgetMonthly(analysis: Pick<Analysis, "monthlyOwnShareEur" | "m
   return analysis.monthlyOwnShareEur ?? analysis.monthlyTotal;
 }
 
+/** The second loan's part of the borrowed amount. The main loan is `loanEur` less this one. */
+export type SecondLoan = {
+  loanEur: number;
+  monthlyEur: number;
+  interestPercent: number;
+  termYears: number;
+  /** Owed when the main loan's fixed-rate period ends. */
+  remainingDebtEur: number;
+};
+
 export type Analysis = {
   offer: ListingInput["offer"];
   stateId: string | null;
@@ -61,6 +71,8 @@ export type Analysis = {
   specialRepaymentEurYear: number;
   /** Years until the loan is repaid at an unchanged rate, special repayment included. Never above the term. Null without a loan. */
   debtFreeAfterYears: number | null;
+  /** Null without a second loan. */
+  secondLoan: SecondLoan | null;
   monthlyHeating: number | null;
   annualHeating: number | null;
   /** The owner says the Hausgeld holds the heating, so the estimate above is in no monthly sum. */
@@ -377,6 +389,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   let refinanceMonthlyPlus2Eur: number | null = null;
   let specialRepaymentEurYear = 0;
   let debtFreeAfterYears: number | null = null;
+  let secondLoan: SecondLoan | null = null;
 
   // Set without an asking price too: the desk tries other prices, and only the analysis holds a space the description named.
   if (buy && listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
@@ -411,23 +424,40 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     if (cashToCloseEur != null) {
       loanEur = Math.max(0, cashToCloseEur - equityEur);
       equityCoversCosts = extraEur != null ? equityEur + 1 >= extraEur : null;
-      monthlyDebt = roundEuro(annuityMonthly(loanEur, assumptions.interestPercent, assumptions.termYears));
-      if (loanEur > 0) {
-        const yearly = monthlyDebt * 12;
-        const interest = loanEur * (assumptions.interestPercent / 100);
-        initialRepaymentPercent = ((yearly - interest) / loanEur) * 100;
+      // The second loan takes its amount out of what is borrowed, never more than that. The main loan is the rest.
+      const secondEur = Math.min(roundEuro(assumptions.secondLoanEur ?? 0), loanEur);
+      const mainEur = loanEur - secondEur;
+      const mainMonthly = roundEuro(annuityMonthly(mainEur, assumptions.interestPercent, assumptions.termYears));
+      const secondMonthly = roundEuro(annuityMonthly(secondEur, assumptions.secondLoanInterestPercent, assumptions.secondLoanTermYears));
+      monthlyDebt = mainMonthly + secondMonthly;
+      if (mainEur > 0) {
+        const yearly = mainMonthly * 12;
+        const interest = mainEur * (assumptions.interestPercent / 100);
+        initialRepaymentPercent = ((yearly - interest) / mainEur) * 100;
       } else initialRepaymentPercent = 0;
       if (loanEur > 0) {
         // A period longer than the term is the whole term. The balance follows the rounded payment shown as the loan.
         fixedYears = Math.min(assumptions.fixedYears, assumptions.termYears);
-        specialRepaymentEurYear = assumptions.specialRepaymentEurYear;
-        debtFreeAfterYears = yearsToRepay(loanEur, assumptions.interestPercent, assumptions.termYears, monthlyDebt, specialRepaymentEurYear);
-        const owed = remainingBalance(loanEur, assumptions.interestPercent, assumptions.termYears, fixedYears, monthlyDebt, specialRepaymentEurYear);
-        remainingDebtEur = roundEuro(owed);
+        // The special repayment goes to the main loan only.
+        specialRepaymentEurYear = mainEur > 0 ? assumptions.specialRepaymentEurYear : 0;
+        debtFreeAfterYears = yearsToRepay(mainEur, assumptions.interestPercent, assumptions.termYears, mainMonthly, specialRepaymentEurYear);
+        const owed = remainingBalance(mainEur, assumptions.interestPercent, assumptions.termYears, fixedYears, mainMonthly, specialRepaymentEurYear);
+        let secondOwed = 0;
+        if (secondEur > 0) {
+          const { secondLoanInterestPercent: rate, secondLoanTermYears: term } = assumptions;
+          secondOwed = remainingBalance(secondEur, rate, term, fixedYears, secondMonthly);
+          debtFreeAfterYears = Math.max(debtFreeAfterYears, yearsToRepay(secondEur, rate, term, secondMonthly));
+          secondLoan = { loanEur: secondEur, monthlyEur: secondMonthly, interestPercent: rate, termYears: term, remainingDebtEur: roundEuro(secondOwed) };
+        }
+        remainingDebtEur = roundEuro(owed) + roundEuro(secondOwed);
         const yearsLeft = assumptions.termYears - fixedYears;
-        if (owed > 0 && yearsLeft > 0) {
-          refinanceMonthlyPlus1Eur = roundEuro(annuityMonthly(owed, assumptions.interestPercent + 1, yearsLeft));
-          refinanceMonthlyPlus2Eur = roundEuro(annuityMonthly(owed, assumptions.interestPercent + 2, yearsLeft));
+        const refinanced = owed > 0 && yearsLeft > 0;
+        if (refinanced || secondOwed > 0) {
+          // Only the main loan is refinanced. The second keeps its payment while it still runs.
+          const after = (points: number) =>
+            (refinanced ? roundEuro(annuityMonthly(owed, assumptions.interestPercent + points, yearsLeft)) : 0) + (secondOwed > 0 ? secondMonthly : 0);
+          refinanceMonthlyPlus1Eur = after(1);
+          refinanceMonthlyPlus2Eur = after(2);
         }
       }
     }
@@ -719,7 +749,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     commissionPercent, commissionAssumed, commissionEur, parkingEur, parkingUnitEur, parkingSpaces, parkingSpacesAssumed,
     extraEur, worksEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
-    specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingCountedInCondoFee, heatingKwh: kwh,
+    specialRepaymentEurYear, debtFreeAfterYears, secondLoan, monthlyHeating, annualHeating, heatingCountedInCondoFee, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
     monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, monthlyOwnShareEur, netYield, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
   };

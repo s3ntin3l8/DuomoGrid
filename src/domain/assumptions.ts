@@ -52,6 +52,12 @@ function nonNegativeOrNull(value: unknown): number | null {
   return parsed != null && parsed >= 0 ? parsed : null;
 }
 
+/** A short name of the owner's own. Nothing but blanks is none. */
+function labelOrNull(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  return [...value.trim()].slice(0, max).join("").trim() || null;
+}
+
 /** A row saved before the per-type targets existed reads as none of them set. */
 function targetsByType(value: unknown): Record<TargetType, number | null> {
   const body = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -113,6 +119,10 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     // A fixed-rate period longer than the loan is the whole loan.
     fixedYears: Math.min(positive(body.fixedYears, DEFAULT_ASSUMPTIONS.fixedYears), termYears),
     specialRepaymentEurYear: nonNegative(body.specialRepaymentEurYear, DEFAULT_ASSUMPTIONS.specialRepaymentEurYear),
+    secondLoanEur: nonNegativeOrNull(body.secondLoanEur),
+    secondLoanInterestPercent: nonNegative(body.secondLoanInterestPercent, DEFAULT_ASSUMPTIONS.secondLoanInterestPercent),
+    secondLoanTermYears: positive(body.secondLoanTermYears, DEFAULT_ASSUMPTIONS.secondLoanTermYears),
+    secondLoanLabel: labelOrNull(body.secondLoanLabel, 40),
     notaryPercent: numberOr(body.notaryPercent, DEFAULT_ASSUMPTIONS.notaryPercent),
     notaryProvenance: provenanceOr(body.notaryProvenance),
     registerPercent: numberOr(body.registerPercent, DEFAULT_ASSUMPTIONS.registerPercent),

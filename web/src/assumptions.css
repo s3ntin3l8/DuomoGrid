@@ -4,6 +4,8 @@
 .assumptions h1 { margin: 0; font-family: var(--font-title); font-weight: 500; }
 .assumptions .lede { margin: 0; }
 .assumptions .fields { margin: var(--space-2) 0 0; }
+.assumptions .second-loan { border: 0; padding: 0; min-width: 0; }
+.second-loan legend { padding: 0; font-weight: 650; }
 .assumptions .meta { margin: 0; }
 .assumptions .assumptions-rare {
   margin: var(--space-3) 0 0;

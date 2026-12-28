@@ -2,6 +2,7 @@ import type { DeskListing } from "../api";
 import { eur, num, plain, withPercent } from "../format";
 import { t } from "../i18n";
 import { Line } from "./parts";
+import { loanParts } from "./secondLoan";
 
 /** The plain tables of a purchase, until the detail response brings what the calculator needs. */
 export function Costs({ row }: { row: DeskListing }) {
@@ -30,6 +31,9 @@ export function Costs({ row }: { row: DeskListing }) {
           <Line label={t("detail.cashToClose")} value={eur(analysis.cashToCloseEur)} total />
           <Line label={t("detail.equity")} value={eur(analysis.equityEur)} />
           <Line label={t("detail.loan")} value={eur(analysis.loanEur)} />
+          {loanParts(analysis).map((part) => (
+            <Line key={part.key} label={`${part.label} · ${part.note}`} value={t("detail.perMonth", { amount: eur(part.monthlyEur) })} />
+          ))}
           {analysis.remainingDebtEur != null ? (
             <Line label={t("detail.stillOwed", { years: num(analysis.fixedYears, Number.isInteger(analysis.fixedYears) ? 0 : 1) })} value={eur(analysis.remainingDebtEur)} />
           ) : null}

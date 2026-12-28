@@ -205,6 +205,12 @@ export type Assumptions = {
   fixedYears: number;
   /** A voluntary repayment on top of the monthly payment (Sondertilgung), at the end of each loan year. */
   specialRepaymentEurYear: number;
+  /** A second loan at its own terms (KfW, building society, family) that takes part of the borrowed amount. Null or 0 is none. */
+  secondLoanEur: number | null;
+  secondLoanInterestPercent: number;
+  secondLoanTermYears: number;
+  /** What the desk calls the second loan, at most 40 characters. */
+  secondLoanLabel: string | null;
   notaryPercent: number;
   /** Where `notaryPercent` came from. */
   notaryProvenance: Provenance;
@@ -256,6 +262,10 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   termYears: 30,
   fixedYears: 10,
   specialRepaymentEurYear: 0,
+  secondLoanEur: null,
+  secondLoanInterestPercent: 2,
+  secondLoanTermYears: 20,
+  secondLoanLabel: null,
   notaryPercent: 1.5,
   notaryProvenance: BUILTIN_PROVENANCE,
   registerPercent: 0.5,

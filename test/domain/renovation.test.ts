@@ -68,8 +68,8 @@ describe("renovation budget", () => {
   });
 
   it("does not raise the home's value in the rent comparison", () => {
-    const plain = purchaseOf(without)!;
-    const worked = purchaseOf(withWorks)!;
+    const plain = purchaseOf(without, model.interestPercent)!;
+    const worked = purchaseOf(withWorks, model.interestPercent)!;
     expect(worked.purchasePriceEur).toBe(plain.purchasePriceEur);
     expect(worked.closingCostsEur).toBe(plain.closingCostsEur + 50000);
     const rent = { offer: "rent" as const, city: "Frankfurt", propertyType: "apartment" as const, livingAreaM2: 80, priceEur: 1200, coldRentEur: 1200 };

@@ -465,7 +465,7 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
       observations: full ? allObservations : allObservations.slice(0, 12),
       priceHistory,
       cohort: cohortSummary(subject, everyone),
-      rentComparison: rentAgainstBuy({ ...subject, purchase: purchaseOf(analysis), home: { listing: analysed, nowYear: market.nowYear } }, everyone, model),
+      rentComparison: rentAgainstBuy({ ...subject, purchase: purchaseOf(analysis, model.interestPercent), home: { listing: analysed, nowYear: market.nowYear } }, everyone, model),
       bodenrichtwert,
       bodenrichtwertService: landSource ? { name: landSource.name, attribution: landSource.attribution } : null,
       districtSaleBand,

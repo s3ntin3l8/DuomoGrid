@@ -53,6 +53,8 @@ export type RentVsBuy = {
  * debt, plus anything invested, and the renter holds the portfolio. Heating is left out on both sides because both pay
  * it. Running costs do not grow.
  */
+// One loan and one rate. A financing with a second loan arrives as the total at the blended rate, which is an
+// approximation: see `purchaseOf` in `compare.ts`.
 export function rentVsBuy(input: RentVsBuyInput): RentVsBuy | null {
   const months = Math.round(input.horizonYears * 12);
   const termMonths = Math.round(input.termYears * 12);

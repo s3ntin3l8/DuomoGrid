@@ -7,6 +7,7 @@ import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
+import { secondLoanEn } from "./secondLoan.en";
 import { printEn } from "./print.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
@@ -1205,6 +1206,7 @@ export const en = {
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
   ...valuationEn,
   ...repaymentEn,
+  ...secondLoanEn,
   ...printEn,
   ...filtersEn,
   ...unitsEn,
