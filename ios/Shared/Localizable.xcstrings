@@ -1294,6 +1294,22 @@
         }
       }
     },
+    "The export could not be loaded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Export konnte nicht geladen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The export could not be loaded."
+          }
+        }
+      }
+    },
     "The PDF could not be opened." : {
       "localizations" : {
         "de" : {

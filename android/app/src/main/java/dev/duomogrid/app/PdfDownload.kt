@@ -39,7 +39,24 @@ class PdfDownload(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) {
     /** The stored file, or null when the server did not hand out a PDF of at most [maxBytes]. [path] has passed [PdfRequest]. */
-    fun fetch(path: String, attachmentId: String, cacheDir: File): File? {
+    fun fetch(path: String, attachmentId: String, cacheDir: File): File? =
+        TokenDownload(server, token, maxBytes, connect).fetch(path, "application/pdf") {
+            SharedCache.newFile(cacheDir, SharedCache.PDF, "$attachmentId.pdf")
+        }
+}
+
+/** The download of [PdfDownload] and [ExportDownload]. */
+class TokenDownload(
+    private val server: String,
+    private val token: String,
+    private val maxBytes: Long,
+    private val connect: (URL) -> HttpURLConnection,
+) {
+    /**
+     * The stored file, or null when the answer is not a 200 of [mimeType] and at most [maxBytes]. [target] names
+     * the file from the answer's headers.
+     */
+    fun fetch(path: String, mimeType: String, target: (HttpURLConnection) -> File): File? {
         var temporary: File? = null
         var conn: HttpURLConnection? = null
         return try {
@@ -47,17 +64,17 @@ class PdfDownload(
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 10_000
             conn.readTimeout = 20_000
-            conn.setRequestProperty("Accept", "application/pdf")
+            conn.setRequestProperty("Accept", mimeType)
             conn.setRequestProperty("Authorization", "Bearer $token")
             val type = conn.contentType?.substringBefore(';')?.trim()
-            if (conn.responseCode != 200 || !type.equals("application/pdf", ignoreCase = true)) return null
+            if (conn.responseCode != 200 || !type.equals(mimeType, ignoreCase = true)) return null
             if (conn.contentLengthLong > maxBytes) return null
-            val target = SharedCache.newFile(cacheDir, SharedCache.PDF, "$attachmentId.pdf")
-            val part = File.createTempFile("download", ".part", target.parentFile)
+            val file = target(conn)
+            val part = File.createTempFile("download", ".part", file.parentFile)
             temporary = part
             val whole = conn.inputStream.use { input -> part.outputStream().use { copyCapped(input, it) } }
             if (!whole) return null
-            if (part.renameTo(target)) target else null
+            if (part.renameTo(file)) file else null
         } catch (e: IOException) {
             null
         } finally {

@@ -47,9 +47,9 @@ public final class PdfMessageHandler: NSObject, WKScriptMessageHandler {
 public struct PdfDownload {
     private let pairing: Pairing
     private let session: URLSession
-    private let files: PdfFiles
+    private let files: TemporaryFiles
 
-    public init(pairing: Pairing, session: URLSession = ServerSink.defaultSession, files: PdfFiles = PdfFiles()) {
+    public init(pairing: Pairing, session: URLSession = ServerSink.defaultSession, files: TemporaryFiles = .pdfs) {
         self.pairing = pairing
         self.session = session
         self.files = files
@@ -67,32 +67,5 @@ public struct PdfDownload {
               http.mimeType?.lowercased() == "application/pdf"
         else { return nil }
         return try? files.write(data, name: "\(attachmentId).pdf")
-    }
-}
-
-/// The opened PDFs, each in a folder of its own, so that deleting one never touches another.
-public struct PdfFiles {
-    private let directory: URL
-
-    public init(directory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("pdf", isDirectory: true)) {
-        self.directory = directory
-    }
-
-    func write(_ data: Data, name: String) throws -> URL {
-        let folder = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appendingPathComponent(name)
-        try data.write(to: file, options: [.atomic, .completeFileProtection])
-        return file
-    }
-
-    /// After the preview of `file` closed.
-    public func remove(_ file: URL) {
-        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
-    }
-
-    /// At start: whatever an earlier run left behind.
-    public func removeAll() {
-        try? FileManager.default.removeItem(at: directory)
     }
 }

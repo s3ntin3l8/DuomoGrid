@@ -7,6 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExportRow } from "../../web/src/ExportRow";
+import { canExport } from "../../web/src/nativeFiles";
 import { Toaster } from "../../web/src/ui/Toast";
 
 let root: Root;
@@ -49,6 +50,30 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("where the export row is shown", () => {
+  const listener = { postMessage: () => {} };
+
+  it("shows it in a browser", () => {
+    expect(canExport()).toBe(true);
+  });
+
+  it.each([
+    ["an Android app", { duomoApp: listener, duomoPdf: listener }],
+    ["an iOS app", { webkit: { messageHandlers: { duomoPdf: listener } } }],
+  ])("hides it in %s that cannot save the file", (_, globals) => {
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value);
+    expect(canExport()).toBe(false);
+  });
+
+  it.each([
+    ["an Android app", { duomoApp: listener, duomoPdf: listener, duomoExport: listener }],
+    ["an iOS app", { webkit: { messageHandlers: { duomoPdf: listener, duomoExport: listener } } }],
+  ])("shows it in %s that can", (_, globals) => {
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value);
+    expect(canExport()).toBe(true);
+  });
+});
+
 describe("the export row", () => {
   it("fetches with the token and saves under the server's file name", async () => {
     const fetched = vi.fn(async () => file('attachment; filename="duomogrid-2026-12-28.csv"'));
@@ -77,6 +102,22 @@ describe("the export row", () => {
     const retry = [...document.body.querySelectorAll("button")].find((each) => each.textContent === "Retry")!;
     await act(async () => retry.click());
     expect(saved).toHaveLength(1);
+  });
+
+  it.each([
+    ["Android", (post: unknown) => vi.stubGlobal("duomoExport", { postMessage: post })],
+    ["iOS", (post: unknown) => vi.stubGlobal("webkit", { messageHandlers: { duomoExport: { postMessage: post } } })],
+  ])("hands the address to the %s app and fetches nothing itself", async (_, stub) => {
+    const post = vi.fn();
+    const fetched = vi.fn();
+    vi.stubGlobal("fetch", fetched);
+    stub(post);
+    await press("CSV");
+    await press("JSON");
+    expect(post.mock.calls).toEqual([["/listings/export?format=csv"], ["/listings/export?format=json"]]);
+    expect(fetched).not.toHaveBeenCalled();
+    expect(saved).toEqual([]);
+    expect(button("CSV").disabled).toBe(false);
   });
 
   it("frees the buttons when the server cannot be reached", async () => {

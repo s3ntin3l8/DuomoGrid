@@ -41,6 +41,12 @@ is needed. **Open** on a PDF hands its path to the app (the `duomoPdf` message h
 of the paired origin), which downloads it with the token, follows no redirect and shows it with Quick Look, where it
 can also be shared. The downloaded file is deleted when the preview closes, and any left over at the next start.
 
+## Export
+
+**Settings → This desk → Export** hands the address to the app (the `duomoExport` message handler, heard only from the
+main frame of the paired origin), which downloads the file with the token, follows no redirect and opens the share
+sheet. The file is deleted when the sheet closes, and any left over at the next start.
+
 ## Language
 
 The app and the share sheet are in English or German and follow the phone's language; there is no setting. The desk in

@@ -66,7 +66,8 @@ describe("the settings cards", () => {
     const buttons = () => [...host.querySelectorAll("button")].map((each) => each.textContent).filter((text) => text === "CSV" || text === "JSON");
     await render("token");
     expect(buttons()).toEqual(["CSV", "JSON"]);
-    // The app's "This phone" card is what tells Settings it runs inside an app.
+    // An older app: it has the bridge, but no export listener.
+    vi.stubGlobal("duomoApp", { postMessage: () => {} });
     await act(async () => root.render(<Settings token="" session="token" onForgetToken={vi.fn()} phone={<h2>Phone</h2>} />));
     expect(titles()).toContain("This desk");
     expect(buttons()).toEqual([]);

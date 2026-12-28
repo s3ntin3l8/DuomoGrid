@@ -6,12 +6,13 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * The files in the app's cache that another app may be handed: camera photos and opened PDFs. The directory names
+ * The files in the app's cache that another app may be handed: camera photos, opened PDFs and exports. The directory names
  * are those in `res/xml/file_paths.xml`.
  */
 object SharedCache {
     const val CAMERA = "camera"
     const val PDF = "pdf"
+    const val EXPORT = "export"
     private const val MAX_AGE_MS = 24L * 60 * 60 * 1000
 
     fun newFile(cacheDir: File, directory: String, name: String): File =
@@ -22,7 +23,7 @@ object SharedCache {
 
     /** Deletes what is older than a day. Run at start. */
     fun prune(cacheDir: File, now: Long = System.currentTimeMillis()) {
-        for (directory in listOf(CAMERA, PDF)) {
+        for (directory in listOf(CAMERA, PDF, EXPORT)) {
             File(cacheDir, directory).listFiles()
                 ?.filter { now - it.lastModified() > MAX_AGE_MS }
                 ?.forEach { it.delete() }

@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var store: PairingStore
     private val files = FileChooser(this)
     private val pdfs = PdfOpener(this)
+    private val exports = ExportSharer(this)
     private var web: WebView? = null
     private var pairFailureNotice: String? = null
 
@@ -122,6 +123,7 @@ class MainActivity : Activity() {
         io.shutdown()
         checks.shutdown()
         pdfs.shutdown()
+        exports.shutdown()
         super.onDestroy()
     }
 
@@ -409,6 +411,7 @@ class MainActivity : Activity() {
             }
             answerDeskWith = ::answer
             pdfs.listen(view, pairing)
+            exports.listen(view, pairing)
             // Exposed only to the paired origin: no other page can colour the app's bars.
             WebViewCompat.addWebMessageListener(view, DeskTheme.LISTENER_NAME, setOf(pairing.server)) {
                     _, message, sourceOrigin, isMainFrame, _ ->

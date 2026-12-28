@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { ExportRow } from "./ExportRow";
+import { canExport } from "./nativeFiles";
 import { copyText } from "./copy";
 import { NUMBER_SAMPLES, saveNumberStyle, useNumberStyle } from "./format";
 import { saveLanguage, t, useLanguage, type MessageKey } from "./i18n";
@@ -215,8 +216,8 @@ function ThisDesk({ token, session, inApp, onForgetToken }: { token: string; ses
           ))}
         </div>
       </div>
-      {/* The apps' web views do not save a blob link, so the buttons would do nothing there. */}
-      {inApp ? null : <ExportRow token={token} />}
+      {/* Hidden in an app too old to save the file, where the buttons would do nothing. */}
+      {canExport() ? <ExportRow token={token} /> : null}
     </>
   );
 }
