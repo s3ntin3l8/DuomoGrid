@@ -8,8 +8,9 @@ import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type Assumptions, type ListingInput } from "../../src/domain/types.js";
 import type { Assumptions as DeskAssumptions, DeskListing, FinancingOffer } from "../../web/src/api";
 import { CostsTab } from "../../web/src/listing/CostsTab";
-import type { OfferActions } from "../../web/src/listing/FinancingOffers";
+import { FinancingOffers, type OfferActions } from "../../web/src/listing/FinancingOffers";
 import { offerActions } from "../../web/src/offerActions";
+import { Toaster } from "../../web/src/ui/Toast";
 import type { Trial } from "../../web/src/whatIf";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -144,5 +145,147 @@ describe("financing offers on the desk", () => {
     await writes.remove("o2");
     expect(lenders()).toEqual(["Renamed", "Third"]);
     expect(held.financingOfferCount).toBe(2);
+  });
+});
+
+const type = (field: HTMLInputElement | HTMLTextAreaElement, value: string) =>
+  run(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+const form = () => host.querySelector<HTMLFormElement>("form.offers-form");
+const inputs = () => [...form()!.querySelectorAll("input")];
+const submitForm = () => run(() => form()!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+
+describe("changing and deleting financing offers", () => {
+  const render = (data: DeskListing, writes: OfferActions) =>
+    run(() =>
+      root.render(
+        <>
+          <Tab data={data} actions={writes} />
+          <Toaster />
+        </>,
+      ),
+    );
+
+  it("fills the form with the stored offer and saves the change under its id", async () => {
+    const writes = actions();
+    await render(row([offer({ note: "Call first", interestPercent: 4 }), OFFERS[1]!]), writes);
+    expect(host.textContent).toContain("Call first");
+    await run(() => button("Edit the offer of Musterbank").click());
+    expect(inputs().map((input) => input.value)).toEqual(["Musterbank", "300000", "4", "15", "2", "1500", "2027-01-31"]);
+    await type(form()!.querySelector("textarea")!, "  Signed  ");
+    await submitForm();
+    expect(writes.save).toHaveBeenCalledWith("o1", expect.objectContaining({ note: "Signed", monthlyEur: 1500, validUntil: "2027-01-31" }));
+    expect(writes.add).not.toHaveBeenCalled();
+    expect(form()).toBeNull();
+
+    await run(() => button("Edit the offer of Broker").click());
+    expect(inputs()[5]!.value).toBe("");
+  });
+
+  it("names every figure that is out of range, and a half-typed date", async () => {
+    const writes = actions();
+    await render(row([]), writes);
+    await run(() => button("Add an offer").click());
+    for (const [at, value] of ["Bank", "0", "21", "1.5", "-1", "x"].entries()) await type(inputs()[at]!, value);
+    Object.defineProperty(inputs()[6]!, "validity", { value: { badInput: true } });
+    await submitForm();
+    for (const text of ["Enter an amount above 0.", "Enter a percentage from 0 to 20.", "Enter whole years from 1 to 40.", "Complete the date or clear it."]) {
+      expect(host.textContent).toContain(text);
+    }
+    expect(writes.add).not.toHaveBeenCalled();
+  });
+
+  it("keeps the form and says why when saving fails", async () => {
+    const writes = actions();
+    writes.save.mockRejectedValue(new Error("boom"));
+    await render(row(OFFERS), writes);
+    await run(() => button("Edit the offer of Musterbank").click());
+    await submitForm();
+    expect(form()!.querySelector('[role="alert"]')).not.toBeNull();
+    await run(() => button("Cancel").click());
+    expect(form()).toBeNull();
+    expect(document.activeElement?.textContent).toBe("Add an offer");
+
+    await run(() => button("Add an offer").click());
+    await run(() => inputs()[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
+    expect(form()).not.toBeNull();
+    await run(() => inputs()[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(form()).toBeNull();
+  });
+
+  it("asks before deleting, and offers another try when that fails", async () => {
+    const writes = actions();
+    writes.remove.mockRejectedValueOnce(new Error("boom"));
+    await render(row(OFFERS), writes);
+    await run(() => button("Delete the offer of Broker").click());
+    await run(() => button("Keep it").click());
+    expect(writes.remove).not.toHaveBeenCalled();
+
+    await run(() => button("Edit the offer of Broker").click());
+    await run(() => button("Delete the offer of Broker").click());
+    await run(() => button("Delete").click());
+    expect(form()).not.toBeNull();
+    await run(() => document.querySelector<HTMLButtonElement>(".ui-toast-action")!.click());
+    expect(writes.remove).toHaveBeenCalledTimes(2);
+    expect(writes.remove).toHaveBeenLastCalledWith("o2");
+    expect(form()).toBeNull();
+    expect(document.body.textContent).toContain("Offer deleted.");
+  });
+
+  it("leaves another offer's form open when one is deleted", async () => {
+    await render(row(OFFERS), actions());
+    await run(() => button("Edit the offer of Musterbank").click());
+    await run(() => button("Delete the offer of Broker").click());
+    await run(() => button("Delete").click());
+    expect(form()).not.toBeNull();
+  });
+});
+
+describe("the offers block without its controls", () => {
+  it("waits for the offers, and shows them without buttons where nothing can be written or tried", async () => {
+    await run(() => root.render(<FinancingOffers row={row(null)} actions={actions()} />));
+    expect(host.querySelector("table")).toBeNull();
+    expect(button("Add an offer")).toBeUndefined();
+
+    await run(() => root.render(<FinancingOffers row={row([offer({ validUntil: null })])} />));
+    expect(host.querySelectorAll("button")).toHaveLength(0);
+    expect(host.querySelector(".offers-cheapest")).toBeNull();
+    expect(host.textContent).toContain("—");
+  });
+
+  it("does not offer to try an offer that repays nothing", async () => {
+    await run(() => root.render(<FinancingOffers row={row([offer({ repaymentPercent: 0 })])} onTry={vi.fn()} />));
+    expect(button("Try this offer: Musterbank")).toBeUndefined();
+  });
+
+  it("leaves a second loan alone in the trial when none is assumed", async () => {
+    const data = row(OFFERS);
+    for (const secondLoanEur of [0, undefined]) {
+      await run(() =>
+        root.render(
+          <CostsTab
+            key={String(secondLoanEur)}
+            row={data}
+            assumptions={{ ...SAVED, secondLoanEur } as unknown as DeskAssumptions}
+            trial={null}
+            onTrial={tried}
+            offers={actions()}
+          />,
+        ),
+      );
+      await run(() => button("Try this offer: Broker").click());
+      expect(tried.mock.lastCall![0]).not.toHaveProperty("secondLoanOff");
+    }
+  });
+
+  it("changes nothing for a row whose offers have not arrived", async () => {
+    const held = row(null);
+    let next: DeskListing | undefined;
+    const writes = offerActions("t", "a", (_id, change) => void (next = change(held)));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(offer({})), { status: 200 })));
+    await writes.add(offer({}));
+    expect(next).toBe(held);
   });
 });
