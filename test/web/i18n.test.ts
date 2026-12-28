@@ -14,6 +14,7 @@ const SAME_IN_BOTH = [
   "corrections.squareMetres", "corrections.energyKwh",
   "facts.perM2",
   "heritage.source",
+    "intro.appName",
   "land.zone",
   "nearby.kindergarten",
   "row.warm", "shortlist.statusTabs",

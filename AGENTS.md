@@ -178,6 +178,8 @@ request showed or named in its marker.
   paired origin, whose `detail` is `{platform: "android" | "ios", version, server, waiting}`. The token is in no message.
   With the listener, Settings shows the "This phone" card (`ThisPhone.tsx`) and no button to forget the token.
   A home from no portal is typed into `web/src/AddListing.tsx` (checks and the `POST /listings` body in `addModel.ts`), opened from the shortlist's bar and the empty state; `handMade.ts` says which listings the portal wording does not apply to.
+  Inside the apps a first start shows `web/src/Introduction.tsx` (`intro.css`): who uses this phone, then how a listing
+  is saved, once per phone (`duomo.introduced`), and again from the "This phone" card.
   Search, filters and the order of the shortlist are `web/src/filters.ts` (pure, kept in `duomo.filters`) and
   `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows. A row with `offlineSince` that
   is not passed is listed apart at the end (`splitOffline`, `OfflineRow.tsx`); the listing page says so in

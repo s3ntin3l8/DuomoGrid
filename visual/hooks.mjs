@@ -195,7 +195,7 @@ export async function beforeScene({ context, page, scene }) {
     await context.addInitScript((token) => window.localStorage.setItem("duomo.token", token), DEMO_TOKEN);
   }
   // The device knows its person, except where the desk is meant to ask.
-  if (scene.name !== "who-is-this" && scene.name !== "listing-rate-who") {
+  if (scene.name !== "who-is-this" && scene.name !== "listing-rate-who" && !scene.name.startsWith("intro-")) {
     await context.addInitScript((id) => window.localStorage.setItem("duomo.person", id), DEMO_PERSON_ID);
   }
   // A toast leaves after four seconds, one about a failure after eight, which a slow machine can take to get to the shot.
@@ -211,18 +211,22 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
-  if (scene.name === "settings-this-phone") {
-    // The apps' listener, answering `ready` as an app would.
+  // The card is shown to a phone that has seen the introduction.
+  if (scene.name === "settings-this-phone") await context.addInitScript(() => window.localStorage.setItem("duomo.introduced", "1"));
+  if (scene.name === "settings-this-phone" || scene.name.startsWith("intro-")) {
+    // The apps' listener, answering `ready` as an app would. The German scene is the iOS app, which says one line more.
     /* global CustomEvent -- the script below runs in the page */
-    await context.addInitScript(() => {
-      window.duomoApp = {
+    await context.addInitScript((platform) => {
+      const listener = {
         postMessage(message) {
           if (JSON.parse(message).type !== "ready") return;
-          const detail = { platform: "android", version: "0.2.1", server: "https://duomogrid.example.org", waiting: 0 };
+          const detail = { platform, version: "0.2.1", server: "https://duomogrid.example.org", waiting: 0 };
           window.dispatchEvent(new CustomEvent("duomo:app", { detail }));
         },
       };
-    });
+      if (platform === "ios") window.webkit = { messageHandlers: { duomoApp: listener } };
+      else window.duomoApp = listener;
+    }, scene.name.endsWith("-german") ? "ios" : "android");
   }
   if (scene.name === "shortlist-both-like") {
     await context.addInitScript(() => window.localStorage.setItem("duomo.filters", JSON.stringify({ view: "bothLike" })));
