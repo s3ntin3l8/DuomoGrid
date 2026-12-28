@@ -219,7 +219,12 @@ request showed or named in its marker.
   origin only. Without a pairing, and behind the bar's **Connection** button and the desk's `changeConnection`, it shows the setup screens (welcome, address,
   token): `Setup` holds the steps and drops late answers, `ServerCheck` asks `GET /auth/session` and `POST /auth/pair`
   without following redirects (both free of Android types), and `SetupScreens` draws `res/layout/activity_{welcome,server,token}.xml`.
-  Nothing is stored before a check passes, the token is never in the saved state, and web storage and cookies are
+  The server step also scans the desk's "Connect a phone" QR code (`CodeScanner`, Google's code scanner, QR only, no
+  `CAMERA` permission; the manifest removes the library's `ACCESS_NETWORK_STATE` and its reporting backend). `PairLink`
+  (free of Android types) parses `duomogrid://pair`; there is no intent filter for the scheme. A scan only fills the
+  step; "Continue" contacts the server, and with a one-time code `ServerCheck.claim` trades it at `POST /auth/claim`.
+  `Setup` drops the code when the address is edited.
+  Nothing is stored before a check passes, neither the token nor a scanned code is ever in the saved state, and web storage and cookies are
   deleted only for another origin. When paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired
   origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). The desk's file inputs go
   through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,

@@ -111,6 +111,11 @@
     <string name="setup_token_refused">Der Server hat dieses Token abgelehnt. Bitte prüfen und erneut versuchen.</string>
     <string name="setup_not_configured">Auf dem Server ist kein INGEST_TOKEN gesetzt.</string>
     <string name="setup_token_sign_in_page">Die Anmeldeseite vor diesem Server hat die Prüfung des Tokens nicht durchgelassen.</string>
+    <string name="setup_scan">QR-Code scannen</string>
+    <string name="setup_scanned">Gescannt: %1$s. „Weiter“ verbindet mit diesem Server.</string>
+    <string name="setup_not_a_code">Das ist kein DuomoGrid-Code.</string>
+    <string name="setup_code_expired">Der Code ist abgelaufen. Im Browser einen neuen anzeigen lassen und scannen.</string>
+    <string name="setup_no_scanner">Der QR-Scanner ist auf diesem Telefon nicht verfügbar oder ließ sich nicht laden. Die Adresse stattdessen eintippen.</string>
     <string name="pair_cancel">Abbrechen</string>
     <string name="connection_open">Verbindung</string>
     <string name="pair_bad_address">Die https-Adresse des Servers ohne Pfad eingeben, zum Beispiel https://duomogrid.example.org.</string>

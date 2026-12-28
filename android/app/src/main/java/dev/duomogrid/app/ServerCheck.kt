@@ -29,9 +29,21 @@ enum class TokenCheck {
     NO_ANSWER,
 }
 
+/** What `POST <origin>/auth/claim` says about a scanned one-time code. */
+sealed interface ClaimAnswer {
+    /** Not a data class: its text form must not hold the token. */
+    class Token(val token: String) : ClaimAnswer
+
+    /** Unknown, used or older than five minutes. */
+    data object Expired : ClaimAnswer
+    data object SignInPage : ClaimAnswer
+    data object NotDuomoGrid : ClaimAnswer
+    data object NoAnswer : ClaimAnswer
+}
+
 /**
  * Asks a server whether it can be paired with. Blocking, so never on the main thread. A redirect is never followed:
- * the token reaches the origin it was typed for and no other. Nothing here logs.
+ * the token and the one-time code reach the origin they were typed or scanned for and no other. Nothing here logs.
  */
 class ServerCheck(
     private val timeoutMillis: Int = 10_000,
@@ -71,6 +83,24 @@ class ServerCheck(
         }
     }
 
+    /** Trades a one-time code for the token. The server answers that once. */
+    fun claim(origin: String, code: String): ClaimAnswer =
+        request<ClaimAnswer>(origin, "/auth/claim", ClaimAnswer.NoAnswer) { conn ->
+            conn.requestMethod = "POST"
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.doOutput = true
+            conn.outputStream.use { it.write(JSONObject().put("code", code).toString().toByteArray()) }
+            when (val status = conn.responseCode) {
+                200 -> (json(conn)?.opt("ingestToken") as? String)?.takeIf { it.isNotEmpty() }
+                    ?.let { ClaimAnswer.Token(it) } ?: ClaimAnswer.NotDuomoGrid
+                404 -> ClaimAnswer.Expired
+                in REDIRECTS, 401, 403 -> ClaimAnswer.SignInPage
+                // Too many tries, or a server or proxy in trouble: the same code may still work.
+                429, in 500..599 -> ClaimAnswer.NoAnswer
+                else -> if (status < 0) ClaimAnswer.NoAnswer else ClaimAnswer.NotDuomoGrid
+            }
+        }
+
     private fun <T> request(origin: String, path: String, noAnswer: T, ask: (HttpURLConnection) -> T): T {
         var conn: HttpURLConnection? = null
         return try {
@@ -88,8 +118,11 @@ class ServerCheck(
         }
     }
 
-    /** The `mode` of a session answer, or null when the body is not one. Only its start is read. */
-    private fun mode(conn: HttpURLConnection): String? {
+    /** The `mode` of a session answer, or null when the body is not one. */
+    private fun mode(conn: HttpURLConnection): String? = json(conn)?.opt("mode") as? String
+
+    /** The answer as a JSON object, or null when it is none. Only its start is read. */
+    private fun json(conn: HttpURLConnection): JSONObject? {
         val buffer = CharArray(MAX_BODY)
         var length = 0
         conn.inputStream.bufferedReader().use { reader ->
@@ -100,7 +133,7 @@ class ServerCheck(
             }
         }
         return try {
-            JSONObject(String(buffer, 0, length)).opt("mode") as? String
+            JSONObject(String(buffer, 0, length))
         } catch (e: Exception) {
             null
         }

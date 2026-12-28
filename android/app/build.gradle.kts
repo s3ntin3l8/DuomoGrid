@@ -80,6 +80,8 @@ dependencies {
     implementation("androidx.core:core:1.15.0")
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    // The scanner for the desk's "Connect a phone" code. Its camera runs in Play services.
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
     testImplementation("junit:junit:4.13.2")
     // android.jar's org.json is a stub that throws in JVM unit tests.
