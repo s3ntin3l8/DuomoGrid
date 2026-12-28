@@ -166,6 +166,21 @@ describe("routes/assumptions sets", () => {
     expect(assumptions.fixedYears).toBe(10);
   });
 
+  it("reads the targets by property type as null for a set saved before they existed", async () => {
+    const none = { apartment: null, house: null, multi: null };
+    await putLive(app, { targetEurPerM2ByType: { apartment: 5000, house: 3200, multi: 2100 } });
+    const { id } = (await create(app, "Before")).json();
+    app.db
+      .update(assumptionSets)
+      .set({ body: JSON.stringify({ targetEurPerM2: 4000 }) })
+      .where(eq(assumptionSets.id, id))
+      .run();
+
+    expect((await list(app))[0].assumptions.targetEurPerM2ByType).toEqual(none);
+    expect((await activate(app, id)).json().assumptions.targetEurPerM2ByType).toEqual(none);
+    expect((await live(app)).targetEurPerM2ByType).toEqual(none);
+  });
+
   it("reads a stored body that is not JSON as the defaults", async () => {
     await putLive(app, { interestPercent: 5 });
     const { id } = (await create(app, "Broken")).json();
