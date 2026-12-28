@@ -79,7 +79,7 @@ const run = (work: () => void) =>
     await wait();
   });
 
-async function show({ saved = true, tab = false } = {}) {
+async function show({ saved = true, tab = false, proposal = undefined as ChecklistProposal | undefined } = {}) {
   const row = { id: listingId, listing: { title: "Home" } } as unknown as DeskListing;
   const desk = { rows: saved ? [row] : [], checklist: () => ({ load, batch }) } as unknown as ProposalDesk;
   if (tab) store.setOpen(listingId, true);
@@ -92,7 +92,7 @@ async function show({ saved = true, tab = false } = {}) {
       </DeskProposals.Provider>,
     ),
   );
-  await run(() => cards.add(1, [proposalOf()]));
+  await run(() => cards.add(1, [proposal ?? proposalOf()]));
 }
 
 const card = () => box.querySelector(".chat-proposal")!;
@@ -193,6 +193,17 @@ describe("the card for proposed checklist answers", () => {
     expect(store.held(listingId).drafts["all.noise"]).toMatchObject({ note: "Typed", sending: false });
   });
 
+  it("leaves a note typed after Apply in place on Undo", async () => {
+    await store.load(api, listingId);
+    store.draft(listingId, "all.noise", { note: "Typed" });
+    await show();
+    await press(boxes()[0]!);
+    await press(button("Apply")!);
+    await run(() => store.draft(listingId, "all.noise", { note: "Typed after" }));
+    await press(button("Undo")!);
+    expect(store.held(listingId).drafts["all.noise"]?.note).toBe("Typed after");
+  });
+
   it("reads again a checklist the desk already holds", async () => {
     await store.load(api, listingId);
     server = [item({ state: "ok", note: "Quiet" }), server[1]!];
@@ -239,6 +250,76 @@ describe("the card for proposed checklist answers", () => {
     expect(card().textContent).toContain("This listing is no longer saved.");
     expect([...card().querySelectorAll("button")].map((node) => node.textContent)).toEqual(["Dismiss"]);
     expect(load).not.toHaveBeenCalled();
+  });
+
+  it("adds an entry of one's own answer by id, and skips it once it is deleted", async () => {
+    const own = item({ id: "own1", key: null, group: "own", text: "Cellar" });
+    server = [...server, own];
+    const mine: ChecklistProposal["answers"][number] = { ...answer("all.noise", "ok", "Dry"), key: null, itemId: "own1", text: "Cellar" };
+    await show({ proposal: { ...proposalOf(), answers: [mine], add: [] } });
+    await press(button("Apply")!);
+    expect(batch).toHaveBeenLastCalledWith({ answers: [{ id: "own1", state: "ok", note: "Dry" }], add: [] });
+    server = server.filter((held) => held.id !== "own1");
+    await run(() => void store.load(api, listingId));
+    await press(button("Undo")!);
+    // Nothing is left to take back, so no second request goes out.
+    expect(batch).toHaveBeenCalledTimes(1);
+  });
+
+  it("cannot choose an entry of one's own that was deleted since the proposal", async () => {
+    const gone: ChecklistProposal["answers"][number] = { ...answer("all.noise", "ok", ""), key: null, itemId: "own1", text: "Cellar" };
+    await show({ proposal: { ...proposalOf(), answers: [gone], add: [] } });
+    expect(card().textContent).toContain("Cellar");
+    expect(boxes()[0]!.disabled).toBe(true);
+    expect(boxes()[0]!.checked).toBe(false);
+  });
+
+  it("waits for an answer still being saved before it sends the batch", async () => {
+    await store.load(api, listingId);
+    let finish!: () => void;
+    put.mockImplementationOnce(
+      (key, body) => new Promise((resolve) => (finish = () => resolve(item({ key, ...body })))),
+    );
+    store.draft(listingId, "all.noise", { note: "Typed" });
+    const toast = { saved: vi.fn(), failed: vi.fn() } as unknown as Parameters<typeof store.commit>[1];
+    const saving = store.commit(api, toast, listingId, "all.noise");
+    await show();
+    await press(boxes()[0]!);
+    await press(button("Apply")!);
+    // Typing on while the answer is out does not let the batch go early.
+    await run(() => store.draft(listingId, "all.noise", { note: "Typed more" }));
+    expect(batch).not.toHaveBeenCalled();
+    await run(finish);
+    await saving;
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(store.held(listingId).items![0]!.note).toBe("Tram");
+  });
+
+  it("follows the boxes on the toast's Retry, and sends nothing once none is checked", async () => {
+    await show();
+    batch.mockRejectedValueOnce(new Error("offline"));
+    await press(button("Apply")!);
+    const retry = [...document.querySelectorAll("button")].find((node) => node.textContent === "Retry" && !card().contains(node))!;
+    for (const node of boxes()) await press(node);
+    await press(retry);
+    expect(batch).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes away on Dismiss", async () => {
+    await show();
+    await press(button("Dismiss")!);
+    expect(box.textContent).toContain("Home: Dismissed");
+    expect(box.querySelector("input[type=checkbox]")).toBeNull();
+  });
+
+  it("shows nothing outside a desk", async () => {
+    function Bare() {
+      const bare = useChecklistProposalCards();
+      const made = { proposal: proposalOf(), at: 1, choices: {}, phase: "open" as const, count: 0, error: null };
+      return <ChatChecklistProposal card={made} cards={bare} />;
+    }
+    await run(() => root.render(<Bare />));
+    expect(box.innerHTML).toBe("");
   });
 
   it("has the button on the checklist only when the assistant can be asked", async () => {
