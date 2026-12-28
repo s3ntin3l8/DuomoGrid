@@ -50,6 +50,7 @@ export function Costs({ row }: { row: DeskListing }) {
           <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} />
           <Line label={t("detail.condoFee")} value={eur(analysis.monthlyCondoFee)} />
           {listing.leasehold || row.descriptionFindings?.filledFields?.includes("leasehold") ? <Line label={t("detail.groundRent")} value={eur(analysis.monthlyGroundRent)} /> : null}
+          {listing.propertyType === "apartment" ? <Line label={t("detail.propertyTax")} value={eur(analysis.monthlyPropertyTax)} /> : null}
           {listing.propertyType === "house" ? (
             <>
               {listing.condoFeeEur == null ? <Line label={t("detail.maintenance")} value={eur(analysis.monthlyMaintenance)} /> : null}

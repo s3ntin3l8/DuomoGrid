@@ -49,6 +49,7 @@ export type Assumptions = {
   rentGrowthPercent: number;
   maintenanceEurPerM2Year: number;
   propertyTaxEurYear: number;
+  apartmentPropertyTaxEurYear: number;
   insuranceEurPerM2Year: number;
   monthlyBudgetEur: number | null;
   targetEurPerM2: number | null;

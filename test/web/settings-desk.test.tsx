@@ -142,6 +142,7 @@ const INITIAL: Assumptions = {
   rentGrowthPercent: 2,
   maintenanceEurPerM2Year: 10,
   propertyTaxEurYear: 450,
+  apartmentPropertyTaxEurYear: 250,
   insuranceEurPerM2Year: 2.5,
   monthlyBudgetEur: null,
   targetEurPerM2: null,

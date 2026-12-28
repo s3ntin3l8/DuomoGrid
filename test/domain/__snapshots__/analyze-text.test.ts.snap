@@ -1285,7 +1285,7 @@ exports[`the English text of the analysis > stays as it was: old gas flat 1`] = 
       "title": "Well above the city guide price",
     },
     {
-      "detail": "Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries together sit above the budget you set.",
+      "detail": "Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries together sit above the budget you set.",
       "severity": "warn",
       "title": "Above the monthly budget",
     },
@@ -1318,7 +1318,7 @@ exports[`the English text of the analysis > stays as it was: old gas flat 1`] = 
     {
       "key": "budget",
       "label": "Affordability",
-      "note": "150 percent over the budget",
+      "note": "153 percent over the budget",
       "score": 12,
     },
     {

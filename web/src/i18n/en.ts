@@ -625,6 +625,7 @@ export const en = {
   "settings.owning": "Owning and renting",
   "settings.maintenance": "House upkeep, euro per m² and year",
   "settings.propertyTax": "House property tax, euro per year",
+  "settings.apartmentPropertyTax": "Apartment property tax, euro per year",
   "settings.insurance": "House insurance, euro per m² and year",
   "settings.horizon": "Rent or buy: years you would stay",
   "settings.equityReturn": "Return on money kept out of the home, percent a year",

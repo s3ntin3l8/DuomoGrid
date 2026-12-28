@@ -121,7 +121,7 @@ describe("listings rent comparison", () => {
     // The purchase is built from the analysis: 300000 plus costs, 20 percent equity. The remaining debt after 10 of 30 years is below the loan.
     expect(horizon.remainingDebtEur).toBeLessThan(detail.analysis.loanEur);
     expect(horizon.remainingDebtEur).toBeGreaterThan(0);
-    expect(detail.analysis.monthlyRunning).toBe(300);
+    expect(detail.analysis.monthlyRunning).toBe(321);
     expect(detail.rentComparison).not.toHaveProperty("carryingMinusMedianCold");
 
     // An apartment with no stated condo fee has an unknown cost of owning, so there is a rent sample but no horizon.

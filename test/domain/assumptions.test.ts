@@ -9,11 +9,18 @@ describe("normalizeAssumptions house upkeep", () => {
     expect(old.maintenanceEurPerM2Year).toBe(DEFAULT_ASSUMPTIONS.maintenanceEurPerM2Year);
     expect(old.propertyTaxEurYear).toBe(DEFAULT_ASSUMPTIONS.propertyTaxEurYear);
     expect(old.insuranceEurPerM2Year).toBe(DEFAULT_ASSUMPTIONS.insuranceEurPerM2Year);
+    expect(old.apartmentPropertyTaxEurYear).toBe(250);
   });
 
   it("accepts numbers and numeric strings, and keeps zero", () => {
     const next = normalizeAssumptions({ maintenanceEurPerM2Year: "12.5", propertyTaxEurYear: 0, insuranceEurPerM2Year: 3 });
     expect([next.maintenanceEurPerM2Year, next.propertyTaxEurYear, next.insuranceEurPerM2Year]).toEqual([12.5, 0, 3]);
+  });
+
+  it("keeps a flat's property tax of 0 or more and reads a negative one as the default", () => {
+    expect(normalizeAssumptions({ apartmentPropertyTaxEurYear: "180" }).apartmentPropertyTaxEurYear).toBe(180);
+    expect(normalizeAssumptions({ apartmentPropertyTaxEurYear: 0 }).apartmentPropertyTaxEurYear).toBe(0);
+    expect(normalizeAssumptions({ apartmentPropertyTaxEurYear: -1 }).apartmentPropertyTaxEurYear).toBe(250);
   });
 
   it("never lets a cost go negative", () => {

@@ -631,6 +631,7 @@ export const de: Record<keyof typeof en, string> = {
   "settings.owning": "Kaufen und Mieten",
   "settings.maintenance": "Instandhaltung Haus, Euro je m² und Jahr",
   "settings.propertyTax": "Grundsteuer Haus, Euro je Jahr",
+  "settings.apartmentPropertyTax": "Grundsteuer Wohnung, Euro je Jahr",
   "settings.insurance": "Gebäudeversicherung, Euro je m² und Jahr",
   "settings.horizon": "Mieten oder kaufen: Jahre am selben Ort",
   "settings.equityReturn": "Rendite auf nicht investiertes Geld, Prozent pro Jahr",

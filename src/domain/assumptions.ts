@@ -114,6 +114,7 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     energyRates: energyRatesOr(body.energyRates),
     maintenanceEurPerM2Year: nonNegative(body.maintenanceEurPerM2Year, DEFAULT_ASSUMPTIONS.maintenanceEurPerM2Year),
     propertyTaxEurYear: nonNegative(body.propertyTaxEurYear, DEFAULT_ASSUMPTIONS.propertyTaxEurYear),
+    apartmentPropertyTaxEurYear: nonNegative(body.apartmentPropertyTaxEurYear, DEFAULT_ASSUMPTIONS.apartmentPropertyTaxEurYear),
     insuranceEurPerM2Year: nonNegative(body.insuranceEurPerM2Year, DEFAULT_ASSUMPTIONS.insuranceEurPerM2Year),
     // At most 50 years: a longer comparison is not a plan, and the simulation is month by month.
     horizonYears: Math.min(positive(body.horizonYears, DEFAULT_ASSUMPTIONS.horizonYears), 50),
