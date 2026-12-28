@@ -240,6 +240,11 @@ export async function beforeScene({ context, page, scene }) {
   }
   await context.route("https://tiles.openfreemap.org/**", (route) => route.fulfill(json(route.request().url().endsWith("/styles/dark") ? DARK_BASEMAP : BASEMAP)));
 
+  // A real code is random and would differ in every picture.
+  if (scene.name === "settings-pair-code") {
+    const code = "demo-pairing-code-0123456789-abcdefghijklm"; // pragma: allowlist secret
+    await context.route("**/auth/pair-code", (route) => route.fulfill(json({ code, expiresAt: "2026-10-01T09:05:00.000Z" })));
+  }
   if (scene.name === "gate-expired") {
     await context.route("**/auth/session", (route) => route.fulfill(json({ mode: "proxy" })));
     await context.route("**/listings", (route) => route.fulfill({ ...json({ error: "Invalid ingest token." }), status: 401 }));

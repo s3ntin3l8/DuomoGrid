@@ -822,6 +822,11 @@ export function loadSession() {
   return request<AuthSession>("", "/auth/session", { signal: AbortSignal.timeout(3000) });
 }
 
+/** A one-time code for the QR code that connects a phone. Making one ends the one before. */
+export function createPairCode(token: string) {
+  return request<{ code: string; expiresAt: string }>(token, "/auth/pair-code", { method: "POST" });
+}
+
 export type Person = {
   id: string;
   name: string;
