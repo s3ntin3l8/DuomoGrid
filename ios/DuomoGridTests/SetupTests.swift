@@ -145,7 +145,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(finished.isEmpty)
     }
 
-    func testATokenSubmittedWhileGoingBackKeepsTheTokenStep() async {
+    func testATokenSubmittedWhileGoingBackKeepsTheTokenStep() async throws {
         answer(session: "token", pair: 401)
         var release: CheckedContinuation<Void, Never>?
         let setup = Setup(
@@ -159,14 +159,15 @@ final class SetupTests: XCTestCase {
         await connect(setup, to: testPairing.server)
         setup.token = "typed"
         setup.back()
-        while release == nil { await Task.yield() }
+        for _ in 0..<100 where release == nil { await Task.yield() }
+        let settling = try XCTUnwrap(release, "Back did not wait for the emptied field")
         StubServer.handler = { _, _ in
             Thread.sleep(forTimeInterval: 0.2)
             return (401, "{}")
         }
         setup.token = "again"
         setup.submitToken()
-        release?.resume()
+        settling.resume()
         for _ in 0..<100 { await Task.yield() }
         XCTAssertEqual(setup.step, .token)
         await setup.pending?.value
