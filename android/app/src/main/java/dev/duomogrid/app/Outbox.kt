@@ -3,6 +3,7 @@ package dev.duomogrid.app
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Listings whose save failed with [SaveResult.Retry] (offline, a timeout, a 5xx), kept in app storage and sent again
@@ -51,8 +52,22 @@ class Outbox(private val file: File) {
         val left: Boolean = false,
     )
 
+    private val watchers = CopyOnWriteArrayList<() -> Unit>()
+
     @Synchronized
     fun pending(): List<Entry> = read()
+
+    /**
+     * How many wait, without the lock that a running send holds. [write] replaces the file in one step, so this sees
+     * it before or after a change.
+     */
+    fun count(): Int = read().size
+
+    /** Calls [changed] after every change, on the thread that made it. Returns how to stop. */
+    fun watch(changed: () -> Unit): () -> Unit {
+        watchers.add(changed)
+        return { watchers.remove(changed) }
+    }
 
     /**
      * Send [bodies] one after another through [sink]. All of them are queued before the first request, so none is
@@ -190,6 +205,11 @@ class Outbox(private val file: File) {
     }
 
     private fun write(entries: List<Entry>) {
+        store(entries)
+        watchers.forEach { it() }
+    }
+
+    private fun store(entries: List<Entry>) {
         if (entries.isEmpty()) {
             file.delete()
             return

@@ -134,4 +134,16 @@ class OutboxTest {
         assertTrue(sink.sent.isEmpty())
         assertEquals(listOf(body("1")), outbox.pending().map { it.body })
     }
+
+    @Test
+    fun `tells its watcher of every change and counts what waits`() {
+        val counts = mutableListOf<Int>()
+        val stop = outbox.watch { counts += outbox.count() }
+        outbox.enqueue(body("1"))
+        outbox.enqueue(body("2"))
+        outbox.flush(Scripted(SaveResult.Saved(true), SaveResult.Saved(true)))
+        stop()
+        outbox.enqueue(body("3"))
+        assertEquals(listOf(1, 2, 0), counts)
+    }
 }

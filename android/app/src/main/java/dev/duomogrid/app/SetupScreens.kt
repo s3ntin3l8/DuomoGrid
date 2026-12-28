@@ -116,21 +116,21 @@ class SetupScreens(private val activity: Activity) {
         if (text.isNotEmpty()) status.post { status.requestRectangleOnScreen(Rect(0, 0, status.width, status.height)) }
     }
 
-    /** The bars and the keyboard: the button at the bottom stays above both. */
-    private fun padForInsets(root: View) {
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val space = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
-                    WindowInsetsCompat.Type.ime(),
-            )
-            view.setPadding(space.left, space.top, space.right, space.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-        ViewCompat.requestApplyInsets(root)
-    }
-
     private fun hideKeyboard() {
         val focused = activity.currentFocus ?: return
         activity.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(focused.windowToken, 0)
     }
+}
+
+/** The bars and the keyboard: the button at the bottom stays above both. */
+internal fun padForInsets(root: View) {
+    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+        val space = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                WindowInsetsCompat.Type.ime(),
+        )
+        view.setPadding(space.left, space.top, space.right, space.bottom)
+        WindowInsetsCompat.CONSUMED
+    }
+    ViewCompat.requestApplyInsets(root)
 }

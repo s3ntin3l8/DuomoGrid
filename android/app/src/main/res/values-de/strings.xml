@@ -58,8 +58,8 @@
     <string name="share_plots_summary">%1$d gespeichert, %2$d aktualisiert, %3$d wartend, %4$d abgelehnt.</string>
     <string name="share_plots_waiting_text">Wartende Grundstücke werden beim nächsten Start oder Teilen gesendet.</string>
     <plurals name="share_plots_not_sent">
-        <item quantity="one">Der Server hat das Token abgelehnt (401), daher wurde %1$d Grundstück nicht gesendet. DuomoGrid öffnen, „Kopplung“ antippen und diese Seite erneut teilen.</item>
-        <item quantity="other">Der Server hat das Token abgelehnt (401), daher wurden %1$d Grundstücke nicht gesendet. DuomoGrid öffnen, „Kopplung“ antippen und diese Seite erneut teilen.</item>
+        <item quantity="one">Der Server hat das Token abgelehnt (401), daher wurde %1$d Grundstück nicht gesendet. DuomoGrid öffnen, unter Einstellungen, „Dieses Handy“, „Verbindung ändern“ antippen und diese Seite erneut teilen.</item>
+        <item quantity="other">Der Server hat das Token abgelehnt (401), daher wurden %1$d Grundstücke nicht gesendet. DuomoGrid öffnen, unter Einstellungen, „Dieses Handy“, „Verbindung ändern“ antippen und diese Seite erneut teilen.</item>
     </plurals>
 
     <string name="share_reporting">Wird an DuomoGrid gemeldet…</string>
@@ -112,15 +112,20 @@
     <string name="setup_not_configured">Auf dem Server ist kein INGEST_TOKEN gesetzt.</string>
     <string name="setup_token_sign_in_page">Die Anmeldeseite vor diesem Server hat die Prüfung des Tokens nicht durchgelassen.</string>
     <string name="pair_cancel">Abbrechen</string>
-    <string name="pair_open">Kopplung</string>
+    <string name="connection_open">Verbindung</string>
     <string name="pair_bad_address">Die https-Adresse des Servers ohne Pfad eingeben, zum Beispiel https://duomogrid.example.org.</string>
-    <string name="pair_no_listener">Diese Android-WebView kann das Token nicht abrufen. Token unter „Kopplung“ eingeben.</string>
-    <string name="pair_no_token">Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token unter „Kopplung“ eingeben.</string>
-    <string name="pair_no_token_status">Angemeldet, aber der Server hat sein Token nicht herausgegeben (%1$d). Token unter „Kopplung“ eingeben.</string>
+    <string name="pair_no_listener">Diese Android-WebView kann das Token nicht abrufen. „Verbindung“ antippen und das Token eingeben.</string>
+    <string name="pair_no_token">Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token eingeben: Einstellungen, „Dieses Handy“, „Verbindung ändern“.</string>
+    <string name="pair_no_token_status">Angemeldet, aber der Server hat sein Token nicht herausgegeben (%1$d). Token eingeben: Einstellungen, „Dieses Handy“, „Verbindung ändern“.</string>
+
+    <string name="unreachable_title">Der Server antwortet nicht</string>
+    <string name="unreachable_text">Geteilte Inserate bleiben auf diesem Telefon und werden später gesendet.</string>
+    <string name="unreachable_retry">Erneut versuchen</string>
+    <string name="unreachable_change">Verbindung ändern</string>
 
     <string name="pdf_failed">Das PDF konnte nicht geladen werden.</string>
     <string name="pdf_no_app">Keine App auf diesem Telefon kann PDFs öffnen.</string>
-    <string name="pdf_no_token">Die App hat kein Token für diesen Server. Token unter „Kopplung“ eingeben.</string>
+    <string name="pdf_no_token">Die App hat kein Token für diesen Server. Token eingeben: Einstellungen, „Dieses Handy“, „Verbindung ändern“.</string>
 
     <string name="page_unreadable">Diese Seite kann nicht gelesen werden.</string>
     <string name="page_not_loaded">Das Exposé ist noch nicht geladen. Auf die Seite warten und dann erneut versuchen.</string>
@@ -135,7 +140,7 @@
     <string name="save_unreachable">Der Server ist nicht erreichbar.</string>
     <string name="save_no_status">Die Antwort des Servers konnte nicht gelesen werden.</string>
     <string name="save_server_answered">Der Server hat mit %1$d geantwortet.</string>
-    <string name="save_refused_token">Der Server hat das Token abgelehnt (401). Die App neu koppeln.</string>
+    <string name="save_refused_token">Der Server hat das Token abgelehnt (401). In DuomoGrid: Einstellungen, „Dieses Handy“, „Verbindung ändern“.</string>
     <string name="save_rejected_400">Der Server hat das Inserat abgelehnt (400).</string>
     <string name="save_refused_403">Der Server oder sein Proxy hat die Anfrage abgelehnt (403).</string>
     <string name="save_no_listings">Dieser Server hat kein /listings (404). Die Server-Adresse prüfen.</string>

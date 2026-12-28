@@ -9,6 +9,12 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
   only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
   in the browser; redirects and pages on a sign-in site stay in the app.
+- **Connection:** the desk has the full height. The app answers its `duomoApp` listener, so that Settings shows the
+  card **This phone** (app version, server, listings waiting) with **Change connection**. A bar with the server's name
+  and **Connection** is above the desk only when that card may be out of reach: on a sign-in card or page, with a
+  notice about the token, with a WebView without message listeners, with a server too old to report itself (after 5 s),
+  or when a page is still loading after 15 s. When the page does not load at all, or its certificate is refused, the
+  app shows **The server does not answer** with **Try again** and **Change connection**.
 - **Your files:** the desk's file input opens the system picker (one or several files) together with the camera app,
   which writes into the app's cache; the app has no camera permission. A WebView cannot show a PDF, so **Open** on a
   document downloads it from the paired server with the token and hands it to a PDF app on the phone. Both work only
@@ -66,7 +72,8 @@ fails without them; it never falls back to the debug key.
    **Saved to your shortlist** (or **Updated on your shortlist**) with the listing, the reason the page could not be
    read, or that the listing is kept on this phone.
 
-To connect again (a new token or server), tap **Pairing** above the desk. **Cancel** or the back button returns to the
+To connect again (a new token or server), open the desk's **Settings**, **This phone**, **Change connection** (or tap
+**Connection** where the bar is shown). **Cancel** or the back button returns to the
 desk and changes nothing. The desk's name, language, theme, filters and sign-in are deleted only when you connect to
 another server. A debug APK signed on another machine cannot
 update an installed one; uninstall it first (this deletes the pairing and the outbox).
@@ -88,6 +95,21 @@ CI starts no device, and the fixture test below only covers the reading. On a ph
 5. Share again, tap **Save N plots** and press home before it finishes. Open DuomoGrid: every available plot is there.
 6. Share one plot page and one exposé from another portal: each is saved without a press, as before.
 
+## Check the connection (manual)
+
+CI starts no device. On a paired phone:
+
+1. Close the app and open it: the desk fills the screen, and no bar flashes on the way. **Settings** shows **This
+   phone** with the version, the server and the number of waiting listings. **Change connection** opens the server
+   step with the current address; **Cancel** returns.
+2. Sign out (or let the session end) behind a sign-in proxy, or change `INGEST_TOKEN` without one: the bar with
+   **Connection** is there on the sign-in page or card, and gone once the desk is back.
+3. Stop the server and open the app: **The server does not answer** with the host name. **Try again** brings the desk
+   back once the server runs; **Change connection** opens the server step.
+4. Pair with a server from before the **This phone** card: the bar appears after about five seconds.
+5. In aeroplane mode share a listing, then open the app against a running server: the waiting number on **This phone**
+   follows the outbox.
+
 ## Check photos and PDFs (manual)
 
 CI starts no device. On a paired phone, open a listing, go to its **Visit** tab and then:
@@ -105,7 +127,7 @@ paired origin, the app fetches the ingest token from `/auth/pair` using your sig
 `EncryptedSharedPreferences`, reloads the desk in bearer mode, and flushes any queued listings. Share capture uses that
 stored token; if you share before signing in, the app asks you to open DuomoGrid and sign in first.
 
-If the server does not hand out its token, tap **Pairing** and then **Enter a token instead**. The check of that token
+If the server does not hand out its token, go to **Settings**, **This phone**, **Change connection** and then **Enter a token instead**. The check of that token
 (`POST /auth/pair` with it) has to get through the proxy, as saving a listing does.
 
 ## Install and update with Obtainium
