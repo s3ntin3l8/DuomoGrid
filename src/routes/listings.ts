@@ -130,6 +130,7 @@ export async function listingsRoute(app: FastifyInstance) {
       counterEur?: unknown;
       passReason?: unknown;
       renovationEur?: unknown;
+      heatingInCondoFee?: unknown;
       plannedLivingAreaM2?: unknown;
       valuation?: unknown;
       units?: unknown;

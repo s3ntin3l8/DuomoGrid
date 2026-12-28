@@ -338,7 +338,11 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
             totals={[{ label: runningLabel, value: runningSum }]}
           >
             <dl>
-              {analysis.monthlyHeating != null ? <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} /> : null}
+              {analysis.heatingCountedInCondoFee ? (
+                <Line label={t("detail.heatingEstimate")} value={t("calc.inCondoFee")} />
+              ) : analysis.monthlyHeating != null ? (
+                <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} />
+              ) : null}
               {wholeBuilding != null ? (
                 <Line
                   label={analysis.monthlyTotal != null ? t("detail.wholeBuilding") : t("detail.wholeBuildingKnown")}

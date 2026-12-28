@@ -85,6 +85,7 @@ const LABELS: Record<string, MessageKey> = {
   counterEur: "decide.counter",
   passReason: "proposal.passReason",
   renovationEur: "renovation.budget",
+  heatingInCondoFee: "calc.heatingInFee",
   livingAreaM2: "correct.livingArea",
   plotAreaM2: "correct.plotArea",
   rooms: "correct.rooms",
@@ -158,6 +159,7 @@ function valueText(field: string, value: unknown, rental: boolean, states: State
     case "clearPoint":
       return t(value ? "proposal.pointRemoved" : "proposal.pointSet");
     case "offline":
+    case "heatingInCondoFee":
       return t(value ? "proposal.yes" : "proposal.no");
     case "units":
       return (value as Unit[])

@@ -7,6 +7,7 @@ import type { getDb } from "../db/client.js";
 import { listings, observations } from "../db/schema.js";
 import { readPlannedArea } from "../domain/build-project.js";
 import { correctionsAfterPatch, parseCorrections, serializeCorrections } from "../domain/corrections.js";
+import { readHeatingInFee } from "../domain/heating-in-fee.js";
 import { exactPoint } from "../domain/ingest.js";
 import { readFacts } from "../domain/listing-facts.js";
 import { clearedBrw, clearedFlood, clearedHeritage, keptBrw, precisionOf, samePoint } from "../domain/merge.js";
@@ -48,6 +49,12 @@ export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown
   if (!offered.ok) return offered;
   const budgeted = readRenovation(body, row);
   if (!budgeted.ok) return budgeted;
+  // A condo fee corrected in the same request counts.
+  const inFee = readHeatingInFee(body, {
+    offer: row.offer,
+    condoFeeEur: facts.condoFeeEur !== undefined ? facts.condoFeeEur : row.condoFeeEur,
+  });
+  if (!inFee.ok) return inFee;
   // A type corrected in the same request counts.
   const planned = readPlannedArea(body, { propertyType: facts.propertyType ?? row.propertyType });
   if (!planned.ok) return planned;
@@ -92,6 +99,7 @@ export function checkListingPatch(db: Db, row: Row, body: Record<string, unknown
     status: nextStatus,
     ...offered.changes,
     ...budgeted.changes,
+    ...inFee.changes,
     ...planned.changes,
     ...valued.changes,
     ...united.changes,

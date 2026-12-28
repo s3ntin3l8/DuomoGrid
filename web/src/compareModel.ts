@@ -38,7 +38,7 @@ export function runningOf(row: DeskListing): { value: number | null; partial: bo
   const { analysis } = row;
   // The analysis leaves a part that does not apply to this home null, and a ground rent of 0 says nothing about it.
   const parts = [
-    analysis.monthlyHeating,
+    analysis.heatingCountedInCondoFee ? null : analysis.monthlyHeating,
     analysis.monthlyCondoFee,
     analysis.monthlyGroundRent || null,
     analysis.monthlyMaintenance,
@@ -48,7 +48,7 @@ export function runningOf(row: DeskListing): { value: number | null; partial: bo
   const known = parts.filter((part): part is number => part != null);
   return {
     value: known.length ? known.reduce((sum, part) => sum + part, 0) : null,
-    partial: analysis.monthlyHeating == null || analysis.monthlyRunning == null,
+    partial: (!analysis.heatingCountedInCondoFee && analysis.monthlyHeating == null) || analysis.monthlyRunning == null,
   };
 }
 

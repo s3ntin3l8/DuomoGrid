@@ -401,6 +401,8 @@ export type DeskListing = {
   offlineSince: string | null;
   /** The owner's renovation budget for a purchase. Null when none is entered. */
   renovationEur: number | null;
+  /** The owner's word on whether the condo fee includes heating. Null when not known. */
+  heatingInCondoFee: boolean | null;
   /** The living area of the house planned on a plot. Null when none is entered. */
   plannedLivingAreaM2: number | null;
   /** When this desk first saved the listing. */
@@ -556,6 +558,8 @@ export type DeskListing = {
     debtFreeAfterYears: number | null;
     monthlyDebt: number | null;
     monthlyHeating: number | null;
+    /** The heating is part of the condo fee, so `monthlyHeating` is in no sum. */
+    heatingCountedInCondoFee: boolean;
     monthlyCondoFee: number | null;
     monthlyGroundRent: number | null;
     monthlyRunning: number | null;
@@ -901,6 +905,7 @@ export type ListingPatch = {
   counterEur?: number | null;
   passReason?: DeskListing["passReason"];
   renovationEur?: number | null;
+  heatingInCondoFee?: boolean | null;
   plannedLivingAreaM2?: number | null;
   /** The whole list. The server keeps the origin of an unchanged unit and marks every other one as the user's. */
   units?: Omit<NonNullable<DeskListing["units"]>[number], "origin">[];

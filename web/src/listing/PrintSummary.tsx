@@ -248,8 +248,10 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
           title={t("print.eachMonth")}
           entries={[
             [t("calc.loanPayment"), money(analysis.monthlyDebt)],
-            ...running.map((line): Entry => [line.note === t("calc.estimated") ? `${line.label}, ${line.note}` : line.label, money(line.value)]),
-            ...(multi ? [[t("detail.heatingEstimate"), money(analysis.monthlyHeating)] as Entry] : []),
+            ...running.map((line): Entry => [line.note === t("calc.estimated") ? `${line.label}, ${line.note}` : line.label, line.included ? t("calc.inCondoFee") : money(line.value)]),
+            ...(multi
+              ? [[t("detail.heatingEstimate"), analysis.heatingCountedInCondoFee ? t("calc.inCondoFee") : money(analysis.monthlyHeating)] as Entry]
+              : []),
             [allIn, money(monthly), true],
           ]}
         />

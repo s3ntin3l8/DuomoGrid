@@ -626,6 +626,7 @@ export async function executeAgentTool(
           nowYear: today().getFullYear(),
           now: today().toISOString(),
           worksEur: row.renovationEur,
+          heatingInCondoFee: row.heatingInCondoFee,
           coldRentFromUnits: unitRent != null,
         }
       : {};
