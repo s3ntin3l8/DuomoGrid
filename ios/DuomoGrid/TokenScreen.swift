@@ -38,7 +38,7 @@ struct TokenScreen: View {
             Button { setup.submitToken() } label: {
                 SetupButtonLabel(text: "Connect", busy: setup.busy)
             }
-            .disabled(setup.busy)
+            .disabled(setup.busy || setup.token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 

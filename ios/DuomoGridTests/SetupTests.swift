@@ -128,6 +128,51 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(finished.isEmpty)
     }
 
+    func testBackDropsALateTokenAnswer() async {
+        StubServer.handler = { request, _ in
+            guard request.url?.path == "/auth/pair" else { return (200, #"{"mode":"token"}"#) }
+            Thread.sleep(forTimeInterval: 0.2)
+            return (200, "{}")
+        }
+        let setup = setup()
+        await connect(setup, to: testPairing.server)
+        setup.token = "test-token"
+        setup.submitToken()
+        XCTAssertTrue(setup.busy)
+        setup.back()
+        await setup.pending?.value
+        XCTAssertTrue(stored.isEmpty)
+        XCTAssertTrue(finished.isEmpty)
+    }
+
+    func testATokenSubmittedWhileGoingBackKeepsTheTokenStep() async {
+        answer(session: "token", pair: 401)
+        var release: CheckedContinuation<Void, Never>?
+        let setup = Setup(
+            paired: nil,
+            check: ServerCheck(session: StubServer.session()),
+            store: { [unowned self] in stored.append($0) },
+            clearWebData: {},
+            settle: { await withCheckedContinuation { release = $0 } },
+            done: { _ in }
+        )
+        await connect(setup, to: testPairing.server)
+        setup.token = "typed"
+        setup.back()
+        while release == nil { await Task.yield() }
+        StubServer.handler = { _, _ in
+            Thread.sleep(forTimeInterval: 0.2)
+            return (401, "{}")
+        }
+        setup.token = "again"
+        setup.submitToken()
+        release?.resume()
+        for _ in 0..<100 { await Task.yield() }
+        XCTAssertEqual(setup.step, .token)
+        await setup.pending?.value
+        XCTAssertEqual(setup.problem, .tokenRefused)
+    }
+
     func testBackFromTheTokenStepEmptiesTheFieldFirst() async {
         answer(session: "token")
         let setup = setup()

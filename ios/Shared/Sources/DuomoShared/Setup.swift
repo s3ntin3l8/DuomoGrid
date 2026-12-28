@@ -143,7 +143,9 @@ public final class Setup: ObservableObject {
         case .token:
             drop()
             afterEmptyingToken { [weak self] in
-                if self?.step == .token { self?.go(.server) }
+                // A token submitted while the field was settling keeps its screen.
+                guard let self, self.step == .token, !self.busy else { return }
+                self.go(.server)
             }
         }
     }
