@@ -116,6 +116,12 @@ export function draft(listingId: string, ref: string, change: Partial<Answer>) {
   setDraft(listingId, ref, { ...(current ?? { want: null, sending: false, failed: false }), state, note, ...change });
 }
 
+/** Puts an answer back that was typed and not saved, unless something was typed there since. */
+export function restoreDraft(listingId: string, ref: string, { state, note, failed }: Draft) {
+  if (get(listingId).drafts[ref] || !itemOf(listingId, ref)) return;
+  setDraft(listingId, ref, { state, note, failed, want: null, sending: false });
+}
+
 /** Saves what is shown for an item. One request at a time per item; a newer answer follows it. */
 export async function commit(api: ChecklistApi, toast: ReturnType<typeof useSaveToast>, listingId: string, ref: string) {
   const first = get(listingId).drafts[ref];
@@ -162,18 +168,24 @@ function withUnsaved(listingId: string, fresh: ChecklistItem[]): ChecklistItem[]
   return [...fresh, ...(items ?? []).filter((item) => drafts[refOf(item)] && !have.has(refOf(item)))];
 }
 
-export async function load(api: Pick<ChecklistApi, "load">, listingId: string): Promise<void> {
+/**
+ * Reads the list; false when that failed. With `background`, nobody asked for this read, so a failed reread of a list
+ * the desk holds is left to the caller and the checklist shows no banner for it.
+ */
+export async function load(api: Pick<ChecklistApi, "load">, listingId: string, background = false): Promise<boolean> {
   const seen = writes.get(listingId) ?? 0;
-  set(listingId, { loadFailed: false });
+  const quiet = () => background && get(listingId).items != null;
+  if (!quiet()) set(listingId, { loadFailed: false });
   let fresh: ChecklistItem[];
   try {
     fresh = await api.load();
   } catch {
-    set(listingId, { loadFailed: true });
-    return;
+    if (!quiet()) set(listingId, { loadFailed: true });
+    return false;
   }
-  if ((writes.get(listingId) ?? 0) !== seen) return load(api, listingId);
-  set(listingId, { items: withUnsaved(listingId, fresh) });
+  if ((writes.get(listingId) ?? 0) !== seen) return load(api, listingId, background);
+  set(listingId, { items: withUnsaved(listingId, fresh), loadFailed: false });
+  return true;
 }
 
 export async function add(api: ChecklistApi, toast: ReturnType<typeof useSaveToast>, listingId: string): Promise<void> {

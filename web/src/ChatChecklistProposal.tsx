@@ -21,23 +21,37 @@ type Apply = {
   id: string;
   listingId: string;
   body: ChecklistBatch;
-  /** The earlier answers of what `body` changes. */
-  back: NonNullable<ChecklistBatch["answers"]>;
   count: number;
   checklist: ProposalDesk["checklist"];
 };
 
+/** What an Apply replaced: the server's answers, and what was typed over them without being saved. */
+type Earlier = { answers: NonNullable<ChecklistBatch["answers"]>; drafts: [string, store.Draft][] };
+
 const refOfAnswer = (answer: NonNullable<ChecklistBatch["answers"]>[number]) => ("key" in answer ? answer.key : answer.id);
 
+/** Read when the batch goes out, after any answer on its way has arrived. */
+function earlierThan({ listingId, body }: Apply): Earlier {
+  const { items, drafts } = store.held(listingId);
+  const answers = (body.answers ?? []).map((answer) => {
+    // A standard question nobody has touched need not be in the list.
+    const { state, note } = items?.find((item) => store.refOf(item) === refOfAnswer(answer)) ?? { state: "open" as const, note: "" };
+    return { ...answer, state, note };
+  });
+  const typed = answers.map(refOfAnswer).flatMap((ref): Earlier["drafts"] => (drafts[ref] ? [[ref, drafts[ref]]] : []));
+  return { answers, drafts: typed };
+}
+
 /** Puts the earlier answers back and removes the added entries, as far as those are still there. */
-async function takeBack({ listingId, back, checklist }: Apply, added: string[]) {
+async function takeBack({ listingId, checklist }: Apply, back: Earlier, added: string[]) {
   const have = new Set((store.held(listingId).items ?? []).map(store.refOf));
-  const answers = back.filter((answer) => "key" in answer || have.has(answer.id));
+  const answers = back.answers.filter((answer) => "key" in answer || have.has(answer.id));
   const remove = added.filter((itemId) => have.has(itemId));
   if (answers.length + remove.length === 0) return;
   await store.applyBatch(listingId, [...answers.map(refOfAnswer), ...remove], false, () =>
     checklist(listingId).batch({ answers, remove }),
   );
+  for (const [ref, typed] of back.drafts) store.restoreDraft(listingId, ref, typed);
 }
 
 /** The cards for the viewing checklist of one conversation. */
@@ -53,8 +67,12 @@ export function useChecklistProposalCards() {
       id,
       async () => {
         const refs = (body.answers ?? []).map(refOfAnswer);
-        const { added } = await store.applyBatch(listingId, refs, true, () => checklist(listingId).batch(body));
-        return { keep: { count }, undo: () => takeBack(sent, added) };
+        let back!: Earlier;
+        const { added } = await store.applyBatch(listingId, refs, true, () => {
+          back = earlierThan(sent);
+          return checklist(listingId).batch(body);
+        });
+        return { keep: { count }, undo: () => takeBack(sent, back, added) };
       },
       () => apply(latest.current.get(id) ?? sent),
     );
@@ -95,8 +113,7 @@ export function ChatChecklistProposal({ card, cards }: { card: ChecklistProposal
   const row = desk?.rows.find((item) => item.id === listingId);
   // Read also when the desk holds a list, which may be older than the proposal.
   const read = useDetailRead(open && row != null, listingId, async (id) => {
-    await store.load(desk!.checklist(id), id);
-    if (store.held(id).loadFailed) throw new Error();
+    if (!(await store.load(desk!.checklist(id), id, true))) throw new Error();
   });
 
   if (!desk) return null;
@@ -141,7 +158,6 @@ export function ChatChecklistProposal({ card, cards }: { card: ChecklistProposal
             answers: chosen.map((item) => ({ ...target(item), state: item.answer.after.state, note: item.answer.after.note })),
             add: chosenNew.map(({ entry: { text, state, note } }) => ({ text, state, note })),
           },
-          back: chosen.map((item) => ({ ...target(item), ...item.now })),
           count,
           checklist: desk.checklist,
         }
@@ -157,16 +173,14 @@ export function ChatChecklistProposal({ card, cards }: { card: ChecklistProposal
       title={t("proposal.checklist.title", { title })}
       error={card.error}
       busy={busy}
-      apply={row ? { disabled: !request || count === 0, run: () => request && cards.apply(request) } : null}
+      apply={row ? { disabled: !request || count === 0 || read.failed, run: () => request && cards.apply(request) } : null}
       onDismiss={() => cards.dismiss(proposal.id)}
     >
       {!row ? <p>{t("proposal.gone")}</p> : null}
-      {row && !items ? (
-        read.failed ? (
-          <Failed compact title={t("checklist.loadFailed")} onRetry={read.retry} />
-        ) : (
-          <p className="meta">{t("proposal.checklist.reading")}</p>
-        )
+      {row && read.failed ? (
+        <Failed compact title={t("checklist.loadFailed")} onRetry={read.retry} />
+      ) : row && !items ? (
+        <p className="meta">{t("proposal.checklist.reading")}</p>
       ) : null}
       {row && items && answers.length ? (
         <ul>

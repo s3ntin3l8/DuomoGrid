@@ -182,6 +182,36 @@ describe("the card for proposed checklist answers", () => {
     expect(store.held(listingId).items![0]!.note).toBe("Tram");
   });
 
+  it("returns a replaced draft as unsaved after Undo, without saving it", async () => {
+    await store.load(api, listingId);
+    store.draft(listingId, "all.noise", { note: "Typed" });
+    await show();
+    await press(boxes()[0]!);
+    await press(button("Apply")!);
+    await press(button("Undo")!);
+    expect(server[0]).toMatchObject({ state: "open", note: "" });
+    expect(store.held(listingId).drafts["all.noise"]).toMatchObject({ note: "Typed", sending: false });
+  });
+
+  it("reads again a checklist the desk already holds", async () => {
+    await store.load(api, listingId);
+    server = [item({ state: "ok", note: "Quiet" }), server[1]!];
+    await show();
+    expect(card().textContent).toContain("Changed since the proposal");
+    expect(boxes()[0]!.checked).toBe(false);
+  });
+
+  it("says so in the card only, and blocks Apply, when rereading a held checklist fails", async () => {
+    await store.load(api, listingId);
+    load.mockRejectedValueOnce(new Error("offline"));
+    await show();
+    expect(card().textContent).toContain("Could not load the checklist.");
+    expect(store.held(listingId).loadFailed).toBe(false);
+    expect((button("Apply") as HTMLButtonElement).disabled).toBe(true);
+    await press(button("Try again")!);
+    expect((button("Apply") as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("shows the applied answers in an open checklist, and a list read before does not undo them", async () => {
     await show({ tab: true });
     let late!: (items: ChecklistItem[]) => void;
