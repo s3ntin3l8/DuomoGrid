@@ -92,10 +92,15 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
       decorateReply: false,
     });
   }
-  const favicon = path.resolve("web/dist/favicon.svg");
-  if (fs.existsSync(favicon)) {
-    app.get("/favicon.svg", async (_request, reply) => {
-      return reply.type("image/svg+xml").send(fs.readFileSync(favicon));
+  // The desk's icons, open without a token like the page that names them.
+  for (const [name, type] of [
+    ["favicon.svg", "image/svg+xml"],
+    ["apple-touch-icon.png", "image/png"],
+  ] as const) {
+    const file = path.resolve("web/dist", name);
+    if (!fs.existsSync(file)) continue;
+    app.get(`/${name}`, async (_request, reply) => {
+      return reply.type(type).send(fs.readFileSync(file));
     });
   }
 

@@ -70,6 +70,7 @@ startup. `build-docker` needs `contents: read` + `packages: write` +
 | `make clean` | Remove `node_modules`, `dist`, and caches. |
 | `make android-sync` | Copy `extension/extract.js` into the Android app's assets. |
 | `make ios-sync` | Copy `extension/extract.js` into `ios/Resources/` (and build Safari's `Preprocess.js`). |
+| `make icons` | Write the icon PNGs and the favicon from the drawings in `design/icon/` (the output is committed). |
 | `make demo` | Build, then run a seeded throwaway desk on 127.0.0.1 (token `demo-token`, `DEMO_PORT` picks the port). |
 | `make visual-check ROUTES=<scene names or paths>` | Render the desk on the merge base and the working tree and report the differences under `visual/.out/` (needs Docker). |
 

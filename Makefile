@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync ios-sync demo visual-check
+.PHONY: help install install-hooks dev test test-coverage lint typecheck build clean android-sync ios-sync icons demo visual-check
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -39,6 +39,9 @@ android-sync: ## Copy extension/extract.js into the Android app's assets
 
 ios-sync: ## Copy extension/extract.js into the iOS app's resources
 	ios/scripts/sync-extract.sh
+
+icons: ## Write the icon PNGs and the favicon from design/icon/
+	node scripts/build-icons.mjs
 
 demo: ## Seeded throwaway desk on 127.0.0.1 (DEMO_PORT picks the port)
 	node scripts/demo/instance.mjs
