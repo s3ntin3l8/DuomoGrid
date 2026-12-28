@@ -8,6 +8,7 @@ import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
 import { householdMoneyEn } from "./householdMoney.en";
+import { conversationsEn } from "./conversations.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
 import { secondLoanEn } from "./secondLoan.en";
@@ -1206,6 +1207,7 @@ export const en = {
   "decide.visitOpen": "Plan a viewing",
 
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
+  ...conversationsEn,
   ...valuationEn,
   ...householdMoneyEn,
   ...repaymentEn,

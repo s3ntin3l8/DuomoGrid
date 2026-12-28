@@ -13,6 +13,7 @@ const ROUTES = {
   upcoming: "upcoming",
   assumptions: "assumptions/:section?",
   ask: "ask",
+  askHistory: "ask/history",
   settings: "settings/:section?",
 } as const;
 

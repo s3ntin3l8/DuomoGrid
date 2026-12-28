@@ -180,6 +180,49 @@ const DEMO_RENT_INDEX = {
   spread: { lowPercent: -15, highPercent: 15 },
 };
 
+/** Invented conversations of the first person. `at` is in the days before `DEMO_NOW`. */
+const DEMO_CONVERSATIONS = [
+  {
+    at: "2026-10-01T07:38:00.000Z",
+    question: "What should we check in the garden of the house?",
+    scope: "listing",
+    about: ["Detached house with garden"],
+    answer:
+      "Look at these three things:\n\n- **Drainage:** whether water stands near the walls after rain.\n- **Boundaries:** which fence or hedge belongs to whom.\n- **Trees:** their age, and whether one may be felled.",
+    hadProposals: true,
+  },
+  { at: "2026-09-30T17:05:00.000Z", question: "Which of my open listings fit under 1,650 € a month?", scope: "portfolio", about: [] },
+  {
+    at: "2026-09-26T10:12:00.000Z",
+    question: "Which of these two is the better choice for two people who work at home?",
+    scope: "compare",
+    about: ["Bright three-room flat with balcony", "Detached house with garden"],
+  },
+  { at: "2026-09-12T18:40:00.000Z", question: "Is the price of the flat fair?", scope: "listing", about: ["Bright three-room flat with balcony"] },
+  { at: "2026-08-20T06:55:00.000Z", question: "What does a buyer usually pay the notary?", scope: "portfolio", about: [] },
+];
+
+/**
+ * Set in the database, because the server only saves a conversation after a language model answered. Fixed ids, so
+ * nothing else's ids shift. The visual check's merge base may not have the tables yet.
+ */
+function seedConversations(app, listings) {
+  const db = app.db.$client;
+  if (db.prepare("PRAGMA table_info(ai_conversations)").all().length === 0) return;
+  const conversation = db.prepare(
+    "INSERT INTO ai_conversations (id, person_id, title, scope, listing_ids_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  );
+  const message = db.prepare(
+    "INSERT INTO ai_messages (conversation_id, position, role, content, tool_calls_json, had_proposals, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  );
+  for (const [index, { at, question, scope, about, answer = "That depends on figures the listings do not state.", hadProposals }] of DEMO_CONVERSATIONS.entries()) {
+    const id = `demo-conversation-${index + 1}`;
+    conversation.run(id, DEMO_PERSON_ID, question, scope, JSON.stringify(about.map((title) => listings.get(title))), at, at);
+    message.run(id, 0, "user", question, "[]", 0, at);
+    message.run(id, 1, "assistant", answer, "[]", hadProposals ? 1 : 0, at);
+  }
+}
+
 /** Two named sets: the first matches the live assumptions, which are put back at the end. */
 async function seedSets(app) {
   await call(app, "POST", "/assumptions/sets", { name: "Everyday" });
@@ -226,6 +269,7 @@ export async function seedDemo(app) {
     for (const listing of DEMO_LISTINGS) await addFinancingOffers(app, ids.get(listing.body.title), listing.financingOffers ?? []);
     seedNotifications(app);
     seedBroadband(app, ids.get(FILES_OF));
+    if (people.length > 0) seedConversations(app, ids);
     // Open each listing once. The lists flag only cached flood and heritage answers, so without this a screen would
     // depend on which listings were opened before it.
     process.env.DEMO_NOW = DEMO_NOW;

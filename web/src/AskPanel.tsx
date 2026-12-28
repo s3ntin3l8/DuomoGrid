@@ -3,6 +3,7 @@ import { useEffect, useState, type RefObject } from "react";
 import type { AiSettingsPublic, DeskListing } from "./api";
 import { ChatFailed, ChatLog, scopeFor, type Conversation, type ScopeKind } from "./Chat";
 import { ChatEmpty, Composer } from "./Composer";
+import { HistoryLink } from "./HistoryLink";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
 import { FieldsSkeleton } from "./Skeleton";
@@ -86,6 +87,7 @@ export function AskPanel({
         >
           <div className="ask-head">
             <Radix.Title className="ask-title">{t("ask.title")}</Radix.Title>
+            {settings?.configured ? <HistoryLink /> : null}
             <Radix.Close className="ui-close" aria-label={t("ask.close")}>
               ×
             </Radix.Close>

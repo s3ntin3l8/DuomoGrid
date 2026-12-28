@@ -4,12 +4,14 @@ import {
   sendChatMessage,
   storedPerson,
   type ChatMessage,
+  type Conversation as SavedConversation,
   type DeskListing,
 } from "./api";
 import { ChatChecklistProposal, useChecklistProposalCards } from "./ChatChecklistProposal";
 import { ChatEventProposal, useEventProposalCards } from "./ChatEventProposal";
 import { ChatProposal, useProposalCards } from "./ChatProposal";
 import { ChatEmpty, ChatStarters, Composer } from "./Composer";
+import { HistoryLink } from "./HistoryLink";
 import { loadLanguage, t } from "./i18n";
 import { Markdown } from "./markdown";
 import { formatRoute } from "./route";
@@ -57,6 +59,10 @@ export function useConversation() {
   const [pressed, press] = usePressed<string>(busy);
   const [error, setError] = useState("");
   const [failedAt, setFailedAt] = useState<Failure | null>(null);
+  // The listings a reopened conversation was about. They stand in for the listing and the picks on screen.
+  const [about, setAbout] = useState<string[] | null>(null);
+  // The answers of a reopened conversation that came with proposals, by their place in the log.
+  const [formerProposals, setFormerProposals] = useState<number[]>([]);
   const proposals = useProposalCards();
   const eventProposals = useEventProposalCards();
   const checklistProposals = useChecklistProposalCards();
@@ -132,6 +138,8 @@ export function useConversation() {
     sending.current?.controller.abort();
     sending.current = null;
     saved.current = null;
+    setAbout(null);
+    setFormerProposals([]);
     setMessages([]);
     setToolHistory({});
     proposals.clear();
@@ -142,7 +150,25 @@ export function useConversation() {
     setError("");
   }
 
-  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, stop, clear, proposals, eventProposals, checklistProposals };
+  /**
+   * Makes a saved conversation the desk's one. An answer still on its way is dropped, and old proposals do not come
+   * back: the listing may have changed since. The scope is the one it had, as far as its listings are still saved.
+   */
+  function reopen(found: SavedConversation) {
+    clear();
+    const ids = found.scope === "portfolio" ? [] : found.listings.map((listing) => listing.id);
+    setWanted(ids.length === 0 ? "portfolio" : found.scope === "compare" && ids.length >= 2 ? "compare" : "listing");
+    setAbout(ids.length ? ids : null);
+    saved.current = { id: found.id, person: storedPerson() };
+    setMessages(found.messages.map(({ role, content }) => ({ role, content })));
+    setToolHistory(Object.fromEntries(found.messages.flatMap((message, at) => (message.toolCalls.length ? [[at, message.toolCalls]] : []))));
+    setFormerProposals(found.messages.flatMap((message, at) => (message.hadProposals ? [at] : [])));
+  }
+
+  /** Whether this saved conversation is the one the desk holds. */
+  const isOpen = (id: string) => saved.current?.id === id;
+
+  return { about, setAbout, formerProposals, reopen, isOpen, wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, stop, clear, proposals, eventProposals, checklistProposals };
 }
 
 export type Conversation = ReturnType<typeof useConversation>;
@@ -165,6 +191,7 @@ export function ChatLog({ chat }: { chat: Conversation }) {
               <p className="chat-tools">{t("chat.tools", { tools: chat.toolHistory[idx].map((tc) => tc.summary).join("; ") })}</p>
             ) : null}
           </div>
+          {chat.formerProposals.includes(idx) ? <p className="chat-former">{t("conversations.formerProposal")}</p> : null}
           {chat.proposals.cards
             .filter((card) => card.at === idx)
             .map((card) => (
@@ -315,11 +342,14 @@ export function ChatPanel({
             <div className="assistant-title">
               <h1>{title}</h1>
               {beside ? null : (
-                <button className="assistant-new" type="button" aria-label={t("chat.clear")} title={t("chat.clear")} disabled={busy || !talking} onClick={chat.clear}>
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </button>
+                <div className="assistant-actions">
+                  <HistoryLink />
+                  <button className="assistant-new" type="button" aria-label={t("chat.clear")} title={t("chat.clear")} disabled={busy || !talking} onClick={chat.clear}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
+                </div>
               )}
             </div>
           </header>
@@ -371,7 +401,10 @@ export function ChatPanel({
                 <ChatStarters chat={chat} token={token} scope={scope} className="assistant-starter" />
               </div>
             </div>
-            {clear}
+            <div className="assistant-side-actions">
+              <HistoryLink />
+              {clear}
+            </div>
           </div>
         </aside>
       ) : null}

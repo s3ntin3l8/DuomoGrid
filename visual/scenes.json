@@ -2569,6 +2569,65 @@
         }
       ],
       "settle": "text=included in the condo fee"
+    },
+    {
+      "name": "assistant-history",
+      "path": "/#/ask/history",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "settle": ".history-entry"
+    },
+    {
+      "name": "assistant-history-german",
+      "path": "/#/ask/history",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": ".history-entry"
+    },
+    {
+      "name": "assistant-history-empty",
+      "path": "/#/ask/history",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "settle": "text=Conversations appear here"
+    },
+    {
+      "name": "assistant-reopened",
+      "path": "/#/ask/history",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": ".history-entry >> nth=0"
+        }
+      ],
+      "settle": ".chat-former"
     }
   ]
 }

@@ -1,0 +1,20 @@
+/** The texts of the earlier conversations with the assistant, part of the catalog in `en.ts`. */
+export const conversationsEn = {
+  "conversations.button": "Earlier conversations",
+  "conversations.title": "Conversations",
+  "conversations.today": "Today",
+  "conversations.yesterday": "Yesterday",
+  "conversations.lastWeek": "Last week",
+  "conversations.removedListing": "A removed listing",
+  "conversations.empty": "Conversations appear here after the first question.",
+  "conversations.perPerson": "Conversations are kept per person, so say who you are.",
+  "conversations.openToAll": "Everybody who can open this desk could choose your name, so this list is no secret.",
+  "conversations.options": "Options for “{title}”",
+  "conversations.delete": "Delete",
+  "conversations.deleteConfirm": "Delete this conversation?",
+  "conversations.deleteNote": "“{title}” is deleted with all its questions and answers.",
+  "conversations.removed": "Conversation deleted",
+  "conversations.keep": "Keep",
+  "conversations.openFailed": "The conversation could not be opened.",
+  "conversations.formerProposal": "This answer had a proposal. Ask again to get a new one.",
+} as const;
