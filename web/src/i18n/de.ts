@@ -10,6 +10,7 @@ import { correctionsDe } from "./corrections.de";
 import { addDe } from "./add.de";
 import { householdMoneyDe } from "./householdMoney.de";
 import { conversationsDe } from "./conversations.de";
+import { deskTextsDe } from "./desk.de";
 import { valuationDe } from "./valuation.de";
 import { repaymentDe } from "./repayment.de";
 import { secondLoanDe } from "./secondLoan.de";
@@ -762,12 +763,6 @@ export const de: Record<keyof typeof en, string> = {
   "calendar.offNote": "Abonnierte Telefone erhalten keine Einträge mehr.",
   "calendar.cancel": "Abbrechen",
   "calendar.loadFailed": "Das Kalender-Abo konnte nicht gelesen werden.",
-  "desk.title": "Diese Übersicht",
-  "desk.tokenTitle": "Mit dem Server-Token geöffnet",
-  "desk.tokenText": "Das Token bleibt nur in diesem Browser.",
-  "desk.proxyTitle": "Über den Anmelde-Proxy angemeldet",
-  "desk.proxyText": "Auf diesem Gerät wird kein Token gespeichert.",
-  "desk.forget": "Token auf diesem Gerät vergessen",
   "places.title": "Orte",
   "places.intro": "Orte, die dir wichtig sind, etwa dein Arbeitsplatz. Jedes Angebot zeigt, wie weit es per Luftlinie davon entfernt ist. Sie zählen nicht zum Score.",
   "places.none": "Noch keine Orte.",
@@ -1209,6 +1204,7 @@ export const de: Record<keyof typeof en, string> = {
   "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
   ...conversationsDe,
   ...valuationDe,
+  ...deskTextsDe,
   ...householdMoneyDe,
   ...repaymentDe,
   ...secondLoanDe,

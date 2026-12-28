@@ -101,7 +101,7 @@ request showed or named in its marker.
 - **Routes** (`src/routes/`): each exports an `async (app) => {}` plugin. `health`
   has `/health` (liveness) and `/ready` (DB ping). `users` is the example CRUD
   demonstrating `app.db` + `app.encryption` + JSON-schema validation.
-  Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget/heating in the condo fee/planned living area/units/offline, `POST /listings/offline` for a client's report that the portal no longer has it), `events` (viewings and deadlines:
+  Product routes: `listings` (ingest/upsert, list, the CSV and JSON export at `GET /listings/export`, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget/heating in the condo fee/planned living area/units/offline, `POST /listings/offline` for a client's report that the portal no longer has it), `events` (viewings and deadlines:
   `/listings/:id/events`, `GET /events`, and the calendar feed's address at `/events/feed`), `calendar` (the
   iCalendar feed at `/calendar/<secret>.ics`), `checklist` (the viewing checklist under `/listings/:id/checklist`, with a batch `PATCH` of several answers), `attachments` (the household's own files under
   `/listings/:id/attachments`), `financing-offers` (the banks' offers for a purchase under `/listings/:id/financing-offers`), `assumptions`
@@ -122,7 +122,7 @@ request showed or named in its marker.
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
   `ai` (OpenAI-compatible and Anthropic adapters), `inquiry` (due-diligence & German Makler drafts),
   `amenities` (the categories of places nearby, the Overpass query and the reading of its answer), `distance` (haversine),
-  `duplicates` (which saved rows may be the same home), `places` (the household's places and each listing's straight-line distance to them),
+  `duplicates` (which saved rows may be the same home), `export` (the CSV of the shortlist, its formula prefix and quoting), `places` (the household's places and each listing's straight-line distance to them),
   `travel-times` (the openrouteservice matrix request and its parser),
   `flood` (the BfG flood map request and its parser),
   `broadband` (the Breitbandatlas requests and the reading of its map colours, the PNG decoder is `src/services/png.ts`),

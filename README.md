@@ -117,6 +117,12 @@ This replaces the current data with the copy you choose. The names are UTC times
 
 Without Docker the steps are the same: stop the server, delete any `-journal`, `-wal` and `-shm` file next to the database, copy the `.db` over the file in `DATABASE_URL`, copy `files/<name>/` into `IMAGE_DIR` and into `ATTACHMENT_DIR` (`<name>` is the last part of each path, `images` and `attachments` by default), and start the server.
 
+## Exporting the shortlist
+
+**Settings → This desk → Export** saves every listing as CSV (for a spreadsheet or a bank adviser) or JSON (a readable copy), passed, offline and linked ones included. **The file holds private data**: your listings, offers, notes and each person's rating, so share it as carefully. It holds no images, no files of your own, no events and no comment text (only their number), and nothing imports it again; to restore, use a backup.
+
+The same file comes from `GET /listings/export?format=csv|json` (with the token). The CSV is UTF-8 with a byte-order mark and separated by commas. A spreadsheet set to German opens a comma-separated file in one column, so import it as data with the comma as separator. Unknown amounts are empty cells, numbers use a dot, and dates are German calendar days. Text that starts with `=`, `+`, `-` or `@` gets a leading `'`, so it cannot run as a formula. JSON is `{ "exportedAt": …, "listings": [ … ] }`: each listing as `GET /listings` returns it, and `exportedAt` as an ISO 8601 instant (not a German calendar day like the CSV's dates). The buttons are not shown inside the Android and iOS apps, which cannot save the file; use a browser.
+
 ## Connecting a phone
 
 **Settings → Phone and browser → Connect a phone** shows a QR code with the server's address, for the DuomoGrid app to scan (the apps cannot scan it yet; until they can, type the address and token as before). On a server in token mode the code also carries a one-time code, which works once and for five minutes; **New code** makes another after that, and each new one ends the one before. The ingest token is never in the QR code. Behind a sign-in proxy the address is enough, because the phone signs in there. The desk has to be open over https (or on `localhost`).

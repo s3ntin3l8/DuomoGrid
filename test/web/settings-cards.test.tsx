@@ -14,7 +14,7 @@ let host: HTMLDivElement;
 const titles = () => [...host.querySelectorAll("h2")].map((title) => title.textContent);
 const render = (session: "token" | "proxy", section?: string) =>
   act(async () =>
-    root.render(<Settings section={section} session={session} onForgetToken={vi.fn()} model={<h2>Language model</h2>} />),
+    root.render(<Settings token="" section={section} session={session} onForgetToken={vi.fn()} model={<h2>Language model</h2>} />),
   );
 
 beforeEach(() => {
@@ -60,6 +60,16 @@ describe("the settings cards", () => {
     await render("proxy");
     expect(host.textContent).toContain("Signed in through your sign-in proxy");
     expect(host.textContent).not.toContain("Forget the token");
+  });
+
+  it("offers the export in a browser but not inside the apps", async () => {
+    const buttons = () => [...host.querySelectorAll("button")].map((each) => each.textContent).filter((text) => text === "CSV" || text === "JSON");
+    await render("token");
+    expect(buttons()).toEqual(["CSV", "JSON"]);
+    // The app's "This phone" card is what tells Settings it runs inside an app.
+    await act(async () => root.render(<Settings token="" session="token" onForgetToken={vi.fn()} phone={<h2>Phone</h2>} />));
+    expect(titles()).toContain("This desk");
+    expect(buttons()).toEqual([]);
   });
 
   it("copies a snippet without a clipboard", async () => {

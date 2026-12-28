@@ -22,7 +22,7 @@ function open() {
   act(() =>
     view.render(
       <>
-        <Settings session="proxy" onForgetToken={() => undefined} model={null} />
+        <Settings token="" session="proxy" onForgetToken={() => undefined} model={null} />
         <Toaster />
       </>,
     ),

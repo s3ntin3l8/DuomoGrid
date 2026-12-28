@@ -9,6 +9,7 @@ import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
 import { householdMoneyEn } from "./householdMoney.en";
 import { conversationsEn } from "./conversations.en";
+import { deskTextsEn } from "./desk.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
 import { secondLoanEn } from "./secondLoan.en";
@@ -756,12 +757,6 @@ export const en = {
   "calendar.offNote": "Phones that subscribed stop receiving entries.",
   "calendar.cancel": "Cancel",
   "calendar.loadFailed": "Could not read the calendar feed.",
-  "desk.title": "This desk",
-  "desk.tokenTitle": "Opened with the server token",
-  "desk.tokenText": "The token is kept in this browser only.",
-  "desk.proxyTitle": "Signed in through your sign-in proxy",
-  "desk.proxyText": "No token is kept on this device.",
-  "desk.forget": "Forget the token on this device",
   "places.title": "Places",
   "places.intro": "Places that matter to you, such as where you work. Each listing shows how far it is from them in a straight line. They are not part of the score.",
   "places.none": "No places yet.",
@@ -1203,6 +1198,7 @@ export const en = {
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
   ...conversationsEn,
   ...valuationEn,
+  ...deskTextsEn,
   ...householdMoneyEn,
   ...repaymentEn,
   ...secondLoanEn,

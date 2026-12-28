@@ -1,14 +1,16 @@
 import type { FastifyInstance } from "fastify";
-import { and, eq, or } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
 import { currentPerson } from "../auth/person.js";
 import { isAiConfigured } from "../domain/ai.js";
 import type { Bodenrichtwert } from "../domain/bodenrichtwert.js";
 import { parseIdentity, parseIngest } from "../domain/ingest.js";
 import { fetchBodenrichtwert, sameLandSource, type LandSource } from "../domain/land-services.js";
+import { berlinDate } from "../domain/events.js";
+import { exportCsv } from "../domain/export.js";
 import { findExisting, mergeIngest, type BrwColumns } from "../domain/merge.js";
 import { hasUnits } from "../domain/units.js";
-import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, financingOffers, listingImages, listings, observations, reactions, travelTimes } from "../db/schema.js";
+import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, financingOffers, listingImages, listings, observations, people, reactions, travelTimes } from "../db/schema.js";
 import { now as today } from "../services/clock.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createBroadbandLookup } from "../services/broadband.js";
@@ -83,7 +85,8 @@ export async function listingsRoute(app: FastifyInstance) {
     return job;
   }
 
-  app.get("/listings", async () => {
+  /** Every saved listing as the list response and the export show it. */
+  function listRows() {
     const ctx = context();
     // Cached travel times only: the list never asks the service.
     const travelOf = travel.cached();
@@ -95,6 +98,20 @@ export async function listingsRoute(app: FastifyInstance) {
         ...present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions),
         travelTimes: travelOf(row),
       }));
+  }
+
+  app.get("/listings", async () => listRows());
+
+  // A static path wins over `/listings/:id`, so `export` is never read as an id.
+  app.get<{ Querystring: { format?: unknown } }>("/listings/export", async (request, reply) => {
+    const { format } = request.query;
+    if (format !== "csv" && format !== "json") return reply.code(400).send({ error: "format must be csv or json." });
+    const exportedAt = today();
+    const rows = listRows();
+    reply.header("content-disposition", `attachment; filename="duomogrid-${berlinDate(exportedAt)}.${format}"`).header("cache-control", "no-store");
+    if (format === "json") return { exportedAt: exportedAt.toISOString(), listings: rows };
+    const household = app.db.select({ id: people.id, name: people.name }).from(people).orderBy(asc(people.createdAt), asc(people.name)).all();
+    return reply.type("text/csv; charset=utf-8").send(exportCsv(rows, household));
   });
 
   app.get<{ Params: { id: string }; Querystring: { retry?: string } }>("/listings/:id", async (request, reply) => {

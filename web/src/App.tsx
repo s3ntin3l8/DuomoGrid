@@ -1013,6 +1013,7 @@ export function App() {
           {screen === "settings" ? (
             <Settings
               section={route.section}
+              token={token}
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
               phone={inApp() ? <ThisPhone people={people} onIntroduce={introduction.show} /> : undefined}
