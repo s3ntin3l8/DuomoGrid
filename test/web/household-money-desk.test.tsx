@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Assumptions, DeskListing } from "../../web/src/api";
 import { Money } from "../../web/src/assumptions/Money";
 import { Costs } from "../../web/src/listing/Costs";
+import { MultiCosts } from "../../web/src/listing/KindCosts";
 import { VerdictCard } from "../../web/src/listing/VerdictCard";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
@@ -67,5 +68,11 @@ describe("income and savings in the desk", () => {
     await render(<>{card(row({}))}<Costs row={row({})} /></>);
     expect(host.textContent).not.toContain("of your income");
     expect(host.textContent).not.toContain("Left after the purchase");
+  });
+
+  it("says what is left under a multi-family house's cash to close", async () => {
+    const house = row({ savingsEur: 100000 });
+    await render(<MultiCosts row={{ ...house, listing: { ...listing, propertyType: "multi_family" } as DeskListing["listing"] }} budget={null} onPatch={vi.fn()} />);
+    expect(host.textContent).toContain("Left after the purchase: ");
   });
 });

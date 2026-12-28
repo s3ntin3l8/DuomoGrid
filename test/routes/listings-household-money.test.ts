@@ -83,7 +83,8 @@ describe("net income and savings through the routes", () => {
       expect(answer).not.toMatch(/netIncome|savingsEur|3217|54321|income_share|reserve_negative/);
       expect(answer).not.toMatch(/"(incomeSharePercent|reserveAfterPurchaseEur)": ?\d/);
     }
-    expect(await tool("update_assumptions", { netIncomeEurMonth: 0 })).toContain("above 0");
+    expect(await tool("update_assumptions", { netIncomeEurMonth: 0 })).toContain("net income must be above 0");
+    expect(await tool("update_assumptions", { savingsEur: -5 })).toContain("savings must be above 0");
     await app.close();
   });
 });
