@@ -8,6 +8,7 @@ import { CrossFade } from "../../web/src/ui/CrossFade";
 import { mountDesk, resetDevice, ROWS, run, stubServer, unmountDesk } from "./desk-mount";
 import { finish, styles } from "./motion-styles";
 import { mount } from "./ui-mount";
+import { APP_WAIT } from "./app-wait";
 
 // The real map needs a canvas.
 vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div className="fake-map" /> }));
@@ -39,7 +40,7 @@ async function desk(reducedMotion = false) {
   stubServer();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
   await mountDesk("#/");
-  await vi.waitFor(() => expect(document.querySelector(".fake-map")).not.toBeNull());
+  await vi.waitFor(() => expect(document.querySelector(".fake-map")).not.toBeNull(), APP_WAIT);
 }
 
 describe("the shortlist's status tabs", () => {
