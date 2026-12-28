@@ -53,8 +53,9 @@ export function CostsTab(props: Props) {
   return (
     <div className="calc-tab">
       {costs}
-      {calculator ? null : <FinancingOffers key={props.row.id} row={props.row} actions={props.offers} />}
-      {props.onPatch ? <Renovation key={props.row.id} row={props.row} onPatch={props.onPatch} /> : null}
+      {/* The two keys differ: with the same one, React leaves a section behind when the calculator takes over. */}
+      {calculator ? null : <FinancingOffers key={`offers-${props.row.id}`} row={props.row} actions={props.offers} />}
+      {props.onPatch ? <Renovation key={`renovation-${props.row.id}`} row={props.row} onPatch={props.onPatch} /> : null}
     </div>
   );
 }

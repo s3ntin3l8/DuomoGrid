@@ -78,6 +78,17 @@ afterEach(() => {
 });
 
 describe("financing offers on the desk", () => {
+  it("leaves no placeholder section behind when the detail arrives after the tab is open", async () => {
+    const light = { ...row(null), analysisInputs: null } as DeskListing;
+    const patch = vi.fn(async () => {});
+    const tab = (data: DeskListing) => <CostsTab row={data} assumptions={SAVED as unknown as DeskAssumptions} trial={null} onTrial={tried} onPatch={patch} />;
+    await run(() => root.render(tab(light)));
+    expect(host.querySelectorAll(".offers")).toHaveLength(1);
+    await run(() => root.render(tab(row(OFFERS))));
+    expect(host.querySelectorAll(".offers")).toHaveLength(1);
+    expect(host.querySelector(".skeleton")).toBeNull();
+  });
+
   it("marks the cheaper monthly payment, worked out where the bank gave none", async () => {
     await run(() => root.render(<Tab data={row(OFFERS)} actions={actions()} />));
     const cheapest = host.querySelectorAll(".offers-cheapest");

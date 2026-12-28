@@ -45,8 +45,24 @@ async function quiet(page) {
 }
 
 /** No placeholder is left, and every map has its pins. */
-function drawn(page) {
-  return page.waitForFunction(() => !document.querySelector(".skeleton") && [...document.querySelectorAll(".map-canvas")].every((map) => map.dataset.synced));
+async function drawn(page) {
+  try {
+    await page.waitForFunction(() => !document.querySelector(".skeleton") && [...document.querySelectorAll(".map-canvas")].every((map) => map.dataset.synced));
+  } catch (error) {
+    // The message's first line is all the report shows, so what is still waiting goes into it.
+    const left = await page.evaluate(() => {
+      const path = (node) => {
+        const names = [];
+        for (let at = node; at && at !== document.body && names.length < 5; at = at.parentElement) names.unshift([at.localName, ...at.classList].join("."));
+        return names.join(" > ");
+      };
+      const skeletons = [...document.querySelectorAll(".skeleton")].map((node) => `skeleton at ${path(node)}`);
+      const maps = [...document.querySelectorAll(".map-canvas:not([data-synced])")].map((node) => `unsynced map at ${path(node)}`);
+      return [...new Set([...skeletons, ...maps])].join("; ");
+    });
+    error.message = `not drawn (${left || "nothing left by now"}) at ${page.url()}: ${error.message}`;
+    throw error;
+  }
 }
 
 /** Waits until the page shows its finished state, at the same scroll position every time. */
