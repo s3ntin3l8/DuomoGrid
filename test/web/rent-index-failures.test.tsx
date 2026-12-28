@@ -20,6 +20,18 @@ const click = async (element: Element) => {
 };
 const named = (label: string, within = "") =>
   [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((item) => item.textContent === label)!;
+// For what arrives with a request: a loaded runner can take longer than one settle().
+const until = <T,>(check: () => T) =>
+  vi.waitFor(async () => {
+    await settle();
+    return check();
+  });
+const present = (selector: string) =>
+  until(() => {
+    const element = document.querySelector(selector);
+    expect(element).not.toBeNull();
+    return element!;
+  });
 
 function choose(select: HTMLSelectElement, value: string) {
   act(() => {
@@ -206,7 +218,6 @@ describe("rent indexes on the desk's settings screen", () => {
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
     await act(async () => root.render(<App />));
-    await settle();
   }
 
   afterEach(() => {
@@ -219,24 +230,33 @@ describe("rent indexes on the desk's settings screen", () => {
   it("reads indexes and listings again after a removal, even when the listings fail", async () => {
     works = { indexes: true, listings: true };
     await open();
+    const remove = await present(`button[aria-label="Remove ${testhausen.name}"]`);
     const before = { ...reads };
     works.listings = false;
-    await click(host.querySelector(`button[aria-label="Remove ${testhausen.name}"]`)!);
-    await click(named("Remove", "[role=dialog]"));
-    expect(reads).toEqual({ indexes: before.indexes + 1, listings: before.listings + 1 });
+    await click(remove);
+    await click(
+      await until(() => {
+        const confirm = named("Remove", "[role=dialog]");
+        expect(confirm).toBeDefined();
+        return confirm;
+      }),
+    );
+    await until(() => expect(reads).toEqual({ indexes: before.indexes + 1, listings: before.listings + 1 }));
   });
 
   it("says in the card that they cannot be read, and offers to try again", async () => {
     works = { indexes: false, listings: true };
     await open();
+    const card = await present("#settings-rent-indexes .load-failed");
     expect(reads.indexes).toBeGreaterThan(0);
-    const card = host.querySelector("#settings-rent-indexes .load-failed")!;
     expect(card.textContent).toContain("Rent indexes (Mietspiegel) did not load");
     const before = reads.indexes;
     works.indexes = true;
     await click(card.querySelector("button")!);
-    expect(reads.indexes).toBeGreaterThan(before);
-    expect(host.querySelector("#settings-rent-indexes .load-failed")).toBeNull();
+    await until(() => {
+      expect(reads.indexes).toBeGreaterThan(before);
+      expect(host.querySelector("#settings-rent-indexes .load-failed")).toBeNull();
+    });
   });
 });
 
