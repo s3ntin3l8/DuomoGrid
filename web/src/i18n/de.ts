@@ -4,6 +4,7 @@ import { loadDe } from "./load";
 import { phoneDe } from "./phone";
 import { unitsDe } from "./units.de";
 import { proposalDe } from "./proposal.de";
+import { correctionsDe } from "./corrections.de";
 import { valuationDe } from "./valuation.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
@@ -173,8 +174,7 @@ export const de: Record<keyof typeof en, string> = {
   "detail.built": "Baujahr {year}",
   "detail.notes": "Notizen",
   "detail.correct": "Korrigieren",
-  "detail.correctNote":
-    "Ein späteres Speichern aus dem Exposé ersetzt diese Werte. Eine geänderte Adresse verschiebt den Punkt auf der Karte nicht.",
+  "detail.correctNote": "Korrekturen bleiben erhalten, wenn das Angebot erneut vom Portal gespeichert wird; der Preis folgt dem Portal. Eine geänderte Adresse verschiebt den Punkt auf der Karte nicht.",
   "detail.remove": "Entfernen",
   "detail.removeNote": "{title}, samt {items}. Das lässt sich nicht rückgängig machen.",
   "detail.keep": "Behalten",
@@ -1222,4 +1222,5 @@ export const de: Record<keyof typeof en, string> = {
   ...filtersDe,
   ...unitsDe,
   ...proposalDe,
+  ...correctionsDe,
 };

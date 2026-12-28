@@ -11,6 +11,7 @@ const SAME_IN_BOTH = [
   "checklist.state.ok", "checklist.state.problem",
   "app.name", "app.monogram", "sets.name",
   "detail.status",
+  "corrections.squareMetres", "corrections.energyKwh",
   "facts.perM2",
   "heritage.source",
   "land.zone",
