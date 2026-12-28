@@ -94,7 +94,7 @@ function estimateContext(
 
 export async function aiRoute(app: FastifyInstance) {
   installIngestGuard(app, "/ai");
-  const presenter = createListingPresenter(app.db);
+  const presenter = createListingPresenter(app.db, app.config);
 
   function currentAiSettings() {
     return loadCurrentAiSettings(app.db, app.config, app.encryption);

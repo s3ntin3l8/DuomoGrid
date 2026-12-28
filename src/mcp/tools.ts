@@ -25,6 +25,7 @@ import {
   asInput,
   bodenrichtwertView,
   createListingPresenter,
+  type LookupSwitches,
   extractionColumns,
   findingsFor,
   loadCurrentAiSettings,
@@ -53,7 +54,7 @@ type DbInstance = ReturnType<typeof getDb>;
 export type AgentDeps = {
   db: DbInstance;
   encryption?: EncryptionService;
-  envConfig?: EnvAiDefaults;
+  envConfig?: EnvAiDefaults & LookupSwitches;
 };
 
 const READ_TOOLS: AgentToolDef[] = [
@@ -416,7 +417,7 @@ export async function executeAgentTool(
   if (event) return event;
   const checklist = executeChecklistTool(db, name, args);
   if (checklist) return checklist;
-  const presenter = createListingPresenter(db);
+  const presenter = createListingPresenter(db, envConfig ?? {});
   const ctx = presenter.context();
 
   if (name === "list_listings") {

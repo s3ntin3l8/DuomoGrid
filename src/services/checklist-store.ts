@@ -32,7 +32,8 @@ export function checklistRows(db: Db, listingId: string): StoredRow[] {
 
 /** The merged checklist of a listing. */
 export function readChecklist(db: Db, row: Row): ChecklistItem[] {
-  const presenter = createListingPresenter(db);
+  // The questions read no lookup flag.
+  const presenter = createListingPresenter(db, {});
   const ctx = presenter.context();
   const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
   const listing = presented.listing as ListingInput;

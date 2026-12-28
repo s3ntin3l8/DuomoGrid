@@ -201,6 +201,10 @@ export async function seedDemo(app) {
     // Last, so that their ids do not shift those of everything seeded before.
     await seedSets(app);
     seedNotifications(app);
+    // Open each listing once. The lists flag only cached flood and heritage answers, so without this a screen would
+    // depend on which listings were opened before it.
+    process.env.DEMO_NOW = DEMO_NOW;
+    for (const id of ids.values()) await call(app, "GET", `/listings/${id}`);
   } finally {
     process.env.DEMO_NOW = DEMO_NOW;
     restore();

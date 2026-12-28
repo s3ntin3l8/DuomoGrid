@@ -7,7 +7,8 @@ const ASK_AGAIN_MS = 9000;
 /**
  * Fills in one lookup about the listing's point (flood zone, heritage): at once when a write answered without it (a
  * moved pin), and once more after a pending answer. Only that field is taken over, so a read can never undo a change
- * made meanwhile. `failed` is what it shows when that read fails, and must not change between renders.
+ * made meanwhile. The flags read the answer too, so they and the calculator's fact come along when the listing has not
+ * been written since. `failed` is what it shows when that read fails, and must not change between renders.
  */
 export function usePointLookup<K extends "flood" | "heritage">(
   field: K,
@@ -26,16 +27,22 @@ export function usePointLookup<K extends "flood" | "heritage">(
   const pending = row?.[field]?.status === "pending" && row[field] !== spent.current ? row[field] : null;
   useEffect(() => {
     if (!id || (!unread && !pending)) return;
-    const take = (value: DeskListing[K]) =>
+    const take = (value: DeskListing[K], fresh?: DeskListing) =>
       setRows((current) =>
-        current.map((item) => (item.id === id && item.listing.latitude === latitude && item.listing.longitude === longitude ? { ...item, [field]: value } : item)),
+        current.map((item) => {
+          if (item.id !== id || item.listing.latitude !== latitude || item.listing.longitude !== longitude) return item;
+          const next = { ...item, [field]: value };
+          if (!fresh || fresh.updatedAt !== item.updatedAt || !fresh.analysisInputs || !item.analysisInputs) return next;
+          const market = { ...item.analysisInputs.market, [field]: fresh.analysisInputs.market[field] };
+          return { ...next, analysis: { ...item.analysis, flags: fresh.analysis.flags }, analysisInputs: { ...item.analysisInputs, market } };
+        }),
       );
     const timer = setTimeout(
       () => {
         void loadListing(token, id)
           .then((fresh) => {
             if (pending) spent.current = fresh[field];
-            take(fresh[field]);
+            take(fresh[field], fresh);
           })
           .catch(() => take(failed));
       },

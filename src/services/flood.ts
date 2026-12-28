@@ -26,13 +26,28 @@ export type FloodView = {
 
 const unanswered = (status: "off" | "needsExactPoint" | "pending" | "failed"): FloodView => ({ status, likelihood: null, checkedAt: null });
 
-/** The stored answer, while it is young enough. */
-function cached(row: Row): FloodView | null {
-  if (!row.floodCheckedAt || !(today().getTime() - Date.parse(row.floodCheckedAt) < FRESH_MS)) return null;
+/** The stored answer, however old. */
+function answered(row: Row): FloodView | null {
+  if (!row.floodCheckedAt) return null;
   if (row.floodStatus === "none") return { status: "none", likelihood: null, checkedAt: row.floodCheckedAt };
   const likelihood = row.floodLikelihood;
   if (row.floodStatus !== "mapped" || (likelihood !== "high" && likelihood !== "medium" && likelihood !== "low")) return null;
   return { status: "mapped", likelihood, checkedAt: row.floodCheckedAt };
+}
+
+/** The stored answer, while it is young enough. */
+function cached(row: Row): FloodView | null {
+  if (!row.floodCheckedAt || !(today().getTime() - Date.parse(row.floodCheckedAt) < FRESH_MS)) return null;
+  return answered(row);
+}
+
+/**
+ * The likelihood the analysis flags, from the columns alone. An old answer still counts: the list never asks again,
+ * and a flag must not vanish by age.
+ */
+export function floodFact(row: Row, lookup: string | undefined): FloodLikelihood | null {
+  if (lookup === "off" || !exactPointOf(row)) return null;
+  return answered(row)?.likelihood ?? null;
 }
 
 export function createFloodLookup(app: FastifyInstance) {

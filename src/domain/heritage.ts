@@ -1,6 +1,6 @@
 /**
  * Heritage protection from the WMS of the Bayerisches Landesamt für Denkmalpflege (BLfD), Bavaria only. Shown as a
- * fact with its source: no score, verdict or flag reads it. The service names no open licence, so only the kind, the
+ * fact with its source: no score or verdict reads it, only the `heritage_protected` flag. The service names no open licence, so only the kind, the
  * file number, the name and the address are read, never the long descriptions. Nothing found is not "not protected".
  */
 import { wmsPointUrl } from "./bodenrichtwert.js";

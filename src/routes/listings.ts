@@ -37,7 +37,7 @@ function withoutLongText(body: unknown): unknown {
 
 export async function listingsRoute(app: FastifyInstance) {
   installIngestGuard(app, "/listings");
-  const presenter = createListingPresenter(app.db);
+  const presenter = createListingPresenter(app.db, app.config);
   const { pricesSeen, prices, present, context } = presenter;
 
   const nearby = createNearbyLookup(app);
