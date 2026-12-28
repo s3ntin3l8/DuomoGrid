@@ -342,6 +342,16 @@ describe("the comparison's wording for what a home lacks", () => {
     expect(host.querySelector(".cmp-legend")!.textContent).toContain("loan or cold rent");
   });
 
+  it("sets the owner's share of a house with rents against the limit", async () => {
+    changes = { b: { listing: { propertyType: "multi", condoFeeEur: null, coldRentEur: 1000 } } };
+    await mount();
+    const [flat, multi] = values("All in, against your limit");
+    const share = row("b", true).analysis.monthlyOwnShareEur!;
+    expect(multi).toContain(`€${share.toLocaleString("en-US")}`);
+    expect(multi).toContain("your share after the rents");
+    expect(flat).not.toContain("your share after the rents");
+  });
+
   it("shows a fee the analysis read from the description", async () => {
     const read = { propertyType: "house", offer: "buy", priceEur: 289000, livingAreaM2: 78, city: "Darmstadt", state: "HE", condoFeeEur: 310, features: [], details: [] } as unknown as ListingInput;
     changes = { a: { listing: { propertyType: "house", condoFeeEur: null }, analysis: analyze(read, ASSUMPTIONS, { nowYear: 2026 }) } };

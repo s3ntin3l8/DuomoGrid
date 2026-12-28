@@ -54,6 +54,24 @@ describe("compareVerdict", () => {
   });
 });
 
+describe("compareVerdict with a multi-family house", () => {
+  const multi = (share: number) => column("Block", 3000, 72, { ownShareEur: share });
+
+  it("sets the owner's share against the limit, not the whole cost", () => {
+    expect(compareVerdict([multi(500)], 2000)).toBe("Block fits your €2,000 limit.");
+  });
+
+  it("counts a share over the limit as over it", () => {
+    expect(compareVerdict([multi(2100), column("Flat", 1600, 60)], 2000)).toBe(
+      "Only Flat fits your €2,000 limit. Block scores highest but is €100 over.",
+    );
+  });
+
+  it("compares the whole cost without a limit", () => {
+    expect(compareVerdict([multi(500), column("Flat", 1600, 60)], null)).toBe("Flat costs least each month: €1,600.");
+  });
+});
+
 describe("bestOf", () => {
   it("marks no unknown value, and nothing when the known ones are equal or alone", () => {
     expect(bestOf([2, null, 1, 1], "min")).toEqual([false, false, true, true]);
