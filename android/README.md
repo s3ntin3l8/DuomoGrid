@@ -2,9 +2,10 @@
 
 The household's Android app for saving listings. It is sideloaded; there is no Play Store build.
 
-- **Host:** the desk from your own DuomoGrid server in a WebView. The first launch shows a pairing screen for the
-  server URL and an optional ingest token (`INGEST_TOKEN`). When the token is left empty behind a sign-in proxy, signing
-  in to the desk lets the app fetch the token automatically via `POST /auth/pair`. The token is stored with
+- **Host:** the desk from your own DuomoGrid server in a WebView. The first launch connects the app: a welcome screen,
+  the server address (`https://` is added when you leave it out), and the access token (`INGEST_TOKEN`) only when the
+  server has no sign-in page. Both are checked against the server before anything is stored. Behind a sign-in proxy,
+  signing in to the desk lets the app fetch the token itself via `POST /auth/pair`. The token is stored with
   `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
   only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
   in the browser; redirects and pages on a sign-in site stay in the app.
@@ -58,14 +59,16 @@ fails without them; it never falls back to the debug key.
 1. On the phone, enable developer options and USB debugging, connect it, and run
    `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Or download the APK artefact from a CI run, copy it to
    the phone and open it (allow installing from that app when Android asks).
-2. Open **DuomoGrid**, enter the server's https address without a path (`https://duomogrid.example.org`) and the
-   ingest token (or leave the token empty if you sign in through a proxy like Authentik), and tap **Pair**. The desk
-   opens.
+2. Open **DuomoGrid**, tap **Get started**, enter the address you open in the browser, without a path
+   (`duomogrid.example.org`), and tap **Continue**. Without a sign-in page the app asks for the access token; enter it
+   and tap **Connect**. With one, the desk opens and you sign in there.
 3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The sheet shows
    **Saved to your shortlist** (or **Updated on your shortlist**) with the listing, the reason the page could not be
    read, or that the listing is kept on this phone.
 
-To pair again (a new token or server), tap **Pairing** above the desk. A debug APK signed on another machine cannot
+To connect again (a new token or server), tap **Pairing** above the desk. **Cancel** or the back button returns to the
+desk and changes nothing. The desk's name, language, theme, filters and sign-in are deleted only when you connect to
+another server. A debug APK signed on another machine cannot
 update an installed one; uninstall it first (this deletes the pairing and the outbox).
 
 The server must be https. Plain http is only accepted for `localhost`, `127.0.0.1` and the emulator's host
@@ -96,11 +99,14 @@ CI starts no device. On a paired phone, open a listing, go to its **Visit** tab 
 
 ## Behind a sign-in proxy
 
-When the server sits behind a forward-auth proxy (such as Authentik or Authelia), you can leave the token field empty
-when pairing. The first launch shows the proxy's sign-in page inside the app. Once you sign in and the desk loads on the
+When the server sits behind a forward-auth proxy (such as Authentik or Authelia), the app asks for no token. The
+first launch shows the proxy's sign-in page inside the app. Once you sign in and the desk loads on the
 paired origin, the app fetches the ingest token from `/auth/pair` using your sign-in session cookie, stores it in
 `EncryptedSharedPreferences`, reloads the desk in bearer mode, and flushes any queued listings. Share capture uses that
 stored token; if you share before signing in, the app asks you to open DuomoGrid and sign in first.
+
+If the server does not hand out its token, tap **Pairing** and then **Enter a token instead**. The check of that token
+(`POST /auth/pair` with it) has to get through the proxy, as saving a listing does.
 
 ## Install and update with Obtainium
 

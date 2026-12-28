@@ -38,4 +38,28 @@
         <item name="android:textColor">@color/on_solid</item>
         <item name="android:background">@drawable/share_button_solid</item>
     </style>
+
+    <!-- The welcome, server and token screens. -->
+    <style name="Share.Text.Title">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Share.Field" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:paddingStart">@dimen/space_3</item>
+        <item name="android:paddingEnd">@dimen/space_3</item>
+        <item name="android:background">@drawable/setup_field</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:imeOptions">actionGo|flagNoExtractUi|flagNoPersonalizedLearning</item>
+        <item name="android:importantForAutofill">no</item>
+        <!-- The setup keeps what has to survive a recreation itself, and the token never does. -->
+        <item name="android:saveEnabled">false</item>
+    </style>
 </resources>

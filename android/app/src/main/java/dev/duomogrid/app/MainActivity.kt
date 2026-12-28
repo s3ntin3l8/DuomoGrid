@@ -8,17 +8,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -28,12 +27,16 @@ import androidx.webkit.WebViewFeature
 import java.util.concurrent.Executors
 
 /**
- * The host: the desk from the user's own server in a WebView, or the pairing screen when the app is not paired.
+ * The host: the desk from the user's own server in a WebView, or the setup screens ([SetupScreens])
+ * when the app is not paired.
  * Opening it, or coming back to the desk, also sends whatever waits in the outbox.
  */
 class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
+    /** The setup's server checks, apart from [io] so that a slow one holds up nothing else. */
+    private val checks = Executors.newCachedThreadPool()
+    private var setup: Setup? = null
     private lateinit var store: PairingStore
     private val files = FileChooser(this)
     private val pdfs = PdfOpener(this)
@@ -50,7 +53,27 @@ class MainActivity : Activity() {
         io.execute { SharedCache.prune(cache) }
         listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID)
         val pairing = store.load()
-        if (pairing == null) showPairing(null) else showDesk(pairing)
+        val restored = savedInstanceState?.let(::restoredSetup)
+        if (pairing == null || restored != null) showSetup(pairing, restored) else showDesk(pairing)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val saved = setup?.saved() ?: return
+        outState.putString(STATE_STEP, saved.step.name)
+        outState.putString(STATE_ADDRESS, saved.address)
+        outState.putString(STATE_TOKEN_ORIGIN, saved.tokenOrigin)
+        outState.putBoolean(STATE_TOKEN_INSTEAD, saved.tokenInstead)
+    }
+
+    private fun restoredSetup(state: Bundle): SavedSetup? {
+        val step = SetupStep.entries.firstOrNull { it.name == state.getString(STATE_STEP) } ?: return null
+        return SavedSetup(
+            step,
+            state.getString(STATE_ADDRESS).orEmpty(),
+            state.getString(STATE_TOKEN_ORIGIN).orEmpty(),
+            state.getBoolean(STATE_TOKEN_INSTEAD),
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -67,7 +90,7 @@ class MainActivity : Activity() {
     /** A launcher tap on a running app reloads nothing, so the outbox is flushed on every return to the desk. */
     override fun onRestart() {
         super.onRestart()
-        // Not from the pairing screen: a token that is about to be replaced would get the queued listings rejected.
+        // Not from the setup screens: a token that is about to be replaced would get the queued listings rejected.
         if (web != null) store.load()?.let(::flushOutbox)
     }
 
@@ -77,8 +100,10 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        dropSetup()
         dropWeb()
         io.shutdown()
+        checks.shutdown()
         pdfs.shutdown()
         super.onDestroy()
     }
@@ -93,6 +118,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Activity.onBackPressed is fine for a plain Activity on API 29+.")
     override fun onBackPressed() {
+        if (setup?.back() == true) return
         val view = web
         if (view != null && view.canGoBack()) view.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
@@ -106,61 +132,48 @@ class MainActivity : Activity() {
         web = null
     }
 
-    private fun showPairing(current: Pairing?) {
+    /** The welcome, server and token screens in place of the desk. [current] is the pairing they may replace. */
+    private fun showSetup(current: Pairing?, restored: SavedSetup? = null) {
+        dropSetup()
         dropWeb()
-        // fitsSystemWindows replaces a view's own padding with the insets, so the padding sits on an inner layout.
-        val frame = LinearLayout(this).apply { fitsSystemWindows = true }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(24), dp(24), dp(24))
-        }
-        frame.addView(root, LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        // The pairing screen is the app's own: it follows the phone.
+        // The setup screens are the app's own: they follow the phone, and make room for the keyboard.
         paintBars(getColor(R.color.sheet))
-        root.addView(TextView(this).apply {
-            text = getString(R.string.pair_title)
-            textSize = 22f
-        })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.pair_explanation)
-            setPadding(0, dp(8), 0, dp(16))
-        })
-        val serverField = EditText(this).apply {
-            hint = getString(R.string.pair_server_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            isSingleLine = true
-            setText(current?.server.orEmpty())
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val screens = SetupScreens(this)
+        val next = Setup(
+            paired = current,
+            restored = restored,
+            check = ServerCheck(),
+            background = checks,
+            main = { main.post(it) },
+            onChange = { setup?.let(screens::render) },
+            onPaired = ::connected,
+            onCancel = { current?.let(::showDesk) },
+        )
+        setup = next
+        screens.render(next)
+    }
+
+    private fun dropSetup() {
+        setup?.close()
+        setup = null
+    }
+
+    private fun connected(pairing: Pairing, clearWebData: Boolean) {
+        if (clearWebData) {
+            // Another server: its desk must not find the old one's token or sign-in cookies.
+            WebStorage.getInstance().deleteAllData()
+            CookieManager.getInstance().removeAllCookies(null)
         }
-        val tokenField = EditText(this).apply {
-            hint = getString(R.string.pair_token_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            isSingleLine = true
-        }
-        val status = TextView(this).apply { setPadding(0, dp(12), 0, 0) }
-        root.addView(serverField, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        root.addView(tokenField, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        root.addView(button(getString(R.string.pair_button)) {
-            val server = Origins.pairable(serverField.text.toString())
-            val token = tokenField.text.toString().trim()
-            if (server == null) {
-                status.setText(R.string.pair_bad_address)
-            } else {
-                // A new pairing: the old origin's desk must not keep the old token or sign-in cookies.
-                WebStorage.getInstance().deleteAllData()
-                CookieManager.getInstance().removeAllCookies(null)
-                pairFailureNotice = null
-                val pairing = Pairing(server, token)
-                store.save(pairing)
-                showDesk(pairing)
-            }
-        })
-        if (current != null) root.addView(button(getString(R.string.pair_cancel)) { showDesk(current) })
-        root.addView(status)
-        setContentView(frame)
+        pairFailureNotice = null
+        store.save(pairing)
+        showDesk(pairing)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun showDesk(pairing: Pairing) {
+        dropSetup()
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_UNSPECIFIED)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
@@ -174,7 +187,7 @@ class MainActivity : Activity() {
             isSingleLine = true
         }
         bar.addView(host, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
-        bar.addView(button(getString(R.string.pair_open)) { showPairing(pairing) })
+        bar.addView(button(getString(R.string.pair_open)) { showSetup(pairing) })
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         val notice = TextView(this).apply {
@@ -330,5 +343,12 @@ class MainActivity : Activity() {
             val message = report.summary(this) ?: return@execute
             main.post { if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
         }
+    }
+
+    private companion object {
+        const val STATE_STEP = "setup.step"
+        const val STATE_ADDRESS = "setup.address"
+        const val STATE_TOKEN_ORIGIN = "setup.tokenOrigin"
+        const val STATE_TOKEN_INSTEAD = "setup.tokenInstead"
     }
 }

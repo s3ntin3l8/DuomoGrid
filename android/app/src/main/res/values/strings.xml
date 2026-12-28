@@ -75,7 +75,7 @@
     <string name="share_not_saved">Not saved</string>
 
     <string name="share_not_a_share">Share an exposé from ImmoScout24, Immowelt, baupilot.com or the browser to save it.</string>
-    <string name="share_not_paired">DuomoGrid is not paired yet. Open the DuomoGrid app, enter your server and token, then share again.</string>
+    <string name="share_not_paired">DuomoGrid is not paired yet. Open the DuomoGrid app, connect it to your server, then share again.</string>
     <string name="share_not_signed_in">DuomoGrid is not signed in yet. Open the DuomoGrid app, sign in, then share again.</string>
     <string name="share_no_link">The shared text has no link to an exposé.</string>
 
@@ -84,11 +84,33 @@
     <string name="money">€%1$s</string>
     <string name="listing_untitled">Listing</string>
 
-    <string name="pair_title">Pair DuomoGrid</string>
-    <string name="pair_explanation">Enter your DuomoGrid server and its ingest token (INGEST_TOKEN). Leave the token empty if you sign in to your DuomoGrid server (for example through Authentik). The app then fetches the token after you sign in. The token is kept encrypted on this phone and is sent only to this server.</string>
-    <string name="pair_server_hint">https://duomogrid.example.org</string>
-    <string name="pair_token_hint">Ingest token (optional)</string>
-    <string name="pair_button">Pair</string>
+    <string name="setup_welcome_title">Find the right home, together</string>
+    <string name="setup_save_title">Save from the portals</string>
+    <string name="setup_save_text">Share a listing from ImmoScout24, Immowelt or baupilot.com.</string>
+    <string name="setup_cost_title">See what it really costs</string>
+    <string name="setup_cost_text">Purchase costs, loan and energy, as one figure each month.</string>
+    <string name="setup_decide_title">Decide together</string>
+    <string name="setup_decide_text">Ratings, notes and viewings, shared by your household.</string>
+    <string name="setup_start">Get started</string>
+    <string name="setup_server_title">Where is your DuomoGrid?</string>
+    <string name="setup_server_text">The address you open in the browser.</string>
+    <string name="setup_server_label">Server address</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_token_instead">Enter a token instead</string>
+    <string name="setup_token_title">Enter the access token</string>
+    <string name="setup_token_text">This server has no sign-in page; the access token is its INGEST_TOKEN.</string>
+    <string name="setup_token_text_instead">The access token is this server\'s INGEST_TOKEN.</string>
+    <string name="setup_token_label">Access token</string>
+    <string name="setup_show">Show</string>
+    <string name="setup_hide">Hide</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_checking">Asking the server</string>
+    <string name="setup_not_duomogrid">There is no DuomoGrid at this address.</string>
+    <string name="setup_no_answer">The server does not answer. Is the phone on the right network?</string>
+    <string name="setup_token_refused">The server refused this token. Check it and try again.</string>
+    <string name="setup_not_configured">The server has no INGEST_TOKEN set.</string>
+    <string name="setup_token_sign_in_page">The sign-in page in front of this server did not let the token check through.</string>
     <string name="pair_cancel">Cancel</string>
     <string name="pair_open">Pairing</string>
     <string name="pair_bad_address">Enter the server\'s https address without a path, for example https://duomogrid.example.org.</string>
