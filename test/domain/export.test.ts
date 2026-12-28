@@ -95,6 +95,19 @@ describe("exportCsv", () => {
     expect([of("buy", "apartment"), of("buy", "land"), of("rent", "apartment")]).toEqual(["4000", "500", "14.12"]);
   });
 
+  it("leaves a date it cannot read empty", () => {
+    expect(read(exportCsv([{ ...row, createdAt: "not a date" }], []))[0]["saved on"]).toBe("");
+  });
+
+  it("prices a plot without a land price by its living area", () => {
+    const plot = { ...row, analysis: { ...row.analysis, pricePerLivingM2: 4000 }, listing: { ...row.listing, offer: "buy", propertyType: "land" } };
+    expect(read(exportCsv([plot], []))[0]["price per m² (EUR)"]).toBe("4000");
+  });
+
+  it("names a main listing that is not in the export by its id", () => {
+    expect(read(exportCsv([{ ...row, duplicateOf: "gone" }], []))[0]["duplicate of"]).toBe("gone");
+  });
+
   it("is only the header without listings", () => {
     expect(exportCsv([], []).split("\r\n")).toHaveLength(2);
   });
