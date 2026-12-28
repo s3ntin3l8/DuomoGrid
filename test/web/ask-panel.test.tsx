@@ -210,9 +210,9 @@ describe("the assistant panel", () => {
   it("sends a typed question, from the button under the tabs as well", async () => {
     await mount("#/listing/a");
     await click(host.querySelector(".lp-actions button.quiet"));
-    const field = panel()!.querySelector("input")!;
+    const field = panel()!.querySelector("textarea")!;
     await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "How old is the roof?");
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, "How old is the roof?");
       field.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await act(async () => {
@@ -267,7 +267,7 @@ describe("the navigation's ask entry", () => {
       entry()!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
       await settle();
     });
-  const question = () => panel()?.querySelector<HTMLInputElement>(".ask-entry input");
+  const question = () => panel()?.querySelector<HTMLTextAreaElement>(".composer textarea");
 
   it("opens the panel over the shortlist, and closes it at a second press", async () => {
     width(true);

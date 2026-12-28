@@ -12,6 +12,8 @@
 
   --radius-card: 12px;
   --radius-control: 8px;
+  /* The assistant's field. */
+  --radius-field: 22px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -154,6 +156,10 @@
   --motion-fade-out: fade-out 150ms var(--ease-leave) forwards;
   --motion-shimmer: shimmer 1.6s linear infinite;
   --motion-spin: spin 0.8s linear infinite;
+  /* The three dots of an answer on its way, one after another. */
+  --motion-dot-1: dot 1.2s ease-in-out infinite;
+  --motion-dot-2: dot 1.2s ease-in-out 0.2s infinite;
+  --motion-dot-3: dot 1.2s ease-in-out 0.4s infinite;
   /* A transition, not an animation: a button being pressed. */
   --motion-press: scale 100ms var(--ease-enter);
 }
@@ -172,6 +178,9 @@
     --motion-fade-out: none;
     --motion-shimmer: none;
     --motion-spin: none;
+    --motion-dot-1: none;
+    --motion-dot-2: none;
+    --motion-dot-3: none;
     --motion-press: none;
   }
 }
@@ -202,6 +211,9 @@
 }
 @keyframes shimmer {
   to { background-position: 0 0; }
+}
+@keyframes dot {
+  40% { opacity: 0.3; translate: 0 -3px; }
 }
 @keyframes spin {
   to { rotate: 1turn; }

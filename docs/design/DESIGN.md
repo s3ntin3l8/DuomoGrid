@@ -250,11 +250,29 @@ group "Location" follows when the household has places.
 ### The assistant's full page
 
 From 1200 px a conversation column (at most 760 px, centred) and a 320 px column with "Talking about"
-(the scope as radios), "Try asking" and "Start a new conversation". Below, one column: the scope is the
-panel's select beside the heading, the starter questions are one row above the input, and "Start a new
-conversation" follows the last message. The scopes are this listing, the compared listings and all saved
-listings; the mockup's "Open listings" and "Choose from the shortlist" do not exist. An answer is plain
-text (no tables or links), with the tools it used on one line under it.
+(the scope as radios), "Try asking" and "Start a new conversation". Below, one column, with a "+" (new
+conversation) on the right of the heading. The scopes are this listing, the compared listings and all
+saved listings; the mockup's "Open listings" and "Choose from the shortlist" do not exist.
+
+An empty conversation shows, near the field, the serif line "What would you like to know?", the sentence
+that every figure comes from the calculator, and below 1200 px the suggestions as full-width lines, each
+with a small accent icon, a hairline between them and no box. The model line is shown only here. Once
+there is a message the heading is the scope's name (the listing's title, cut with an ellipsis, "Compared
+listings", or "Ask"), stays in place while the conversation scrolls under it, and the suggestions are
+behind the light-bulb button.
+
+The field is one card with a strong hairline and a large radius, the same in the panel. The text is 16 px
+and grows from one line to six, then scrolls. Below it: the scope as a small pill select (not from 1200 px
+on the full page), the light bulb, and a round solid send button with an arrow up, dimmed while the field
+is empty. Enter sends and Shift+Enter starts a line where the pointer is fine; on a touch device Enter
+starts a line. Below 760 px the bottom navigation is hidden while the on-screen keyboard is open, and the
+field sits on the keyboard.
+
+A question is a dark bubble on the right. An answer is plain text on the page without a bubble, with the
+tools it used on one line under it; it may hold bold, italic, lists, inline code and headings (as bold
+lines). A link, an image, a table or HTML stays plain text. While an answer is on its way, three dots and
+"Working it out…" stand in its place (still under reduced motion) and the send button stops the request:
+the question leaves the log and is in the field again.
 
 ### Assumptions
 

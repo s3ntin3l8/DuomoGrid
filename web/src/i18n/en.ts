@@ -488,6 +488,10 @@ export const en = {
   "ask.aboutListing": "Ask about this listing",
   "ask.send": "Send",
   "ask.fullPage": "Open as a full page",
+  "chat.hello": "What would you like to know?",
+  "chat.waiting": "Working it out…",
+  "chat.stop": "Stop",
+  "chat.suggestions": "Suggestions",
   "chat.failed": "Chat request failed.",
   "chat.title": "Ask the assistant",
   "chat.setupText":

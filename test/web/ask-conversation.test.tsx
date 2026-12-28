@@ -51,9 +51,9 @@ const button = (label: string) => [...host.querySelectorAll("button")].find((fou
 
 /** Types into the question field and sends the form. */
 async function ask(text: string) {
-  const field = host.querySelector<HTMLInputElement>(".ask-entry input")!;
+  const field = host.querySelector<HTMLTextAreaElement>(".composer textarea")!;
   await step(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, text);
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, text);
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await step(() => host.querySelector("form")!.requestSubmit());
@@ -68,7 +68,7 @@ describe("the conversation", () => {
     await step(() => pending[0]!.answer("Yes."));
     await ask("Second?");
     // Clear waits for the answer, so it is pressed as a disabled button would not be: through React's handler.
-    const clear = button("Start a new conversation")!;
+    const clear = host.querySelector<HTMLButtonElement>(".assistant-new")!;
     const handler = Object.entries(clear).find(([key]) => key.startsWith("__reactProps"))![1] as { onClick: () => void };
     await step(() => handler.onClick());
     await step(() => (outcome === "answer" ? pending[1]!.answer("Late.") : pending[1]!.fail()));

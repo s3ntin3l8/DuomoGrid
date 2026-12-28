@@ -797,7 +797,8 @@ async function request<T>(token: string, path: string, init?: RequestInit): Prom
       },
     });
   } catch (reason: unknown) {
-    sent.end();
+    // A request given up on says nothing about the server.
+    if (!init?.signal?.aborted) sent.end();
     throw reason;
   }
   sent.end(response.status);
@@ -1306,9 +1307,11 @@ export function loadListingInquiry(token: string, id: string, useLlm = false) {
 export function sendChatMessage(
   token: string,
   body: { messages: ChatMessage[]; listingId?: string | null; listingIds?: string[]; language: Language; conversationId?: string | null },
+  signal?: AbortSignal,
 ) {
   return request<ChatResponse>(token, "/ai/chat", {
     method: "POST",
+    signal,
     body: JSON.stringify(body),
   });
 }

@@ -26,21 +26,55 @@
 .ask-title { flex: 1; margin: 0; font-family: var(--font-title); font-size: 20px; font-weight: 600; }
 .ask-panel .ask-scope { width: auto; min-width: 0; min-height: var(--control-min); border-radius: var(--radius-pill); }
 .ask-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); overflow-wrap: anywhere; }
-.ask-foot { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.ask-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); }
 .ask-foot .note { margin: 0; }
-.ask-entry { display: flex; gap: var(--space-2); }
-.ask-panel .ask-entry input, .assistant-page .ask-entry input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-control); }
-.ask-entry button { min-height: 48px; border-radius: var(--radius-control); }
-.ask-starters { display: flex; gap: var(--space-2); overflow-x: auto; }
-.ask-starters .chip { flex: none; min-height: var(--control-min); border-color: var(--line-strong); border-radius: var(--radius-pill); }
+.ask-body:has(> .chat-empty) { display: flex; flex-direction: column; }
+
+/* The composer, in the panel and on the full page: one card, the text above the controls. */
+.composer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-field); background: var(--sheet); }
+.composer:focus-within { border-color: var(--ink); }
+/* One line to six, then it scrolls. 16 px, so that iOS does not zoom in. */
+.composer textarea { min-height: var(--control-min); max-height: calc(6 * 24px + 20px); resize: none; overflow-y: auto; border: 0; outline: 0; background: transparent; padding: 10px var(--space-3); font-size: 16px; line-height: 24px; }
+.composer-row { display: flex; align-items: center; gap: var(--space-2); }
+.composer-space { flex: 1; }
+.composer .ask-scope { width: auto; min-width: 0; max-width: 100%; min-height: var(--control-min); padding-block: var(--space-1); border-color: var(--line-strong); border-radius: var(--radius-pill); font-size: var(--text-secondary); text-overflow: ellipsis; }
+.composer-bulb, .composer-send, .assistant-new { flex: none; display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink); }
+.composer-bulb svg, .composer-send svg, .assistant-new svg { width: 22px; height: 22px; }
+.composer-send { background: var(--ink); color: var(--on-solid); }
+.composer-send:disabled, .assistant-new:disabled { opacity: 0.4; cursor: default; }
+
+/* What an empty conversation shows, near the field. */
+.chat-empty { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.chat-empty p { margin: 0; }
+.chat-hello { font-family: var(--font-title); font-size: 22px; }
+.chat-lede { color: var(--muted); }
+.chat-suggestions { display: grid; grid-template-columns: minmax(0, 1fr); }
+.chat-empty .chat-suggestions { margin-top: var(--space-2); }
+.chat-suggestion { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-min); padding: var(--space-2) 0; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.chat-suggestion + .chat-suggestion { border-top: 1px solid var(--line); }
+.chat-suggestion svg { flex: none; width: 18px; height: 18px; color: var(--cedar); }
+.ui-popover:has(.composer-suggestions) { z-index: 60; width: 360px; max-height: var(--radix-popover-content-available-height); overflow-y: auto; }
 
 /* The messages, in the panel and on the full page. */
 .chat-log { display: flex; flex-direction: column; gap: var(--space-3); }
-.chat-bubble { position: relative; max-width: 92%; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--sheet); overflow-wrap: anywhere; }
-.chat-bubble.user { align-self: flex-end; max-width: 80%; border-color: var(--band); border-bottom-right-radius: var(--space-1); background: var(--band); color: var(--on-band); }
-.chat-bubble.assistant { align-self: flex-start; }
-.chat-bubble .prose { margin: 0; }
+.chat-bubble { position: relative; overflow-wrap: anywhere; }
+.chat-bubble.user { align-self: flex-end; max-width: 80%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); border-bottom-right-radius: var(--space-1); background: var(--band); color: var(--on-band); }
+.chat-bubble.user .prose { margin: 0; white-space: pre-wrap; }
+/* An answer is plain text on the page. */
+.chat-bubble.assistant { align-self: stretch; }
+.md > * { margin: 0; }
+.md > * + * { margin-top: var(--space-2); }
+.md p, .md li { white-space: pre-line; }
+.md ul, .md ol { padding-left: var(--space-5); }
+.md li ul, .md li ol { margin: var(--space-1) 0 0; }
+.md li + li { margin-top: var(--space-1); }
+.md code { padding: 0 var(--space-1); border-radius: var(--space-1); background: var(--sunk); font-size: 0.92em; }
 .chat-tools { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line-soft); color: var(--muted); font-size: var(--text-secondary); }
+.chat-waiting { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--muted); }
+.chat-dots { display: flex; gap: var(--space-1); }
+.chat-dots i { width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; animation: var(--motion-dot-1); }
+.chat-dots i:nth-child(2) { animation: var(--motion-dot-2); }
+.chat-dots i:nth-child(3) { animation: var(--motion-dot-3); }
 
 /* A proposal of the assistant, under the answer it came with. */
 .chat-proposal { align-self: stretch; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--sheet); overflow-wrap: anywhere; }
@@ -70,16 +104,16 @@
 .assistant-column > button { align-self: flex-start; }
 .assistant-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .assistant-page h1 { margin: 0; font-family: var(--font-title); font-size: var(--text-title); font-weight: 500; letter-spacing: -0.02em; }
-.assistant-page .ask-scope { width: auto; min-width: 0; border-radius: var(--radius-pill); border-color: var(--line-strong); }
 .assistant-lede { margin: var(--space-1) 0 0; color: var(--muted); }
+/* A long conversation scrolls under the heading. */
+.assistant-bar { position: sticky; top: 0; z-index: 2; margin-top: calc(-1 * var(--space-3)); padding: var(--space-3) 0 var(--space-1); background: var(--paper); }
+.assistant-bar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assistant-bar[data-talking] h1 { font-size: 22px; }
 .assistant-talk { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
 .assistant-page .assistant-clear { border-color: var(--line-strong); border-radius: var(--radius-control); }
-.assistant-talk .assistant-clear { align-self: center; }
-.assistant-foot { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 var(--space-4); background: var(--paper); }
+.assistant-foot { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 var(--space-4); background: var(--paper); }
 .assistant-foot .note { margin: 0; }
-.assistant-starters { display: flex; gap: var(--space-2); overflow-x: auto; }
 .assistant-starter { min-height: var(--control-min); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
-.assistant-starters .assistant-starter { flex: none; border-radius: var(--radius-pill); background: var(--sheet); white-space: nowrap; }
 .assistant-prompts { display: grid; gap: var(--space-2); }
 .assistant-prompts .assistant-starter { border-radius: var(--radius-control); text-align: left; }
 
@@ -110,6 +144,11 @@
   .assistant-main { padding: var(--space-4) var(--space-4) 0; }
   /* Above the fixed bottom bar. */
   .assistant-foot { bottom: calc(56px + max(var(--space-1), env(safe-area-inset-bottom))); }
+  /* With the keyboard open the navigation is gone and the composer sits on the keyboard. */
+  body:has(.assistant-page[data-keyboard]) .desk-bar { display: none; }
+  .frame-body:has(.assistant-page[data-keyboard]) { padding-bottom: 0; }
+  .assistant-page[data-keyboard] .assistant-main { padding-bottom: var(--ask-keyboard, 0px); }
+  .assistant-page[data-keyboard] .assistant-foot { bottom: var(--ask-keyboard, 0px); padding-bottom: var(--space-2); }
   .ask-panel {
     top: auto;
     left: 0;

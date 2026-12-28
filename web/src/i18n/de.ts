@@ -494,6 +494,10 @@ export const de: Record<keyof typeof en, string> = {
   "ask.aboutListing": "Frage zu diesem Angebot",
   "ask.send": "Senden",
   "ask.fullPage": "Als ganze Seite öffnen",
+  "chat.hello": "Was möchtest du wissen?",
+  "chat.waiting": "Einen Moment…",
+  "chat.stop": "Stopp",
+  "chat.suggestions": "Vorschläge",
   "chat.failed": "Die Chat-Anfrage ist fehlgeschlagen.",
   "chat.title": "Assistent fragen",
   "chat.setupText":

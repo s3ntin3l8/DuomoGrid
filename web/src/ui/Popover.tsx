@@ -8,6 +8,7 @@ export function Popover({
   children,
   open,
   onOpenChange,
+  modal,
 }: {
   trigger: ReactElement;
   /** The accessible name of the panel. */
@@ -15,12 +16,15 @@ export function Popover({
   children: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Over a modal dialog a panel has to be modal too, or it cannot be scrolled. */
+  modal?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = open ?? ownOpen;
   return (
     <Radix.Root
       open={isOpen}
+      modal={modal}
       onOpenChange={(next) => {
         setOwnOpen(next);
         onOpenChange?.(next);
