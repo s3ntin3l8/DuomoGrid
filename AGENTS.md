@@ -202,7 +202,11 @@ request showed or named in its marker.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; a listing ImmoScout24 says is gone is reported to `/listings/offline` instead, by the worker or the popup (both apps' share screens do the same); `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
-  origin only; when paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired
+  origin only. Without a pairing, and behind the **Pairing** button, it shows the setup screens (welcome, address,
+  token): `Setup` holds the steps and drops late answers, `ServerCheck` asks `GET /auth/session` and `POST /auth/pair`
+  without following redirects (both free of Android types), and `SetupScreens` draws `res/layout/activity_{welcome,server,token}.xml`.
+  Nothing is stored before a check passes, the token is never in the saved state, and web storage and cookies are
+  deleted only for another origin. When paired with an empty token behind a sign-in proxy, `MainActivity` runs `DeskPair` on the paired
   origin after sign-in and receives the token over a `duomoPair` `WebMessageListener` (`PairResult`). The desk's file inputs go
   through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,
   every callback answered), and `web/src/nativeFiles.ts` posts a PDF's attachment path to the `duomoPdf` listener, which
