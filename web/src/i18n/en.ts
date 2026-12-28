@@ -3,6 +3,7 @@ import { loadEn } from "./load";
 import { phoneEn } from "./phone";
 import { unitsEn } from "./units.en";
 import { proposalEn } from "./proposal.en";
+import { correctionsEn } from "./corrections.en";
 import { valuationEn } from "./valuation.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
@@ -170,7 +171,7 @@ export const en = {
   "detail.built": "built {year}",
   "detail.notes": "Notes",
   "detail.correct": "Correct",
-  "detail.correctNote": "A later save from the exposé replaces these. A changed address does not move the point on the map.",
+  "detail.correctNote": "Corrections stay when the listing is saved from the portal again; the price follows the portal. A changed address does not move the point on the map.",
   "detail.remove": "Remove",
   "detail.removeNote": "{title}, with {items}. This cannot be undone.",
   "detail.keep": "Keep it",
@@ -1216,4 +1217,5 @@ export const en = {
   ...filtersEn,
   ...unitsEn,
   ...proposalEn,
+  ...correctionsEn,
 };

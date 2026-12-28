@@ -135,6 +135,7 @@ dl { margin: 0; }
 .correct-group legend { padding: 0; font-weight: 650; }
 .correct-field { display: grid; gap: var(--space-1); align-content: start; }
 .correct-field .meta { margin: 0; }
+.correct-field button { justify-self: start; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .choice { display: flex; gap: 14px; color: var(--ink); }
 .choice label { display: flex; gap: 6px; align-items: center; color: var(--ink); }

@@ -215,6 +215,13 @@ loan looks like after the fixed period. Changing a figure recalculates in the br
 Rentals, plots and multi-family houses use the same frame with their own figures and blocks
 (`Rent`, `Plot`, `MultiFamily`).
 
+In the Property tab's correction form, a field whose fact the user corrected has a line under it,
+"Corrected by you. The portal says {value}." (or "The portal states none."), with the value written
+as the form writes it, and a quiet button "Use the portal's value" (it empties the field when the
+portal states none). The button saves that one field at once, leaves what is typed in the others, and
+the toast offers Undo. The line goes when the portal and the field agree again. The map point has no
+line.
+
 ### Compare
 
 A one-sentence verdict, then "Try other numbers for all", then the table. The column heads stay

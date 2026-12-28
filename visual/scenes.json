@@ -818,6 +818,39 @@
       "settle": "text=Save correction"
     },
     {
+      "name": "listing-corrected",
+      "path": "/",
+      "serial": true,
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Detached house with garden\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Property\")"
+        },
+        {
+          "fill": "input[name=livingAreaM2]",
+          "value": "150"
+        },
+        {
+          "click": "button:text-is(\"Save correction\")"
+        }
+      ],
+      "settle": "text=Corrected by you."
+    },
+    {
       "name": "listing-correct",
       "path": "/",
       "viewports": [

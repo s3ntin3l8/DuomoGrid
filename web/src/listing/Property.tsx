@@ -1,8 +1,8 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { DeskListing, ListingPatch, StateOption } from "../api";
 import { Gallery } from "../Gallery";
 import { eur, longDay, num, propertyLabel, when, parseNumber, plain } from "../format";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { useSaveToast } from "../ui/Toast";
 import { heatingText, Line, listingKind, stated } from "./parts";
 import { shownSubscore } from "../analysisText";
@@ -160,6 +160,42 @@ type Field =
 /** The text of each field that differs from what is saved. */
 type Drafts = Partial<Record<Field, string>>;
 
+/** Each field by its name, without the unit its label carries. */
+const FIELD_NAMES: Record<Field, MessageKey> = {
+  city: "correct.city",
+  district: "correct.district",
+  state: "correct.state",
+  propertyType: "correct.type",
+  livingAreaM2: "correct.livingAreaName",
+  plotAreaM2: "correct.plotAreaName",
+  rooms: "correct.rooms",
+  yearBuilt: "correct.yearBuilt",
+  energyClass: "correct.energyClass",
+  priceEur: "correct.priceName",
+  condoFeeEur: "correct.condoFeeName",
+  commissionPercent: "correct.commissionName",
+  energySource: "correct.fuel",
+  heatingSystem: "correct.heatingSystem",
+  energyKwh: "correct.energyKwhName",
+  yearRefurbished: "correct.yearRefurbished",
+  street: "correct.street",
+  postalCode: "correct.postalCode",
+};
+
+type PortalValue = string | number | null;
+
+/** The fields the description can fill. */
+const HINTED = ["condoFeeEur", "energySource", "heatingSystem", "yearRefurbished"] as const;
+
+/** The portal's value as the form writes it; null where the portal states none. */
+function portalText(name: Field, portal: PortalValue, states: StateOption[]): string | null {
+  if (portal === null || portal === "") return null;
+  if (typeof portal === "number") return plain(portal);
+  if (name === "propertyType") return propertyLabel(portal);
+  if (name === "state") return states.find((state) => state.id === portal)?.name ?? portal;
+  return portal;
+}
+
 /** The fields as the saved listing fills them. */
 function savedFields(listing: DeskListing["listing"]): Record<Field, string> {
   const number = (value: number | null | undefined) => (value == null ? "" : plain(value));
@@ -290,11 +326,58 @@ function CorrectForm({
   const buy = kind !== "rent";
   const heated = kind !== "plot";
 
-  // The field stays empty, so saving does not turn a figure from the description into a correction.
-  const hinted = (name: "condoFeeEur" | "energySource" | "heatingSystem" | "yearRefurbished", label: string, control: (describedBy: string | undefined) => ReactNode) => {
-    const found = row.descriptionFindings?.filledFields?.includes(name) ? stated(row)[name] : null;
-    const id = `correct-${name}-hint`;
-    const describedBy = found == null ? undefined : id;
+  /** Saves one fact by itself, leaving what is typed in the other fields. */
+  function sendFact(name: Field, next: PortalValue, done: () => void, retry: () => void) {
+    setError("");
+    setBusy(true);
+    // Marks the field as under way, so that what is typed in it now is held.
+    sending.current = { [name]: "" };
+    void onCorrect({ [name]: next } as ListingPatch)
+      .then(done)
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : t("correct.failed"));
+        toast.failed({ retry });
+      })
+      .finally(() => {
+        sending.current = {};
+        setBusy(false);
+      });
+  }
+
+  function goBack(name: Field, portal: PortalValue) {
+    const corrected = row.listing[name] ?? null;
+    const typed = latest.current[name];
+    const undo = () => sendFact(name, corrected, () => toast.done({ key: "toast.saved" }), undo);
+    const restore = () =>
+      sendFact(
+        name,
+        portal,
+        () => {
+          setDrafts((current) => {
+            if (current[name] !== typed) return current;
+            const next = { ...current };
+            delete next[name];
+            return next;
+          });
+          toast.saved({ undo });
+        },
+        restore,
+      );
+    restore();
+  }
+
+  const corrections = row.corrections as Partial<Record<Field, { portal: PortalValue }>> | null;
+
+  /** A control with its label and, below it, where its value comes from. */
+  const field = (name: Field, label: string, control: (describedBy: string | undefined) => ReactNode) => {
+    // A field filled from the description stays empty, so saving does not turn the figure into a correction.
+    const hinted = HINTED.find((item) => item === name);
+    const found = hinted && row.descriptionFindings?.filledFields?.includes(hinted) ? stated(row)[hinted] : null;
+    const entry = corrections?.[name];
+    const hintId = `correct-${name}-hint`;
+    const entryId = `correct-${name}-corrected`;
+    const describedBy = [found == null ? null : hintId, entry ? entryId : null].filter(Boolean).join(" ") || undefined;
+    const portal = entry ? portalText(name, entry.portal, states) : null;
     return (
       <div className="correct-field">
         <label>
@@ -302,13 +385,32 @@ function CorrectForm({
           {control(describedBy)}
         </label>
         {found == null ? null : (
-          <p className="meta" id={id}>
+          <p className="meta" id={hintId}>
             {t("correct.fromDescription", { value: typeof found === "number" ? plain(found) : found })}
           </p>
         )}
+        {entry ? (
+          <>
+            <p className="meta" id={entryId}>
+              {portal === null ? t("corrections.portalNone") : t("corrections.portalSays", { value: portal })}
+            </p>
+            <button
+              className="quiet"
+              type="button"
+              disabled={busy}
+              aria-label={t("corrections.usePortalFor", { field: t(FIELD_NAMES[name]) })}
+              onClick={() => goBack(name, entry.portal)}
+            >
+              {t("corrections.usePortal")}
+            </button>
+          </>
+        ) : null}
       </div>
     );
   };
+
+  const textField = (name: Field, label: string, props: InputHTMLAttributes<HTMLInputElement> = {}) =>
+    field(name, label, (describedBy) => <input {...input(name)} {...props} aria-describedby={describedBy} />);
 
   const fuel = value("energySource");
   // A stored label the list does not have is shown and kept.
@@ -324,25 +426,12 @@ function CorrectForm({
       <fieldset className="correct-group">
         <legend>{t("correct.place")}</legend>
         <div className="facts">
-          <label>
-            {t("correct.city")}
-            <input {...input("city")} />
-          </label>
-          <label>
-            {t("correct.district")}
-            <input {...input("district")} />
-          </label>
-          <label>
-            {t("correct.street")}
-            <input {...input("street")} maxLength={120} />
-          </label>
-          <label>
-            {t("correct.postalCode")}
-            <input {...input("postalCode")} inputMode="numeric" />
-          </label>
-          <label>
-            {t("correct.state")}
-            <select {...input("state")}>
+          {textField("city", t("correct.city"))}
+          {textField("district", t("correct.district"))}
+          {textField("street", t("correct.street"), { maxLength: 120 })}
+          {textField("postalCode", t("correct.postalCode"), { inputMode: "numeric" })}
+          {field("state", t("correct.state"), (describedBy) => (
+            <select {...input("state")} aria-describedby={describedBy}>
               <option value="">{t("correct.unknown")}</option>
               {states.map((state) => (
                 <option key={state.id} value={state.id}>
@@ -350,68 +439,42 @@ function CorrectForm({
                 </option>
               ))}
             </select>
-          </label>
+          ))}
         </div>
       </fieldset>
       <fieldset className="correct-group">
         <legend>{t("correct.home")}</legend>
         <div className="facts">
-          <label>
-            {t("correct.type")}
-            <select {...input("propertyType")}>
+          {field("propertyType", t("correct.type"), (describedBy) => (
+            <select {...input("propertyType")} aria-describedby={describedBy}>
               {PROPERTY_OPTIONS.map((id) => (
                 <option key={id} value={id}>
                   {propertyLabel(id)}
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            {t("correct.livingArea")}
-            <input {...input("livingAreaM2")} inputMode="decimal" />
-          </label>
-          <label>
-            {t("correct.plotArea")}
-            <input {...input("plotAreaM2")} inputMode="decimal" />
-          </label>
-          <label>
-            {t("correct.rooms")}
-            <input {...input("rooms")} inputMode="decimal" />
-          </label>
-          <label>
-            {t("correct.yearBuilt")}
-            <input {...input("yearBuilt")} type="number" step="1" />
-          </label>
-          {heated
-            ? hinted("yearRefurbished", t("correct.yearRefurbished"), (describedBy) => (
-                <input {...input("yearRefurbished")} type="number" step="1" aria-describedby={describedBy} />
-              ))
-            : null}
+          ))}
+          {textField("livingAreaM2", t("correct.livingArea"), { inputMode: "decimal" })}
+          {textField("plotAreaM2", t("correct.plotArea"), { inputMode: "decimal" })}
+          {textField("rooms", t("correct.rooms"), { inputMode: "decimal" })}
+          {textField("yearBuilt", t("correct.yearBuilt"), { type: "number", step: "1" })}
+          {heated ? textField("yearRefurbished", t("correct.yearRefurbished"), { type: "number", step: "1" }) : null}
         </div>
       </fieldset>
       <fieldset className="correct-group">
         <legend>{t("correct.costs")}</legend>
         <div className="facts">
-          <label>
-            {t("correct.price")}
-            <input {...input("priceEur")} inputMode="decimal" />
-          </label>
+          {textField("priceEur", t("correct.price"), { inputMode: "decimal" })}
           {buy ? (
             <>
-              {hinted("condoFeeEur", t("correct.condoFee"), (describedBy) => (
-                <input {...input("condoFeeEur")} inputMode="decimal" aria-describedby={describedBy} />
-              ))}
-              <label>
-                {t("correct.commission")}
-                <input {...input("commissionPercent")} inputMode="decimal" />
-              </label>
+              {textField("condoFeeEur", t("correct.condoFee"), { inputMode: "decimal" })}
+              {textField("commissionPercent", t("correct.commission"), { inputMode: "decimal" })}
             </>
           ) : null}
           {heated ? (
             <>
-              <label>
-                {t("correct.energyClass")}
-                <select {...input("energyClass")}>
+              {field("energyClass", t("correct.energyClass"), (describedBy) => (
+                <select {...input("energyClass")} aria-describedby={describedBy}>
                   <option value="">{t("correct.none")}</option>
                   {ENERGY_OPTIONS.map((item) => (
                     <option key={item} value={item}>
@@ -419,15 +482,10 @@ function CorrectForm({
                     </option>
                   ))}
                 </select>
-              </label>
-              <label>
-                {t("correct.energyKwh")}
-                <input {...input("energyKwh")} inputMode="decimal" />
-              </label>
-              {hinted("heatingSystem", t("correct.heatingSystem"), (describedBy) => (
-                <input {...input("heatingSystem")} maxLength={80} aria-describedby={describedBy} />
               ))}
-              {hinted("energySource", t("correct.fuel"), (describedBy) => (
+              {textField("energyKwh", t("correct.energyKwh"), { inputMode: "decimal" })}
+              {textField("heatingSystem", t("correct.heatingSystem"), { maxLength: 80 })}
+              {field("energySource", t("correct.fuel"), (describedBy) => (
                 <select {...input("energySource")} aria-describedby={describedBy}>
                   <option value="">{t("correct.unknown")}</option>
                   {fuels.map((item) => (
