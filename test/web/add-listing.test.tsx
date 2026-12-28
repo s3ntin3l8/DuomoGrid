@@ -99,6 +99,39 @@ describe("the form of a listing added by hand", () => {
     expect(saved).toEqual([]);
   });
 
+  it("refuses words where a number belongs", async () => {
+    fill();
+    type("price", "on request");
+    type("yearBuilt", "old");
+    await press("Save listing");
+    expect(invalid()).toEqual(["price", "yearBuilt"]);
+  });
+
+  it("sends the optional fields once they can be read", async () => {
+    fill();
+    type("postalCode", "64283");
+    type("street", "Waldweg 2");
+    type("livingArea", "120");
+    type("plotArea", "400");
+    type("rooms", "4.5");
+    type("yearBuilt", "1990");
+    await press("Save listing");
+    expect(saved[0]).toMatchObject({ postalCode: "64283", street: "Waldweg 2", livingAreaM2: 120, plotAreaM2: 400, rooms: 4.5, yearBuilt: 1990 });
+  });
+
+  it("does not save twice while a save is waiting", async () => {
+    const answers: (() => void)[] = [];
+    await act(async () => {
+      root.render(<AddListing open onOpenChange={() => {}} onAdd={() => new Promise<void>((resolve) => answers.push(resolve))} />);
+    });
+    fill();
+    const submit = () => act(async () => void document.querySelector("form")!.requestSubmit());
+    await submit();
+    await submit();
+    expect(answers).toHaveLength(1);
+    await act(async () => answers[0]!());
+  });
+
   it("shows the server's refusal, keeps the entries and tries again with the same id", async () => {
     refusal = new ApiError(422, "The server says no.");
     fill();
