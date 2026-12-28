@@ -131,6 +131,8 @@ export function demoEnv(dir) {
     OVERPASS_URL: DEMO_OVERPASS_URL,
     FLOOD_LOOKUP: "on",
     HERITAGE_LOOKUP: "on",
+    // On, so the demo house shows its seeded answer. Any other listing's lookup is blocked and shows as failed.
+    BROADBAND_LOOKUP: "on",
     // Not a key: the demo answers its own stub host.
     ORS_API_KEY: "demo-key", // pragma: allowlist secret
     ORS_URL: DEMO_ORS_URL,
@@ -145,6 +147,7 @@ export function demoEnv(dir) {
  * Every outgoing lookup (market data, land values, AI, image downloads) goes through `fetch`. In the demo it always
  * fails, which the server treats as "not readable". The exceptions never leave the process: the invented places,
  * travel times, flood zone and heritage.
+ * The Breitbandatlas is not answered: the seed writes the demo house's answer itself.
  */
 export function blockOutgoingRequests() {
   globalThis.fetch = async (input, init) => {

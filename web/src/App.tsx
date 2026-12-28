@@ -86,6 +86,7 @@ import { DeskToken } from "./StoredImage";
 import { ThisPhone } from "./ThisPhone";
 import { closeInAddress, openInAddress } from "./ui/backToClose";
 import { useSaveToast } from "./ui/Toast";
+import { useBroadband } from "./useBroadband";
 import { useFlood } from "./useFlood";
 import { useHeritage } from "./useHeritage";
 import { useNearby } from "./useNearby";
@@ -530,10 +531,10 @@ export function App() {
     setDetailAttempt((held) => held + 1);
   }
 
-  /** Reads the places, travel times, flood zone and heritage again. Only they are taken over, as the hooks that fill them do. */
+  /** Reads the places, travel times, flood zone, heritage and broadband again. Only they are taken over, as the hooks that fill them do. */
   async function retryLookups(id: string) {
     const fresh = await loadListing(token, id, true);
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes, flood: fresh.flood, heritage: fresh.heritage } : row)));
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, nearby: fresh.nearby, travelTimes: fresh.travelTimes, flood: fresh.flood, heritage: fresh.heritage, broadband: fresh.broadband } : row)));
   }
 
   /**
@@ -605,6 +606,7 @@ export function App() {
   useTravelTimes(showsDetail && authed ? active : null, token, setRows);
   useFlood(showsDetail && authed ? active : null, token, setRows);
   useHeritage(showsDetail && authed ? active : null, token, setRows);
+  useBroadband(showsDetail && authed ? active : null, token, setRows);
 
   function ask(about: ScopeKind, opener: HTMLElement) {
     askOpener.current = opener;

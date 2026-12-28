@@ -19,6 +19,7 @@ const SAME_IN_BOTH = [
   "nearby.kindergarten",
   "row.warm", "shortlist.statusTabs",
   "band.source",
+  "broadband.title", "broadband.source",
   "ai.presetAnthropic",
   "field.gas",
   "summary.buyingIn",

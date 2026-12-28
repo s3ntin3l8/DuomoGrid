@@ -30,6 +30,8 @@ process.env.OVERPASS_URL = "";
 process.env.FLOOD_LOOKUP = "off";
 // And for the heritage map.
 process.env.HERITAGE_LOOKUP = "off";
+// And for the Breitbandatlas.
+process.env.BROADBAND_LOOKUP = "off";
 // The same for the travel times: a developer's key must not turn them on.
 process.env.ORS_API_KEY = "";
 // And for notifications.

@@ -116,6 +116,19 @@ function seedUnits(app, id, units) {
   app.db.$client.prepare("UPDATE listings SET units_json = ? WHERE id = ?").run(JSON.stringify(list), id);
 }
 
+/**
+ * Set in the database, because the demo answers no Breitbandatlas request: one invented answer for the demo house.
+ * The visual check's merge base may not have the columns yet.
+ */
+function seedBroadband(app, id) {
+  const columns = app.db.$client.prepare("PRAGMA table_info(listings)").all();
+  if (!columns.some((column) => column.name === "broadband_json")) return;
+  const shares = { fibre: "over50", 1000: "over75", 200: "over95", 100: "over95", 50: "over95" };
+  app.db.$client
+    .prepare("UPDATE listings SET broadband_json = ?, broadband_checked_at = ? WHERE id = ?")
+    .run(JSON.stringify({ dataDate: "06.2026", shares }), DEMO_NOW, id);
+}
+
 /** Invented places around the demo's town. */
 const DEMO_HOUSEHOLD_PLACES = [
   { name: "Alex's work", latitude: 48.3655, longitude: 10.8855 },
@@ -212,6 +225,7 @@ export async function seedDemo(app) {
     // After everything that takes an id: an older server makes none for these.
     for (const listing of DEMO_LISTINGS) await addFinancingOffers(app, ids.get(listing.body.title), listing.financingOffers ?? []);
     seedNotifications(app);
+    seedBroadband(app, ids.get(FILES_OF));
     // Open each listing once. The lists flag only cached flood and heritage answers, so without this a screen would
     // depend on which listings were opened before it.
     process.env.DEMO_NOW = DEMO_NOW;

@@ -82,6 +82,12 @@ const schema = {
       default: "on",
       enum: ["on", "off"],
     },
+    // Whether opening a listing asks the Bundesnetzagentur's Breitbandatlas about its exact point.
+    BROADBAND_LOOKUP: {
+      type: "string",
+      default: "on",
+      enum: ["on", "off"],
+    },
     // Whether opening a Bavarian listing asks the BLfD's heritage map about its exact point.
     HERITAGE_LOOKUP: {
       type: "string",
@@ -243,6 +249,7 @@ declare module "fastify" {
       OVERPASS_URL: string;
       FLOOD_LOOKUP: "on" | "off";
       HERITAGE_LOOKUP: "on" | "off";
+      BROADBAND_LOOKUP: "on" | "off";
       NTFY_URL: string;
       NTFY_TOKEN: string;
       PUBLIC_URL: string;

@@ -5,12 +5,12 @@ import { loadListing, type DeskListing } from "./api";
 const ASK_AGAIN_MS = 9000;
 
 /**
- * Fills in one lookup about the listing's point (flood zone, heritage): at once when a write answered without it (a
+ * Fills in one lookup about the listing's point (flood zone, heritage, broadband): at once when a write answered without it (a
  * moved pin), and once more after a pending answer. Only that field is taken over, so a read can never undo a change
- * made meanwhile. The flags read the answer too, so they and the calculator's fact come along when the listing has not
- * been written since. `failed` is what it shows when that read fails, and must not change between renders.
+ * made meanwhile. The flags read the flood and heritage answers too, so they and the calculator's fact come along when
+ * the listing has not been written since. `failed` is what it shows when that read fails, and must not change between renders.
  */
-export function usePointLookup<K extends "flood" | "heritage">(
+export function usePointLookup<K extends "flood" | "heritage" | "broadband">(
   field: K,
   failed: NonNullable<DeskListing[K]>,
   row: DeskListing | null,
@@ -32,8 +32,9 @@ export function usePointLookup<K extends "flood" | "heritage">(
         current.map((item) => {
           if (item.id !== id || item.listing.latitude !== latitude || item.listing.longitude !== longitude) return item;
           const next = { ...item, [field]: value };
-          if (!fresh || fresh.updatedAt !== item.updatedAt || !fresh.analysisInputs || !item.analysisInputs) return next;
-          const market = { ...item.analysisInputs.market, [field]: fresh.analysisInputs.market[field] };
+          // No flag or figure reads the broadband answer.
+          if (field === "broadband" || !fresh || fresh.updatedAt !== item.updatedAt || !fresh.analysisInputs || !item.analysisInputs) return next;
+          const market = { ...item.analysisInputs.market, [field]: fresh.analysisInputs.market[field as "flood" | "heritage"] };
           return { ...next, analysis: { ...item.analysis, flags: fresh.analysis.flags }, analysisInputs: { ...item.analysisInputs, market } };
         }),
       );
