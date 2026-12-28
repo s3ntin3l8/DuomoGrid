@@ -1,11 +1,10 @@
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useId, useRef } from "react";
 import type { DeskListing, ListingPatch, ListingProposal, StateOption } from "./api";
 import { eur, fixed, plain, propertyLabel, statusLabel, upTo, when, withPercent } from "./format";
 import { plural, t, type MessageKey } from "./i18n";
 import { applyBody, canonical, needsDetail, nowOf, together, undoBody, type ProposalField } from "./proposalModel";
-import { Button } from "./ui/Button";
-import { Failed } from "./ui/LoadState";
-import { useSaveToast } from "./ui/Toast";
+import type { EventActions } from "./listing/Events";
+import { DetailRead, ProposalDone, ProposalFrame, useCardStore, useDetailRead, type CardState } from "./proposalCards";
 
 /** What a card reads and writes. Without it the conversation shows no cards. */
 export type ProposalDesk = {
@@ -14,6 +13,8 @@ export type ProposalDesk = {
   save: (id: string, body: ListingPatch) => Promise<void>;
   /** Reads the detail of a listing into the rows. */
   read: (id: string) => Promise<void>;
+  /** The writes of one listing's viewings and deadlines. */
+  events: (listingId: string) => EventActions;
 };
 
 export const DeskProposals = createContext<ProposalDesk | null>(null);
@@ -21,78 +22,50 @@ export const DeskProposals = createContext<ProposalDesk | null>(null);
 /** A box the user set, and what the listing held then. A later change of the listing takes the choice back. */
 type Choice = { checked: boolean; seen: string };
 
-export type ProposalCard = {
+export type ProposalCard = CardState & {
   proposal: ListingProposal;
-  /** The answer it came with, as its place in the conversation. */
-  at: number;
   choices: Record<string, Choice>;
-  phase: "open" | "saving" | "saved" | "dismissed" | "undone";
   count: number;
-  error: string | null;
 };
 
 type Apply = { id: string; body: ListingPatch; back: ListingPatch | null; count: number; save: ProposalDesk["save"] };
 
-/** The cards of one conversation and their state. They live with the conversation, not with the panel. */
+/** The cards of one conversation and their state. */
 export function useProposalCards() {
-  const [cards, setCards] = useState<ProposalCard[]>([]);
-  // A toast's Retry and Undo act on the cards as they are then, not as they were when it appeared.
-  const held = useRef(cards);
+  const store = useCardStore<ProposalCard>();
   // What each card would send now, so that a toast's Retry follows the boxes.
   const latest = useRef(new Map<string, Apply>());
-  const toast = useSaveToast();
-
-  function change(next: (current: ProposalCard[]) => ProposalCard[]) {
-    held.current = next(held.current);
-    setCards(held.current);
-  }
-  const patch = (id: string, part: Partial<ProposalCard>) =>
-    change((current) => current.map((card) => (card.proposal.id === id ? { ...card, ...part } : card)));
-
-  function undo(id: string, back: ListingPatch, listingId: string, save: ProposalDesk["save"]) {
-    void save(listingId, back).then(
-      () => {
-        patch(id, { phase: "undone" });
-        toast.saved();
-      },
-      () => toast.failed({ retry: () => undo(id, back, listingId, save) }),
-    );
-  }
 
   function apply(sent: Apply) {
     const { id, body, back, count, save } = sent;
-    const card = held.current.find((item) => item.proposal.id === id);
-    if (card?.phase !== "open" || count === 0) return;
+    const card = store.cards.find((item) => item.proposal.id === id);
+    if (!card || count === 0) return;
     const { listingId } = card.proposal;
-    patch(id, { phase: "saving", error: null });
-    void save(listingId, body).then(
-      () => {
-        patch(id, { phase: "saved", count });
-        toast.saved({ undo: back ? () => undo(id, back, listingId, save) : undefined });
+    store.run(
+      id,
+      async () => {
+        await save(listingId, body);
+        return { keep: { count }, undo: back ? () => save(listingId, back) : undefined };
       },
-      (reason: unknown) => {
-        patch(id, { phase: "open", error: reason instanceof Error ? reason.message : t("correct.failed") });
-        toast.failed({ retry: () => apply(latest.current.get(id) ?? sent) });
-      },
+      () => apply(latest.current.get(id) ?? sent),
     );
   }
 
   return {
-    cards,
+    cards: store.cards,
     add: (at: number, proposals: ListingProposal[]) =>
-      change((current) => [
-        // A question asked again is answered in the same place.
-        ...current.filter((card) => card.at !== at),
-        ...proposals.map((proposal): ProposalCard => ({ proposal, at, choices: {}, phase: "open", count: 0, error: null })),
-      ]),
+      store.add(
+        at,
+        proposals.map((proposal): ProposalCard => ({ proposal, at, choices: {}, phase: "open", count: 0, error: null })),
+      ),
     choose: (id: string, choices: Record<string, Choice>) =>
-      change((current) =>
+      store.change((current) =>
         current.map((card) => (card.proposal.id === id ? { ...card, choices: { ...card.choices, ...choices } } : card)),
       ),
-    dismiss: (id: string) => patch(id, { phase: "dismissed" }),
+    dismiss: store.dismiss,
     offer: (request: Apply) => void latest.current.set(request.id, request),
     apply,
-    clear: () => change(() => []),
+    clear: store.clear,
   };
 }
 
@@ -221,29 +194,18 @@ function valueText(field: string, value: unknown, rental: boolean, states: State
 export function ChatProposal({ card, cards }: { card: ProposalCard; cards: ProposalCards }) {
   const desk = useContext(DeskProposals);
   const titleId = useId();
-  const [readFailed, setReadFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const { proposal, phase } = card;
   const row = desk?.rows.find((item) => item.id === proposal.listingId);
   const waiting = phase === "open" && row != null && row.descriptionFindings == null && needsDetail(proposal);
 
-  useEffect(() => {
-    if (!waiting || !desk) return;
-    setReadFailed(false);
-    desk.read(proposal.listingId).catch(() => setReadFailed(true));
-  }, [waiting, proposal.listingId, attempt]);
+  const read = useDetailRead(waiting, proposal.listingId, desk?.read);
 
   if (!desk) return null;
   const title = row?.listing.title ?? proposal.title;
 
   if (phase !== "open" && phase !== "saving") {
-    return (
-      <p className="chat-proposal chat-proposal-done" role="status">
-        {title}
-        {": "}
-        {phase === "saved" ? plural(card.count, "proposal.saved.one", "proposal.saved.other") : t(`proposal.${phase}`)}
-      </p>
-    );
+    const what = phase === "saved" ? plural(card.count, "proposal.saved.one", "proposal.saved.other") : t(`proposal.${phase}`);
+    return <ProposalDone title={title} what={what} />;
   }
 
   const rental = row?.listing.offer === "rent";
@@ -274,11 +236,16 @@ export function ChatProposal({ card, cards }: { card: ProposalCard; cards: Propo
   }
 
   return (
-    <section className="chat-proposal" aria-labelledby={titleId}>
-      <h3 id={titleId}>{t("proposal.title", { title })}</h3>
+    <ProposalFrame
+      titleId={titleId}
+      title={t("proposal.title", { title })}
+      error={card.error}
+      busy={busy}
+      apply={row ? { disabled: waiting || chosen.length === 0, run: () => request && cards.apply(request) } : null}
+      onDismiss={() => cards.dismiss(proposal.id)}
+    >
       {!row ? <p>{t("proposal.gone")}</p> : null}
-      {waiting && readFailed ? <Failed compact title={t("proposal.readFailed")} onRetry={() => setAttempt((held) => held + 1)} /> : null}
-      {waiting && !readFailed ? <p className="meta">{t("proposal.reading")}</p> : null}
+      {waiting ? <DetailRead read={read} /> : null}
       {row && !waiting ? (
         <ul>
           {fields.map(({ item, now, changed, checked }) => (
@@ -300,26 +267,6 @@ export function ChatProposal({ card, cards }: { card: ProposalCard; cards: Propo
           ))}
         </ul>
       ) : null}
-      {card.error ? (
-        <p className="error" role="alert">
-          {card.error}
-        </p>
-      ) : null}
-      <div className="row-actions">
-        {row ? (
-          <Button
-            disabled={busy || waiting || chosen.length === 0}
-            aria-busy={busy || undefined}
-            aria-describedby={titleId}
-            onClick={() => request && cards.apply(request)}
-          >
-            {t(card.error ? "toast.retry" : "proposal.apply")}
-          </Button>
-        ) : null}
-        <Button variant="quiet" disabled={busy} aria-describedby={titleId} onClick={() => cards.dismiss(proposal.id)}>
-          {t("proposal.dismiss")}
-        </Button>
-      </div>
-    </section>
+    </ProposalFrame>
   );
 }

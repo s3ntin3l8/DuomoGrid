@@ -4,6 +4,7 @@ import {
   type ChatMessage,
   type DeskListing,
 } from "./api";
+import { ChatEventProposal, useEventProposalCards } from "./ChatEventProposal";
 import { ChatProposal, useProposalCards } from "./ChatProposal";
 import { loadLanguage, t } from "./i18n";
 import { formatRoute } from "./route";
@@ -20,6 +21,7 @@ const PROMPTS = {
     "chat.prompt.risks",
     "chat.prompt.rates",
     "chat.prompt.questions",
+    "chat.prompt.viewing",
   ],
   compare: ["chat.prompt.best", "chat.prompt.differ", "chat.prompt.agents"],
   portfolio: ["chat.prompt.topBuys", "chat.prompt.wealth", "chat.prompt.gaps"],
@@ -64,6 +66,7 @@ export function useConversation() {
   const [error, setError] = useState("");
   const [failedAt, setFailedAt] = useState<Failure | null>(null);
   const proposals = useProposalCards();
+  const eventProposals = useEventProposalCards();
   // Counts the clearings, so an answer to a cleared conversation is dropped.
   const generation = useRef(0);
 
@@ -88,6 +91,7 @@ export function useConversation() {
       setFailedAt(null);
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
       proposals.add(assistantIndex, res.proposals ?? []);
+      eventProposals.add(assistantIndex, res.eventProposals ?? []);
       if (res.toolCalls.length > 0) {
         setToolHistory((current) => ({
           ...current,
@@ -108,12 +112,13 @@ export function useConversation() {
     setMessages([]);
     setToolHistory({});
     proposals.clear();
+    eventProposals.clear();
     setInput("");
     setBusy(false);
     setError("");
   }
 
-  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals };
+  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals, eventProposals };
 }
 
 export type Conversation = ReturnType<typeof useConversation>;
@@ -170,6 +175,11 @@ export function ChatLog({ chat }: { chat: Conversation }) {
             .filter((card) => card.at === idx)
             .map((card) => (
               <ChatProposal key={card.proposal.id} card={card} cards={chat.proposals} />
+            ))}
+          {chat.eventProposals.cards
+            .filter((card) => card.at === idx)
+            .map((card) => (
+              <ChatEventProposal key={card.proposal.id} card={card} cards={chat.eventProposals} />
             ))}
         </Fragment>
       ))}

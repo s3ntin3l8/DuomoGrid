@@ -61,7 +61,7 @@ const run = (work: () => void) =>
   });
 
 function deskOf(row: DeskListing | null, over: Partial<ProposalDesk> = {}): ProposalDesk {
-  return { rows: row ? [row] : [], states: [{ id: "HE", name: "Hesse" }] as ProposalDesk["states"], save: vi.fn(async () => {}), read: vi.fn(async () => {}), ...over };
+  return { rows: row ? [row] : [], states: [{ id: "HE", name: "Hesse" }] as ProposalDesk["states"], save: vi.fn(async () => {}), read: vi.fn(async () => {}), events: vi.fn(), ...over };
 }
 
 async function show(desk: ProposalDesk | null, proposal: ListingProposal) {

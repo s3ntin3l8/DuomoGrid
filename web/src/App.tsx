@@ -1191,7 +1191,7 @@ export function App() {
   // The same token the API calls send: none behind a sign-in proxy.
   return (
     <DeskToken.Provider value={session === "proxy" ? "" : token}>
-      <DeskProposals.Provider value={{ rows, states, save: mutate, read: readDetail }}>
+      <DeskProposals.Provider value={{ rows, states, save: mutate, read: readDetail, events: eventActions }}>
         <DeskPlaces.Provider value={places ?? NO_PLACES}>
           <DeskHousehold.Provider value={household}>{desk}</DeskHousehold.Provider>
         </DeskPlaces.Provider>
