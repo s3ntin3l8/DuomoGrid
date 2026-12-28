@@ -1115,6 +1115,25 @@ export type ChatResponse = {
   proposals: ListingProposal[];
   /** Viewings and deadlines the assistant proposes, likewise unsaved. */
   eventProposals: EventProposal[];
+  checklistProposals: ChecklistProposal[];
+};
+
+type ChecklistAnswer = Pick<ChecklistItem, "state" | "note">;
+
+export type ChecklistProposal = {
+  id: string;
+  listingId: string;
+  title: string;
+  answers: {
+    key: string | null;
+    itemId: string | null;
+    text: string;
+    before: ChecklistAnswer;
+    after: ChecklistAnswer;
+    source: ListingProposal["fields"][number]["source"];
+    note: string;
+  }[];
+  add: (ChecklistAnswer & { text: string; source: ListingProposal["fields"][number]["source"]; sourceNote: string })[];
 };
 
 export type EventProposalFields = Pick<ListingEvent, "kind" | "title" | "startsAt" | "allDay" | "durationMinutes" | "note">;

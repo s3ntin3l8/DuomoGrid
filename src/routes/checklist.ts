@@ -1,24 +1,13 @@
 import type { FastifyInstance } from "fastify";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
-import type { analyze } from "../domain/analyze.js";
-import { buildDueDiligenceInquiry } from "../domain/inquiry.js";
-import type { ListingInput } from "../domain/types.js";
-import {
-  checklistItem,
-  checklistQuestions,
-  isChecklistKey,
-  mergeChecklist,
-  readChecklistChange,
-  type ChecklistRow,
-} from "../domain/viewing-checklist.js";
+import { checklistItem, isChecklistKey, readChecklistChange, type ChecklistRow } from "../domain/viewing-checklist.js";
 import { checklistItems, listings } from "../db/schema.js";
+import { readChecklist, writeChecklistBatch } from "../services/checklist-store.js";
 import { now as today } from "../services/clock.js";
-import { createListingPresenter } from "../services/listing-view.js";
 
 export async function checklistRoute(app: FastifyInstance) {
   installIngestGuard(app, "/listings");
-  const presenter = createListingPresenter(app.db);
 
   const listingOf = (id: string) => app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
 
@@ -32,23 +21,16 @@ export async function checklistRoute(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>("/listings/:id/checklist", async (request, reply) => {
     const row = listingOf(request.params.id);
     if (!row) return reply.code(404).send({ error: "Listing not found." });
-    const ctx = presenter.context();
-    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
-    const listing = presented.listing as ListingInput;
-    // The same items the agent's inquiry is drafted from.
-    const inquiry = buildDueDiligenceInquiry({
-      listing,
-      analysis: presented.analysis as ReturnType<typeof analyze>,
-      findings: presented.descriptionFindings,
-    });
-    const rows = app.db
-      .select()
-      .from(checklistItems)
-      .where(eq(checklistItems.listingId, row.id))
-      .orderBy(sql`rowid`)
-      .all();
-    const asked = checklistQuestions(listing, inquiry.checklist.map((item) => item.key));
-    return { items: mergeChecklist(asked, rows) };
+    return { items: readChecklist(app.db, row) };
+  });
+
+  // Several answers at once, all or nothing.
+  app.patch<{ Params: { id: string } }>("/listings/:id/checklist", async (request, reply) => {
+    const row = listingOf(request.params.id);
+    if (!row) return reply.code(404).send({ error: "Listing not found." });
+    const written = writeChecklistBatch(app.db, row, request.body, true);
+    if (!written.ok) return reply.code(400).send({ error: written.error });
+    return { items: written.items, added: written.added };
   });
 
   app.put<{ Params: { id: string; key: string } }>("/listings/:id/checklist/:key", async (request, reply) => {
