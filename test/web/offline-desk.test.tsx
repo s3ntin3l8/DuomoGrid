@@ -20,7 +20,7 @@ const SINCE = "2026-09-19T08:00:00.000Z";
 
 function row(id: string, over: Record<string, unknown> = {}, priceEur: number | null = 362000): DeskListing {
   const listing = {
-    source: "manual", sourceUrl: "", externalId: null, title: `Home ${id}`, offer: "buy", priceEur, livingAreaM2: 94, city: "Leipzig",
+    source: "immobilienscout24", sourceUrl: "", externalId: null, title: `Home ${id}`, offer: "buy", priceEur, livingAreaM2: 94, city: "Leipzig",
     district: "Connewitz", state: "SN", propertyType: "apartment", features: [], images: [], details: [], description: null,
   } as unknown as ListingInput;
   return {

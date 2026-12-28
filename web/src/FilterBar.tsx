@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import type { DeskListing } from "./api";
 import {
   activeCount,
@@ -35,12 +35,15 @@ export function FilterBar({
   filters,
   voters,
   onChange,
+  children,
 }: {
   /** Every saved listing, for the towns to choose from and the count left out. */
   rows: DeskListing[];
   filters: ListFilters;
   voters: Voters | null;
   onChange: (next: ListFilters) => void;
+  /** Stands beside the Filters button. */
+  children?: ReactNode;
 }) {
   const count = activeCount(filters, voters);
   const [open, setOpen] = useState(false);
@@ -67,6 +70,7 @@ export function FilterBar({
       >
         <Panel rows={rows} filters={filters} voters={voters} onChange={onChange} />
       </Popover>
+      {children}
     </div>
   );
 }

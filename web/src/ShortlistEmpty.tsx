@@ -1,5 +1,6 @@
 import { t, type MessageKey } from "./i18n";
 import { formatRoute } from "./route";
+import { Button } from "./ui/Button";
 
 const STEPS = {
   wide: [
@@ -15,7 +16,7 @@ const STEPS = {
 } satisfies Record<string, [MessageKey, MessageKey][]>;
 
 /** Nothing saved yet: how the first listing gets here, from the extension on a wide screen and the app on a phone. */
-export function ShortlistEmpty({ wide }: { wide: boolean }) {
+export function ShortlistEmpty({ wide, onAdd }: { wide: boolean; onAdd: () => void }) {
   return (
     <div className="sl-empty">
       {wide ? <h2 className="mark">{t("empty.title")}</h2> : null}
@@ -37,6 +38,7 @@ export function ShortlistEmpty({ wide }: { wide: boolean }) {
             {t("empty.extension")}
           </a>
         ) : null}
+        <Button variant="quiet" className="sl-add" onClick={onAdd}>{t("add.button")}</Button>
         <a className="ui-button ui-button-quiet sl-empty-action" href={formatRoute({ screen: "assumptions" })}>
           {t("empty.assumptions")}
         </a>

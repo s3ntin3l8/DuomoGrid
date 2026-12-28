@@ -104,6 +104,58 @@
       "settle": "text=Nothing in this filter."
     },
     {
+      "name": "shortlist-add",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": ".sl-add"
+        }
+      ],
+      "settle": ".add-form"
+    },
+    {
+      "name": "shortlist-add-invalid",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": ".sl-add"
+        },
+        {
+          "fill": "input[name=title]",
+          "value": "Farmhouse from a private seller"
+        },
+        {
+          "fill": "input[name=price]",
+          "value": "420000"
+        },
+        {
+          "fill": "input[name=city]",
+          "value": "Darmstadt"
+        },
+        {
+          "click": ".add-form button[type=submit]"
+        }
+      ],
+      "settle": ".ui-field-error"
+    },
+    {
       "name": "shortlist-filters",
       "path": "/",
       "viewports": [

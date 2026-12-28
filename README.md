@@ -137,6 +137,10 @@ Each GitHub release includes `duomogrid-extension-<version>.zip`, with `manifest
 | Hesse | BORIS Hessen, `www.gds-srv.hessen.de` (2024) | free, no conditions |
 | Lower Saxony | BORIS Niedersachsen, `opendata.lgln.niedersachsen.de` (2026) | © GDI-NI, dl-de/by-2-0 |
 
+## Adding by hand
+
+A home from anywhere else (a private sale, another portal, an agent's PDF, a newspaper) is added with **Add a listing**, beside **Filters** on the shortlist or on the empty desk. Buy or rent, property type, title, price (the cold rent for a rental) and town are needed; postal code, street, living area, plot area, rooms, year built and a link are optional. Everything else is filled in afterwards on the listing's page. Two listings added by hand are never merged, also when they share a link. A listing added without a link has no **Open listing** link and no offline mark. Nothing is read from the link.
+
 ## The same home twice
 
 The same flat saved from two portals, or listed again under a new number, is two rows. A listing's page suggests another as **the same home** when both have the same offer and property type, the same town or postal code, the living area (plot area for land) within 2 percent, the price within 5 percent, equal or unknown rooms, and no different year built or street with house number. An unknown area or price never matches. Nothing is linked by itself: you choose **Same home** and which one is the main listing, or **Different homes**. A linked listing leaves the list, the map, Compare's picker and every median; its main listing shows where else it is offered and at what price. Both keep all their data, each still updates from its own portal, and **Undo link** on either page reverses it. `PUT /listings/:id/duplicate` takes `{ "of": "<id>" }` or `{ "of": null }`, and `POST /listings/:id/duplicate/dismiss` takes `{ "other": "<id>" }`.

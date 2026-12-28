@@ -745,6 +745,25 @@ export function rememberPerson(id: string) {
   else localStorage.removeItem(PERSON_KEY);
 }
 
+/** A listing typed into the desk, as `POST /listings` takes it. */
+export type NewListing = {
+  source: "manual";
+  externalId: string;
+  sourceUrl: string;
+  offer: "buy" | "rent";
+  propertyType: string;
+  title: string;
+  /** The cold rent for a rental. */
+  priceEur: number;
+  city: string;
+  postalCode?: string;
+  street?: string;
+  livingAreaM2?: number;
+  plotAreaM2?: number;
+  rooms?: number;
+  yearBuilt?: number;
+};
+
 export class ApiError extends CatalogError {
   status: number;
   /** Without the server's own text the error says which status came back. */
@@ -930,6 +949,10 @@ export function linkDuplicate(token: string, id: string, of: string | null) {
 
 export function dismissDuplicate(token: string, id: string, other: string) {
   return request<{ dismissed: boolean }>(token, `/listings/${id}/duplicate/dismiss`, { method: "POST", body: JSON.stringify({ other }) });
+}
+
+export function createListing(token: string, body: NewListing) {
+  return request<DeskListing & { created: boolean }>(token, "/listings", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** The rating of whoever uses this device; `null` removes it. */

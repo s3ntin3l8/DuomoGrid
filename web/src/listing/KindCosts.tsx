@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Assumptions, DeskListing, ListingPatch } from "../api";
 import { eur, num, withPercent } from "../format";
+import { handMade } from "../handMade";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
@@ -357,7 +358,7 @@ export function MultiCosts({ row, budget, onPatch }: { row: DeskListing; budget:
               ) : null}
             </dl>
             {onPatch ? <HeatingInFee key={row.id} row={row} onPatch={onPatch} /> : null}
-            {rent == null ? <p className="note">{t("detail.wholeNoRentNote")}</p> : null}
+            {rent == null ? <p className="note">{t(handMade(row.listing) ? "add.noRentNote" : "detail.wholeNoRentNote")}</p> : null}
           </Block>
         </div>
         <div className="calc-col">

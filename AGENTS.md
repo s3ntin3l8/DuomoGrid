@@ -166,6 +166,7 @@ request showed or named in its marker.
 - **DB** (`src/db/`): Drizzle schema/client/seed; SQL migrations in `drizzle/`.
   `getDb()`/`ensureDb()`/`closeDb()` manage a singleton connection.
 - **Desk** (`web/`): React + Vite. `web/src/api.ts` mirrors the server response types by hand.
+  A home from no portal is typed into `web/src/AddListing.tsx` (checks and the `POST /listings` body in `addModel.ts`), opened from the shortlist's bar and the empty state; `handMade.ts` says which listings the portal wording does not apply to.
   Search, filters and the order of the shortlist are `web/src/filters.ts` (pure, kept in `duomo.filters`) and
   `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows. A row with `offlineSince` that
   is not passed is listed apart at the end (`splitOffline`, `OfflineRow.tsx`); the listing page says so in

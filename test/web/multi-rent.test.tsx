@@ -14,7 +14,7 @@ import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.j
 // The analysis comes from the server's own `analyze`, so a renamed field cannot pass here.
 function row(propertyType: ListingInput["propertyType"], coldRentEur: number | null, partial: Partial<ListingInput> = {}): DeskListing {
   const listing = {
-    source: "manual", sourceUrl: "", externalId: null, title: "Home", offer: "buy", priceEur: 350000,
+    source: "immobilienscout24", sourceUrl: "", externalId: null, title: "Home", offer: "buy", priceEur: 350000,
     livingAreaM2: 140, plotAreaM2: null, rooms: null, city: "Darmstadt", district: null, postalCode: "64283", state: "HE",
     propertyType, yearBuilt: 1990, yearRefurbished: null, energyClass: "C", energyKwh: null, energyCert: null, heating: null,
     condoFeeEur: propertyType === "apartment" ? 300 : null, coldRentEur, warmRentEur: null, commissionPercent: null,
