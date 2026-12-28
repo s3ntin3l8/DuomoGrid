@@ -27,6 +27,7 @@ import { checklistRoute } from "./routes/checklist.js";
 import { duplicatesRoute } from "./routes/duplicates.js";
 import { authRoute } from "./routes/auth.js";
 import { aiRoute } from "./routes/ai.js";
+import { conversationsRoute } from "./routes/conversations.js";
 import { mcpRoute } from "./routes/mcp.js";
 import { peopleRoute } from "./routes/people.js";
 import { placesRoute } from "./routes/places.js";
@@ -117,6 +118,7 @@ export async function buildApp({ logStream }: { logStream?: { write(line: string
   await app.register(rentIndexesRoute);
   await app.register(authRoute);
   await app.register(aiRoute);
+  await app.register(conversationsRoute);
   await app.register(mcpRoute);
   await app.register(peopleRoute);
   await app.register(placesRoute);

@@ -106,7 +106,8 @@ request showed or named in its marker.
   iCalendar feed at `/calendar/<secret>.ics`), `checklist` (the viewing checklist under `/listings/:id/checklist`, with a batch `PATCH` of several answers), `attachments` (the household's own files under
   `/listings/:id/attachments`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
-  Makler inquiry generation, and in-desk chat), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
+  Makler inquiry generation, and in-desk chat, which saves each exchange), `conversations` (each person's saved
+  conversations: `GET /ai/conversations`, `GET` and `DELETE /ai/conversations/:id`), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
   (GET/PUT/DELETE the owner's Mietspiegel tables), `duplicates` (PUT `/listings/:id/duplicate` and its `/dismiss`, the same home saved twice), `reactions` (each person's rating under `/listings/:id/reaction`, comments under `/listings/:id/comments`), `people`
   (the household's names and each person's notification switch and test; `src/auth/person.ts` says who a request counts as, which attributes and never authorizes; `src/services/opinion-revision.ts` is the revision their writes raise),
   and `places` (GET/PUT the household's important places as one list, kept in `settings.key = "places"`).
@@ -140,6 +141,8 @@ request showed or named in its marker.
   for the routes and the MCP tools; `event-proposal` collects the chat's proposed ones.
   `checklist-store` reads the merged viewing checklist and writes a batch for both; `checklist-proposal` collects the
   chat's proposed answers.
+- **Conversations** (`src/services/conversation-store.ts`): the tables `ai_conversations` and `ai_messages`. The rules
+  are in the skill.
 - **Image copies** (`src/services/image-store.ts`): after a save the server downloads each listing image once from
   `IMAGE_HOSTS` (never a portal page), 5 MB per image and 60 MB per listing. The rules are in the skill.
 - **Places nearby** (`src/services/nearby.ts`): the Overpass lookup behind `GET /listings/:id` and its cache in
@@ -185,7 +188,8 @@ request showed or named in its marker.
   What stands before the desk (checking, token, session over, no token on the server) is `Gate.tsx`; every request reports to `reachability.ts`, which drives the banner `Unreachable.tsx`; the loading placeholders are `Skeleton.tsx`, built on `ui/Skeleton.tsx`, and every screen and self-loading part goes through `ui/LoadState.tsx` (placeholders after 150 ms, a failed card with Try again). A button that waits is `disabled` with `aria-busy`, which `ui.css` draws as a spinner. The map is loaded through `LazyMap.tsx`.
   The assistant is `Chat.tsx` (the full page at `#/ask`, and the conversation, which `App.tsx` holds) and `AskPanel.tsx`
   (over any screen but `#/ask`, from a listing's or Compare's button or, from 760 px, the navigation's ask entry: non-modal from 1200 px, modal below, a sheet on a phone; `ask.css`). `POST /ai/chat`
-  takes `listingId` or up to four `listingIds` as context. It never writes: the answer's `proposals` are changes the user applies (`src/services/listing-proposal.ts`, the chat-only tool `propose_listing_update`), its `eventProposals` are viewings and deadlines (`propose_event`) and its `checklistProposals` are answers to the viewing checklist (`propose_checklist`).
+  takes `listingId` or up to four `listingIds` as context. It changes nothing but the saved conversation: the answer's `proposals` are changes the user applies (`src/services/listing-proposal.ts`, the chat-only tool `propose_listing_update`), its `eventProposals` are viewings and deadlines (`propose_event`) and its `checklistProposals` are answers to the viewing checklist (`propose_checklist`). The desk sends
+  `conversationId` (`useConversation`), so the server saves the exchange for the current person.
   The desk shows each as a card (`ChatProposal.tsx` with `proposalModel.ts`, `ChatEventProposal.tsx` with `eventProposalModel.ts`, `ChatChecklistProposal.tsx`, which writes through `applyBatch` in `checklist.ts`; their shared state and frame are `proposalCards.tsx`; the cards are part of `useConversation`).
   The estimated value is on the Value tab (`Valuation.tsx`, with `ValuationForm.tsx` and `ValuationSteps.tsx`; its pure parts, such as the share, floor area, level and points helpers, are `valuationModel.ts`, which reads typed figures through the React-free `numbers.ts`).
   The Mietspiegel is loaded on a Settings card (`RentIndexSettings.tsx`) and a home's features are chosen under the income value (`RentIndexPanel.tsx`); their pure parts are `rentIndexModel.ts`. The desk shows the server's figures and calculates no rent.
