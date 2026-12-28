@@ -242,7 +242,9 @@ request showed or named in its marker.
   through `FileChooser` (`onShowFileChooser`: system picker plus camera app, no `CAMERA` permission, paired origin only,
   every callback answered), and `web/src/nativeFiles.ts` posts a PDF's attachment path to the `duomoPdf` listener, which
   `PdfOpener`/`PdfDownload` check, fetch with the token (no redirects) and open from the cache through a `FileProvider`
-  (`SharedCache`, pruned after a day at start). `MainActivity` follows the phone's light or dark setting (`Theme.DuomoGrid`), so the desk's System
+  (`SharedCache`, pruned after a day at start). The shortlist export goes the same way: the two
+  `/listings/export?format=…` addresses come to the `duomoExport` listener, and `ExportSharer`/`ExportDownload` check,
+  fetch and hand the file to the share sheet. `MainActivity` follows the phone's light or dark setting (`Theme.DuomoGrid`), so the desk's System
   choice does too, and colours its status and navigation bar areas from the desk's `theme-color` while the page has a
   `data-theme` (`DeskTheme` posts it to the `duomoTheme` listener, paired origin only; `ThemeColor` picks the icons).
   The app side of the desk's `duomoApp` bridge is `DeskApp` (messages and the `duomo:app` answer, with the version and
@@ -272,7 +274,8 @@ request showed or named in its marker.
   on the paired origin only (`DeskTheme` in `Shared/`). A PDF's attachment path comes from
   `web/src/nativeFiles.ts` to the `duomoPdf` message handler, which `PdfRequest`/`PdfDownload` (in `Shared/`) check and
   fetch with the token (no redirects); Quick Look shows it, and the temporary file goes when the preview closes and at
-  start. `Info.plist` carries the camera text for the file field's "Take Photo".
+  start. The export's `duomoExport` handler (`ShortlistExport.swift` in `Shared/`) works alike and opens the share
+  sheet; `TemporaryFiles` deletes both kinds of copy. `Info.plist` carries the camera text for the file field's "Take Photo".
   `ShareExtension/` takes Safari's preprocessing result, a URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit

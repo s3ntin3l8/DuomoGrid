@@ -26,7 +26,8 @@ The household's Android app for saving listings. It is sideloaded; there is no P
 - **Your files:** the desk's file input opens the system picker (one or several files) together with the camera app,
   which writes into the app's cache; the app has no camera permission. A WebView cannot show a PDF, so **Open** on a
   document downloads it from the paired server with the token and hands it to a PDF app on the phone. Both work only
-  for pages of the paired server. Cached files older than a day are deleted when the app starts.
+  for pages of the paired server. **Settings → This desk → Export** works the same way: the app downloads the CSV or JSON
+  file and opens the share sheet. Cached files older than a day are deleted when the app starts.
 - **Share target:** in the ImmoScout24 app, the Immowelt app or Chrome (also on a baupilot.com plot page), tap **Share → DuomoGrid**. The app takes the
   first `http(s)://` link from the shared text, opens it in a visible WebView (decline cookies or solve a slider there
   if the portal asks), runs the repo's unchanged `extension/extract.js` once a second for up to 20 s, and saves the

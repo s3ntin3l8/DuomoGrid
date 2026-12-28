@@ -865,9 +865,11 @@ export function createPairCode(token: string) {
   return request<{ code: string; expiresAt: string }>(token, "/auth/pair-code", { method: "POST" });
 }
 
+export const exportPath = (format: "csv" | "json") => `/listings/export?format=${format}`;
+
 /** The whole shortlist as a file. A plain link cannot send the token, so the desk fetches it and saves the blob. */
 export async function exportListings(token: string, format: "csv" | "json"): Promise<{ blob: Blob; name: string }> {
-  const path = `/listings/export?format=${format}`;
+  const path = exportPath(format);
   const sent = track(path);
   let response: Response;
   try {

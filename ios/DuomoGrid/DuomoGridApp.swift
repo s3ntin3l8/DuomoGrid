@@ -4,7 +4,8 @@ import SwiftUI
 @main
 struct DuomoGridApp: App {
     init() {
-        PdfFiles().removeAll()
+        TemporaryFiles.pdfs.removeAll()
+        TemporaryFiles.exports.removeAll()
     }
 
     var body: some Scene {

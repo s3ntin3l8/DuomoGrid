@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { exportListings } from "./api";
+import { exportListings, exportPath } from "./api";
 import { t } from "./i18n";
+import { exportInApp } from "./nativeFiles";
 import { Button } from "./ui/Button";
 import { useSaveToast } from "./ui/Toast";
 
@@ -15,6 +16,8 @@ export function ExportRow({ token }: { token: string }) {
   const toast = useSaveToast();
 
   async function save(format: Format) {
+    // An app fetches the file itself, and says so itself when that fails.
+    if (exportInApp(exportPath(format))) return;
     setBusy(format);
     try {
       const { blob, name } = await exportListings(token, format);

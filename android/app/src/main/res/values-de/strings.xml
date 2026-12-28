@@ -130,6 +130,7 @@
     <string name="unreachable_retry">Erneut versuchen</string>
     <string name="unreachable_change">Verbindung ändern</string>
 
+    <string name="export_failed">Der Export konnte nicht geladen werden.</string>
     <string name="pdf_failed">Das PDF konnte nicht geladen werden.</string>
     <string name="pdf_no_app">Keine App auf diesem Telefon kann PDFs öffnen.</string>
     <string name="pdf_no_token">Die App hat kein Token für diesen Server. Token eingeben: Einstellungen, „Dieses Handy“, „Verbindung ändern“.</string>

@@ -130,6 +130,7 @@
     <string name="unreachable_retry">Try again</string>
     <string name="unreachable_change">Change connection</string>
 
+    <string name="export_failed">The export could not be loaded.</string>
     <string name="pdf_failed">The PDF could not be loaded.</string>
     <string name="pdf_no_app">No app on this phone can open PDFs.</string>
     <string name="pdf_no_token">The app has no token for this server. Enter it: Settings, “This phone”, “Change connection”.</string>

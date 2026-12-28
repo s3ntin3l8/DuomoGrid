@@ -111,7 +111,7 @@ private final class RedirectingServer: URLProtocol {
 }
 
 final class PdfDownloadTests: XCTestCase {
-    private var files: PdfFiles!
+    private var files: TemporaryFiles!
     private var directory: URL!
 
     override func setUp() {
@@ -119,7 +119,7 @@ final class PdfDownloadTests: XCTestCase {
         RedirectingServer.requests = []
         RedirectingServer.location = "https://files.example.test/plan.pdf"
         directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        files = PdfFiles(directory: directory)
+        files = TemporaryFiles(directory: directory)
     }
 
     override func tearDown() {

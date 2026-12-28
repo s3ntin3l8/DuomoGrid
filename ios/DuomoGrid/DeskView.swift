@@ -92,7 +92,7 @@ struct DeskScreen: View {
         }
         .quickLookPreview($preview)
         .onChange(of: preview) { closed, _ in
-            if let closed { PdfFiles().remove(closed) }
+            if let closed { TemporaryFiles.pdfs.remove(closed) }
         }
         .alert(
             pdfFailure ?? "",
@@ -139,6 +139,10 @@ private struct DeskView: UIViewRepresentable {
             coordinator?.openPdf(path: path, attachmentId: id)
         }
         configuration.userContentController.add(pdf, name: PdfRequest.handlerName)
+        let export = ExportMessageHandler(server: pairing.server) { [weak coordinator = context.coordinator] format in
+            coordinator?.shareExport(format)
+        }
+        configuration.userContentController.add(export, name: ExportRequest.handlerName)
         let view = WKWebView(frame: .zero, configuration: configuration)
         context.coordinator.view = view
         view.navigationDelegate = context.coordinator
@@ -167,6 +171,8 @@ private struct DeskView: UIViewRepresentable {
         private let pdfFailed: (String) -> Void
         /// Paths being downloaded, so that a second tap does not open the file twice.
         private var loadingPdfs: Set<String> = []
+        /// Formats being downloaded, so that a second tap does not open a second sheet.
+        private var loadingExports: Set<ExportFormat> = []
         private let onPaired: (Pairing) -> Void
         private let onPairNotice: (String) -> Void
         private let onThemeColor: (UIColor?) -> Void
@@ -220,7 +226,7 @@ private struct DeskView: UIViewRepresentable {
                 self?.loadingPdfs.remove(path)
                 // Left or paired anew while it was loading.
                 guard let self, self.view?.window != nil else {
-                    if let file { PdfFiles().remove(file) }
+                    if let file { TemporaryFiles.pdfs.remove(file) }
                     return
                 }
                 if let file {
@@ -229,6 +235,48 @@ private struct DeskView: UIViewRepresentable {
                     self.pdfFailed(String(localized: "The PDF could not be opened."))
                 }
             }
+        }
+
+        @MainActor
+        func shareExport(_ format: ExportFormat) {
+            guard !pairing.token.isEmpty else {
+                // The alert of the PDFs; it shows whatever sentence it is given.
+                pdfFailed(String(localized: "DuomoGrid is not signed in yet."))
+                return
+            }
+            guard loadingExports.insert(format).inserted else { return }
+            Task { @MainActor [weak self, pairing] in
+                let file = await ExportDownload(pairing: pairing).fetch(format)
+                self?.loadingExports.remove(format)
+                // Left or paired anew while it was loading.
+                guard let self, let view = self.view, view.window != nil else {
+                    if let file { TemporaryFiles.exports.remove(file) }
+                    return
+                }
+                if let file {
+                    self.share(file, over: view)
+                } else {
+                    self.pdfFailed(String(localized: "The export could not be loaded."))
+                }
+            }
+        }
+
+        /// The system's share sheet. The file is deleted when it closes.
+        @MainActor
+        private func share(_ file: URL, over view: UIView) {
+            var top = view.window?.rootViewController
+            while let presented = top?.presentedViewController { top = presented }
+            guard let top else {
+                TemporaryFiles.exports.remove(file)
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            sheet.completionWithItemsHandler = { _, _, _, _ in TemporaryFiles.exports.remove(file) }
+            // An iPad shows the sheet as a popover, which needs a place.
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+            sheet.popoverPresentationController?.permittedArrowDirections = []
+            top.present(sheet, animated: true)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
