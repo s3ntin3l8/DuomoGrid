@@ -867,7 +867,7 @@ describe("district sale band as the price reference", () => {
 
 describe("score cap over the monthly budget", () => {
   // Scores 70 without a budget.
-  const home = listing({ ...darmstadt, priceEur: 300000, energyClass: "C", energyKwh: null });
+  const home = listing({ title: "Flat", offer: "buy", priceEur: 300000, livingAreaM2: 100, city: "Darmstadt", state: "HE", energyClass: "E", condoFeeEur: 300 });
   const free = analyze(home, assumptions);
   const total = free.monthlyTotal!;
   const withBudget = (monthlyBudgetEur: number) => analyze(home, { ...assumptions, monthlyBudgetEur });
@@ -877,7 +877,7 @@ describe("score cap over the monthly budget", () => {
     const result = withBudget(total - 1);
     const budget = result.subscores.find((part) => part.key === "budget")!;
     const uncapped = Math.round(result.subscores.reduce((sum, part) => sum + part.score * part.weight, 0));
-    expect(uncapped).toBeGreaterThanOrEqual(65);
+    expect([free.score, uncapped]).toEqual([70, 70]);
     expect(budget.applicable).toBe(true);
     expect([result.score, result.verdict, result.scoreCappedByBudget, flagged(result)]).toEqual([64, "mixed", true, true]);
   });
@@ -890,7 +890,7 @@ describe("score cap over the monthly budget", () => {
   });
 
   it("does not claim a cap for a score that is below it anyway", () => {
-    const result = withBudget(100);
+    const result = withBudget(total - 1);
     const low = analyze(listing({ ...home, priceEur: 900000, energyClass: "H" }), { ...assumptions, monthlyBudgetEur: 100 });
     expect(result.scoreCappedByBudget).toBe(true);
     expect(low.score).toBeLessThan(64);

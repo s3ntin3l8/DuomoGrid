@@ -13,7 +13,7 @@ vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div className="fake-map
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> = {}) {
+function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> = {}, monthlyBudgetEur: number | null = null) {
   const listing = {
     source: "manual", sourceUrl: "", externalId: null, title: `Home ${id}`, offer, priceEur: offer === "buy" ? 350000 : 1200,
     livingAreaM2: 100, city: "Darmstadt", state: "HE", propertyType: "apartment", features: [], images: [], details: [],
@@ -22,7 +22,7 @@ function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> =
   } as unknown as ListingInput;
   return {
     id, status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing,
-    analysis: analyze(listing, DEFAULT_ASSUMPTIONS, { nowYear: 2026 }),
+    analysis: analyze(listing, { ...DEFAULT_ASSUMPTIONS, monthlyBudgetEur }, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null,
     observations: [{ seenAt: "2026-01-01T00:00:00.000Z", priceEur: 350000 }],
@@ -36,6 +36,10 @@ function row(id: string, offer: "buy" | "rent", extra: Record<string, unknown> =
 }
 
 const ROWS = [row("a", "buy"), row("r", "rent")];
+/** One home over its monthly limit and one exactly at it. */
+const PRICED = { condoFeeEur: 300, priceEur: 250000, energyClass: "C" };
+const TOTAL = row("priced", "buy", PRICED).analysis.monthlyTotal!;
+const LIMITED = [row("over", "buy", PRICED, TOTAL - 1), row("at", "buy", PRICED, TOTAL)];
 
 let host: HTMLDivElement;
 let root: Root;
@@ -87,8 +91,8 @@ beforeEach(() => {
   patches = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (init?.method === "PATCH") patches.push({ path, body: JSON.parse(String(init.body)) });
-    const found = ROWS.find((item) => path === `/listings/${item.id}`);
-    const body = found ?? (path === "/listings" ? ROWS
+    const found = [...ROWS, ...LIMITED].find((item) => path === `/listings/${item.id}`);
+    const body = found ?? (path === "/listings" ? [...ROWS, ...LIMITED]
       : path === "/assumptions" ? { assumptions: { ...DEFAULT_ASSUMPTIONS, monthlyBudgetEur: 1650 }, states: [], market: null, suggestions: null }
       : path === "/ai/settings" ? null
       : { mode: "token" });
@@ -144,6 +148,18 @@ describe("the verdict card", () => {
     expect(card).toContain("€350,000");
     expect(card).toContain("−€10,000 on 1 Jan 2026");
     expect(card).toContain("your limit €1,650");
+  });
+
+  it("names the cap on a score over the monthly limit, and only there", async () => {
+    const line = (score: number) => t("listing.scoreCappedByBudget", { score });
+    expect(LIMITED[0].analysis.scoreCappedByBudget).toBe(true);
+    await mount("#/listing/over");
+    expect(host.querySelector(".lp-card .lp-capped")?.textContent).toBe(line(LIMITED[0].analysis.score!));
+    act(() => root.unmount());
+    host.remove();
+    await mount("#/listing/at");
+    expect(host.querySelector(".lp-card")).not.toBeNull();
+    expect(host.querySelector(".lp-card .lp-capped")).toBeNull();
   });
 
   it("says a rental is not scored and gives no number", async () => {
