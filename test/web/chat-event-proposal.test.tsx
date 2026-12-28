@@ -121,6 +121,34 @@ describe("a card for a new viewing or deadline", () => {
     expect(card().textContent).toBe("Home a: Added");
   });
 
+  it("retries from the toast", async () => {
+    const add = vi.fn().mockRejectedValueOnce(new Error("No room")).mockResolvedValue(stored());
+    await show(deskOf([rowOf([])], actionsOf({ add })), added);
+    await run(() => button("Apply").click());
+    await run(() => document.querySelector<HTMLButtonElement>(".ui-toast-action")!.click());
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(card().textContent).toBe("Home a: Added");
+  });
+
+  it("shows the entry's own title, and neither a length nor a note when there is none", async () => {
+    const bare = { ...added, note: "", after: fields({ title: "Second visit", durationMinutes: null, note: "" }) };
+    await show(deskOf([rowOf([])], actionsOf()), bare);
+    expect(card().textContent).toContain("Second visit");
+    expect(card().textContent).not.toContain("min");
+    expect(card().querySelector(".chat-proposal-note")).toBeNull();
+  });
+
+  it("draws nothing without a desk", async () => {
+    root = createRoot(document.body.appendChild(document.createElement("div")));
+    function Bare() {
+      cards = useEventProposalCards();
+      return cards.cards.map((held) => <ChatEventProposal key={held.proposal.id} card={held} cards={cards} />);
+    }
+    await run(() => root!.render(<Bare />));
+    await run(() => cards.add(0, [added]));
+    expect(document.querySelector(".chat-proposal")).toBeNull();
+  });
+
   it("can be dismissed", async () => {
     const actions = actionsOf();
     await show(deskOf([rowOf([])], actions), added);
@@ -170,6 +198,24 @@ describe("a card for a changed entry", () => {
     await run(() => button("Apply").click());
     // The later note stays.
     expect(actions.save).toHaveBeenLastCalledWith("e1", { startsAt: changed.after.startsAt, allDay: false });
+  });
+
+  it("names a new kind, title, duration and note, each with its value now", async () => {
+    const actions = actionsOf();
+    const proposal = { ...changed, after: fields({ kind: "deadline", title: "Sign", durationMinutes: null, note: "" }) };
+    await show(deskOf([rowOf([stored()])], actions), proposal);
+    expect(changes()).toEqual(["Kind", "Title", "Duration", "Note"]);
+    const values = [...card().querySelectorAll(".chat-proposal-values")].map((item) => item.textContent);
+    expect(values).toEqual([
+      "Now: ViewingNew: Deadline",
+      "Now: emptyNew: Sign",
+      "Now: 45 minNew: empty",
+      "Now: Ring twiceNew: empty",
+    ]);
+    await run(() => button("Apply").click());
+    expect(actions.save).toHaveBeenLastCalledWith("e1", { kind: "deadline", title: "Sign", durationMinutes: null, note: "" });
+    await run(() => button("Undo").click());
+    expect(actions.save).toHaveBeenLastCalledWith("e1", { kind: "viewing", title: null, durationMinutes: 45, note: "Ring twice" });
   });
 
   it("can only be dismissed once the entry is gone", async () => {
