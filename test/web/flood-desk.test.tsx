@@ -106,4 +106,23 @@ describe("reading the flood zone", () => {
     await wait(60_000);
     expect(fetched).toHaveBeenCalledTimes(1);
   });
+
+  it("takes the flag and the calculator's fact along when the listing was not written since", async () => {
+    vi.useFakeTimers();
+    const written = (flags: { code: string }[], flood: string | null, value: Zone | null) =>
+      ({ ...row(value), updatedAt: at, analysis: { flags }, analysisInputs: { market: { flood } } }) as unknown as DeskListing;
+    const fresh = written([{ code: "flood_zone" }], "medium", zone("mapped", "medium"));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(fresh))));
+    let shown = written([], null, null);
+    function Harness() {
+      const [rows, setRows] = useState([shown]);
+      shown = rows[0];
+      useFlood(rows[0], "token", setRows);
+      return null;
+    }
+    render(<Harness />);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1)));
+    expect(shown.analysis.flags).toEqual([{ code: "flood_zone" }]);
+    expect(shown.analysisInputs?.market.flood).toBe("medium");
+  });
 });

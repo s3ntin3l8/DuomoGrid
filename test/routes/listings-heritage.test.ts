@@ -231,4 +231,37 @@ describe("the heritage_protected flag", () => {
       await app.close();
     }
   });
+
+  it("is not raised by a cached answer of no protection", async () => {
+    const { app, create, detail } = await setup("on", answer());
+    try {
+      const id = await create("983");
+      app.db.update(listings).set({ heritageJson: "[]", heritageCheckedAt: new Date().toISOString() }).where(eq(listings.id, id)).run();
+      const found = await detail(id);
+      expect(found.heritage).toMatchObject({ status: "ready", items: [] });
+      expect(flagsOf(found)).toEqual([]);
+      const rows = (await app.inject({ method: "GET", url: "/listings", headers })).json();
+      expect(flagsOf(rows.find((row: { id: string }) => row.id === id))).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("is in the flags of simulate_analysis", async () => {
+    const { app, create, settled } = await setup("on", answer(layer("einzeldenkmalO", { aktennummer: "D-0-0000-0002" })));
+    try {
+      const id = await create("982");
+      await settled(id);
+      const response = await app.inject({
+        method: "POST",
+        url: "/mcp",
+        headers,
+        payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "simulate_analysis", arguments: { id } } },
+      });
+      const result = JSON.parse(response.json().result.content[0].text);
+      expect(result.simulated.flags.map((flag: { code: string }) => flag.code)).toContain("heritage_protected");
+    } finally {
+      await app.close();
+    }
+  });
 });

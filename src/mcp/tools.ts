@@ -31,6 +31,8 @@ import {
   loadCurrentAiSettings,
   toCohort,
 } from "../services/listing-view.js";
+import { floodFact } from "../services/flood.js";
+import { heritageFact } from "../services/heritage.js";
 import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
 import type { ChecklistProposalCollector } from "../services/checklist-proposal.js";
 import type { EventProposalCollector } from "../services/event-proposal.js";
@@ -639,6 +641,8 @@ export async function executeAgentTool(
           worksEur: row.renovationEur,
           heatingInCondoFee: row.heatingInCondoFee,
           coldRentFromUnits: unitRent != null,
+          flood: floodFact(row, envConfig?.FLOOD_LOOKUP),
+          heritage: heritageFact(row, ctx.model, envConfig?.HERITAGE_LOOKUP),
         }
       : {};
 
