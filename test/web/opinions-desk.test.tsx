@@ -387,7 +387,7 @@ describe("answers that arrive late", () => {
   /** Comes back with the list held, then presses Try again for the land value, with that answer held too. */
   async function retryDuringReload() {
     land = { status: "unknown" };
-    await mount("#/listing/a/value");
+    await mount("#/listing/a/location");
     holding.add("GET /listings");
     await comeBack(31);
     holding.add(RETRY);
@@ -452,7 +452,7 @@ describe("answers that arrive late", () => {
     await comeBack(62);
     expect(host.textContent).toContain("900");
     land = { status: "unknown" };
-    await go("#/listing/b/value");
+    await go("#/listing/b/location");
     expect(button(t("unreachable.retry"))).toBeDefined();
     await release();
     expect(button(t("unreachable.retry"))).toBeDefined();

@@ -143,7 +143,7 @@ describe("the land value failing to load", () => {
       paths.push(path);
       return new Response(JSON.stringify(unknown));
     });
-    await mount("#/listing/a/value");
+    await mount("#/listing/a/location");
     await tryAgain("The land value could not be loaded");
     expect(paths.at(-1)).toBe("/listings/a?retry=lookups");
   });

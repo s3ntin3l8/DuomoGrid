@@ -82,14 +82,14 @@ describe("the listing page's rarer states", () => {
         listing: { ...listing, locationPrecision: "approximate" } as DeskListing["listing"],
         bodenrichtwert: { status: "published", zone: "Zone", eurPerM2, stichtag: null } as DeskListing["bodenrichtwert"],
       }),
-      "value",
+      "location",
     );
     expect(host.textContent).toContain(shown);
     expect(host.textContent).toContain(t("land.approximate"));
   });
 
   it("says when a zone has no published value", async () => {
-    await show(row({ bodenrichtwert: { status: "unpublished", zone: "Zone" } as DeskListing["bodenrichtwert"] }), "value");
+    await show(row({ bodenrichtwert: { status: "unpublished", zone: "Zone" } as DeskListing["bodenrichtwert"] }), "location");
     expect(host.textContent).toContain(t("land.unpublishedNote"));
   });
 

@@ -187,9 +187,10 @@ assumption, not a measured device width; the layout must hold across the whole m
 
 A header (kind, title, one line of facts), the photo, and a **verdict card**: score ring with the
 verdict in words, four figures (price, per m², each month, cash to close), the status buttons, and
-"Draft questions for the agent" as the one cedar button.
+"Draft questions for the agent" as the one cedar button, which
+opens that section of the Visit tab.
 
-Below it nine tabs, in this order, with short names so they fit one line on a desktop. The tab is
+Below it eight tabs, in this order, with short names so they fit one line on a desktop. The tab is
 part of the address. On a phone the tabs scroll sideways as pills.
 
 | Tab | Holds |
@@ -198,10 +199,9 @@ part of the address. On a phone the tabs scroll sideways as pills.
 | **Costs** | the calculator: buying costs, financing, running costs; a renovation budget as its own line; for a plot, "Plot plus house" |
 | **Property** | facts, energy, the form to correct them; for a plot the application deadline and the duty to build |
 | **Seller's text** | the description and what was read from it |
-| **Questions** | the questions for the agent and the draft message |
-| **Visit** | viewings and deadlines, the viewing checklist, the household's own photos and documents |
-| **Location** | the listing on a map, distances and travel times to the household's places, what is nearby, flood zone, heritage protection |
-| **Value** | the estimated value with its methods and inputs (including a Mietspiegel), saved listings like it, the district sale band, the land value, rent against buying |
+| **Visit** | viewings and deadlines, the questions for the agent and the draft message, the viewing checklist, the household's own photos and documents |
+| **Location** | the listing on a map, distances and travel times to the household's places, what is nearby, the land value (below the map), flood zone, heritage protection |
+| **Value** | the estimated value with its methods and inputs (including a Mietspiegel), saved listings like it, the district sale band, rent against buying |
 | **History** | price history and observations |
 
 The verdict card also carries the rating (Like, Unsure, No) with everyone's view, under the four
@@ -392,7 +392,8 @@ redesigned moves to this place when the screen is; one built after goes there di
 | Plot plus house | block 3 of a plot's Costs tab; the planned living area is entered there, the building price comes from the assumptions |
 | A plot's application deadline and duty to build | Property tab ("The plot"), and "What decides a plot"; the deadline also shows in the row and under Upcoming |
 | Distances, travel times, nearby, flood zone, heritage | Location tab; distances and travel times also as a group "Location" in Compare |
-| Estimated value, Mietspiegel choices, district bands, land value | Value tab |
+| Estimated value, Mietspiegel choices, district bands | Value tab |
+| Land value | Location tab, below the map |
 | The same home on two portals | a notice on the Overview tab; "Also on …" in the header; linked rows leave the shortlist and the map |
 | Placing a listing on the map by hand | placing mode on the shortlist's map; the button is in the list of listings without a point and on the Location tab |
 | Saving all plots of an area | one more state of the popup and of the share screens: the area's name, its available plots, "Save N plots" |

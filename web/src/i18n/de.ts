@@ -1018,7 +1018,6 @@ export const de: Record<keyof typeof en, string> = {
   "listing.tab.costs": "Kosten",
   "listing.tab.property": "Objekt",
   "listing.tab.text": "Text des Anbieters",
-  "listing.tab.questions": "Fragen",
   "listing.tab.visit": "Besichtigung",
   "listing.tab.location": "Lage",
   "listing.tab.value": "Wert",

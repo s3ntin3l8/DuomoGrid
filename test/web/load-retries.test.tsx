@@ -191,7 +191,7 @@ describe("other parts of the desk", () => {
   it("asks again for a land value whose read failed, with the details already there", async () => {
     rows = [{ ...full, bodenrichtwert: { status: "unknown" } }];
     broken.add("/listings/a");
-    await mount("#/listing/a/value");
+    await mount("#/listing/a/location");
     await tryAgain("The land value could not be loaded");
     expect(asked).toContain("/listings/a?retry=lookups");
   });

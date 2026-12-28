@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { PlaceDistances } from "../PlaceDistances";
 import { Flood } from "./Flood";
 import { Heritage } from "./Heritage";
+import { LandValue } from "./LandValue";
 import { Nearby } from "./Nearby";
 import type { Point } from "../points";
 import { Failed } from "../ui/LoadState";
@@ -15,6 +16,9 @@ export function Location({
   onPoint,
   onPlace,
   onRetryLookups,
+  landPending,
+  landMiss,
+  onRetryLand,
 }: {
   row: DeskListing;
   /** The point as shown: a save may still be under way. */
@@ -24,6 +28,9 @@ export function Location({
   onPlace?: () => void;
   /** Reads the listing again after a lookup for it failed. */
   onRetryLookups?: () => Promise<void>;
+  landPending: boolean;
+  landMiss: boolean;
+  onRetryLand?: () => void;
 }) {
   const { street, district, city, postalCode } = row.listing;
   const placed = point != null;
@@ -73,6 +80,7 @@ export function Location({
         )}
       </section>
       {/* The row's own point, not the one under way: what follows belongs to what the server has stored. */}
+      <LandValue row={row} pending={landPending} miss={landMiss} onRetry={onRetryLand} />
       <Flood row={row} onRetry={onRetryLookups} />
       <Heritage row={row} onRetry={onRetryLookups} />
       <PlaceDistances row={row} failure={false} />
