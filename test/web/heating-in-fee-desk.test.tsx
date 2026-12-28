@@ -20,12 +20,15 @@ const LISTING = {
 
 const SAVED: Assumptions = { ...DEFAULT_ASSUMPTIONS, monthlyBudgetEur: 1650 };
 
+// A test may swap the listing for another kind of home before it mounts.
+let listing: ListingInput;
+
 function row(assumptions: Assumptions, full: boolean) {
   return {
     heatingInCondoFee: included,
-    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing: LISTING,
-    analysis: analyze(LISTING, assumptions, { nowYear: 2026, heatingInCondoFee: included }),
-    analysisInputs: full ? { listing: LISTING, market: { nowYear: 2026, heatingInCondoFee: included } } : null,
+    id: "a", status: "open", notes: "", coverUrl: null, coverCopyPath: null, updatedAt: "2026-01-01", listing,
+    analysis: analyze(listing, assumptions, { nowYear: 2026, heatingInCondoFee: included }),
+    analysisInputs: full ? { listing, market: { nowYear: 2026, heatingInCondoFee: included } } : null,
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null },
     rentComparison: null, maxOffer: null, bodenrichtwert: null, districtSaleBand: null, nextEvent: null, observations: [],
     descriptionFindings: full ? { items: [], renovatedYear: null, heatingReplacedYear: null } : null,
@@ -55,6 +58,7 @@ beforeEach(async () => {
   puts = [];
   patches = [];
   included = null;
+  listing = LISTING;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (init?.method === "PUT" && path === "/assumptions") {
       saved = JSON.parse(String(init.body)) as Assumptions;
@@ -107,5 +111,15 @@ describe("heating in the condo fee on the Costs tab", () => {
     await run(() => box().click());
     expect(patches).toEqual([{ heatingInCondoFee: true }, { heatingInCondoFee: false }]);
     expect(band()).toBe(before);
+  });
+
+  it("has the checkbox for a multi-family house with a condo fee", async () => {
+    act(() => root.unmount());
+    host.remove();
+    listing = { ...LISTING, propertyType: "multi" };
+    await mount();
+    await run(() => box().click());
+    expect(patches).toEqual([{ heatingInCondoFee: true }]);
+    expect(panel().textContent).toContain("included in the condo fee");
   });
 });

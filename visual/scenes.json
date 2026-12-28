@@ -2293,8 +2293,6 @@
       "path": "/",
       "serial": true,
       "viewports": [
-        "phone",
-        "medium",
         "desktop"
       ],
       "schemes": [

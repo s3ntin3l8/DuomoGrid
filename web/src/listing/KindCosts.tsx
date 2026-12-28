@@ -4,6 +4,7 @@ import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
+import { HeatingInFee } from "./HeatingInFee";
 import { cashToMoveIn, Line, rentInSub, stated } from "./parts";
 import { multiRunning } from "./running";
 import { Units } from "./Units";
@@ -351,6 +352,7 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
                 />
               ) : null}
             </dl>
+            {onPatch ? <HeatingInFee key={row.id} row={row} onPatch={onPatch} /> : null}
             {rent == null ? <p className="note">{t("detail.wholeNoRentNote")}</p> : null}
           </Block>
         </div>
