@@ -90,17 +90,28 @@ function List({ token, chat, onOpened }: Props) {
   shown.current = list.data;
   // Only the latest choice counts, and none once the list is left.
   const choice = useRef(0);
+  const pending = useRef<string | null>(null);
   useEffect(() => () => void (choice.current += 1), []);
 
+  /** Whatever is still being read is no longer wanted. */
+  function cancelPending() {
+    choice.current += 1;
+    pending.current = null;
+    setOpening(null);
+  }
+
   function drop(id: string) {
+    if (pending.current === id) cancelPending();
     if (chat.isOpen(id)) chat.clear();
     if (shown.current) list.set(shown.current.filter((entry) => entry.id !== id));
   }
 
   async function open(id: string) {
+    cancelPending();
     // The one on the desk already has all it needs, its answer on the way and its cards included.
     if (chat.isOpen(id)) return onOpened();
-    const chosen = ++choice.current;
+    const chosen = choice.current;
+    pending.current = id;
     setOpening(id);
     try {
       const found = await loadConversation(token, id);
@@ -185,6 +196,8 @@ function List({ token, chat, onOpened }: Props) {
                       onClick={() => {
                         opener.current = menus.current.get(entry.id) ?? null;
                         setMenu(null);
+                        // It must not open while, or after, it is being deleted.
+                        if (pending.current === entry.id) cancelPending();
                         setDoomed(entry);
                       }}
                     >

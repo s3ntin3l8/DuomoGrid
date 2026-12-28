@@ -26,6 +26,9 @@ let chats: { conversationId: string | null; listingId: string | null; listingIds
 let answers: ((reply: string) => void)[];
 /** Held back: answers come when the test says. */
 let slow: boolean;
+/** The conversations whose reading is held back until the test releases it. */
+let heldReads: Set<string>;
+let releases: Map<string, () => void>;
 
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -38,6 +41,8 @@ beforeEach(() => {
   slow = false;
   chats = [];
   answers = [];
+  heldReads = new Set();
+  releases = new Map();
   stubServer();
   const desk = fetch;
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
@@ -60,6 +65,7 @@ beforeEach(() => {
         return answer({ deleted: true });
       }
       const message = (position: number, role: string, content: string, hadProposals = false) => ({ position, role, content, toolCalls: [], hadProposals, createdAt: "" });
+      if (heldReads.has(id)) await new Promise<void>((resolve) => releases.set(id, resolve));
       return answer({ ...at(found), messages: [message(0, "user", found.title), message(1, "assistant", `Answer of ${id}`, id === "c1")] });
     }
     if (path === "/ai/chat") {
@@ -177,6 +183,44 @@ describe("earlier conversations", () => {
     expect(find(".chat-log")!.textContent).not.toContain("Too late.");
     expect(find(".chat-log")!.textContent).not.toContain("Slow question?");
     expect(find(".chat-waiting")).toBeNull();
+  });
+
+  it("keeps the open one when it is chosen while another is still being read", async () => {
+    await mountDesk("#/ask/history");
+    await press(entry("Is the roof fine?"));
+    await openList();
+    heldReads.add("c2");
+    await press(entry("And the gone one?"));
+    // Answered before the address has changed and taken the list away.
+    await run(() => {
+      entry("Is the roof fine?")!.click();
+      releases.get("c2")!();
+    }, 20);
+    expect(window.location.hash).toBe("#/ask");
+    expect(find(".chat-log")!.textContent).toContain("Answer of c1");
+    expect(find(".chat-log")!.textContent).not.toContain("Answer of c2");
+  });
+
+  it("does not open an entry that is deleted while it is being read", async () => {
+    heldReads.add("c1");
+    await mountDesk("#/ask/history");
+    await press(entry("Is the roof fine?"));
+    await remove("Is the roof fine?");
+    await run(() => releases.get("c1")!(), 20);
+    expect(window.location.hash).toBe("#/ask/history");
+    expect(entry("Is the roof fine?")).toBeUndefined();
+    await press(find(".desk-link-ask"));
+    expect(find(".chat-log")).toBeNull();
+  });
+
+  it("still opens the one being read when another is deleted", async () => {
+    heldReads.add("c1");
+    await mountDesk("#/ask/history");
+    await press(entry("Is the roof fine?"));
+    await remove("And the gone one?");
+    await run(() => releases.get("c1")!(), 20);
+    expect(window.location.hash).toBe("#/ask");
+    expect(find(".chat-log")!.textContent).toContain("Answer of c1");
   });
 
   it("starts a new conversation when the open one is deleted", async () => {
