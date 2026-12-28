@@ -10,7 +10,8 @@ import type { GeoPoint } from "../domain/distance.js";
 import { precisionOf, samePoint } from "../domain/merge.js";
 import { readCapped, readCappedBytes } from "../domain/read-capped.js";
 
-const TIMEOUT_MS = 8000;
+/** The desk reads a pending lookup again after 9 s (`web/src/usePointLookup.ts`), so this has to stay shorter. */
+export const LOOKUP_TIMEOUT_MS = 8000;
 const RETRY_MS = 5 * 60 * 1000;
 
 /** A point with no stated precision counts as exact, as everywhere else. */
@@ -28,7 +29,7 @@ async function fetchLookup(url: string, service: string, signal: AbortSignal): P
   const response = await fetch(url, {
     headers: { "user-agent": "DuomoGrid" },
     redirect: "error",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(LOOKUP_TIMEOUT_MS)]),
   });
   if (!response.ok) throw new Error(`${service} lookup failed (${response.status}).`);
   return response;

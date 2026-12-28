@@ -67,6 +67,7 @@ describe("the broadband of a listing", () => {
   afterEach(() => {
     process.env.BROADBAND_LOOKUP = "off";
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -183,6 +184,45 @@ describe("the broadband of a listing", () => {
       expect((await detail(id, "?retry=lookups")).broadband.status).toBe("pending");
       await settled(id);
       expect(request).toHaveBeenCalledTimes(11);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("gives the capabilities and the maps one deadline together", async () => {
+    // Every timeout is ended by hand, so the test does not wait for a real one.
+    const timeouts: AbortController[] = [];
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      const controller = new AbortController();
+      timeouts.push(controller);
+      return controller.signal;
+    });
+    const { app, request, create, detail, settled } = await setup();
+    let answerCapabilities = () => {};
+    request.mockImplementation((input, init) => {
+      if (String(input).includes("GetCapabilities")) {
+        return new Promise((resolve) => {
+          answerCapabilities = () => resolve(new Response(new Uint8Array(fixture("capabilities.xml"))));
+        });
+      }
+      // A map that never answers ends only with its signal.
+      return new Promise((_resolve, reject) => {
+        const signal = init!.signal!;
+        const end = () => reject(signal.reason as Error);
+        if (signal.aborted) end();
+        else signal.addEventListener("abort", end);
+      });
+    });
+    try {
+      const id = await create("709");
+      timeouts.length = 0;
+      expect((await detail(id)).broadband.status).toBe("pending");
+      await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+      const startedBeforeTheMaps = [...timeouts];
+      answerCapabilities();
+      await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(6));
+      for (const controller of startedBeforeTheMaps) controller.abort();
+      expect((await settled(id)).broadband.status).toBe("failed");
     } finally {
       await app.close();
     }

@@ -18,7 +18,7 @@ import {
 } from "../domain/broadband.js";
 import { now as today } from "./clock.js";
 import { decodeRgbaPng } from "./png.js";
-import { createPointLookup, exactPointOf, fetchLookupBytes, fetchLookupText } from "./point-lookup.js";
+import { createPointLookup, exactPointOf, fetchLookupBytes, fetchLookupText, LOOKUP_TIMEOUT_MS } from "./point-lookup.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FRESH_MS = 180 * DAY_MS;
@@ -82,12 +82,15 @@ export function createBroadbandLookup(app: FastifyInstance) {
   const lookup = createPointLookup(app, {
     name: "Broadband",
     ask: async (point, signal) => {
+      // One deadline for the capabilities and the maps together: the desk reads a pending answer again only once.
+      // A capabilities read that another listing started is older, so it ends before this deadline too.
+      const deadline = AbortSignal.any([signal, AbortSignal.timeout(LOOKUP_TIMEOUT_MS)]);
       const names = await layerNames(signal);
       const entries = await Promise.all(
         BROADBAND_SPEEDS.map(async (speed) => {
           const url = broadbandMapUrl(point.latitude, point.longitude, names[speed]);
           // Anything that is not such a PNG, an error report too, throws.
-          const found = broadbandClassAt(decodeRgbaPng(await fetchLookupBytes(url, SERVICE, signal), BROADBAND_MAP_SIZE));
+          const found = broadbandClassAt(decodeRgbaPng(await fetchLookupBytes(url, SERVICE, deadline), BROADBAND_MAP_SIZE));
           if (!found) throw new Error("Breitbandatlas colour is not in the legend.");
           return [speed, found] as const;
         }),
