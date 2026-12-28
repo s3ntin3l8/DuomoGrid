@@ -183,7 +183,7 @@ describe("a plot", () => {
 describe("a multi-family house", () => {
   it("shows the rent and yield among its figures", async () => {
     await mount("#/listing/multi");
-    expect([...figures().keys()]).toEqual(["Price", "Per m²", "Rent coming in", "Gross yield"]);
+    expect([...figures().keys()]).toEqual(["Price", "Per m²", "Rent coming in", "Your share each month", "Gross yield", "Net yield"]);
     expect(figures().get("Rent coming in")).toBe("€3,890");
     expect(figures().get("Gross yield")).toBe("4.1%");
     expect(host.querySelector(".ui-score-number")).not.toBeNull();
@@ -195,6 +195,9 @@ describe("a multi-family house", () => {
     await mount("#/listing/multi/costs");
     expect(headings()).toEqual(["1 · Buying costs", "2 · Financing", "3 · Running costs", "4 · What comes in and what goes out", "Renovation"]);
     expect(panel()).toContain("From your own pocket");
+    expect(panel()).toContain("Your share each month");
+    expect(panel()).toContain("your limit €1,650");
+    expect(panel()).toContain("Net yield");
   });
 });
 

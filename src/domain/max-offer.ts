@@ -1,4 +1,4 @@
-import { analyze, WORTH_A_LOOK, type AnalysisContext } from "./analyze.js";
+import { analyze, budgetMonthly, WORTH_A_LOOK, type AnalysisContext } from "./analyze.js";
 import type { Assumptions, ListingInput } from "./types.js";
 
 /**
@@ -12,7 +12,7 @@ const CEILING_EUR = 50_000_000;
 export { WORTH_A_LOOK };
 
 export type MaxOffer = {
-  /** The highest asking price at which the monthly total still fits the monthly budget. */
+  /** The highest asking price at which the monthly figure the budget checks (`budgetMonthly`) still fits it. */
   budgetPriceEur: number | null;
   /** The highest asking price at which the buy score is still at the target. */
   scorePriceEur: number | null;
@@ -47,8 +47,8 @@ export function maxOffer(listing: ListingInput, assumptions: Assumptions, market
   const budgetPriceEur =
     budget != null && budget > 0
       ? highestFitting((price) => {
-          const total = at(price).monthlyTotal;
-          return total != null && total <= budget;
+          const monthly = budgetMonthly(at(price));
+          return monthly != null && monthly <= budget;
         })
       : null;
   const scorePriceEur = highestFitting((price) => {

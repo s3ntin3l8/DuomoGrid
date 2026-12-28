@@ -118,6 +118,19 @@ describe("maxOffer score price from a district sale band", () => {
   });
 });
 
+describe("maxOffer budget price of a multi-family house", () => {
+  const listing = built({ propertyType: "multi", livingAreaM2: 300, hausgeldEur: null, coldRentEur: 2500 });
+
+  it("fits the owner's share after the rents, not the whole cost", () => {
+    const price = maxOffer(listing, withBudget, { nowYear: 2026 })?.budgetPriceEur ?? 0;
+    const solved = at(listing, withBudget, price);
+    expect(solved.monthlyOwnShareEur).toBeLessThanOrEqual(1800);
+    expect(solved.monthlyTotal).toBeGreaterThan(1800);
+    expect(solved.flags.map((flag) => flag.code)).not.toContain("over_budget");
+    expect(at(listing, withBudget, price + 1).monthlyOwnShareEur).toBeGreaterThan(1800);
+  });
+});
+
 describe("maxOffer score target", () => {
   it("is the score at which the verdict reads worth a look", () => {
     const listing = built();

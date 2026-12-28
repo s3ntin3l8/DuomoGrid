@@ -572,6 +572,8 @@ export type DeskListing = {
     grossYield: number | null;
     monthlyRentEur: number | null;
     monthlyAfterRentEur: number | null;
+    monthlyOwnShareEur: number | null;
+    netYield: number | null;
     score: number | null;
     scoreCappedByBudget: boolean;
     verdict: string;

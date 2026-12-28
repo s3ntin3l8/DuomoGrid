@@ -16,6 +16,8 @@ export type CompareColumn = {
   monthlyEur: number | null;
   /** The known part of a month, at least what it costs. Null when nothing is known. */
   knownEur: number | null;
+  /** The owner's share of a multi-family house after its rents. It is what stands against the limit. */
+  ownShareEur: number | null;
 };
 
 /** A month: of a purchase the loan and the running costs, of a rental the warm rent. */
@@ -54,7 +56,7 @@ export function runningOf(row: DeskListing): { value: number | null; partial: bo
 
 export function columnOf(row: DeskListing): CompareColumn {
   const { total, known } = monthlyOf(row);
-  return { id: row.id, name: row.listing.title, rent: row.listing.offer === "rent", score: shownScore(row), monthlyEur: total, knownEur: known };
+  return { id: row.id, name: row.listing.title, rent: row.listing.offer === "rent", score: shownScore(row), monthlyEur: total, knownEur: known, ownShareEur: row.listing.offer === "rent" ? null : row.analysis.monthlyOwnShareEur };
 }
 
 function joined(names: string[]): string {
@@ -82,7 +84,9 @@ function cheapest(columns: CompareColumn[]): { names: string[]; amount: number }
  * With a rental, none is called the closest while one month is unknown, even one already known to be over the limit:
  * it may still be closer.
  */
-export function compareVerdict(columns: CompareColumn[], limit: number | null): string {
+export function compareVerdict(all: CompareColumn[], limit: number | null): string {
+  // Against a limit a house with rents counts with its owner's share. Without one, the whole cost is compared.
+  const columns = limit == null ? all : all.map((column) => (column.ownShareEur == null ? column : { ...column, monthlyEur: column.ownShareEur, knownEur: column.ownShareEur }));
   const rental = columns.some((column) => column.rent);
   const open = columns.filter((column) => column.monthlyEur == null);
   // Those that may still fit: a known part over the limit settles that one does not.

@@ -4,7 +4,7 @@ import type { DeskListing, Flag } from "../../web/src/api";
 import { bestOf, compareVerdict, monthlyOf, openPoints, rentOrBuy, runningOf, type CompareColumn } from "../../web/src/compareModel";
 
 const column = (name: string, monthlyEur: number | null, score: number | null = null, more: Partial<CompareColumn> = {}): CompareColumn => ({
-  id: name, name, rent: false, score, monthlyEur, knownEur: monthlyEur, ...more,
+  id: name, name, rent: false, score, monthlyEur, knownEur: monthlyEur, ownShareEur: null, ...more,
 });
 
 describe("compareVerdict", () => {
