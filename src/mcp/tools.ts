@@ -19,7 +19,7 @@ import {
 import { maxOffer } from "../domain/max-offer.js";
 import { energySourceOf } from "../domain/ingest.js";
 import { fold } from "../domain/reference.js";
-import { ENERGY_RATES, STATES, type ListingInput, type Provenance } from "../domain/types.js";
+import { ENERGY_RATES, STATES, TARGET_TYPES, type ListingInput, type Provenance } from "../domain/types.js";
 import {
   asBodenrichtwert,
   asInput,
@@ -271,6 +271,16 @@ const WRITE_TOOLS: AgentToolDef[] = [
         fallbackCommissionPercent: { type: "number" },
         monthlyBudgetEur: { type: ["number", "null"] },
         targetEurPerM2: { type: ["number", "null"] },
+        targetEurPerM2ByType: {
+          type: "object",
+          description:
+            "The owner's target price in EUR per m² of living area for one property type, above 0; null clears it and the general targetEurPerM2 applies. Only the types named are changed.",
+          properties: {
+            apartment: { type: ["number", "null"] },
+            house: { type: ["number", "null"] },
+            multi: { type: ["number", "null"] },
+          },
+        },
         defaultState: { type: ["string", "null"] },
         constructionCostIndex: {
           type: ["number", "null"],
@@ -812,7 +822,18 @@ export async function executeAgentTool(
     } else if ("energyRates" in args) {
       input.energyRates = { ...ctx.model.energyRates };
     }
+    // The targets are one object too: naming the house target must not clear the apartment one.
+    const targets = args.targetEurPerM2ByType;
+    const namedTargets = targets && typeof targets === "object" && !Array.isArray(targets) ? (targets as Record<string, unknown>) : {};
+    input.targetEurPerM2ByType = { ...ctx.model.targetEurPerM2ByType, ...namedTargets };
     const merged = normalizeAssumptions(input);
+    // Normalizing would turn an impossible target into none and lose the stored one.
+    if (TARGET_TYPES.some((type) => namedTargets[type] != null && merged.targetEurPerM2ByType[type] == null)) {
+      return {
+        result: { error: "A target price per m² must be above 0, or null." },
+        summary: "Invalid target price",
+      };
+    }
     // Normalizing would turn an impossible index into none and lose the stored one.
     if (args.constructionCostIndex != null && merged.constructionCostIndex == null) {
       return {

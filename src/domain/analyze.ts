@@ -5,7 +5,7 @@ import type { DescriptionFinding } from "./describe.js";
 import type { DistrictSaleBand } from "./district-band.js";
 import type { PriceHistory } from "./history.js";
 import { flagText, subscoreText, type FlagCode, type FormatNumber, type MessageParams, type NoteCode } from "./messages.js";
-import type { Assumptions, EnergyRate, Flag, ListingInput, Subscore } from "./types.js";
+import { TARGET_TYPES, type Assumptions, type EnergyRate, type Flag, type ListingInput, type Subscore } from "./types.js";
 
 /** The score from which the verdict reads "worth a look". `maxOffer` solves for the price at this score. */
 export const WORTH_A_LOOK = 65;
@@ -326,7 +326,12 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const pricePerRoom = buy && price != null && listing.rooms != null && listing.rooms > 0 ? price / listing.rooms : null;
   const rentBasis = listing.coldRentEur ?? (listing.offer === "rent" ? price : null);
   const rentPerM2 = rentBasis != null && living != null && living > 0 ? rentBasis / living : null;
-  const reference = assumptions.targetEurPerM2 && assumptions.targetEurPerM2 > 0 ? assumptions.targetEurPerM2 : (benchmark?.eurPerM2 ?? null);
+  // A plot and type `other` have no target of their own.
+  const targetType = TARGET_TYPES.find((type) => type === listing.propertyType);
+  const typeTarget = targetType ? assumptions.targetEurPerM2ByType[targetType] : null;
+  const generalTarget = assumptions.targetEurPerM2 != null && assumptions.targetEurPerM2 > 0 ? assumptions.targetEurPerM2 : null;
+  const target = typeTarget ?? generalTarget;
+  const reference = target ?? benchmark?.eurPerM2 ?? null;
   const benchmarkDeltaPct = pricePerLivingM2 != null && benchmark ? ((pricePerLivingM2 - benchmark.eurPerM2) / benchmark.eurPerM2) * 100 : null;
 
   let transferTaxPercent: number | null = null;
@@ -586,7 +591,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   if (pricePerLivingM2 != null && reference != null && !listing.leasehold) {
     const ratio = pricePerLivingM2 / reference;
     priceScore = clamp(lerp(ratio, PRICE_CURVE));
-    priceNote = note(assumptions.targetEurPerM2 ? "price_target" : "price_guide", { reference: Math.round(reference) });
+    priceNote = note(target != null ? "price_target" : "price_guide", {
+      reference: Math.round(reference),
+      ...(typeTarget != null && targetType ? { targetType } : {}),
+    });
   } else if (pricePerLivingM2 != null && districtBand && districtRange && !listing.leasehold) {
     const { floor, ceiling } = districtRange;
     let position: "below" | "inside" | "above" = "inside";

@@ -53,6 +53,7 @@ export type Assumptions = {
   insuranceEurPerM2Year: number;
   monthlyBudgetEur: number | null;
   targetEurPerM2: number | null;
+  targetEurPerM2ByType: { apartment: number | null; house: number | null; multi: number | null };
   defaultState: string | null;
   /** Construction price index for residential buildings, 2010 = 100. */
   constructionCostIndex: number | null;

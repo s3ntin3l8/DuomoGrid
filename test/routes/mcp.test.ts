@@ -289,6 +289,21 @@ describe("routes/mcp", () => {
     expect(JSON.parse(updateAssumptionsCall.json().result.content[0].text as string).assumptions.interestPercent).toBe(3.4);
     expect(JSON.parse(updateAssumptionsCall.json().result.content[0].text as string).assumptions.interestProvenance.source).toBe("user");
 
+    // A target for one type leaves the others, and an impossible one is refused.
+    const setTarget = async (targetEurPerM2ByType: Record<string, unknown>) => {
+      const response = await app.inject({
+        method: "POST",
+        url: "/mcp",
+        headers,
+        payload: { jsonrpc: "2.0", id: 40, method: "tools/call", params: { name: "update_assumptions", arguments: { targetEurPerM2ByType } } },
+      });
+      return JSON.parse(response.json().result.content[0].text as string);
+    };
+    await setTarget({ apartment: 5000 });
+    expect((await setTarget({ house: 3500 })).assumptions.targetEurPerM2ByType).toEqual({ apartment: 5000, house: 3500, multi: null });
+    expect((await setTarget({ house: -1 })).error).toContain("above 0");
+    expect((await setTarget({ apartment: null })).assumptions.targetEurPerM2ByType).toEqual({ apartment: null, house: 3500, multi: null });
+
     const inquiryCall = await app.inject({
       method: "POST",
       url: "/mcp",

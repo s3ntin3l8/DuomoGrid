@@ -4,10 +4,12 @@ import {
   DEFAULT_ENERGY_RATES,
   ENERGY_RATES,
   STATES,
+  TARGET_TYPES,
   type Assumptions,
   type EnergyRateAssumptions,
   type Provenance,
   type StateId,
+  type TargetType,
 } from "./types.js";
 
 function numberOr(value: unknown, fallback: number): number {
@@ -48,6 +50,12 @@ function positiveOrNull(value: unknown): number | null {
 function nonNegativeOrNull(value: unknown): number | null {
   const parsed = numberOrNull(value);
   return parsed != null && parsed >= 0 ? parsed : null;
+}
+
+/** A row saved before the per-type targets existed reads as none of them set. */
+function targetsByType(value: unknown): Record<TargetType, number | null> {
+  const body = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  return Object.fromEntries(TARGET_TYPES.map((type) => [type, positiveOrNull(body[type])])) as Record<TargetType, number | null>;
 }
 
 /** A price index is about 100 to 300, so anything outside 50 to 500 is a typing mistake and reads as none. */
@@ -123,6 +131,7 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     rentGrowthPercent: yearlyRate(body.rentGrowthPercent, DEFAULT_ASSUMPTIONS.rentGrowthPercent),
     monthlyBudgetEur: numberOrNull(body.monthlyBudgetEur),
     targetEurPerM2: numberOrNull(body.targetEurPerM2),
+    targetEurPerM2ByType: targetsByType(body.targetEurPerM2ByType),
     defaultState,
     constructionCostIndex,
     // No index has no origin.
