@@ -223,11 +223,14 @@ function worksEntry({ analysis }: DeskListing): Entry {
 /** The loan, and what it looks like once the fixed rate ends. */
 function loanEntries({ analysis }: DeskListing): Entry[] {
   const years = analysis.fixedYears;
+  const free = analysis.debtFreeAfterYears;
   return [
     { label: t("detail.equity"), value: analysis.equityEur },
     { label: t("detail.loan"), value: analysis.loanEur },
     { label: t("calc.loanPayment"), value: analysis.monthlyDebt, text: perMonth },
+    { label: t("detail.specialRepayment"), value: free == null ? null : analysis.specialRepaymentEurYear },
     { label: t("detail.stillOwed", { years: num(years, Number.isInteger(years) ? 0 : 1) }), value: analysis.remainingDebtEur },
+    { label: t("detail.paidOffAfter"), value: free, text: (value) => t("detail.afterYears", { years: num(value, Number.isInteger(value) ? 0 : 1) }) },
     { label: t("detail.refinance1"), value: analysis.refinanceMonthlyPlus1Eur, text: perMonth },
     { label: t("detail.refinance2"), value: analysis.refinanceMonthlyPlus2Eur, text: perMonth },
   ];

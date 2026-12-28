@@ -104,6 +104,7 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     termYears,
     // A fixed-rate period longer than the loan is the whole loan.
     fixedYears: Math.min(positive(body.fixedYears, DEFAULT_ASSUMPTIONS.fixedYears), termYears),
+    specialRepaymentEurYear: nonNegative(body.specialRepaymentEurYear, DEFAULT_ASSUMPTIONS.specialRepaymentEurYear),
     notaryPercent: numberOr(body.notaryPercent, DEFAULT_ASSUMPTIONS.notaryPercent),
     notaryProvenance: provenanceOr(body.notaryProvenance),
     registerPercent: numberOr(body.registerPercent, DEFAULT_ASSUMPTIONS.registerPercent),

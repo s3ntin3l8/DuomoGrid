@@ -241,9 +241,11 @@ function TrySection({
           interest={next.interestPercent}
           savedInterest={assumptions.interestPercent}
           repayment={trial?.repaymentPercent ?? termYearsToRepayment(assumptions.interestPercent, assumptions.termYears)}
+          specialRepayment={next.specialRepaymentEurYear}
           onEquity={(equityEur) => change({ equityEur })}
           onInterest={(interestPercent) => change({ interestPercent })}
           onRepayment={(repaymentPercent) => change({ repaymentPercent })}
+          onSpecialRepayment={(specialRepaymentEurYear) => change({ specialRepaymentEurYear })}
         />
       </div>
     </section>

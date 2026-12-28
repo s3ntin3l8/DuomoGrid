@@ -21,3 +21,15 @@ describe("normalizeAssumptions house upkeep", () => {
     expect([next.maintenanceEurPerM2Year, next.propertyTaxEurYear, next.insuranceEurPerM2Year]).toEqual([10, 450, 2.5]);
   });
 });
+
+describe("normalizeAssumptions specialRepaymentEurYear", () => {
+  it("is 0 for a row or named set saved before the field existed", () => {
+    expect(normalizeAssumptions({ interestPercent: 4 }).specialRepaymentEurYear).toBe(0);
+  });
+
+  it("accepts 0 and more, and reads anything else as 0", () => {
+    expect(normalizeAssumptions({ specialRepaymentEurYear: 5000 }).specialRepaymentEurYear).toBe(5000);
+    expect(normalizeAssumptions({ specialRepaymentEurYear: "2500" }).specialRepaymentEurYear).toBe(2500);
+    for (const value of [-1, "abc", null]) expect(normalizeAssumptions({ specialRepaymentEurYear: value }).specialRepaymentEurYear).toBe(0);
+  });
+});

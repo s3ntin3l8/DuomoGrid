@@ -173,6 +173,9 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
               value={money(analysis.loanEur)}
             />
             {stillOwed ? <Line label={stillOwed} value={eur(analysis.remainingDebtEur)} /> : null}
+            {analysis.debtFreeAfterYears != null ? (
+              <Line label={t("detail.paidOffAfter")} value={t("detail.afterYears", { years: years(analysis.debtFreeAfterYears) })} />
+            ) : null}
             <Line label={t("calc.loanPayment")} value={money(analysis.monthlyDebt)} total />
           </dl>
         </Financing>
@@ -265,9 +268,11 @@ function Financing({
           interest={interest}
           savedInterest={assumptions.interestPercent}
           repayment={repayment}
+          specialRepayment={next.specialRepaymentEurYear}
           onEquity={(equityEur) => change({ equityEur })}
           onInterest={(interestPercent) => change({ interestPercent })}
           onRepayment={(repaymentPercent) => change({ repaymentPercent })}
+          onSpecialRepayment={(specialRepaymentEurYear) => change({ specialRepaymentEurYear })}
         />
       </>
     );
@@ -302,6 +307,7 @@ function Financing({
           description={t("calc.confirmText", {
             equity: next.equityMode === "eur" ? eur(next.equityEur) : `${num(next.equityPercent, 1)}%`,
             interest: rateText(next.interestPercent),
+            special: eur(next.specialRepaymentEurYear),
             years: years(next.termYears),
           })}
           actions={

@@ -149,6 +149,10 @@ const READ_TOOLS: AgentToolDef[] = [
           type: "number",
           description: "Override interest rate fixation period (Zinsbindung) in years.",
         },
+        specialRepaymentEurYear: {
+          type: "number",
+          description: "Override the yearly special repayment (Sondertilgung) in EUR, 0 or more.",
+        },
         monthlyBudgetEur: {
           type: "number",
           description: "Override monthly budget in EUR.",
@@ -258,6 +262,10 @@ const WRITE_TOOLS: AgentToolDef[] = [
         interestPercent: { type: "number" },
         termYears: { type: "number" },
         fixedYears: { type: "number" },
+        specialRepaymentEurYear: {
+          type: "number",
+          description: "Yearly special repayment (Sondertilgung) in EUR, 0 or more, paid at the end of each loan year.",
+        },
         notaryPercent: { type: "number" },
         registerPercent: { type: "number" },
         fallbackCommissionPercent: { type: "number" },
@@ -586,6 +594,7 @@ export async function executeAgentTool(
       ...(typeof args.equityEur === "number" ? { equityEur: args.equityEur } : {}),
       ...(typeof args.termYears === "number" ? { termYears: args.termYears } : {}),
       ...(typeof args.fixedYears === "number" ? { fixedYears: args.fixedYears } : {}),
+      ...(typeof args.specialRepaymentEurYear === "number" ? { specialRepaymentEurYear: args.specialRepaymentEurYear } : {}),
       ...(args.monthlyBudgetEur !== undefined ? { monthlyBudgetEur: args.monthlyBudgetEur } : {}),
     });
 

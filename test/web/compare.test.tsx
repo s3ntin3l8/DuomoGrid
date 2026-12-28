@@ -177,6 +177,22 @@ describe("the comparison's trial", () => {
     expect(values("Loan payment")).not.toEqual(dearer);
   });
 
+  it("tries a special repayment, and saves nothing", async () => {
+    await mount();
+    const payments = values("Loan payment");
+    const field = () => [...host.querySelectorAll(".cmp-try label")].find((found) => found.textContent === "Special repayment, euro per year")!.parentElement!.querySelector("input")!;
+    await run(() => {
+      field().focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), "5000");
+      field().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await run(() => field().blur());
+    expect(field().value).toBe("5000");
+    expect(button("Back to your assumptions")).toBeDefined();
+    expect(values("Loan payment")).toEqual(payments);
+    expect(writes).toEqual([]);
+  });
+
   it("puts the controls behind chips on a phone, and scrolls from four columns on", async () => {
     wide = false;
     sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b", "c", "d"]));

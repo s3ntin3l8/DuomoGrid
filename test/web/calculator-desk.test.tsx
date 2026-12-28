@@ -178,6 +178,42 @@ describe("the calculator", () => {
     expect(figures()).toEqual(tried);
   });
 
+  it("tries a typed special repayment on Enter or on leaving, and keeps a bad one out", async () => {
+    const field = () => [...panel().querySelectorAll("label")].find((found) => found.textContent === "Special repayment, euro per year")!.parentElement!.querySelector("input")!;
+    const type = (value: string) =>
+      run(() => {
+        field().focus();
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), value);
+        field().dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    const enter = () => run(() => void field().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    const leave = () => run(() => field().blur());
+
+    await type("lots");
+    await enter();
+    expect(panel().textContent).toContain("Enter a number.");
+    await type("-5");
+    await leave();
+    expect(panel().textContent).toContain("Enter a number of 0 or more.");
+    expect(button("Back to your assumptions")).toBeUndefined();
+
+    // The saved figure again is no trial.
+    await type("0");
+    await enter();
+    expect(panel().textContent).not.toContain("Enter a number");
+    expect(button("Back to your assumptions")).toBeUndefined();
+
+    const before = figures();
+    await type("5000");
+    await enter();
+    expect(field().value).toBe("5000");
+    expect(button("Back to your assumptions")).toBeDefined();
+    // Voluntary, so the monthly figures stay.
+    expect(figures()).toEqual(before);
+    expect(line("Paid off after")).toContain("years");
+    expect(puts).toEqual([]);
+  });
+
   it("saves the figures only after a confirmation, once", async () => {
     await press("3%");
     const tried = figures();

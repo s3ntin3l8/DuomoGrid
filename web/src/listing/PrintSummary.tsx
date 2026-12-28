@@ -227,6 +227,12 @@ function Page({ row, assumptions, trial, photo }: Omit<Props, "onDone"> & { phot
             [t("detail.loan"), money(analysis.loanEur)],
             [t("print.loanToValue"), loanToValue == null ? notStated() : withPercent(num(loanToValue))],
             [t("print.fixedFor"), fixedYears == null ? notStated() : t("print.years", { years: fixedYears })],
+            ...(analysis.debtFreeAfterYears == null
+              ? []
+              : [
+                [t("detail.specialRepayment"), eur(analysis.specialRepaymentEurYear)] as Entry,
+                [t("detail.paidOffAfter"), t("detail.afterYears", { years: years(analysis.debtFreeAfterYears) })] as Entry,
+              ]),
             [
               next && repayment != null
                 ? t("print.paymentAt", { interest: percent(next.interestPercent), repayment: percent(repayment, 1) })

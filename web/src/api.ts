@@ -35,6 +35,7 @@ export type Assumptions = {
   interestProvenance: Provenance;
   termYears: number;
   fixedYears: number;
+  specialRepaymentEurYear: number;
   notaryPercent: number;
   notaryProvenance: Provenance;
   registerPercent: number;
@@ -549,6 +550,9 @@ export type DeskListing = {
     remainingDebtEur: number | null;
     refinanceMonthlyPlus1Eur: number | null;
     refinanceMonthlyPlus2Eur: number | null;
+    specialRepaymentEurYear: number;
+    /** Null without a loan. */
+    debtFreeAfterYears: number | null;
     monthlyDebt: number | null;
     monthlyHeating: number | null;
     monthlyCondoFee: number | null;

@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from "react";
-import { eur, num, withPercent } from "./format";
+import { useId, useState, type ReactNode } from "react";
+import { eur, num, parseNumber, plain, withPercent } from "./format";
 import { t } from "./i18n";
 import { Chip } from "./ui/Chip";
+import { Field } from "./ui/Field";
 import { Popover } from "./ui/Popover";
 import "./listing/calc.css";
 
@@ -66,6 +67,37 @@ function Slider({
   );
 }
 
+/** The typed special repayment. It counts on Enter or on leaving the field; a negative or unreadable one is kept out. */
+function SpecialRepayment({ value, onChange }: { value: number; onChange: (next: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<"settings.notNumber" | "settings.notNegative" | null>(null);
+  function commit() {
+    if (draft == null) return;
+    const next = parseNumber(draft.trim());
+    const problem = next == null ? "settings.notNumber" : next < 0 ? "settings.notNegative" : null;
+    setError(problem);
+    if (problem || next == null) return;
+    setDraft(null);
+    if (next !== value) onChange(next);
+  }
+  return (
+    <div className="calc-control">
+      <Field
+        label={t("calc.specialRepayment")}
+        inputMode="decimal"
+        value={draft ?? plain(value)}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setError(null);
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => event.key === "Enter" && commit()}
+        error={error ? t(error) : null}
+      />
+    </div>
+  );
+}
+
 /** A control as it is, or behind a chip that shows its figure (`compact`, for a phone). */
 function Control({ compact, label, chip, children }: { compact: boolean; label: string; chip: string; children: ReactNode }) {
   if (!compact) return children;
@@ -83,7 +115,7 @@ function Control({ compact, label, chip, children }: { compact: boolean; label: 
   );
 }
 
-/** The equity slider, the interest slider and the repayment buttons of a trial. The caller holds the figures. */
+/** The equity slider, the interest slider, the repayment buttons and the special repayment of a trial. The caller holds the figures. */
 export function TrialControls({
   equity,
   equityText,
@@ -91,9 +123,11 @@ export function TrialControls({
   interest,
   savedInterest,
   repayment,
+  specialRepayment,
   onEquity,
   onInterest,
   onRepayment,
+  onSpecialRepayment,
   compact = false,
 }: {
   equity: number;
@@ -103,9 +137,12 @@ export function TrialControls({
   /** The saved rate, which the slider's range has to hold. */
   savedInterest: number;
   repayment: number;
+  /** Euro per year. A typed figure: it has no natural upper end for a slider. */
+  specialRepayment: number;
   onEquity: (next: number) => void;
   onInterest: (next: number) => void;
   onRepayment: (next: number) => void;
+  onSpecialRepayment: (next: number) => void;
   compact?: boolean;
 }) {
   const repaymentLabel = useId();
@@ -139,6 +176,9 @@ export function TrialControls({
             ))}
           </div>
         </div>
+      </Control>
+      <Control compact={compact} label={t("calc.specialRepayment")} chip={t("compare.specialChip", { amount: eur(specialRepayment) })}>
+        <SpecialRepayment value={specialRepayment} onChange={onSpecialRepayment} />
       </Control>
     </>
   );
