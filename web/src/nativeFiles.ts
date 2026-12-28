@@ -6,9 +6,13 @@
 type PdfListener = { postMessage(path: string): void };
 
 declare global {
+  /** The WebKit message handlers of the iOS app. Each bridge adds its own. */
+  interface NativeHandlers {
+    duomoPdf?: PdfListener;
+  }
   interface Window {
     duomoPdf?: PdfListener;
-    webkit?: { messageHandlers?: { duomoPdf?: PdfListener } };
+    webkit?: { messageHandlers?: NativeHandlers };
   }
 }
 

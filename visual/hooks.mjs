@@ -211,6 +211,19 @@ export async function beforeScene({ context, page, scene }) {
   if (scene.name.endsWith("-german")) {
     await context.addInitScript(() => window.localStorage.setItem("duomo.language", "de"));
   }
+  if (scene.name === "settings-this-phone") {
+    // The apps' listener, answering `ready` as an app would.
+    /* global CustomEvent -- the script below runs in the page */
+    await context.addInitScript(() => {
+      window.duomoApp = {
+        postMessage(message) {
+          if (JSON.parse(message).type !== "ready") return;
+          const detail = { platform: "android", version: "0.2.1", server: "https://duomogrid.example.org", waiting: 0 };
+          window.dispatchEvent(new CustomEvent("duomo:app", { detail }));
+        },
+      };
+    });
+  }
   if (scene.name === "shortlist-both-like") {
     await context.addInitScript(() => window.localStorage.setItem("duomo.filters", JSON.stringify({ view: "bothLike" })));
   }

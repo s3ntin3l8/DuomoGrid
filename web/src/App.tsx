@@ -65,6 +65,7 @@ import { applyFilters, loadFilters, revealing, saveFilters, type ListFilters, ty
 import { failure, say, t, useLanguage, type Message, type MessageKey } from "./i18n";
 import { PeopleSettings, PersonBar, PersonChoice } from "./People";
 import { DeskPlaces } from "./places";
+import { inApp, sendToApp } from "./nativeApp";
 import { PlacesSettings } from "./PlacesSettings";
 import { RentIndexSettings } from "./RentIndexSettings";
 import { formatRoute, useRoute } from "./route";
@@ -80,6 +81,7 @@ import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
 import { DeskToken } from "./StoredImage";
+import { ThisPhone } from "./ThisPhone";
 import { closeInAddress, openInAddress } from "./ui/backToClose";
 import { useSaveToast } from "./ui/Toast";
 import { useFlood } from "./useFlood";
@@ -833,6 +835,16 @@ export function App() {
     toast.saved({ undo });
   }
 
+  // What the app around the desk is told: a card of `Gate.tsx` or the desk. Checking is neither.
+  const atGate = blocked !== null || !authed || submitting;
+  const shownToApp = session === "checking" ? null : atGate ? "gate" : "ready";
+  const toldApp = useRef<typeof shownToApp>(null);
+  useEffect(() => {
+    if (!shownToApp || shownToApp === toldApp.current) return;
+    toldApp.current = shownToApp;
+    sendToApp(shownToApp);
+  }, [shownToApp]);
+
   if (session === "checking") return <GateChecking />;
   if (blocked === "expired") return <GateExpired />;
   if (blocked === "unset") return <GateUnset busy={retrying} onCheck={retry} />;
@@ -992,6 +1004,7 @@ export function App() {
               section={route.section}
               session={session === "proxy" ? "proxy" : "token"}
               onForgetToken={lock}
+              phone={inApp() ? <ThisPhone people={people} /> : undefined}
               people={part("people", "people.title", people, () => void reloadPeople(token), () => (
                 <PeopleSettings token={token} data={people!} onChanged={() => reloadPeople(token)} />
               ))}

@@ -22,6 +22,7 @@ const SAME_IN_BOTH = [
   "field.gas",
   "summary.buyingIn",
   "theme.system",
+  "thisPhone.server",
 ];
 
 beforeEach(() => localStorage.clear());
