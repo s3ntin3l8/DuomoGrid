@@ -1,5 +1,5 @@
 import { berlinDate } from "./events.js";
-import { annuityMonthly, lookupBenchmark, remainingBalance, resolveState, roundEuro, stateById } from "./reference.js";
+import { annuityMonthly, lookupBenchmark, remainingBalance, resolveState, roundEuro, stateById, yearsToRepay } from "./reference.js";
 import type { Bodenrichtwert } from "./bodenrichtwert.js";
 import type { DescriptionFinding } from "./describe.js";
 import type { DistrictSaleBand } from "./district-band.js";
@@ -47,6 +47,10 @@ export type Analysis = {
   /** The payment on that debt over the rest of the term if the rate is then one or two points higher. Null when nothing is left. */
   refinanceMonthlyPlus1Eur: number | null;
   refinanceMonthlyPlus2Eur: number | null;
+  /** The planned yearly special repayment the debt figures include. Zero without a loan. It is in no monthly figure. */
+  specialRepaymentEurYear: number;
+  /** Years until the loan is repaid at an unchanged rate, special repayment included. Never above the term. Null without a loan. */
+  debtFreeAfterYears: number | null;
   monthlyHeating: number | null;
   annualHeating: number | null;
   heatingKwh: number | null;
@@ -342,6 +346,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   let remainingDebtEur: number | null = null;
   let refinanceMonthlyPlus1Eur: number | null = null;
   let refinanceMonthlyPlus2Eur: number | null = null;
+  let specialRepaymentEurYear = 0;
+  let debtFreeAfterYears: number | null = null;
 
   // Set without an asking price too: the desk tries other prices, and only the analysis holds a space the description named.
   if (buy && listing.parkingPriceEur != null && listing.parkingPriceEur > 0) {
@@ -385,7 +391,9 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       if (loanEur > 0) {
         // A period longer than the term is the whole term. The balance follows the rounded payment shown as the loan.
         fixedYears = Math.min(assumptions.fixedYears, assumptions.termYears);
-        const owed = remainingBalance(loanEur, assumptions.interestPercent, assumptions.termYears, fixedYears, monthlyDebt);
+        specialRepaymentEurYear = assumptions.specialRepaymentEurYear;
+        debtFreeAfterYears = yearsToRepay(loanEur, assumptions.interestPercent, assumptions.termYears, monthlyDebt, specialRepaymentEurYear);
+        const owed = remainingBalance(loanEur, assumptions.interestPercent, assumptions.termYears, fixedYears, monthlyDebt, specialRepaymentEurYear);
         remainingDebtEur = roundEuro(owed);
         const yearsLeft = assumptions.termYears - fixedYears;
         if (owed > 0 && yearsLeft > 0) {
@@ -653,7 +661,8 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     pricePerLivingM2, pricePerPlotM2, pricePerRoom, rentPerM2, transferTaxPercent, transferTaxEur, notaryEur, registerEur,
     commissionPercent, commissionAssumed, commissionEur, parkingEur, parkingUnitEur, parkingSpaces, parkingSpacesAssumed,
     extraEur, worksEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
-    monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur, monthlyHeating, annualHeating, heatingKwh: kwh,
+    monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
+    specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
     monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, verdict, flags,
   };

@@ -33,6 +33,12 @@ export function Costs({ row }: { row: DeskListing }) {
           {analysis.remainingDebtEur != null ? (
             <Line label={t("detail.stillOwed", { years: num(analysis.fixedYears, Number.isInteger(analysis.fixedYears) ? 0 : 1) })} value={eur(analysis.remainingDebtEur)} />
           ) : null}
+          {analysis.debtFreeAfterYears != null ? (
+            <>
+              <Line label={t("detail.specialRepayment")} value={eur(analysis.specialRepaymentEurYear)} />
+              <Line label={t("detail.paidOffAfter")} value={t("detail.afterYears", { years: num(analysis.debtFreeAfterYears, Number.isInteger(analysis.debtFreeAfterYears) ? 0 : 1) })} />
+            </>
+          ) : null}
           {analysis.refinanceMonthlyPlus1Eur != null ? <Line label={t("detail.refinance1")} value={t("detail.perMonth", { amount: eur(analysis.refinanceMonthlyPlus1Eur) })} /> : null}
           {analysis.refinanceMonthlyPlus2Eur != null ? <Line label={t("detail.refinance2")} value={t("detail.perMonth", { amount: eur(analysis.refinanceMonthlyPlus2Eur) })} /> : null}
         </dl>

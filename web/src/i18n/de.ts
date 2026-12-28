@@ -6,6 +6,7 @@ import { unitsDe } from "./units.de";
 import { proposalDe } from "./proposal.de";
 import { correctionsDe } from "./corrections.de";
 import { valuationDe } from "./valuation.de";
+import { repaymentDe } from "./repayment.de";
 
 /** German texts, following the glossary in `docs/design/DESIGN.md`. Written without "du" or "Sie" where possible. */
 export const de: Record<keyof typeof en, string> = {
@@ -957,7 +958,7 @@ export const de: Record<keyof typeof en, string> = {
   "calc.keep": "Als Annahmen übernehmen",
   "calc.cancel": "Abbrechen",
   "calc.confirmTitle": "Annahmen ändern?",
-  "calc.confirmText": "Das ändert alle Angebote, nicht nur dieses. Eigenkapital {equity}, Sollzins {interest}, getilgt in {years} Jahren.",
+  "calc.confirmText": "Das ändert alle Angebote, nicht nur dieses. Eigenkapital {equity}, Sollzins {interest}, Sondertilgung {special} pro Jahr, getilgt in {years} Jahren.",
   "status.applied": "Beworben",
   "kind.rentNotScored": "Mietangebote ohne Bewertung",
   "kind.plotNotScored": "Grundstücke ohne Bewertung",
@@ -1181,6 +1182,7 @@ export const de: Record<keyof typeof en, string> = {
 
   "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
   ...valuationDe,
+  ...repaymentDe,
   "print.menu": "Übersicht drucken",
   "print.title": "Kaufübersicht · {date}",
   "print.property": "Die Immobilie",

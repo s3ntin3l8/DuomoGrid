@@ -5,6 +5,7 @@ import { unitsEn } from "./units.en";
 import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
 import { valuationEn } from "./valuation.en";
+import { repaymentEn } from "./repayment.en";
 
 /** The English catalog, and the reference for what each text says. `de.ts` must have the same keys. */
 export const en = {
@@ -951,7 +952,7 @@ export const en = {
   "calc.keep": "Make these my assumptions",
   "calc.cancel": "Cancel",
   "calc.confirmTitle": "Change your assumptions?",
-  "calc.confirmText": "This changes every listing, not only this one. Equity {equity}, interest {interest}, paid off over {years} years.",
+  "calc.confirmText": "This changes every listing, not only this one. Equity {equity}, interest {interest}, special repayment {special} a year, paid off over {years} years.",
   "status.applied": "Applied",
   "kind.rentNotScored": "Rentals are not scored",
   "kind.plotNotScored": "Plots are not scored",
@@ -1175,6 +1176,7 @@ export const en = {
 
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
   ...valuationEn,
+  ...repaymentEn,
   "print.menu": "Print summary",
   "print.title": "Purchase summary · {date}",
   "print.property": "The property",

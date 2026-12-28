@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAssumptions } from "../../src/domain/assumptions.js";
-import { annuityMonthly, remainingBalance } from "../../src/domain/reference.js";
+import { annuityMonthly, remainingBalance, yearsToRepay } from "../../src/domain/reference.js";
 import { DEFAULT_ASSUMPTIONS } from "../../src/domain/types.js";
 
 /** The schedule written out month by month, independent of the closed formula. */
@@ -43,6 +43,47 @@ describe("remainingBalance", () => {
     expect(remainingBalance(100000, 3.6, 30, 30)).toBe(0);
     expect(remainingBalance(100000, 3.6, 30, 40)).toBe(0);
     expect(remainingBalance(0, 3.6, 30, 10)).toBe(0);
+  });
+});
+
+describe("remainingBalance with a yearly special repayment", () => {
+  it("gives the same figure as without one when it is 0", () => {
+    for (const [loan, rate, years, after] of [[250000, 4.2, 25, 15], [100000, 0, 30, 10]] as const) {
+      expect(remainingBalance(loan, rate, years, after, undefined, 0)).toBe(remainingBalance(loan, rate, years, after));
+    }
+  });
+
+  it("pays it at the end of each loan year, so the debt falls by more than the sum paid", () => {
+    const without = remainingBalance(100000, 3.6, 30, 10);
+    const withIt = remainingBalance(100000, 3.6, 30, 10, undefined, 2000);
+    expect(without - withIt).toBeGreaterThan(20000);
+    const payment = annuityMonthly(100000, 3.6, 30);
+    expect(remainingBalance(100000, 3.6, 30, 1, undefined, 2000)).toBeCloseTo(walkWith(100000, 3.6, payment, 1) - 2000, 6);
+    // Not paid before the loan year is over.
+    expect(remainingBalance(100000, 3.6, 30, 11 / 12, undefined, 2000)).toBeCloseTo(walkWith(100000, 3.6, payment, 11 / 12), 6);
+  });
+
+  it("never pays more than is owed", () => {
+    expect(remainingBalance(100000, 3.6, 30, 1, undefined, 500000)).toBe(0);
+    expect(remainingBalance(100000, 0, 30, 10, undefined, 500000)).toBe(0);
+  });
+});
+
+describe("yearsToRepay", () => {
+  it("is the term without a special repayment, also with a rounded payment", () => {
+    const exact = annuityMonthly(100000, 3.6, 30);
+    for (const payment of [exact, Math.floor(exact), Math.ceil(exact)]) expect(yearsToRepay(100000, 3.6, 30, payment)).toBe(30);
+  });
+
+  it("is shorter with one, and never above the term", () => {
+    const payment = annuityMonthly(100000, 3.6, 30);
+    const years = yearsToRepay(100000, 3.6, 30, payment, 5000);
+    expect(years).toBeLessThan(15);
+    expect(remainingBalance(100000, 3.6, 30, years, payment, 5000)).toBe(0);
+    expect(remainingBalance(100000, 3.6, 30, years - 1, payment, 5000)).toBeGreaterThan(0);
+    expect(yearsToRepay(100000, 3.6, 30, payment, 500000)).toBe(1);
+    expect(yearsToRepay(100000, 3.6, 27.58, 1)).toBe(27.58);
+    expect(yearsToRepay(0, 3.6, 30, 0)).toBe(0);
   });
 });
 

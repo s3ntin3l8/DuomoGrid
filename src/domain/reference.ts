@@ -99,21 +99,51 @@ export function roundEuro(value: number): number {
   return Math.round(value);
 }
 
+/** The balance after `months` payments, with `specialEurYear` paid on top at the end of each loan year. */
+function balanceAfterMonths(loan: number, monthlyRate: number, payment: number, months: number, specialEurYear: number): number {
+  let balance = loan;
+  for (let month = 1; month <= months && balance > 0; month += 1) {
+    balance = balance * (1 + monthlyRate) - payment;
+    if (month % 12 === 0) balance -= specialEurYear;
+  }
+  return Math.max(0, balance);
+}
+
 /**
  * What is still owed after `afterYears` of an annuity loan. Zero once the whole term has passed.
  * `payment` defaults to the exact annuity. Pass the payment actually made, such as the rounded one the desk shows, so
- * the balance agrees with it.
+ * the balance agrees with it. `specialEurYear` is a special repayment at the end of each loan year.
  */
-export function remainingBalance(loan: number, annualPercent: number, years: number, afterYears: number, payment?: number): number {
+export function remainingBalance(loan: number, annualPercent: number, years: number, afterYears: number, payment?: number, specialEurYear = 0): number {
   if (loan <= 0) return 0;
   const months = Math.round(years * 12);
   const paid = Math.min(months, Math.max(0, Math.round(afterYears * 12)));
   if (months <= 0 || paid >= months) return 0;
   const monthlyRate = annualPercent / 100 / 12;
   const paying = payment ?? annuityMonthly(loan, annualPercent, years);
+  if (specialEurYear > 0) return balanceAfterMonths(loan, monthlyRate, paying, paid, specialEurYear);
   if (monthlyRate === 0) return Math.max(0, loan - paying * paid);
   const growth = (1 + monthlyRate) ** paid;
   return Math.max(0, loan * growth - (paying * (growth - 1)) / monthlyRate);
+}
+
+/**
+ * Years until the loan is repaid with this payment and yearly special repayment at an unchanged rate, in whole months.
+ * Never more than `years`: what a rounded-down payment leaves over is settled with the last instalment.
+ */
+export function yearsToRepay(loan: number, annualPercent: number, years: number, payment: number, specialEurYear = 0): number {
+  if (loan <= 0) return 0;
+  const months = Math.round(years * 12);
+  const monthlyRate = annualPercent / 100 / 12;
+  let balance = loan;
+  let month = 0;
+  // Half a cent: what floating point leaves of a loan that is repaid.
+  while (month < months && balance > 0.005) {
+    month += 1;
+    balance = balance * (1 + monthlyRate) - payment;
+    if (month % 12 === 0) balance -= specialEurYear;
+  }
+  return Math.min(years, month / 12);
 }
 
 export function annuityMonthly(loan: number, annualPercent: number, years: number): number {

@@ -73,3 +73,12 @@ describe("a trial", () => {
     expect(tryNumbers({ ...row(), analysisInputs: null }, saved, {})).toBeNull();
   });
 });
+
+describe("trialAssumptions special repayment", () => {
+  it("replaces the saved figure, 0 included, and leaves the term alone", () => {
+    const stored = { ...(DEFAULT_ASSUMPTIONS as unknown as Assumptions), specialRepaymentEurYear: 3000 };
+    expect(trialAssumptions(stored, {}).specialRepaymentEurYear).toBe(3000);
+    expect(trialAssumptions(stored, { specialRepaymentEurYear: 0 }).specialRepaymentEurYear).toBe(0);
+    expect(trialAssumptions(stored, { specialRepaymentEurYear: 8000 })).toEqual({ ...stored, specialRepaymentEurYear: 8000 });
+  });
+});

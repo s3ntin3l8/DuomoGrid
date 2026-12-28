@@ -197,6 +197,8 @@ export type Assumptions = {
   termYears: number;
   /** Years the interest rate is fixed (Zinsbindung). After that the rest of the loan is refinanced at another rate. */
   fixedYears: number;
+  /** A voluntary repayment on top of the monthly payment (Sondertilgung), at the end of each loan year. */
+  specialRepaymentEurYear: number;
   notaryPercent: number;
   /** Where `notaryPercent` came from. */
   notaryProvenance: Provenance;
@@ -243,6 +245,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   interestProvenance: BUILTIN_PROVENANCE,
   termYears: 30,
   fixedYears: 10,
+  specialRepaymentEurYear: 0,
   notaryPercent: 1.5,
   notaryProvenance: BUILTIN_PROVENANCE,
   registerPercent: 0.5,

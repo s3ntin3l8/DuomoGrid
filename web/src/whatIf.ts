@@ -33,6 +33,7 @@ export type Trial = {
   interestPercent?: number;
   /** Repayment in the first year, as a yearly percentage of the loan. */
   repaymentPercent?: number;
+  specialRepaymentEurYear?: number;
 };
 
 /**
@@ -72,6 +73,7 @@ export function trialAssumptions(assumptions: Assumptions, trial: Trial): Assump
     next.interestPercent = trial.interestPercent;
     next.interestProvenance = { source: "user", asOf: null, note: null };
   }
+  if (trial.specialRepaymentEurYear != null) next.specialRepaymentEurYear = trial.specialRepaymentEurYear;
   // Another rate keeps the repayment, so the term moves with it.
   if (trial.repaymentPercent != null || next.interestPercent !== assumptions.interestPercent) {
     const repayment = trial.repaymentPercent ?? termYearsToRepayment(assumptions.interestPercent, assumptions.termYears);
