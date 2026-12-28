@@ -235,6 +235,21 @@ export type EventInput = {
 /** One of the household's own files. */
 export type Attachment = { id: string; name: string; mime: string; bytes: number; createdAt: string };
 
+/** What a bank or broker offered. It is in no analysis. */
+export type FinancingOfferInput = {
+  lender: string;
+  loanEur: number;
+  interestPercent: number;
+  fixedYears: number;
+  repaymentPercent: number;
+  monthlyEur: number | null;
+  validUntil: string | null;
+  note: string | null;
+};
+
+/** `computedMonthlyEur` is the annuity from the offer's own rate and repayment. */
+export type FinancingOffer = FinancingOfferInput & { id: string; createdAt: string; computedMonthlyEur: number };
+
 export type ReactionValue = "like" | "unsure" | "no";
 
 /** One person's rating of a listing. */
@@ -518,6 +533,9 @@ export type DeskListing = {
   /** The household's own files, oldest first. Null on the list. */
   attachments: Attachment[] | null;
   attachmentCount: number;
+  /** The banks' offers in the order they were added. Null on the list. */
+  financingOffers: FinancingOffer[] | null;
+  financingOfferCount: number;
   /** The main listing this one is the same home as, or null. */
   duplicateOf: string | null;
   /** The listings linked to this one. */
@@ -1047,6 +1065,18 @@ export type ChecklistBatch = {
 /** Several changes at once, all or nothing. `added` holds the ids of the new entries. */
 export function patchChecklist(token: string, listingId: string, body: ChecklistBatch) {
   return request<{ items: ChecklistItem[]; added: string[] }>(token, `/listings/${listingId}/checklist`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function addFinancingOffer(token: string, listingId: string, body: FinancingOfferInput) {
+  return request<FinancingOffer>(token, `/listings/${listingId}/financing-offers`, { method: "POST", body: JSON.stringify(body) });
+}
+
+export function saveFinancingOffer(token: string, listingId: string, offerId: string, body: Partial<FinancingOfferInput>) {
+  return request<FinancingOffer>(token, `/listings/${listingId}/financing-offers/${offerId}`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function removeFinancingOffer(token: string, listingId: string, offerId: string) {
+  return request<{ deleted: boolean }>(token, `/listings/${listingId}/financing-offers/${offerId}`, { method: "DELETE" });
 }
 
 export function attachmentPath(listingId: string, attachmentId: string): string {

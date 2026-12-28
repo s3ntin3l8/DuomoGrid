@@ -57,6 +57,20 @@ export const DEMO_LISTINGS = [
     },
   },
   {
+    // Two banks' offers, the cheaper one without the bank's own monthly figure.
+    financingOffers: [
+      {
+        lender: "Musterbank",
+        loanEur: 180000,
+        interestPercent: 3.9,
+        fixedYears: 15,
+        repaymentPercent: 2,
+        monthlyEur: 885,
+        validUntil: "2026-10-15",
+        note: "Special repayment of 5 % a year allowed.",
+      },
+      { lender: "Broker Beispiel", loanEur: 180000, interestPercent: 3.6, fixedYears: 10, repaymentPercent: 2 },
+    ],
     // The price history: asked, lowered, lowered again.
     saves: [
       { at: "2026-07-06T08:00:00.000Z", priceEur: 329000 },

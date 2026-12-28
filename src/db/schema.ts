@@ -193,6 +193,26 @@ export const attachments = sqliteTable("attachments", {
   createdAt: text("created_at").notNull(),
 });
 
+/** The financing offers banks and brokers made for a purchase. They change no analysis; a re-save keeps them. */
+export const financingOffers = sqliteTable("financing_offers", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id")
+    .notNull()
+    .references(() => listings.id),
+  lender: text("lender").notNull(),
+  loanEur: real("loan_eur").notNull(),
+  interestPercent: real("interest_percent").notNull(),
+  fixedYears: integer("fixed_years").notNull(),
+  /** The first year's repayment. */
+  repaymentPercent: real("repayment_percent").notNull(),
+  /** The bank's own monthly figure. */
+  monthlyEur: real("monthly_eur"),
+  /** `YYYY-MM-DD`. */
+  validUntil: text("valid_until"),
+  note: text("note"),
+  createdAt: text("created_at").notNull(),
+});
+
 /** Viewings and deadlines the household entered. A re-save of the listing never touches them. */
 export const listingEvents = sqliteTable("listing_events", {
   id: text("id").primaryKey(),

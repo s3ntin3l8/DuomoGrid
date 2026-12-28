@@ -589,6 +589,59 @@
       "settle": ".lp-header"
     },
     {
+      "name": "listing-costs-offers",
+      "path": "/",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        }
+      ],
+      "settle": ".offers tbody"
+    },
+    {
+      "name": "listing-costs-offer-add",
+      "path": "/",
+      "serial": true,
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": "[role=tab]:text-is(\"Costs\")"
+        },
+        {
+          "click": ".offers-add"
+        }
+      ],
+      "settle": ".offers-form"
+    },
+    {
       "name": "listing-costs-rent",
       "path": "/",
       "viewports": [

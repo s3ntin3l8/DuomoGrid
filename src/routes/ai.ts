@@ -189,7 +189,7 @@ export async function aiRoute(app: FastifyInstance) {
         .where(eq(listings.id, row.id))
         .run();
       const refreshed = app.db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
-      return presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+      return presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
     } catch (err) {
       return reply.code(502).send({
         error: err instanceof Error ? err.message : "AI extraction failed.",
@@ -203,7 +203,7 @@ export async function aiRoute(app: FastifyInstance) {
       const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
       if (!row) return reply.code(404).send({ error: "Listing not found." });
       const ctx = presenter.context();
-      const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
+      const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, "findings");
       const body = (request.body ?? {}) as Record<string, unknown>;
       const wantsLlm = body.useLlm === true;
       const aiSettings = currentAiSettings();
@@ -284,7 +284,7 @@ export async function aiRoute(app: FastifyInstance) {
 
       const ctx = presenter.context();
       const contextOf = (heading: string, row: (typeof listed)[number], alone: boolean) => {
-        const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+        const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
         return `\n${heading} (ID: "${detail.id}"):\n${JSON.stringify({
           id: detail.id,
           title: detail.listing.title,

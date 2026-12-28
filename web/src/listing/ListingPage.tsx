@@ -14,6 +14,7 @@ import { Comments } from "./Comments";
 import { CostsTab } from "./CostsTab";
 import { Duplicates, type DuplicateActions } from "./Duplicates";
 import type { EventActions } from "./Events";
+import type { OfferActions } from "./FinancingOffers";
 import { hasHistory, History } from "./History";
 import { Location } from "./Location";
 import { OfflineBanner } from "./OfflineBanner";
@@ -63,6 +64,8 @@ export type ListingPageProps = {
   onDetails?: (body: ListingPatch) => Promise<unknown> | void;
   /** Writes viewings and deadlines. Without it the Visit tab holds only the files. */
   events?: EventActions;
+  /** Writes the banks' financing offers. */
+  offers?: OfferActions;
   /** Reads and writes the viewing checklist. */
   checklist?: ChecklistApi;
   landPending: boolean;
@@ -127,7 +130,7 @@ export function ListingPage({ row, tab, onTab, aiConfigured = false, ...props }:
   const visit = visitTab(shownRow, props.onFiles, props.events, () => status.change("visit"), props.checklist, questions, props.onFillNotes);
   const entries: [string, ReactNode][] = [
     ["overview", <Overview row={row} notes={notes.value} onNotes={notes.change} />],
-    ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} onPatch={props.onCorrect} />],
+    ["costs", <CostsTab row={row} assumptions={props.assumptions ?? null} trial={trial} onTrial={setTrial} onKeep={props.onAssumptions} onPatch={props.onCorrect} offers={props.offers} />],
     ["property", <Property row={row} states={props.states} onCorrect={props.onCorrect} />],
     ["text", hasSellerText(row) ? <SellerText row={row} aiConfigured={aiConfigured} onExtractAi={props.onExtractAi} /> : null],
     ["visit", visit],

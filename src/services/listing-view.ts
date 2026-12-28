@@ -44,6 +44,7 @@ import { districtSaleBandFor } from "./district-band-file.js";
 import type { EncryptionService } from "./encryption.js";
 import { readAttachments, type AttachmentView } from "../routes/attachments.js";
 import { readEvents } from "./event-store.js";
+import { readAllFinancingOffers, type FinancingOfferView } from "./financing-offer-store.js";
 import { readOpinions, type Opinions } from "../routes/reactions.js";
 
 /** A saved listing as the API and the tools show it, and the reads they share. */
@@ -304,6 +305,7 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
     copied: CopyMap,
     dated: Map<string, ListingEvent[]>,
     filed: Map<string, AttachmentView[]>,
+    offered: Map<string, FinancingOfferView[]>,
     places: Place[],
     voiced: Opinions,
     full: boolean | "findings" = false,
@@ -418,6 +420,9 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
       eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
+      // The banks' offers. Shown only: no figure here reads them.
+      financingOffers: full ? (offered.get(row.id) ?? []) : null,
+      financingOfferCount: offered.get(row.id)?.length ?? 0,
       reactions: voiced.reactions.get(row.id) ?? [],
       comments: full ? (voiced.comments.get(row.id) ?? []) : null,
       commentCount: voiced.comments.get(row.id)?.length ?? 0,
@@ -483,7 +488,7 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
   }
 
   function context() {
-    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db), places: readPlaces(db), opinions: readOpinions(db) };
+    return { priceMap: prices(), past: history(), model: assumptions(), copies: copies(), events: events(), attachments: readAttachments(db), financingOffers: readAllFinancingOffers(db), places: readPlaces(db), opinions: readOpinions(db) };
   }
 
   return {

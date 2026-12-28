@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { ListingInput } from "../../../src/domain/types";
-import type { Assumptions, DeskListing, ListingPatch, Provenance } from "../api";
+import type { Assumptions, DeskListing, FinancingOffer, ListingPatch, Provenance } from "../api";
 import { eur, num } from "../format";
 import { t } from "../i18n";
 import { Button } from "../ui/Button";
@@ -13,6 +13,7 @@ import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "
 import { Chip } from "../ui/Chip";
 import { loanParts, secondLoanName } from "./secondLoan";
 import { Costs } from "./Costs";
+import { FinancingOffers, type OfferActions } from "./FinancingOffers";
 import { HeatingInFee } from "./HeatingInFee";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
 import { Line, listingKind, money } from "./parts";
@@ -30,6 +31,8 @@ type Props = {
   onKeep?: (next: Assumptions) => Promise<boolean>;
   /** Saves the renovation budget, a plot's planned living area and a house's units. Without it there are no fields. */
   onPatch?: (body: ListingPatch) => Promise<unknown> | void;
+  /** Writes the banks' offers. Without it they are only shown. */
+  offers?: OfferActions;
 };
 
 /**
@@ -45,9 +48,12 @@ export function CostsTab(props: Props) {
   if (kind === "plot") costs = <PlotCosts row={props.row} assumptions={props.assumptions} onPatch={props.onPatch} />;
   else if (kind === "multi") costs = <MultiCosts row={props.row} budget={props.assumptions?.monthlyBudgetEur ?? null} secondLabel={props.assumptions?.secondLoanLabel} onPatch={props.onPatch} />;
   else costs = inputs ? <Calculator {...props} facts={inputs.listing} /> : <Costs row={props.row} />;
+  // The calculator holds the offers itself, right under its financing figures.
+  const calculator = kind === "home" && inputs != null;
   return (
     <div className="calc-tab">
       {costs}
+      {calculator ? null : <FinancingOffers key={props.row.id} row={props.row} actions={props.offers} />}
       {props.onPatch ? <Renovation key={props.row.id} row={props.row} onPatch={props.onPatch} /> : null}
     </div>
   );
@@ -70,7 +76,7 @@ const percent = (value: number | null | undefined, digits: number) => (value == 
 const notes = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
 const years = (value: number) => num(value, Number.isInteger(value) ? 0 : 1);
 
-function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch }: Props & { facts: ListingInput }) {
+function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch, offers }: Props & { facts: ListingInput }) {
   // The server's own figures until something is tried.
   const tried = trial && assumptions ? tryNumbers(row, assumptions, trial) : null;
   const analysis = tried ?? row.analysis;
@@ -94,6 +100,20 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch }
     analysis.stateSource === "postal" ? t("calc.fromPostalCode") : analysis.stateSource === "default" ? t("calc.defaultState") : null;
   const stillOwed =
     analysis.remainingDebtEur == null ? null : t("detail.stillOwed", { years: years(analysis.fixedYears!) });
+
+  // Equity is what the offer's loan leaves of the cash to close. The offer is one loan, so a second one is left out.
+  const cashToClose = row.analysis.cashToCloseEur;
+  const tryOffer =
+    assumptions == null || cashToClose == null
+      ? undefined
+      : (offer: FinancingOffer) =>
+          onTrial({
+            ...trial,
+            equityEur: Math.max(0, cashToClose - offer.loanEur),
+            interestPercent: offer.interestPercent,
+            repaymentPercent: offer.repaymentPercent,
+            ...((assumptions.secondLoanEur ?? 0) > 0 ? { secondLoanOff: true } : {}),
+          });
 
   return (
     <div className="calc">
@@ -199,6 +219,8 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch }
           {row.analysis.grossYield != null ? <p className="note">{t("detail.grossYield", { yield: num(row.analysis.grossYield, 1) })}</p> : null}
         </section>
       </div>
+
+      <FinancingOffers key={row.id} row={row} actions={offers} onTry={tryOffer} />
 
       <div className="calc-after">
         <section className="block">

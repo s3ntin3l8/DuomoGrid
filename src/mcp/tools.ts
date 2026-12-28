@@ -390,8 +390,8 @@ export function getAgentTools(opts: { readOnly?: boolean; propose?: boolean } = 
   return opts.propose ? [...tools, PROPOSE_TOOL, PROPOSE_EVENT_TOOL, PROPOSE_CHECKLIST_TOOL] : tools;
 }
 
-/** The desk's calculator inputs repeat the listing, so a model is not sent them. */
-function forModel<T extends { analysisInputs: unknown }>({ analysisInputs: _inputs, ...detail }: T) {
+/** The desk's calculator inputs repeat the listing, so a model is not sent them. The banks' offers are the desk's alone. */
+function forModel<T extends { analysisInputs: unknown; financingOffers: unknown }>({ analysisInputs: _inputs, financingOffers: _offers, ...detail }: T) {
   return detail;
 }
 
@@ -441,7 +441,7 @@ export async function executeAgentTool(
       .select()
       .from(listings)
       .all()
-      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions));
+      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions));
 
     const offerFilter = typeof args.offer === "string" ? args.offer : null;
     const statusFilter = typeof args.status === "string" ? args.status : null;
@@ -498,7 +498,7 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true);
+    const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
     return {
       result: forModel(detail),
       summary: `Loaded detail for "${detail.listing.title}"`,
@@ -758,7 +758,7 @@ export async function executeAgentTool(
       .select()
       .from(listings)
       .all()
-      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, true));
+      .map((row) => presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true));
 
     const selected =
       requestedIds.length > 0
@@ -807,7 +807,7 @@ export async function executeAgentTool(
         summary: `Listing ${id} not found`,
       };
     }
-    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
+    const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, "findings");
     const aiSettings = loadCurrentAiSettings(db, envConfig, encryption);
     const inquiry =
       args.useLlm === true && isAiConfigured(aiSettings)
@@ -941,7 +941,7 @@ export async function executeAgentTool(
 
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const freshCtx = presenter.context();
-    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, freshCtx.events, freshCtx.attachments, freshCtx.places, freshCtx.opinions, true);
+    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, freshCtx.events, freshCtx.attachments, freshCtx.financingOffers, freshCtx.places, freshCtx.opinions, true);
     return {
       result: forModel(detail),
       summary: `Updated listing "${detail.listing.title}"`,
@@ -979,7 +979,7 @@ export async function executeAgentTool(
       .where(eq(listings.id, row.id))
       .run();
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
-    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.places, ctx.opinions, "findings");
+    const detail = presenter.present(refreshed, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, "findings");
     return {
       result: {
         id: detail.id,

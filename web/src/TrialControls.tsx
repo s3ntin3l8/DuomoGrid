@@ -156,8 +156,8 @@ export function TrialControls({
           label={t("calc.interest")}
           value={interest}
           text={rateText(interest)}
-          min={Math.min(1, Math.floor(savedInterest))}
-          max={Math.max(7, Math.ceil(savedInterest))}
+          min={Math.min(1, Math.floor(savedInterest), Math.floor(interest))}
+          max={Math.max(7, Math.ceil(savedInterest), Math.ceil(interest))}
           step={0.1}
           onChange={onInterest}
         />
