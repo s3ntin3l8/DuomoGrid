@@ -94,6 +94,14 @@ describe("a listing typed by hand", () => {
     expect(text).toContain(t("add.correctNote"));
   });
 
+  it("keeps that wording when a link was typed with it", () => {
+    const linked = { ...typed, listing: { ...typed.listing, sourceUrl: "https://example.test/house" } };
+    const text = textOf(<Property row={linked} states={[]} onCorrect={async () => {}} />);
+    expect(text).toContain(t("add.correctNote"));
+    expect(text).toContain(t("add.useBefore"));
+    expect(textOf(<PriceHistoryBlock row={linked} />)).toContain(plural(3, "add.inList.one", "add.inList.other"));
+  });
+
   it("counts its days in the list without a portal", () => {
     expect(textOf(<PriceHistoryBlock row={typed} />)).toContain(plural(3, "add.inList.one", "add.inList.other"));
     const portal = { ...typed, listing: { ...typed.listing, source: "immowelt" as const } };

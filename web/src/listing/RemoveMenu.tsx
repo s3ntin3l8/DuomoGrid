@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { DeskListing } from "../api";
-import { handMade } from "../handMade";
+import { noPortalPage } from "../handMade";
 import { plural, t } from "../i18n";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
@@ -84,7 +84,7 @@ export function RemoveMenu({
           </button>
         ) : null}
         {/* A listing typed in without a link is on no portal to leave. An old mark can still be taken off. */}
-        {onOffline && (row.offlineSince != null || !handMade(row.listing)) ? (
+        {onOffline && (row.offlineSince != null || !noPortalPage(row.listing)) ? (
           <button
             className="quiet"
             type="button"

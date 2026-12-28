@@ -62,7 +62,7 @@ export function addProblems(draft: AddDraft): Partial<Record<AddField, MessageKe
 /** The body of `POST /listings`. A field left empty is not sent. */
 export function newListing(draft: AddDraft, externalId: string): NewListing {
   const text = (field: AddField) => draft[field].trim() || undefined;
-  const amount = (field: AddField) => parseNumber(draft[field]) ?? undefined;
+  const amount = (field: AddField, options?: { whole: boolean }) => parseNumber(draft[field], options) ?? undefined;
   return {
     source: "manual",
     externalId,
@@ -77,7 +77,7 @@ export function newListing(draft: AddDraft, externalId: string): NewListing {
     livingAreaM2: amount("livingArea"),
     plotAreaM2: amount("plotArea"),
     rooms: amount("rooms"),
-    yearBuilt: amount("yearBuilt"),
+    yearBuilt: amount("yearBuilt", { whole: true }),
   };
 }
 

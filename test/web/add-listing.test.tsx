@@ -119,6 +119,13 @@ describe("the form of a listing added by hand", () => {
     expect(saved[0]).toMatchObject({ postalCode: "64283", street: "Waldweg 2", livingAreaM2: 120, plotAreaM2: 400, rooms: 4.5, yearBuilt: 1990 });
   });
 
+  it("reads a year written with a thousands separator as a whole year", async () => {
+    fill();
+    type("yearBuilt", "1.990");
+    await press("Save listing");
+    expect(saved[0]).toMatchObject({ yearBuilt: 1990 });
+  });
+
   it("does not save twice while a save is waiting", async () => {
     const answers: (() => void)[] = [];
     await act(async () => {
