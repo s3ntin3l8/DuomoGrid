@@ -11,7 +11,7 @@ import { useSaveToast } from "../ui/Toast";
 import "./events.css";
 
 export type EventActions = {
-  add: (body: EventInput) => Promise<void>;
+  add: (body: EventInput) => Promise<ListingEvent>;
   save: (eventId: string, body: Partial<EventInput>) => Promise<void>;
   remove: (eventId: string) => Promise<void>;
 };

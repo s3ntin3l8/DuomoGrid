@@ -50,6 +50,7 @@ export function useEventDesk(
       add: async (body) => {
         const saved = await addEvent(token, listingId, body);
         apply(saved.id, saved);
+        return saved;
       },
       save: async (eventId, body) => apply(eventId, await saveEvent(token, listingId, eventId, body)),
       remove: async (eventId) => {

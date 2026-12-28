@@ -123,6 +123,36 @@ function proposalAnswer(flat) {
   };
 }
 
+/** A new viewing for the demo's flat, and its coming one moved to another day. */
+function viewingAnswer(flat, events) {
+  const fieldsOf = ({ kind, title, startsAt, allDay, durationMinutes, note }) => ({ kind, title, startsAt, allDay, durationMinutes, note });
+  const coming = fieldsOf(events.find((event) => event.startsAt === "2026-10-02T12:30:00.000Z"));
+  const entry = { listingId: flat.id, title: flat.listing.title, source: "user" };
+  return {
+    reply: "I proposed a second viewing and a new time for the first one. Nothing is saved until you apply them.",
+    toolCalls: [{ name: "list_events", args: {}, summary: "Listed the viewings" }],
+    proposals: [],
+    eventProposals: [
+      {
+        ...entry,
+        id: "demo-viewing",
+        eventId: null,
+        before: null,
+        after: { kind: "viewing", title: null, startsAt: "2026-10-06T15:00:00.000Z", allDay: false, durationMinutes: 30, note: "Look at the cellar and the roof." },
+        note: "Tuesday at five.",
+      },
+      {
+        ...entry,
+        id: "demo-moved",
+        eventId: events.find((event) => event.startsAt === coming.startsAt).id,
+        before: coming,
+        after: { ...coming, startsAt: "2026-10-02T14:00:00.000Z" },
+        note: "The agent is running late.",
+      },
+    ],
+  };
+}
+
 export async function beforeScene({ context, page, scene }) {
   watchRequests(page);
   await context.addInitScript(keepMediaAnswers);
@@ -236,7 +266,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "listing-ask-viewing", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
@@ -249,6 +279,16 @@ export async function beforeScene({ context, page, scene }) {
       const listed = await page.request.get(new URL("/listings", route.request().url()).href, { headers: { authorization: `Bearer ${DEMO_TOKEN}` } });
       const flat = (await listed.json()).find((row) => row.listing.title === "Bright three-room flat with balcony");
       return route.fulfill(json(proposalAnswer(flat)));
+    });
+  }
+  if (scene.name === "listing-ask-viewing") {
+    await context.route("**/ai/chat", async (route) => {
+      const read = async (path) => {
+        const answer = await page.request.get(new URL(path, route.request().url()).href, { headers: { authorization: `Bearer ${DEMO_TOKEN}` } });
+        return answer.json();
+      };
+      const flat = (await read("/listings")).find((row) => row.listing.title === "Bright three-room flat with balcony");
+      return route.fulfill(json(viewingAnswer(flat, (await read(`/listings/${flat.id}`)).events)));
     });
   }
   if (scene.name === "assistant-conversation") {

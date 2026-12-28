@@ -50,6 +50,12 @@
 .chat-proposal li label { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--text-body); font-weight: 600; }
 .chat-proposal li input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .chat-proposal li p { margin: 0 0 var(--space-1); }
+.chat-proposal li .chat-proposal-field { font-weight: 600; }
+.chat-proposal-entry { margin-bottom: var(--space-3); }
+.chat-proposal-entry p { margin: 0 0 var(--space-1); }
+.chat-proposal-note { white-space: pre-line; }
+.chat-proposal ul + .meta { margin-top: 0; }
+.chat-proposal .chat-proposal-entry .chat-proposal-changed { color: var(--warn); font-size: var(--text-secondary); }
 .chat-proposal-values { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 .chat-proposal li .chat-proposal-changed { color: var(--warn); font-size: var(--text-secondary); }
 .chat-proposal-done { margin: 0; color: var(--muted); font-size: var(--text-secondary); }

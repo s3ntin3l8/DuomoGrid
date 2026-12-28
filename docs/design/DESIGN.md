@@ -255,7 +255,17 @@ happened ("3 values saved", "Dismissed"). The toast's Undo puts the earlier valu
 out when an approximate map point would come back as an exact one. The cards belong to the
 conversation: closing the panel keeps them, "Start a new conversation" removes them.
 
-"Fill in the value estimate" is the first starter for a listing for sale, and a button under the
+A proposed viewing or deadline has its own card, after the cards for the listing's fields, with the
+same frame and buttons. A new entry is headed "Proposed viewing for {title}" (or deadline, or entry)
+and shows its title if it has one, the date and time as on the Visit tab, the duration or "all day",
+the note, and where it comes from with the assistant's note; one that starts in the past says "This is
+in the past." and can still be applied. A changed entry shows only what changes, each with its value
+now and the new value. A value that has changed since the proposal is shown with what the proposal
+expected, also when the proposal leaves it alone, and "Apply" sends only what the proposal changes.
+An entry or a listing that is gone leaves only "Dismiss". Undo removes an added entry and puts a
+changed one's earlier fields back.
+
+"Plan a viewing" is a starter for a listing. "Fill in the value estimate" is the first starter for a listing for sale, and a button under the
 Value tab's methods while one of them lists missing figures. The button opens the panel and asks, and
 is hidden while no AI model is set up.
 
