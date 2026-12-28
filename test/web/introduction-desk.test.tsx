@@ -192,4 +192,57 @@ describe("the introduction of the apps", () => {
     expect(intro()).toBeNull();
     expect(window.location.hash).toBe("#/");
   });
+
+  it("asks only for a new name while the household has none", async () => {
+    household.people = [];
+    await mountDesk("#/");
+    expect(intro()!.querySelector('[role="group"]')).toBeNull();
+    expect(intro()!.querySelector("label")!.textContent).toBe("Add a name");
+  });
+
+  it("has nothing to choose when the sign-in names the person", async () => {
+    household.me = { id: "p1", basis: "login" };
+    localStorage.setItem("duomo.introduced", "1");
+    await mountDesk("#/settings/this-phone");
+    await press("Show the introduction again");
+    expect(intro()!.textContent).toContain("Alex");
+    expect(intro()!.querySelector("input")).toBeNull();
+    expect(button("Skip")).toBeUndefined();
+    await press("Continue");
+    expect(title()).toBe("Save your first listing");
+  });
+
+  it("says why a name could not be remembered, and leaves it unchosen", async () => {
+    const set = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+      if (key === "duomo.person") throw new Error("The storage is full.");
+      set.call(this, key, value);
+    });
+    await mountDesk("#/");
+    await press("Alex");
+    expect(intro()!.querySelector(".ui-field-error")?.textContent).toBe("The storage is full.");
+    expect(button("Alex")!.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("adds a name once when the form is sent again while it waits", async () => {
+    const served = globalThis.fetch;
+    let posts = 0;
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      if (path === "/people" && init?.method === "POST") {
+        posts += 1;
+        await held;
+      }
+      return served(path, init);
+    });
+    await mountDesk("#/");
+    await type("Kim");
+    const send = () => run(() => intro()!.querySelector("form")!.requestSubmit(), 30);
+    await send();
+    await send();
+    expect(posts).toBe(1);
+    await run(answer, 30);
+    expect(title()).toBe("Save your first listing");
+  });
 });

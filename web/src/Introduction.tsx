@@ -95,7 +95,7 @@ export function Introduction({
   useEffect(() => heading.current?.focus(), [step]);
 
   return (
-    <Dialog full open={shown !== null} onOpenChange={(open) => (open ? undefined : back())} title={t("intro.title")} initialFocus={heading}>
+    <Dialog full open={shown !== null} onOpenChange={back} title={t("intro.title")} initialFocus={heading}>
       {shown && people ? (
         <div className="intro">
           <div className="intro-column">
