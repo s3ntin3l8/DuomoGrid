@@ -35,6 +35,8 @@ describe("a second loan through the routes", () => {
       };
       const simulated = await call("simulate_analysis", { id, secondLoanEur: null });
       expect(simulated.simulated.monthlyDebt).toBe(before.monthlyDebt);
+      const other = await call("simulate_analysis", { id, secondLoanInterestPercent: 0, secondLoanTermYears: 10, secondLoanLabel: "Family" });
+      expect(other.simulated.monthlyDebt).not.toBe(after.monthlyDebt);
       expect(await call("update_assumptions", { secondLoanEur: -5 })).toHaveProperty("error");
       const updated = await call("update_assumptions", { secondLoanInterestPercent: 1, secondLoanTermYears: 10 });
       expect(updated.assumptions).toMatchObject({ secondLoanEur: 100000, secondLoanInterestPercent: 1, secondLoanTermYears: 10, secondLoanLabel: "KfW 300" });
