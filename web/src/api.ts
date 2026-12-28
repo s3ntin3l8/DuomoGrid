@@ -398,6 +398,9 @@ export type DeskListing = {
     counterEur: number | null;
   } | null;
   passReason: "price" | "condition" | "location" | "gone" | "other" | null;
+  /** For a listing bought the price, for one rented the cold rent. */
+  agreedPriceEur: number | null;
+  agreedOn: string | null;
   /** When the desk was first told that the listing left the portal (ISO instant). Null while it is not known to be gone. */
   offlineSince: string | null;
   /** The owner's renovation budget for a purchase. Null when none is entered. */
@@ -926,6 +929,8 @@ export type ListingPatch = {
   offerAnswer?: NonNullable<DeskListing["offer"]>["answer"];
   counterEur?: number | null;
   passReason?: DeskListing["passReason"];
+  agreedPriceEur?: number | null;
+  agreedOn?: string | null;
   renovationEur?: number | null;
   heatingInCondoFee?: boolean | null;
   plannedLivingAreaM2?: number | null;

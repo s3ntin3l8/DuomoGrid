@@ -158,12 +158,13 @@ export function monthDay(iso: string): string {
   return new Intl.DateTimeFormat(loadLanguage() === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long" }).format(new Date(iso));
 }
 
-export const STATUSES = ["open", "visit", "offer", "pass"] as const;
+export const STATUSES = ["open", "visit", "offer", "won", "pass"] as const;
 
 /** A rental is applied for, not offered on. The stored value stays `offer`. */
 export function statusLabel(id: string, rental = false): string {
   const known = STATUSES.find((item) => item === id);
   if (rental && known === "offer") return t("status.applied");
+  if (known === "won") return t(rental ? "status.rented" : "status.bought");
   return known ? t(`status.${known}`) : id;
 }
 

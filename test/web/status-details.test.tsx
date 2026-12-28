@@ -30,7 +30,7 @@ function input(offer: "buy" | "rent", priceEur: number): ListingInput {
 function row(offer: "buy" | "rent") {
   const listing = input(offer, offer === "buy" ? 300000 : 1200);
   return {
-    id: "a", status: "open", notes: "Old line.", offer: null, passReason: null, coverUrl: null, coverCopyPath: null,
+    id: "a", status: "open", notes: "Old line.", offer: null, passReason: null, agreedPriceEur: null, agreedOn: null, coverUrl: null, coverCopyPath: null,
     updatedAt: "2026-01-01", listing, analysis: analyze(listing, ASSUMPTIONS, { nowYear: 2026 }),
     cohort: { count: 1, medianEurPerM2: null, deltaPct: null }, rentComparison: null, maxOffer: null, bodenrichtwert: null,
     districtSaleBand: null, nextEvent: null, observations: [], descriptionFindings: { items: [], renovatedYear: null, heatingReplacedYear: null },
@@ -58,6 +58,8 @@ function apply(body: ListingPatch) {
   if ("counterEur" in body) Object.assign(offer, { counterEur: body.counterEur });
   current = {
     ...current,
+    ...("agreedPriceEur" in body ? { agreedPriceEur: body.agreedPriceEur } : {}),
+    ...("agreedOn" in body ? { agreedOn: body.agreedOn } : {}),
     status: body.status ?? current.status,
     notes: body.notes ?? current.notes,
     passReason: "passReason" in body ? (body.passReason as never) : current.passReason,
@@ -319,5 +321,27 @@ describe("the monthly cost at another price", () => {
   it("keeps a parking space from the description when there is no asking price", () => {
     const analysed = { ...input("buy", null), parkingPriceEur: 20000 };
     expect(at(analysed, input("buy", null))).toEqual({ eur: total({ ...analysed, priceEur: 300000 }), complete: true });
+  });
+});
+
+describe("what was agreed", () => {
+  it("suggests an accepted offer, saves it only when asked, and shows it on the row", async () => {
+    current.status = "won";
+    current.offer = { eur: 270000, madeOn: null, answer: "accepted", counterEur: null } as never;
+    await mount();
+    expect(field(t("decide.agreedPrice"))!.value).toBe(eur(270000));
+    expect(patches).toEqual([]);
+    await press(t("decide.saveSuggestion", { amount: eur(270000) }));
+    await enter(t("decide.agreedOn"), "2026-02-03");
+    expect(patches).toEqual([{ agreedPriceEur: 270000 }, { agreedOn: "2026-02-03" }]);
+    expect(card().textContent).not.toContain(t("decide.fromOffer"));
+  });
+
+  it("asks a rental for the cold rent, with nothing suggested", async () => {
+    current = { ...row("rent"), status: "won" };
+    await mount();
+    expect(field(t("decide.agreedRent"))!.value).toBe("");
+    await enter(t("decide.agreedRent"), "1150");
+    expect(patches).toEqual([{ agreedPriceEur: 1150 }]);
   });
 });

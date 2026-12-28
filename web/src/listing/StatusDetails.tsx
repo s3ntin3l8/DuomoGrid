@@ -70,6 +70,11 @@ export function useDraft<T>(stored: T, parse: (text: string) => T | undefined, s
       }
       void send(draft, next, stored);
     },
+    /** Saves a value the field offered and nobody typed, with the same toast and error as a typed one. */
+    offer(next: NonNullable<T>) {
+      setDraft(String(next));
+      void send(String(next), next, stored);
+    },
     clear() {
       setDraft(null);
       setError(null);
@@ -288,6 +293,59 @@ function Offer({ shown, row, assumptions, onPatch }: { shown: boolean; row: Desk
   );
 }
 
+/** What was agreed on for a home bought or rented. An accepted offer is suggested as the price, and saved only when asked. */
+function Won({ shown, row, onPatch }: { shown: boolean; row: DeskListing; onPatch: Patch }) {
+  const rental = row.listing.offer === "rent";
+  const price = useDraft(row.agreedPriceEur, readAmount, (agreedPriceEur) => onPatch({ agreedPriceEur }));
+  const date = useDraft(row.agreedOn, (text) => text || null, (agreedOn) => onPatch({ agreedOn }));
+  const label = t(rental ? "decide.agreedRent" : "decide.agreedPrice");
+  if (!shown) {
+    return (
+      <>
+        <Unsaved label={label} field={price} />
+        <Unsaved label={t("decide.agreedOn")} field={date} type="date" />
+      </>
+    );
+  }
+  const suggested = row.offer?.answer === "accepted" ? (row.offer.counterEur ?? row.offer.eur) : null;
+  const suggestion = row.agreedPriceEur == null && price.draft == null ? suggested : null;
+  const saveSuggestion = () => {
+    if (suggestion == null) price.commit();
+    else price.offer(suggestion);
+  };
+  return (
+    <div className="lp-details">
+      <div className="lp-pair">
+        <Field
+          label={label}
+          inputMode="numeric"
+          value={price.draft ?? (row.agreedPriceEur != null ? eur(row.agreedPriceEur) : suggestion != null ? eur(suggestion) : "")}
+          onChange={(event) => price.change(event.target.value)}
+          onBlur={price.commit}
+          onKeyDown={(event) => event.key === "Enter" && saveSuggestion()}
+          hint={suggestion != null ? t("decide.fromOffer") : null}
+          error={errorText(price.error)}
+        />
+        <Field
+          label={t("decide.agreedOn")}
+          type="date"
+          value={date.draft ?? row.agreedOn ?? ""}
+          onChange={(event) => date.change(event.target.value)}
+          onBlur={date.commit}
+          error={errorText(date.error)}
+        />
+      </div>
+      {suggestion != null ? (
+        <div className="row-actions">
+          <Button variant="quiet" onClick={saveSuggestion}>
+            {t("decide.saveSuggestion", { amount: eur(suggestion) })}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 const NOTES_MAX = 4000;
 
 function Pass({ shown, row, notes, onPatch }: { shown: boolean; row: DeskListing; notes: string; onPatch: Patch }) {
@@ -339,7 +397,7 @@ function Pass({ shown, row, notes, onPatch }: { shown: boolean; row: DeskListing
   );
 }
 
-/** What opens under the status buttons: the visit's pointer, the offer, or the reason for passing. */
+/** What opens under the status buttons: the visit's pointer, the offer, what was agreed, or the reason for passing. */
 export function StatusDetails({
   row,
   notes,
@@ -355,7 +413,7 @@ export function StatusDetails({
   /** Opens the viewings. Without it, there is no such section to point to. */
   onVisit?: () => void;
 }) {
-  // The offer and the pass note stay mounted whatever the status, so another device changing it drops no typed text.
+  // The offer, the agreed figures and the pass note stay mounted whatever the status, so another device changing it drops no typed text.
   return (
     <>
       {row.status === "visit" && onVisit ? (
@@ -367,6 +425,7 @@ export function StatusDetails({
         </p>
       ) : null}
       {row.listing.offer === "buy" ? <Offer shown={row.status === "offer"} row={row} assumptions={assumptions} onPatch={onPatch} /> : null}
+      <Won shown={row.status === "won"} row={row} onPatch={onPatch} />
       <Pass shown={row.status === "pass"} row={row} notes={notes} onPatch={onPatch} />
     </>
   );

@@ -183,4 +183,20 @@ describe("update_listing changes what PATCH changes", () => {
     expect(Object.keys(tool?.inputSchema.properties ?? {})).toEqual(["id", ...Object.keys(LISTING_CHANGES_SCHEMA.properties)]);
     expect(LISTING_CHANGES_SCHEMA.properties).not.toHaveProperty("id");
   });
+
+  it("marks a listing won with the agreed figures, and lists it by that status", async () => {
+    const id = await create();
+    const changes = { status: "won", agreedPriceEur: 480000, agreedOn: "2030-03-05" };
+    expect((await update(id, changes)).isError).toBe(false);
+    expect(row(id)).toMatchObject(changes);
+    const listed = await app.inject({
+      method: "POST",
+      url: "/mcp",
+      headers,
+      payload: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_listings", arguments: { status: "won" } } },
+    });
+    expect(JSON.stringify(listed.json())).toContain(id);
+    expect((await update(id, { agreedPriceEur: null, agreedOn: null })).isError).toBe(false);
+    expect(row(id)).toMatchObject({ status: "won", agreedPriceEur: null, agreedOn: null });
+  });
 });

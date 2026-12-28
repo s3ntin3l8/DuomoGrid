@@ -84,6 +84,8 @@ const LABELS: Record<string, MessageKey> = {
   offerAnswer: "decide.answer",
   counterEur: "decide.counter",
   passReason: "proposal.passReason",
+  agreedPriceEur: "decide.agreedPrice",
+  agreedOn: "decide.agreedOn",
   renovationEur: "renovation.budget",
   heatingInCondoFee: "calc.heatingInFee",
   livingAreaM2: "correct.livingArea",
@@ -115,6 +117,7 @@ const LABELS: Record<string, MessageKey> = {
 
 function fieldName(field: string, rental: boolean): string {
   if (field === "priceEur") return t(rental ? "detail.coldRent" : "correct.price");
+  if (field === "agreedPriceEur" && rental) return t("decide.agreedRent");
   const key = LABELS[field] ?? (field.startsWith("valuation.") ? (`estimate.field.${field.slice("valuation.".length)}` as MessageKey) : null);
   return key ? t(key) : field;
 }
@@ -134,12 +137,14 @@ function valueText(field: string, value: unknown, rental: boolean, states: State
     case "passReason":
       return t(`decide.reason.${text}` as MessageKey);
     case "offerEur":
+    case "agreedPriceEur":
     case "counterEur":
     case "priceEur":
     case "renovationEur":
     case "condoFeeEur":
       return amount(value as number);
     case "offerMadeOn":
+    case "agreedOn":
       // Local noon, so that no time zone moves the day.
       return when(`${text}T12:00:00`);
     case "propertyType":

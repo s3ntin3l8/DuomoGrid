@@ -19,7 +19,7 @@ import {
 import { maxOffer } from "../domain/max-offer.js";
 import { energySourceOf } from "../domain/ingest.js";
 import { fold } from "../domain/reference.js";
-import { ENERGY_RATES, STATES, TARGET_TYPES, type ListingInput, type Provenance } from "../domain/types.js";
+import { ENERGY_RATES, LISTING_STATUSES, STATES, TARGET_TYPES, type ListingInput, type Provenance } from "../domain/types.js";
 import {
   asBodenrichtwert,
   asInput,
@@ -74,8 +74,8 @@ const READ_TOOLS: AgentToolDef[] = [
         },
         status: {
           type: "string",
-          enum: ["open", "visit", "offer", "pass"],
-          description: "Filter by workflow status.",
+          enum: LISTING_STATUSES,
+          description: "Filter by workflow status. won: bought or rented.",
         },
         city: {
           type: "string",
@@ -242,7 +242,7 @@ const WRITE_TOOLS: AgentToolDef[] = [
   {
     name: "update_listing",
     description:
-      "Update a saved listing's workflow status, notes, the offer made, the reason for passing, the renovation budget, whether the condo fee includes heating, the owner's figures for the value estimate, the units of a multi-family house, a plot's planned living area, the map point, the offline mark, or corrected facts such as price, area, address, years, condo fee, commission, heating and energy figures. Only the keys sent are changed.",
+      "Update a saved listing's workflow status, notes, the offer made, the price agreed on, the reason for passing, the renovation budget, whether the condo fee includes heating, the owner's figures for the value estimate, the units of a multi-family house, a plot's planned living area, the map point, the offline mark, or corrected facts such as price, area, address, years, condo fee, commission, heating and energy figures. Only the keys sent are changed.",
     inputSchema: {
       ...LISTING_CHANGES_SCHEMA,
       properties: {

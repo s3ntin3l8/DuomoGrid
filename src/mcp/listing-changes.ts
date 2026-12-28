@@ -1,6 +1,6 @@
 import { OFFER_ANSWERS, PASS_REASONS } from "../domain/offer.js";
 import { MAX_UNIT_LABEL, MAX_UNITS } from "../domain/units.js";
-import { STATES } from "../domain/types.js";
+import { LISTING_STATUSES, STATES } from "../domain/types.js";
 
 const ENERGY_CLASSES = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -11,7 +11,7 @@ const ENERGY_CLASSES = ["A+", "A", "B", "C", "D", "E", "F", "G", "H"];
 export const LISTING_CHANGES_SCHEMA = {
   type: "object" as const,
   properties: {
-    status: { type: "string", enum: ["open", "visit", "offer", "pass"] },
+    status: { type: "string", enum: LISTING_STATUSES, description: "won: the household bought or rented it." },
     notes: { type: "string", description: "User notes on the listing (up to 4000 chars)." },
     offerEur: { type: ["integer", "null"], description: "The amount offered in EUR, for purchases only. null clears it." },
     offerMadeOn: { type: ["string", "null"], description: "The day the offer was made, YYYY-MM-DD. null clears it." },
@@ -21,6 +21,11 @@ export const LISTING_CHANGES_SCHEMA = {
       description: 'The counter-offer in EUR. Only with offerAnswer "countered"; send null when the answer changes. null clears it.',
     },
     passReason: { type: ["string", "null"], enum: [...PASS_REASONS, null], description: "null clears it." },
+    agreedPriceEur: {
+      type: ["integer", "null"],
+      description: "The price agreed on in EUR for a listing bought, or the monthly cold rent for one rented. null clears it.",
+    },
+    agreedOn: { type: ["string", "null"], description: "The day it was agreed on, YYYY-MM-DD. null clears it." },
     renovationEur: {
       type: ["number", "null"],
       description: "The owner's renovation budget in EUR, for purchases only. null clears it.",

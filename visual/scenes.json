@@ -442,6 +442,31 @@
       "settle": ".lp-header"
     },
     {
+      "name": "listing-status-won",
+      "path": "/",
+      "serial": true,
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "steps": [
+        {
+          "click": "[role=\"tab\"]:has-text(\"Everything\")"
+        },
+        {
+          "click": ".sl-title:has-text(\"Two-room flat near the river\")"
+        },
+        {
+          "click": ".lp-status button:text-is(\"Bought\")"
+        }
+      ],
+      "settle": "text=Agreed price"
+    },
+    {
       "name": "listing-rate-who",
       "path": "/",
       "viewports": [

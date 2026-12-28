@@ -131,7 +131,7 @@ describe("a rental", () => {
     ]);
     expect(tabs()).toContain("Landlord's text");
     expect(tabs()).not.toContain("Seller's text");
-    expect(statuses()).toEqual(["Open", "Visit", "Applied", "Pass"]);
+    expect(statuses()).toEqual(["Open", "Visit", "Applied", "Rented", "Pass"]);
   });
 
   it("sends the stored status offer for Applied", async () => {
@@ -160,7 +160,7 @@ describe("a plot", () => {
     expect(figures().get("Per m² of land")).toBe("€269");
     expect(tabs()).toContain("The plot");
     expect(tabs()).not.toContain("Property");
-    expect(statuses()).toEqual(["Open", "Visit", "Offer", "Pass"]);
+    expect(statuses()).toEqual(["Open", "Visit", "Offer", "Bought", "Pass"]);
     expect(text(".lp-header")).not.toContain("rooms");
     expect(text(".lp-card")).not.toContain("land value");
   });
