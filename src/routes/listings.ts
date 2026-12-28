@@ -8,7 +8,7 @@ import { parseIdentity, parseIngest } from "../domain/ingest.js";
 import { fetchBodenrichtwert, sameLandSource, type LandSource } from "../domain/land-services.js";
 import { findExisting, mergeIngest, type BrwColumns } from "../domain/merge.js";
 import { hasUnits } from "../domain/units.js";
-import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, listingImages, listings, observations, reactions, travelTimes } from "../db/schema.js";
+import { attachments, checklistItems, comments, duplicateDismissals, listingEvents, financingOffers, listingImages, listings, observations, reactions, travelTimes } from "../db/schema.js";
 import { now as today } from "../services/clock.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createFloodLookup } from "../services/flood.js";
@@ -185,6 +185,7 @@ export async function listingsRoute(app: FastifyInstance) {
       tx.delete(travelTimes).where(eq(travelTimes.listingId, row.id)).run();
       tx.delete(attachments).where(eq(attachments.listingId, row.id)).run();
       tx.delete(checklistItems).where(eq(checklistItems.listingId, row.id)).run();
+      tx.delete(financingOffers).where(eq(financingOffers.listingId, row.id)).run();
       tx.delete(listingEvents).where(eq(listingEvents.listingId, row.id)).run();
       tx.delete(listingImages).where(eq(listingImages.listingId, row.id)).run();
       tx.delete(observations).where(eq(observations.listingId, row.id)).run();

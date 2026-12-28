@@ -46,6 +46,15 @@ async function addChecklist(app, id, entries) {
   }
 }
 
+/** The visual check seeds the merge base with this file too, and an older server takes no financing offers. */
+async function addFinancingOffers(app, id, offers) {
+  for (const payload of offers) {
+    const response = await app.inject({ method: "POST", url: `/listings/${id}/financing-offers`, headers, payload });
+    if (response.statusCode === 404) return;
+    if (response.statusCode !== 201) throw new Error(`Demo POST financing offer failed: ${response.statusCode} ${response.body}`);
+  }
+}
+
 /** A client's report that the portal no longer has it, dated by `DEMO_NOW`. The merge base may not take reports yet. */
 async function reportOffline(app, { offlineAt, body }) {
   process.env.DEMO_NOW = offlineAt;
@@ -200,6 +209,8 @@ export async function seedDemo(app) {
     }
     // Last, so that their ids do not shift those of everything seeded before.
     await seedSets(app);
+    // After everything that takes an id: an older server makes none for these.
+    for (const listing of DEMO_LISTINGS) await addFinancingOffers(app, ids.get(listing.body.title), listing.financingOffers ?? []);
     seedNotifications(app);
     // Open each listing once. The lists flag only cached flood and heritage answers, so without this a screen would
     // depend on which listings were opened before it.

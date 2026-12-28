@@ -104,7 +104,7 @@ request showed or named in its marker.
   Product routes: `listings` (ingest/upsert, list, detail, image copies, PATCH notes/status/offer/pass reason/renovation budget/heating in the condo fee/planned living area/units/offline, `POST /listings/offline` for a client's report that the portal no longer has it), `events` (viewings and deadlines:
   `/listings/:id/events`, `GET /events`, and the calendar feed's address at `/events/feed`), `calendar` (the
   iCalendar feed at `/calendar/<secret>.ics`), `checklist` (the viewing checklist under `/listings/:id/checklist`, with a batch `PATCH` of several answers), `attachments` (the household's own files under
-  `/listings/:id/attachments`), `assumptions`
+  `/listings/:id/attachments`), `financing-offers` (the banks' offers for a purchase under `/listings/:id/financing-offers`), `assumptions`
   (GET/PUT financing assumptions, and named sets of them under `/assumptions/sets`), `ai` (GET/PUT AI provider settings, provider test, LLM extraction,
   Makler inquiry generation, and in-desk chat, which saves each exchange), `conversations` (each person's saved
   conversations: `GET /ai/conversations`, `GET` and `DELETE /ai/conversations/:id`), `mcp` (Streamable HTTP Model Context Protocol endpoint), and `rent-indexes`
@@ -116,7 +116,7 @@ request showed or named in its marker.
   All of these but `calendar` are guarded by `src/auth/guard.ts` (in `auth`, not the session probe or the claim); `calendar` is opened by the secret in its address. `root` serves the built desk.
 - **Domain** (`src/domain/`): `ingest` (normalizes extension payloads), `merge` (the re-save rules:
   upsert identity, carried extras, point precedence, price observations), `corrections` (which facts the user corrected and what a re-save keeps of them), `point` (comparing stored points), `events` (viewing and
-  deadline input, also as the Berlin date and time an agent sends, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `heating-in-fee` (the owner's word that the condo fee includes heating), `units` (the units of a multi-family house: validation, what an extraction may write, and the rent they add up to), `listing-facts` (the correctable facts of a listing and their checks), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
+  deadline input, also as the Berlin date and time an agent sends, order and when one is over), `ical` (the calendar feed as iCalendar text), `viewing-checklist` (the questions for a viewing and how answers merge with them), `offer` (offer and pass-reason input and view), `renovation` (the owner's renovation budget input), `financing-offer` (a bank's offer: validation and the annuity worked out from it), `heating-in-fee` (the owner's word that the condo fee includes heating), `units` (the units of a multi-family house: validation, what an extraction may write, and the rent they add up to), `listing-facts` (the correctable facts of a listing and their checks), `build-project` (plot plus house on the owner's building figures, and the planned living area input), `analyze` (costs, financing,
   energy, flags, score), `compare` (cohort medians, rent-versus-buy), `messages` (the sentences of flags, score notes and verdicts in English and German), `reference` (states, postal
   codes, city benchmarks), `bodenrichtwert` (the Bavarian land value WMS), `land-services` and `land-parsers` (the land value
   services of the other states), `describe` (regex + LLM description extraction and missing-field merge),
@@ -141,7 +141,7 @@ request showed or named in its marker.
   helpers the routes and the MCP tools share; `listing-patch` checks and applies a change for `PATCH /listings/:id` and
   `update_listing`, whose schema is `src/mcp/listing-changes.ts`. `event-store` reads and writes viewings and deadlines
   for the routes and the MCP tools; `event-proposal` collects the chat's proposed ones.
-  `checklist-store` reads the merged viewing checklist and writes a batch for both; `checklist-proposal` collects the
+  `financing-offer-store` reads a listing's offers. `checklist-store` reads the merged viewing checklist and writes a batch for both; `checklist-proposal` collects the
   chat's proposed answers.
 - **Conversations** (`src/services/conversation-store.ts`): the tables `ai_conversations` and `ai_messages`. The rules
   are in the skill.
@@ -184,6 +184,8 @@ request showed or named in its marker.
   `web/src/FilterBar.tsx`; the list, the map and the tab counts use the same filtered rows. A row with `offlineSince` that
   is not passed is listed apart at the end (`splitOffline`, `OfflineRow.tsx`); the listing page says so in
   `listing/OfflineBanner.tsx` and its header menu sets or clears it.
+  The banks' offers are `listing/FinancingOffers.tsx` on a purchase's Costs tab (under the calculator's financing figures
+  when there is a calculator, where **Try this offer** sets the trial), written through `offerActions.ts`.
   What a status holds (the offer, the reason for passing, the pointer to the viewings) is `listing/StatusDetails.tsx`, under the status buttons; `web/src/whatIf.ts` works out the monthly cost at another price, and the calculator's trial figures (`listing/CostsTab.tsx`, a purchase that is no plot or multi-family house; `KindCosts.tsx` holds the blocks of a rental, a plot and a multi-family house, `Units.tsx` the latter's table of units, which sends the whole list on each change, and `Costs.tsx` the plain tables of a purchase until the detail response is there; `listingKind` in `listing/parts.tsx` picks the variant, also for the verdict card; the monthly lines of a purchase are built in `listing/running.ts`, shared with the printed summary `listing/PrintSummary.tsx`, which is in the document only for printing, opened from the header menu), with `analyze()` from `src/domain/`, so anything that module imports has to type-check without Node. A detail response carries what the server gave `analyze()` as `analysisInputs`.
   The row of named sets on the Assumptions page is `assumptions/Sets.tsx`.
   The "Phone and browser" card (`PhoneAndBrowser.tsx`) opens `ConnectPhone.tsx`, the QR code a phone scans, drawn as an

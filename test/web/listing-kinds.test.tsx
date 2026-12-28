@@ -167,7 +167,7 @@ describe("a plot", () => {
 
   it("shows buying and financing the land, and what decides it", async () => {
     await mount("#/listing/plot/costs");
-    expect(headings()).toEqual(["1 · Buying the land", "2 · Financing the land", "3 · Plot plus house", "What decides a plot", "Renovation"]);
+    expect(headings()).toEqual(["1 · Buying the land", "2 · Financing the land", "3 · Plot plus house", "What decides a plot", "Financing offers", "Renovation"]);
     expect(panel()).toContain("Leasehold");
     expect(panel()).not.toContain("Each month");
     expect(panel()).not.toContain("—");
@@ -193,7 +193,7 @@ describe("a multi-family house", () => {
 
   it("shows the four blocks of costs and return", async () => {
     await mount("#/listing/multi/costs");
-    expect(headings()).toEqual(["1 · Buying costs", "2 · Financing", "3 · Running costs", "4 · What comes in and what goes out", "Renovation"]);
+    expect(headings()).toEqual(["1 · Buying costs", "2 · Financing", "3 · Running costs", "4 · What comes in and what goes out", "Financing offers", "Renovation"]);
     expect(panel()).toContain("From your own pocket");
     expect(panel()).toContain("Your share each month");
     expect(panel()).toContain("your limit €1,650");

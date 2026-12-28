@@ -2,6 +2,7 @@ import { filtersEn } from "./filters.en";
 import { loadEn } from "./load";
 import { phoneEn } from "./phone";
 import { unitsEn } from "./units.en";
+import { offersEn } from "./offers.en";
 import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
@@ -1214,6 +1215,7 @@ export const en = {
   ...printEn,
   ...filtersEn,
   ...unitsEn,
+  ...offersEn,
   ...proposalEn,
   ...correctionsEn,
   ...addEn,

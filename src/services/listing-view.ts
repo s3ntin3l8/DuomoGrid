@@ -44,6 +44,7 @@ import { districtSaleBandFor } from "./district-band-file.js";
 import type { EncryptionService } from "./encryption.js";
 import { readAttachments, type AttachmentView } from "../routes/attachments.js";
 import { readEvents } from "./event-store.js";
+import { readFinancingOffers } from "./financing-offer-store.js";
 import { readOpinions, type Opinions } from "../routes/reactions.js";
 
 /** A saved listing as the API and the tools show it, and the reads they share. */
@@ -309,6 +310,8 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
     full: boolean | "findings" = false,
   ) {
     const priceEur = priceMap.get(row.id) ?? null;
+    // The banks' offers. Shown only: nothing below reads them.
+    const offers = readFinancingOffers(db, row.id);
     const input = asInput(row, priceEur);
     const rawFindings = findingsFor(row.descriptionJson, input.description, row.llmExtractionJson);
     // Facts read from the text only fill a gap. A stored value from the portal or PATCH always wins.
@@ -418,6 +421,8 @@ export function createListingPresenter(db: DbInstance, switches: LookupSwitches)
       eventCount: dated.get(row.id)?.length ?? 0,
       attachments: full ? (filed.get(row.id) ?? []) : null,
       attachmentCount: filed.get(row.id)?.length ?? 0,
+      financingOffers: full ? offers : null,
+      financingOfferCount: offers.length,
       reactions: voiced.reactions.get(row.id) ?? [],
       comments: full ? (voiced.comments.get(row.id) ?? []) : null,
       commentCount: voiced.comments.get(row.id)?.length ?? 0,

@@ -1,0 +1,25 @@
+/* The banks' offers on the Costs tab. Tokens only. */
+
+.offers-scroll { overflow-x: auto; }
+.offers table { width: 100%; border-collapse: collapse; font-size: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.offers th, .offers td { text-align: right; vertical-align: top; padding: var(--space-2) 0 var(--space-1) var(--space-3); }
+.offers thead th { color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--line-soft); }
+.offers th:first-child, .offers td:first-child { text-align: left; padding-left: 0; }
+.offers tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.offers tbody { border-bottom: 1px solid var(--line-soft); }
+.offers td.offers-more { text-align: left; padding-top: 0; padding-bottom: var(--space-2); }
+.offers td.offers-more p { margin: 0 0 var(--space-1); overflow-wrap: anywhere; white-space: pre-line; }
+.offers-mark { display: block; color: var(--muted); }
+.offers-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); align-items: start; margin-top: var(--space-3); }
+.offers-form h4, .offers-wide { grid-column: 1 / -1; margin: 0; }
+.offers-add { margin-top: var(--space-3); }
+
+/* A phone has no room for seven columns: each offer is a list of named figures. */
+@media (max-width: 759px) {
+  .offers table, .offers tbody, .offers tr, .offers th, .offers td { display: block; }
+  .offers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .offers th, .offers td { padding-left: 0; }
+  .offers tbody td[data-label] { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: var(--space-1) var(--space-2); padding-block: var(--space-1); }
+  .offers tbody td[data-label]::before { content: attr(data-label); margin-right: auto; color: var(--muted); }
+  .offers tbody th { text-align: left; }
+}

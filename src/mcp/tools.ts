@@ -390,8 +390,8 @@ export function getAgentTools(opts: { readOnly?: boolean; propose?: boolean } = 
   return opts.propose ? [...tools, PROPOSE_TOOL, PROPOSE_EVENT_TOOL, PROPOSE_CHECKLIST_TOOL] : tools;
 }
 
-/** The desk's calculator inputs repeat the listing, so a model is not sent them. */
-function forModel<T extends { analysisInputs: unknown }>({ analysisInputs: _inputs, ...detail }: T) {
+/** The desk's calculator inputs repeat the listing, so a model is not sent them. The banks' offers are the desk's alone. */
+function forModel<T extends { analysisInputs: unknown; financingOffers: unknown }>({ analysisInputs: _inputs, financingOffers: _offers, ...detail }: T) {
   return detail;
 }
 

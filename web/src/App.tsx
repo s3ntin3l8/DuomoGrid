@@ -81,6 +81,7 @@ import { failed, LoadState, type Failure, type Load } from "./ui/LoadState";
 import { Unreachable } from "./Unreachable";
 import { Upcoming } from "./Upcoming";
 import { useEventDesk } from "./useEventDesk";
+import { offerActions } from "./offerActions";
 import { DeskToken } from "./StoredImage";
 import { ThisPhone } from "./ThisPhone";
 import { closeInAddress, openInAddress } from "./ui/backToClose";
@@ -1156,6 +1157,7 @@ export function App() {
                 }
               }}
               events={eventActions(active.id)}
+              offers={offerActions(token, active.id, changeRow)}
               checklist={checklistActions(active.id)}
               onClearPoint={() => mutate(active.id, { clearPoint: true })}
               onSetPoint={(latitude, longitude) => mutate(active.id, { latitude, longitude })}
