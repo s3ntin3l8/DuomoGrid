@@ -113,10 +113,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Enter in the field", () => {
+describe.each(["#/ask", "#/listing/a?ask=1"])("Enter in the field on %s", (hash) => {
   it("sends with a fine pointer, but not with Shift or while composing", async () => {
     device(390, "fine");
-    await mount();
+    await mount(hash);
     await type("How old is the roof?");
     expect(await enter({ shiftKey: true })).toBe(false);
     expect(await enter({ isComposing: true })).toBe(false);
@@ -129,7 +129,7 @@ describe("Enter in the field", () => {
 
   it("starts a new line on a touch device", async () => {
     device(390, "coarse");
-    await mount();
+    await mount(hash);
     await type("How old is the roof?");
     expect(await enter()).toBe(false);
     expect(pending).toHaveLength(0);
@@ -167,10 +167,10 @@ describe("the suggestions", () => {
   });
 });
 
-it("sends the scope chosen in the composer", async () => {
+it.each(["#/ask", "#/listing/a?ask=1"])("sends the scope chosen in the composer (%s)", async (hash) => {
   device(390, "fine");
   sessionStorage.setItem("duomo.picks", JSON.stringify(["a", "b"]));
-  await mount();
+  await mount(hash);
   const select = document.querySelector<HTMLSelectElement>(".composer select")!;
   await run(() => {
     select.value = "portfolio";
