@@ -8,6 +8,7 @@ import { App } from "../../web/src/App";
 import { t } from "../../web/src/i18n";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
+import { APP_WAIT } from "./app-wait";
 
 vi.mock("../../web/src/Map", () => ({ ListingMap: () => <div /> }));
 
@@ -926,7 +927,7 @@ describe("a comment read or count that could be lost", () => {
     await vi.waitFor(async () => {
       await go("#/");
       expect(marks()).toContain("1 comment");
-    });
+    }, APP_WAIT);
     expect(marks()).not.toContain("2 comments");
   });
 
@@ -1099,7 +1100,7 @@ describe("a comment read or count that could be lost", () => {
     await vi.waitFor(async () => {
       await go("#/");
       expect(marks()).toContain("1 comment");
-    });
+    }, APP_WAIT);
   });
 
   it("takes a newer answer to a request that left before the reload", async () => {

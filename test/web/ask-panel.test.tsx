@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../web/src/App";
 import { analyze } from "../../src/domain/analyze.js";
 import { DEFAULT_ASSUMPTIONS, type ListingInput } from "../../src/domain/types.js";
+import { APP_WAIT } from "./app-wait";
 
 // jsdom has no WebGL, and the real map throws if it loads before the test moves on.
 vi.mock("../../web/src/Map", () => ({ ListingMap: () => null }));
@@ -291,7 +292,7 @@ describe("the navigation's ask entry", () => {
       window.history.back();
       await settle();
     });
-    await vi.waitFor(() => expect(panel()).toBeNull());
+    await vi.waitFor(() => expect(panel()).toBeNull(), APP_WAIT);
     expect(window.location.hash).toBe("#/");
   });
 
