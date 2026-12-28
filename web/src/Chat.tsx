@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
+  ApiError,
   sendChatMessage,
+  storedPerson,
   type ChatMessage,
   type DeskListing,
 } from "./api";
@@ -72,6 +74,8 @@ export function useConversation() {
   const checklistProposals = useChecklistProposalCards();
   // Counts the clearings, so an answer to a cleared conversation is dropped.
   const generation = useRef(0);
+  // The saved conversation this one is, and who on this device it was begun by.
+  const saved = useRef<{ id: string; person: string } | null>(null);
 
   async function submit(token: string, text: string, scope: Scope, history: ChatMessage[] = messages) {
     const trimmed = text.trim();
@@ -82,14 +86,18 @@ export function useConversation() {
     setInput("");
     setBusy(true);
     setError("");
+    const person = storedPerson();
+    if (saved.current && saved.current.person !== person) saved.current = null;
     try {
       const res = await sendChatMessage(token, {
+        conversationId: saved.current?.id ?? null,
         messages: nextMessages.slice(-SENT_MESSAGES),
         listingId: scope.listingId,
         ...(scope.listingIds ? { listingIds: scope.listingIds } : {}),
         language: loadLanguage(),
       });
       if (asked !== generation.current) return;
+      saved.current = res.conversationId ? { id: res.conversationId, person } : null;
       const assistantIndex = nextMessages.length;
       setFailedAt(null);
       setMessages([...nextMessages, { role: "assistant", content: res.reply }]);
@@ -104,6 +112,8 @@ export function useConversation() {
       }
     } catch (reason: unknown) {
       if (asked !== generation.current) return;
+      // Removed elsewhere: asking again begins a new conversation instead of failing for good.
+      if (reason instanceof ApiError && reason.status === 404) saved.current = null;
       setError(reason instanceof Error ? reason.message : t("chat.failed"));
       setFailedAt(failed(reason));
     } finally {
@@ -113,6 +123,7 @@ export function useConversation() {
 
   function clear() {
     generation.current += 1;
+    saved.current = null;
     setMessages([]);
     setToolHistory({});
     proposals.clear();

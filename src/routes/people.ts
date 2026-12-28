@@ -4,6 +4,7 @@ import { installIngestGuard, trustedIdentity } from "../auth/guard.js";
 import { currentPerson, type Person } from "../auth/person.js";
 import { comments, people, reactions } from "../db/schema.js";
 import { now } from "../services/clock.js";
+import { deleteConversationsOf } from "../services/conversation-store.js";
 import { bumpOpinionRevision } from "../services/opinion-revision.js";
 import { newTopic } from "../services/notify.js";
 
@@ -124,6 +125,7 @@ export async function peopleRoute(app: FastifyInstance) {
       const rated = tx.delete(reactions).where(eq(reactions.personId, id)).run().changes;
       const said = tx.delete(comments).where(eq(comments.personId, id)).run().changes;
       if (rated + said > 0) bumpOpinionRevision(tx);
+      deleteConversationsOf(tx, id);
       return tx.delete(people).where(eq(people.id, id)).run().changes;
     });
     if (removed === 0) return reply.code(404).send({ error: "Person not found." });

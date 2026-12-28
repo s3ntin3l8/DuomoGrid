@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { installIngestGuard } from "../auth/guard.js";
+import { currentPerson } from "../auth/person.js";
 import { listings, settings } from "../db/schema.js";
 import {
   applyAiSettingsUpdate,
@@ -30,6 +31,7 @@ import {
 } from "../services/listing-view.js";
 import { createChecklistProposalCollector } from "../services/checklist-proposal.js";
 import { now as today } from "../services/clock.js";
+import { hasConversation, saveExchange, type ConversationScope } from "../services/conversation-store.js";
 import { createEventProposalCollector } from "../services/event-proposal.js";
 import { extractDescriptionWithLlm } from "../services/description-extraction.js";
 import { createProposalCollector } from "../services/listing-proposal.js";
@@ -48,6 +50,8 @@ function sanitizeChatMessages(raw: unknown): ChatMessage[] | null {
   }
   return out.length > 0 ? out : null;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** How much of the seller's description the context of a single listing carries. */
 const MAX_CONTEXT_DESCRIPTION = 6000;
@@ -229,7 +233,7 @@ export async function aiRoute(app: FastifyInstance) {
     },
   );
 
-  app.post<{ Body: { messages?: unknown; listingId?: unknown; listingIds?: unknown; language?: unknown } }>(
+  app.post<{ Body: { messages?: unknown; listingId?: unknown; listingIds?: unknown; language?: unknown; conversationId?: unknown } }>(
     "/ai/chat",
     async (request, reply) => {
       const aiSettings = currentAiSettings();
@@ -262,6 +266,16 @@ export async function aiRoute(app: FastifyInstance) {
       ) {
         return reply.code(400).send({ error: `listingIds must be a list of at most ${MAX_CONTEXT_LISTINGS} listing ids.` });
       }
+      // Without the field nothing is saved, nor without a person: an older desk is unaffected.
+      const { conversationId } = body;
+      if (conversationId !== undefined && conversationId !== null && !(typeof conversationId === "string" && UUID.test(conversationId))) {
+        return reply.code(400).send({ error: "conversationId must be a UUID or null." });
+      }
+      const me = conversationId === undefined ? null : currentPerson(app, request);
+      if (typeof conversationId === "string" && !(me && hasConversation(app.db, conversationId, me.person.id))) {
+        return reply.code(404).send({ error: "Conversation not found." });
+      }
+
       const rowOf = (id: string) => app.db.select().from(listings).where(eq(listings.id, id)).all()[0];
       const listed = [...new Set(listingIds)].map(rowOf);
       if (!listed.every(Boolean)) {
@@ -324,6 +338,11 @@ Current financing assumptions: ${JSON.stringify(ctx.model)}${activeContext}`;
         encryption: app.encryption,
         envConfig: app.config,
       };
+      const about: ConversationScope = listed.length
+        ? { scope: listed.length > 1 ? "compare" : "listing", listingIds: listed.map((row) => row.id) }
+        : only
+          ? { scope: "listing", listingIds: [only.id] }
+          : { scope: "portfolio", listingIds: [] };
       const named = listingIds.length ? listingIds : listingId ? [listingId] : [];
       const proposals = createProposalCollector(app.db, named.length ? new Set(named) : null);
       const eventProposals = createEventProposalCollector(app.db, named.length ? new Set(named) : null);
@@ -337,7 +356,28 @@ Current financing assumptions: ${JSON.stringify(ctx.model)}${activeContext}`;
           // Room for a read, a refused proposal and a corrected one.
           maxSteps: 6,
         });
-        return { ...result, proposals: proposals.list(), eventProposals: eventProposals.list(), checklistProposals: checklistProposals.list() };
+        const answer = { ...result, proposals: proposals.list(), eventProposals: eventProposals.list(), checklistProposals: checklistProposals.list() };
+        const question = messages[messages.length - 1]!;
+        let saved: string | null = null;
+        // A client that has gone (the user pressed stop) never shows this answer, so it is not kept.
+        if (me && question.role === "user" && !request.socket.destroyed && !reply.raw.destroyed) {
+          try {
+            saved = saveExchange(app.db, {
+              ...about,
+              id: conversationId as string | null,
+              personId: me.person.id,
+              question: question.content,
+              answer: answer.reply,
+              toolCalls: answer.toolCalls.map(({ name, summary }) => ({ name, summary })),
+              hadProposals: answer.proposals.length + answer.eventProposals.length + answer.checklistProposals.length > 0,
+            });
+          } catch (err) {
+            // Only the code: a database error's message can quote the question and the answer.
+            const { code, cause } = err as { code?: string; cause?: { code?: string } };
+            request.log.error({ code: cause?.code ?? code }, "Could not save a conversation.");
+          }
+        }
+        return { ...answer, conversationId: saved };
       } catch (err) {
         return reply.code(502).send({
           error: err instanceof Error ? err.message : "AI chat request failed.",

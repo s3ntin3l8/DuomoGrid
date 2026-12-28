@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, integer, real, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, primaryKey, index } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -293,4 +293,41 @@ export const duplicateDismissals = sqliteTable(
       .references(() => listings.id),
   },
   (table) => [primaryKey({ columns: [table.firstId, table.secondId] })],
+);
+
+/** A conversation with the assistant, its person's own. The messages are in `ai_messages`. */
+export const aiConversations = sqliteTable(
+  "ai_conversations",
+  {
+    id: text("id").primaryKey(),
+    personId: text("person_id")
+      .notNull()
+      .references(() => people.id),
+    title: text("title").notNull(),
+    /** What the latest question was about. */
+    scope: text("scope", { enum: ["listing", "compare", "portfolio"] }).notNull(),
+    /** The ids of those listings. One that was deleted since is left out when read. */
+    listingIdsJson: text("listing_ids_json").notNull().default("[]"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("ai_conversations_person").on(table.personId, table.updatedAt)],
+);
+
+export const aiMessages = sqliteTable(
+  "ai_messages",
+  {
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => aiConversations.id),
+    position: integer("position").notNull(),
+    role: text("role", { enum: ["user", "assistant"] }).notNull(),
+    content: text("content").notNull(),
+    /** `[{ name, summary }]` of the tools an answer used. */
+    toolCallsJson: text("tool_calls_json").notNull().default("[]"),
+    createdAt: text("created_at").notNull(),
+    /** Whether proposals came with the answer. The proposals themselves are not kept. */
+    hadProposals: integer("had_proposals", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [primaryKey({ columns: [table.conversationId, table.position] })],
 );

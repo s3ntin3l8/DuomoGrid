@@ -1178,7 +1178,44 @@ export type ChatResponse = {
   /** Viewings and deadlines the assistant proposes, likewise unsaved. */
   eventProposals: EventProposal[];
   checklistProposals: ChecklistProposal[];
+  /** The saved conversation, or `null` when nothing was saved. */
+  conversationId: string | null;
 };
+
+export type ConversationSummary = {
+  id: string;
+  /** The first question, shortened. */
+  title: string;
+  /** What the latest question was about. */
+  scope: "listing" | "compare" | "portfolio";
+  /** Its listings that are still saved, with their current titles. */
+  listings: { id: string; title: string }[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ConversationMessage = ChatMessage & {
+  position: number;
+  toolCalls: { name: string; summary: string }[];
+  /** Whether proposals came with the answer. The proposals themselves are not kept. */
+  hadProposals: boolean;
+  createdAt: string;
+};
+
+export type Conversation = ConversationSummary & { messages: ConversationMessage[] };
+
+/** This person's saved conversations, newest change first. */
+export function loadConversations(token: string) {
+  return request<{ conversations: ConversationSummary[] }>(token, "/ai/conversations");
+}
+
+export function loadConversation(token: string, id: string) {
+  return request<Conversation>(token, `/ai/conversations/${id}`);
+}
+
+export function removeConversation(token: string, id: string) {
+  return request<{ deleted: boolean }>(token, `/ai/conversations/${id}`, { method: "DELETE" });
+}
 
 type ChecklistAnswer = Pick<ChecklistItem, "state" | "note">;
 
@@ -1263,7 +1300,7 @@ export function loadListingInquiry(token: string, id: string, useLlm = false) {
 
 export function sendChatMessage(
   token: string,
-  body: { messages: ChatMessage[]; listingId?: string | null; listingIds?: string[]; language: Language },
+  body: { messages: ChatMessage[]; listingId?: string | null; listingIds?: string[]; language: Language; conversationId?: string | null },
 ) {
   return request<ChatResponse>(token, "/ai/chat", {
     method: "POST",
