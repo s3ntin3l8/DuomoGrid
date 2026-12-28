@@ -7,6 +7,7 @@ import { offersDe } from "./offers.de";
 import { proposalDe } from "./proposal.de";
 import { correctionsDe } from "./corrections.de";
 import { addDe } from "./add.de";
+import { householdMoneyDe } from "./householdMoney.de";
 import { valuationDe } from "./valuation.de";
 import { repaymentDe } from "./repayment.de";
 import { secondLoanDe } from "./secondLoan.de";
@@ -1216,6 +1217,7 @@ export const de: Record<keyof typeof en, string> = {
 
   "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
   ...valuationDe,
+  ...householdMoneyDe,
   ...repaymentDe,
   ...secondLoanDe,
   ...printDe,

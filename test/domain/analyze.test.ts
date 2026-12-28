@@ -1077,3 +1077,46 @@ describe("flood zone and heritage flags", () => {
     expect(codes(analyze(darmstadt, assumptions, { ...context, heritage: [] }))).toEqual([]);
   });
 });
+
+describe("income share and reserve", () => {
+  const home = darmstadt;
+  const rental = listing({ title: "Rental", offer: "rent", priceEur: 800, coldRentEur: 800, warmRentEur: 1000, livingAreaM2: 60 });
+  const run = (input: ListingInput, money: { netIncomeEurMonth?: number; savingsEur?: number }) => analyze(input, { ...assumptions, ...money });
+  const codes = (input: ListingInput, money: Parameters<typeof run>[1]) => run(input, money).flags.map((flag) => flag.code);
+
+  it("computes the share of the monthly cost and what is left of the savings", () => {
+    const result = run(home, { netIncomeEurMonth: 6000, savingsEur: 150000 });
+    expect(result.monthlyTotal).not.toBeNull();
+    expect(result.incomeSharePercent).toBeCloseTo((result.monthlyTotal! / 6000) * 100);
+    expect(result.reserveAfterPurchaseEur).toBe(150000 - (result.cashToCloseEur! - result.loanEur!));
+    expect(run(rental, { netIncomeEurMonth: 4000 }).incomeSharePercent).toBe(25);
+    expect(run(rental, { savingsEur: 1000 }).reserveAfterPurchaseEur).toBeNull();
+  });
+
+  it("is null without the inputs", () => {
+    const none = run(home, {});
+    expect([none.incomeSharePercent, none.reserveAfterPurchaseEur]).toEqual([null, null]);
+    // A partial monthly cost, a missing warm rent and an unknown cash to close are not figures.
+    expect(run(listing({ ...home, condoFeeEur: null }), { netIncomeEurMonth: 6000 }).incomeSharePercent).toBeNull();
+    expect(run(listing({ ...rental, warmRentEur: null }), { netIncomeEurMonth: 4000 }).incomeSharePercent).toBeNull();
+    expect(run(listing({ ...home, state: null, postalCode: null }), { savingsEur: 1000 }).reserveAfterPurchaseEur).toBeNull();
+  });
+
+  it("flags a share above 40 percent and a reserve below 0", () => {
+    expect(codes(rental, { netIncomeEurMonth: 2500 })).not.toContain("income_share_high");
+    expect(run(rental, { netIncomeEurMonth: 2499 }).flags.find((flag) => flag.code === "income_share_high")?.severity).toBe("warn");
+    const equity = run(home, {}).equityEur!;
+    expect(codes(home, { savingsEur: equity })).not.toContain("reserve_negative");
+    const short = run(home, { savingsEur: equity - 1 });
+    expect(short.reserveAfterPurchaseEur).toBe(-1);
+    expect(short.flags.find((flag) => flag.code === "reserve_negative")?.severity).toBe("bad");
+  });
+
+  it("changes no subscore and no score", () => {
+    const before = run(home, {});
+    const after = run(home, { netIncomeEurMonth: 1000, savingsEur: 1 });
+    expect(after.flags.map((flag) => flag.code)).toEqual(expect.arrayContaining(["income_share_high", "reserve_negative"]));
+    expect([after.score, after.verdict]).toEqual([before.score, before.verdict]);
+    expect(after.subscores).toEqual(before.subscores);
+  });
+});

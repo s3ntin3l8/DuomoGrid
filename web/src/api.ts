@@ -56,6 +56,9 @@ export type Assumptions = {
   apartmentPropertyTaxEurYear: number;
   insuranceEurPerM2Year: number;
   monthlyBudgetEur: number | null;
+  /** The household's net income per month and its savings. Null until entered. */
+  netIncomeEurMonth: number | null;
+  savingsEur: number | null;
   targetEurPerM2: number | null;
   targetEurPerM2ByType: { apartment: number | null; house: number | null; multi: number | null };
   defaultState: string | null;
@@ -601,6 +604,10 @@ export type DeskListing = {
     monthlyAfterRentEur: number | null;
     monthlyOwnShareEur: number | null;
     netYield: number | null;
+    /** The monthly cost or warm rent as a percentage of the net income. Null when either is unknown. */
+    incomeSharePercent: number | null;
+    /** The savings less the cash a purchase takes besides the loan. Null without savings and for a rental. */
+    reserveAfterPurchaseEur: number | null;
     score: number | null;
     scoreCappedByBudget: boolean;
     verdict: string;

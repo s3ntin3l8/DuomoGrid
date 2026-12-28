@@ -107,6 +107,8 @@ export const CASES: Case[] = [
   { name: "flood, medium, protected group", listing: flat, context: { flood: "medium", heritage: ["group"] } },
   { name: "flood, low, archaeological site", listing: flat, context: { flood: "low", heritage: ["site"] } },
   { name: "group and site", listing: flat, context: { heritage: ["group", "site"] } },
+  { name: "income and savings, purchase", listing: { ...flat, condoFeeEur: 285, energyClass: "C" }, assumptions: { netIncomeEurMonth: 3000, savingsEur: 50000 } },
+  { name: "income, rental", listing: { title: "Rental", offer: "rent", priceEur: 900, warmRentEur: 1200, livingAreaM2: 60 }, assumptions: { netIncomeEurMonth: 2500 } },
 ];
 
 export function run(item: Case): Analysis {

@@ -808,6 +808,118 @@ exports[`the English text of the analysis > stays as it was: group and site 1`] 
 }
 `;
 
+exports[`the English text of the analysis > stays as it was: income and savings, purchase 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+    {
+      "detail": "The monthly cost is 77,4 % of your net household income. A common rule of thumb is to stay at or below about 35 %.",
+      "severity": "warn",
+      "title": "High share of your income",
+    },
+    {
+      "detail": "The equity planned for this purchase is 43.000 EUR more than the savings you entered.",
+      "severity": "bad",
+      "title": "Equity is more than your savings",
+    },
+  ],
+  "score": 57,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Class C, figure estimated from the class",
+      "score": 64,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "6 of 8 core fields are present",
+      "score": 75,
+    },
+  ],
+  "verdict": "mixed",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: income, rental 1`] = `
+{
+  "flags": [
+    {
+      "detail": "Purchase costs and financing do not apply. Cold rent, area, and energy are what this row is for.",
+      "severity": "info",
+      "title": "Rental listing",
+    },
+    {
+      "detail": "The warm rent is 48 % of your net household income. A common rule of thumb is to stay at or below about 35 %.",
+      "severity": "warn",
+      "title": "High share of your income",
+    },
+  ],
+  "score": null,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "No target and no city guide price",
+      "score": 58,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "State is missing, so transfer tax is open",
+      "score": 50,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "2 of 8 core fields are present",
+      "score": 25,
+    },
+  ],
+  "verdict": "rent",
+}
+`;
+
 exports[`the English text of the analysis > stays as it was: inside band 1`] = `
 {
   "flags": [

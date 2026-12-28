@@ -75,3 +75,17 @@ describe("normalizeAssumptions second loan", () => {
     expect(read({ secondLoanLabel: "x".repeat(60) })[3]).toBe("x".repeat(40));
   });
 });
+
+describe("normalizeAssumptions net income and savings", () => {
+  const read = (body: unknown) => {
+    const next = normalizeAssumptions(body);
+    return [next.netIncomeEurMonth, next.savingsEur];
+  };
+
+  it("is none unless it is a positive number", () => {
+    expect(read({})).toEqual([null, null]);
+    expect(read({ netIncomeEurMonth: 0, savingsEur: -5 })).toEqual([null, null]);
+    expect(read({ netIncomeEurMonth: "abc", savingsEur: "" })).toEqual([null, null]);
+    expect(read({ netIncomeEurMonth: "5200", savingsEur: 80000 })).toEqual([5200, 80000]);
+  });
+});

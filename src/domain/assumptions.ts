@@ -103,6 +103,14 @@ function energyRatesOr(value: unknown): EnergyRateAssumptions {
   return rates;
 }
 
+/**
+ * The assumptions as a language model or an MCP client gets them. The household's income and savings stay out, and an
+ * analysis run on these carries no figure or flag they could be worked out from.
+ */
+export function withoutHouseholdMoney(assumptions: Assumptions): Assumptions {
+  return { ...assumptions, netIncomeEurMonth: null, savingsEur: null };
+}
+
 export function normalizeAssumptions(input: unknown): Assumptions {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const state = typeof body.defaultState === "string" ? body.defaultState.toUpperCase() : "";
@@ -140,6 +148,8 @@ export function normalizeAssumptions(input: unknown): Assumptions {
     appreciationPercent: yearlyRate(body.appreciationPercent, DEFAULT_ASSUMPTIONS.appreciationPercent),
     rentGrowthPercent: yearlyRate(body.rentGrowthPercent, DEFAULT_ASSUMPTIONS.rentGrowthPercent),
     monthlyBudgetEur: numberOrNull(body.monthlyBudgetEur),
+    netIncomeEurMonth: positiveOrNull(body.netIncomeEurMonth),
+    savingsEur: positiveOrNull(body.savingsEur),
     targetEurPerM2: numberOrNull(body.targetEurPerM2),
     targetEurPerM2ByType: targetsByType(body.targetEurPerM2ByType),
     defaultState,

@@ -12,6 +12,12 @@ export function Line({ label, value, total = false }: { label: ReactNode; value:
   );
 }
 
+/** What is left of the savings, for under the cash to close. Null while the savings are not set. */
+export function reserveText(analysis: { reserveAfterPurchaseEur: number | null }): string | null {
+  const reserve = analysis.reserveAfterPurchaseEur;
+  return reserve == null ? null : t("detail.reserve", { amount: eur(reserve) });
+}
+
 /** Which page a listing gets. A home bought to live in is the one the page was built for. */
 type ListingKind = "rent" | "plot" | "multi" | "home";
 

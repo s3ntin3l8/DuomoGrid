@@ -1,6 +1,7 @@
 import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import type { Assumptions } from "../api";
+import { Button } from "../ui/Button";
 import { notNegative, positive, type Draft } from "./draft";
 import { Field } from "./fields";
 
@@ -17,7 +18,11 @@ const TARGET_FIELDS = [
   ["multi", "settings.targetMulti"],
 ] as const;
 
+/** The rule of thumb for the cost of housing, as a share of the net household income. */
+const BUDGET_SHARE = 0.35;
+
 export function Money({ draft, set }: Draft) {
+  const suggested = draft.netIncomeEurMonth == null ? null : Math.round(draft.netIncomeEurMonth * BUDGET_SHARE);
   return (
     <div className="fields">
       <div className="choice">
@@ -30,7 +35,19 @@ export function Money({ draft, set }: Draft) {
         ) : (
           <Field key="eur" label={t("settings.equityEur")} value={draft.equityEur} check={notNegative} onCommit={(value) => value != null && set("equityEur", value)} />
         )}
-        <Field label={t("settings.budget")} value={draft.monthlyBudgetEur} optional onCommit={(value) => set("monthlyBudgetEur", value)} />
+        <div>
+          <Field label={t("settings.budget")} value={draft.monthlyBudgetEur} optional onCommit={(value) => set("monthlyBudgetEur", value)} />
+          {suggested != null ? (
+            <div className="row-actions">
+              <p className="meta">{t("settings.budgetSuggestion", { amount: eur(suggested) })}</p>
+              <Button variant="quiet" onClick={() => set("monthlyBudgetEur", suggested)}>
+                {t("settings.budgetUse")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+        <Field label={t("settings.netIncome")} value={draft.netIncomeEurMonth} optional check={positive} onCommit={(value) => set("netIncomeEurMonth", value)} />
+        <Field label={t("settings.savings")} value={draft.savingsEur} optional check={positive} onCommit={(value) => set("savingsEur", value)} />
         <Field label={t("settings.target")} value={draft.targetEurPerM2} optional onCommit={(value) => set("targetEurPerM2", value)} />
       </div>
       <div className="pair">
