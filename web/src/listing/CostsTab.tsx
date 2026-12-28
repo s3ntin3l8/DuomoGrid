@@ -16,7 +16,7 @@ import { Costs } from "./Costs";
 import { FinancingOffers, type OfferActions } from "./FinancingOffers";
 import { HeatingInFee } from "./HeatingInFee";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
-import { Line, listingKind, money } from "./parts";
+import { Line, listingKind, money, reserveText } from "./parts";
 import { Renovation } from "./Renovation";
 import { homeRunning } from "./running";
 import "./calc.css";
@@ -123,6 +123,7 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch, 
           <div>
             <dt>{analysis.worksEur != null ? t("renovation.priceWith") : t("calc.priceWithCosts")}</dt>
             <dd>{money(analysis.cashToCloseEur)}</dd>
+            {analysis.reserveAfterPurchaseEur != null ? <dd className="calc-sub">{reserveText(analysis)}</dd> : null}
           </div>
           <div>
             <dt>{t("detail.loan")}</dt>

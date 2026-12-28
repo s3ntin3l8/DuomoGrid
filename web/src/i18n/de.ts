@@ -7,6 +7,7 @@ import { offersDe } from "./offers.de";
 import { proposalDe } from "./proposal.de";
 import { correctionsDe } from "./corrections.de";
 import { addDe } from "./add.de";
+import { householdMoneyDe } from "./householdMoney.de";
 import { valuationDe } from "./valuation.de";
 import { repaymentDe } from "./repayment.de";
 import { secondLoanDe } from "./secondLoan.de";
@@ -622,15 +623,10 @@ export const de: Record<keyof typeof en, string> = {
   "settings.market": "Markt heute",
   "settings.readAgain": "Markt neu lesen",
   "settings.money": "Eigenes Geld",
-  "settings.equityPercentMode": "Anteil am Preis",
-  "settings.equityFixedMode": "Fester Betrag",
-  "settings.equityPercent": "Eigenkapital, Prozent",
-  "settings.equityEur": "Eigenkapital, Euro",
   "settings.repayment": "Anfängliche Tilgung, Prozent",
   "settings.repaymentHint": "Tilgung und Laufzeit sind eine Größe: Wer eine ändert, verschiebt die andere.",
   "settings.fixedYears": "Zinsbindung, Jahre",
   "settings.termYears": "Laufzeit, Jahre",
-  "settings.budget": "Monatliches Budget, Euro",
   "settings.target": "Zielpreis, Euro je m²",
   "settings.targetApartment": "Zielpreis Wohnung, Euro je m²",
   "settings.targetHouse": "Zielpreis Haus, Euro je m²",
@@ -1216,6 +1212,7 @@ export const de: Record<keyof typeof en, string> = {
 
   "settings.costIndexHint": "Destatis veröffentlicht ihn als Baupreisindex für Wohngebäude. Ein selbst eingetragener Wert muss auf der Basis 2010 = 100 stehen. Der Sachwert eines Hauses braucht ihn.",
   ...valuationDe,
+  ...householdMoneyDe,
   ...repaymentDe,
   ...secondLoanDe,
   ...printDe,

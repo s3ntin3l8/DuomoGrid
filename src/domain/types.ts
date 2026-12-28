@@ -239,6 +239,10 @@ export type Assumptions = {
   /** How much the rent is assumed to rise per year. */
   rentGrowthPercent: number;
   monthlyBudgetEur: number | null;
+  /** The household's net income per month. The owner's own figure: null until entered. */
+  netIncomeEurMonth: number | null;
+  /** What the household has saved, of which the equity is a part. Null until entered. */
+  savingsEur: number | null;
   targetEurPerM2: number | null;
   /** The owner's target for one property type. Null uses `targetEurPerM2`. */
   targetEurPerM2ByType: Record<TargetType, number | null>;
@@ -282,6 +286,8 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   appreciationPercent: 1.5,
   rentGrowthPercent: 2,
   monthlyBudgetEur: null,
+  netIncomeEurMonth: null,
+  savingsEur: null,
   targetEurPerM2: null,
   targetEurPerM2ByType: { apartment: null, house: null, multi: null },
   defaultState: null,

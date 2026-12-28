@@ -7,7 +7,7 @@ import {
   type EnvAiDefaults,
 } from "../domain/ai.js";
 import { analyze } from "../domain/analyze.js";
-import { normalizeAssumptions } from "../domain/assumptions.js";
+import { normalizeAssumptions, withoutHouseholdMoney } from "../domain/assumptions.js";
 import { cohortRows, purchaseOf, rentAgainstBuy } from "../domain/compare.js";
 import { hasUnits, parseUnitList, unitRentSum } from "../domain/units.js";
 import { mergeExtractedFacts } from "../domain/describe.js";
@@ -19,7 +19,7 @@ import {
 import { maxOffer } from "../domain/max-offer.js";
 import { energySourceOf } from "../domain/ingest.js";
 import { fold } from "../domain/reference.js";
-import { ENERGY_RATES, LISTING_STATUSES, STATES, TARGET_TYPES, type ListingInput, type Provenance } from "../domain/types.js";
+import { ENERGY_RATES, LISTING_STATUSES, STATES, TARGET_TYPES, type Assumptions, type ListingInput, type Provenance } from "../domain/types.js";
 import {
   asBodenrichtwert,
   asInput,
@@ -287,6 +287,14 @@ const WRITE_TOOLS: AgentToolDef[] = [
         registerPercent: { type: "number" },
         fallbackCommissionPercent: { type: "number" },
         monthlyBudgetEur: { type: ["number", "null"] },
+        netIncomeEurMonth: {
+          type: ["number", "null"],
+          description: "The household's net income per month in EUR, above 0. null clears it. It is never read back.",
+        },
+        savingsEur: {
+          type: ["number", "null"],
+          description: "The household's savings in EUR, above 0. null clears it. It is never read back.",
+        },
         targetEurPerM2: { type: ["number", "null"] },
         targetEurPerM2ByType: {
           type: "object",
@@ -390,6 +398,11 @@ export function getAgentTools(opts: { readOnly?: boolean; propose?: boolean } = 
   return opts.propose ? [...tools, PROPOSE_TOOL, PROPOSE_EVENT_TOOL, PROPOSE_CHECKLIST_TOOL] : tools;
 }
 
+/** The assumptions a tool hands back: the income and savings keys are left out, so an unset one is not implied. */
+function readableAssumptions({ netIncomeEurMonth: _income, savingsEur: _savings, ...rest }: Assumptions) {
+  return rest;
+}
+
 /** The desk's calculator inputs repeat the listing, so a model is not sent them. The banks' offers are the desk's alone. */
 function forModel<T extends { analysisInputs: unknown; financingOffers: unknown }>({ analysisInputs: _inputs, financingOffers: _offers, ...detail }: T) {
   return detail;
@@ -434,7 +447,9 @@ export async function executeAgentTool(
   const checklist = executeChecklistTool(db, name, args);
   if (checklist) return checklist;
   const presenter = createListingPresenter(db, envConfig ?? {});
-  const ctx = presenter.context();
+  // Whatever a tool returns goes to a model, so no analysis here sees the household's income or savings.
+  const stored = presenter.context();
+  const ctx = { ...stored, model: withoutHouseholdMoney(stored.model) };
 
   if (name === "list_listings") {
     const allRows = db
@@ -829,14 +844,15 @@ export async function executeAgentTool(
 
   if (name === "get_assumptions") {
     return {
-      result: { assumptions: ctx.model, states: STATES },
+      result: { assumptions: readableAssumptions(ctx.model), states: STATES },
       summary: "Loaded current financing assumptions",
     };
   }
 
   if (name === "update_assumptions") {
     const rates = args.energyRates;
-    const input: Record<string, unknown> = { ...ctx.model, ...args };
+    // From the stored ones: the redacted model would erase the income and savings.
+    const input: Record<string, unknown> = { ...stored.model, ...args };
     // energyRates is one object, so spreading args replaces it whole. A caller that sets
     // electricity must not wipe the gas rate they typed earlier. A value that is not an object
     // is ignored the same way: it must not reset the six rates to the shipped defaults.
@@ -883,6 +899,18 @@ export async function executeAgentTool(
         summary: "Invalid ancillary building costs",
       };
     }
+    if (args.netIncomeEurMonth != null && merged.netIncomeEurMonth == null) {
+      return {
+        result: { error: "The net income must be above 0, or null." },
+        summary: "Invalid net income",
+      };
+    }
+    if (args.savingsEur != null && merged.savingsEur == null) {
+      return {
+        result: { error: "The savings must be above 0, or null." },
+        summary: "Invalid savings",
+      };
+    }
     // A value the caller set is the caller's own, so a market refresh never overwrites it. A value
     // that was following the market keeps following it only when the caller left it alone.
     const own: Provenance = { source: "user", asOf: null, note: null };
@@ -908,7 +936,7 @@ export async function executeAgentTool(
       db.insert(settings).values({ key: "assumptions", value }).run();
     }
     return {
-      result: { assumptions: merged },
+      result: { assumptions: readableAssumptions(merged) },
       summary: "Updated financing assumptions",
     };
   }
@@ -941,7 +969,7 @@ export async function executeAgentTool(
 
     const refreshed = db.select().from(listings).where(eq(listings.id, row.id)).all()[0];
     const freshCtx = presenter.context();
-    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, freshCtx.model, freshCtx.copies, freshCtx.events, freshCtx.attachments, freshCtx.financingOffers, freshCtx.places, freshCtx.opinions, true);
+    const detail = presenter.present(refreshed, freshCtx.priceMap, freshCtx.past, withoutHouseholdMoney(freshCtx.model), freshCtx.copies, freshCtx.events, freshCtx.attachments, freshCtx.financingOffers, freshCtx.places, freshCtx.opinions, true);
     return {
       result: forModel(detail),
       summary: `Updated listing "${detail.listing.title}"`,

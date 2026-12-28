@@ -100,6 +100,10 @@ export type Analysis = {
   monthlyOwnShareEur: number | null;
   /** The year's rent less the running costs, as a percentage of the cash to close. Display only. */
   netYield: number | null;
+  /** The monthly cost (a rental's warm rent) as a percentage of the net household income. Null when either is unknown. */
+  incomeSharePercent: number | null;
+  /** The savings less the cash a purchase takes besides the loan. Below 0 the equity is more than the savings. */
+  reserveAfterPurchaseEur: number | null;
   benchmark: { label: string; eurPerM2: number } | null;
   benchmarkDeltaPct: number | null;
   subscores: Subscore[];
@@ -205,6 +209,9 @@ function subscoreOf(key: string, score: number, weight: number, { code, params }
   const text = subscoreText({ key, label: "", note: "", noteCode: code, noteParams: params }, "en", englishNumber);
   return { key, label: text.label, score, weight, note: text.note, noteCode: code, noteParams: params, applicable };
 }
+
+/** A larger share of the income for housing than this is flagged. The desk suggests a budget at 35 percent. */
+const HIGH_INCOME_SHARE_PCT = 40;
 
 /** A price down this far is worth a flag, and down the larger figure a stronger one. */
 const CUT_PCT = 1;
@@ -516,6 +523,13 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
       : null;
   const budgetedMonthly = budgetMonthly({ monthlyOwnShareEur, monthlyTotal });
 
+  const income = assumptions.netIncomeEurMonth;
+  const housingEur = buy ? monthlyTotal : listing.warmRentEur != null && listing.warmRentEur > 0 ? listing.warmRentEur : null;
+  const incomeSharePercent = housingEur != null && income != null && income > 0 ? (housingEur / income) * 100 : null;
+  const savings = assumptions.savingsEur;
+  const reserveAfterPurchaseEur =
+    savings != null && savings > 0 && cashToCloseEur != null && loanEur != null ? roundEuro(savings - (cashToCloseEur - loanEur)) : null;
+
   const flags: Flag[] = [];
   const findings = market.findings ?? [];
   if (!buy) flags.push(flagOf("info", "rental_listing"));
@@ -570,6 +584,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   // The budget is the owner's hard limit: the flag and the cap on the score share this.
   const overBudget = Boolean(buy && assumptions.monthlyBudgetEur && budgetedMonthly != null && budgetedMonthly > assumptions.monthlyBudgetEur);
   if (overBudget) flags.push(flagOf("warn", "over_budget", monthlyOwnShareEur != null ? { ownShare: 1 } : {}));
+  if (incomeSharePercent != null && incomeSharePercent > HIGH_INCOME_SHARE_PCT) {
+    flags.push(flagOf("warn", "income_share_high", { percent: Math.round(incomeSharePercent * 10) / 10, ...(buy ? {} : { rent: 1 }) }));
+  }
+  if (reserveAfterPurchaseEur != null && reserveAfterPurchaseEur < 0) flags.push(flagOf("bad", "reserve_negative", { short: -reserveAfterPurchaseEur }));
   if (listing.yearBuilt != null && listing.yearBuilt >= 2020) flags.push(flagOf("good", "new_build"));
   if (listing.energyClass && ["A+", "A", "B"].includes(listing.energyClass)) flags.push(flagOf("good", "energy_good", { energyClass: listing.energyClass }));
   if (/zwangsversteigerung|foreclosure/i.test(`${listing.title} ${listing.snippet}`)) flags.push(flagOf("warn", "foreclosure"));
@@ -751,6 +769,6 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
     specialRepaymentEurYear, debtFreeAfterYears, secondLoan, monthlyHeating, annualHeating, heatingCountedInCondoFee, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
-    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, monthlyOwnShareEur, netYield, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
+    monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, monthlyOwnShareEur, netYield, incomeSharePercent, reserveAfterPurchaseEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
   };
 }

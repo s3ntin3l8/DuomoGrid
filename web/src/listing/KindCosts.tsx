@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
 import { HeatingInFee } from "./HeatingInFee";
-import { cashToMoveIn, Line, rentInSub, stated } from "./parts";
+import { cashToMoveIn, Line, rentInSub, reserveText, stated } from "./parts";
 import { loanParts } from "./secondLoan";
 import { multiRunning } from "./running";
 import { Units } from "./Units";
@@ -61,8 +61,8 @@ function Block({ title, note, entries, totals = [], children }: { title: string;
 }
 
 /** The dark band above the blocks. */
-function Band({ figures }: { figures: (Entry & { sub?: string })[] }) {
-  const shown = figures.filter((figure): figure is Known & { sub?: string } => figure.value != null);
+function Band({ figures }: { figures: (Entry & { sub?: string | null })[] }) {
+  const shown = figures.filter((figure): figure is Known & { sub?: string | null } => figure.value != null);
   if (!shown.length) return null;
   return (
     <div className="calc-band">
@@ -250,7 +250,7 @@ export function PlotCosts({ row, assumptions, onPatch }: PlotProps) {
     <div className="calc">
       <Band
         figures={[
-          { label: totalLabel, value: analysis.cashToCloseEur },
+          { label: totalLabel, value: analysis.cashToCloseEur, sub: reserveText(analysis) },
           { label: t("calc.loanPayment"), value: analysis.monthlyDebt, text: perMonth },
         ]}
       />
@@ -319,7 +319,7 @@ export function MultiCosts({ row, budget, secondLabel, onPatch }: { row: DeskLis
           share == null
             ? { label: resultLabel, value: after, text: resultText }
             : { label: t("kind.ownShare"), value: share, sub: budget == null ? undefined : t("listing.limit", { amount: eur(budget) }) },
-          { label: t("detail.cashToClose"), value: analysis.cashToCloseEur },
+          { label: t("detail.cashToClose"), value: analysis.cashToCloseEur, sub: reserveText(analysis) },
         ]}
       />
       <div className="calc-cols">

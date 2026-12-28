@@ -61,12 +61,19 @@ function perM2Sub({ districtSaleBand: band, listing }: DeskListing): string | nu
   return listing.livingAreaM2 ? area(listing.livingAreaM2) : null;
 }
 
+/** "38 % of your income", or null while the income or the cost is unknown. */
+function incomeShare({ analysis }: DeskListing): string | null {
+  const share = analysis.incomeSharePercent;
+  return share == null ? null : t("listing.ofIncome", { percent: withPercent(num(share, 0), true) });
+}
+
 function homeFigures(row: DeskListing, budgetEur: number | null): FigureProps[] {
   const { listing, analysis } = row;
   const monthly = analysis.monthlyTotal ?? analysis.monthlyPartial;
   const monthlySub = [
     analysis.monthlyTotal == null && monthly != null ? t("detail.knownSoFar") : null,
     budgetEur != null ? t("listing.limit", { amount: eur(budgetEur) }) : null,
+    incomeShare(row),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -89,7 +96,7 @@ function rentFigures(row: DeskListing): (FigureProps | null)[] {
   return [
     known(t("detail.coldRent"), stated(row).coldRentEur ?? listing.priceEur, eur, changeSub(row)),
     known(t("compare.perM2"), analysis.rentPerM2, (value) => perM2Text(false, value)!, { sub: rentPerM2Sub(row) }),
-    known(t("detail.warmRent"), listing.warmRentEur, eur),
+    known(t("detail.warmRent"), listing.warmRentEur, eur, { sub: incomeShare(row) }),
     known(t("kind.toMoveIn"), cashToMoveIn(listing), eur, { sub: t("kind.toMoveInSub") }),
   ];
 }
@@ -110,8 +117,11 @@ function plotFigures(row: DeskListing): (FigureProps | null)[] {
 
 function multiFigures(row: DeskListing, budgetEur: number | null): (FigureProps | null)[] {
   const { listing, analysis } = row;
+  const share = incomeShare(row);
   return [
     known(t("detail.price"), listing.priceEur, eur, changeSub(row)),
+    // The share is of the whole building's cost, so that cost is shown with it, apart from the owner's share.
+    share == null ? null : known(t("detail.eachMonth"), analysis.monthlyTotal, eur, { sub: share }),
     known(t("compare.perM2"), analysis.pricePerLivingM2, (value) => perM2Text(true, value)!, { sub: perM2Sub(row) }),
     known(t("kind.rentIn"), analysis.monthlyRentEur, eur, { sub: rentInSub(row) }),
     known(t("kind.ownShare"), analysis.monthlyOwnShareEur, eur, { sub: budgetEur == null ? null : t("listing.limit", { amount: eur(budgetEur) }) }),

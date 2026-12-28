@@ -23,6 +23,7 @@ import { hasUnits } from "../domain/units.js";
 import { parseValuation } from "../domain/valuation/inputs.js";
 import { berlinDate } from "../domain/events.js";
 import { executeAgentTool, getAgentTools } from "../mcp/tools.js";
+import { withoutHouseholdMoney } from "../domain/assumptions.js";
 import {
   asInput,
   createListingPresenter,
@@ -203,7 +204,8 @@ export async function aiRoute(app: FastifyInstance) {
       const row = app.db.select().from(listings).where(eq(listings.id, request.params.id)).all()[0];
       if (!row) return reply.code(404).send({ error: "Listing not found." });
       const ctx = presenter.context();
-      const presented = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, "findings");
+      // The analysis goes to the provider, so it is run without the household's income and savings.
+      const presented = presenter.present(row, ctx.priceMap, ctx.past, withoutHouseholdMoney(ctx.model), ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, "findings");
       const body = (request.body ?? {}) as Record<string, unknown>;
       const wantsLlm = body.useLlm === true;
       const aiSettings = currentAiSettings();
@@ -282,7 +284,9 @@ export async function aiRoute(app: FastifyInstance) {
         return reply.code(400).send({ error: "listingIds names a listing that does not exist." });
       }
 
-      const ctx = presenter.context();
+      // Everything below goes to the provider, so the household's income and savings stay out of it.
+      const stored = presenter.context();
+      const ctx = { ...stored, model: withoutHouseholdMoney(stored.model) };
       const contextOf = (heading: string, row: (typeof listed)[number], alone: boolean) => {
         const detail = presenter.present(row, ctx.priceMap, ctx.past, ctx.model, ctx.copies, ctx.events, ctx.attachments, ctx.financingOffers, ctx.places, ctx.opinions, true);
         return `\n${heading} (ID: "${detail.id}"):\n${JSON.stringify({

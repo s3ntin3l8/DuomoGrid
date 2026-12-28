@@ -6,6 +6,7 @@ import { offersEn } from "./offers.en";
 import { proposalEn } from "./proposal.en";
 import { correctionsEn } from "./corrections.en";
 import { addEn } from "./add.en";
+import { householdMoneyEn } from "./householdMoney.en";
 import { valuationEn } from "./valuation.en";
 import { repaymentEn } from "./repayment.en";
 import { secondLoanEn } from "./secondLoan.en";
@@ -616,15 +617,10 @@ export const en = {
   "settings.market": "Market today",
   "settings.readAgain": "Read the market again",
   "settings.money": "Your money",
-  "settings.equityPercentMode": "Percent of price",
-  "settings.equityFixedMode": "Fixed amount",
-  "settings.equityPercent": "Equity, percent",
-  "settings.equityEur": "Equity, euro",
   "settings.repayment": "Repayment in the first year, percent",
   "settings.repaymentHint": "Repayment and term are one figure: changing one moves the other.",
   "settings.fixedYears": "Fixed-rate period, years",
   "settings.termYears": "Term, years",
-  "settings.budget": "Monthly budget, euro",
   "settings.target": "Your target, euro per m²",
   "settings.targetApartment": "Target for an apartment, euro per m²",
   "settings.targetHouse": "Target for a house, euro per m²",
@@ -1210,6 +1206,7 @@ export const en = {
 
   "settings.costIndexHint": "Destatis publishes it as the construction price index for residential buildings. A figure you type must be on the base 2010 = 100. The cost value of a house needs it.",
   ...valuationEn,
+  ...householdMoneyEn,
   ...repaymentEn,
   ...secondLoanEn,
   ...printEn,

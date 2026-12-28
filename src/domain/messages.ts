@@ -261,6 +261,20 @@ export const FLAGS = {
     "Deutlich über dem Richtpreis der Stadt",
     "{percent} Prozent über groben {guide} EUR/m². Ein Neubau oder die Mikrolage kann das rechtfertigen, oder auch nicht.",
   ),
+  income_share_high: flag(
+    "High share of your income",
+    (p) =>
+      `${has(p, "rent") ? "The warm rent" : "The monthly cost"} is {percent:figure} % of your net household income. A common rule of thumb is to stay at or below about 35 %.`,
+    "Hoher Anteil am Einkommen",
+    (p) =>
+      `${has(p, "rent") ? "Die Warmmiete ist" : "Die monatlichen Kosten sind"} {percent:figure} % deines Haushaltsnettoeinkommens. Eine gängige Faustregel sind höchstens etwa 35 %.`,
+  ),
+  reserve_negative: flag(
+    "Equity is more than your savings",
+    "The equity planned for this purchase is {short:figure} EUR more than the savings you entered.",
+    "Eigenkapital übersteigt deine Ersparnisse",
+    "Das für diesen Kauf geplante Eigenkapital liegt {short:figure} EUR über den eingetragenen Ersparnissen.",
+  ),
   over_budget: flag("Above the monthly budget", overBudgetDetail("en"), "Über dem Monatsbudget", overBudgetDetail("de")),
   new_build: flag(
     "New build",
