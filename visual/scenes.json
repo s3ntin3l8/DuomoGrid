@@ -1410,7 +1410,7 @@
           "click": "nav a[href=\"#/ask\"]"
         }
       ],
-      "settle": ".ask-panel input"
+      "settle": ".ask-panel textarea"
     },
     {
       "name": "listing-ask",
@@ -1435,7 +1435,7 @@
           "click": "button:text-is(\"Ask the assistant\") >> visible=true"
         }
       ],
-      "settle": ".ask-panel input"
+      "settle": ".ask-panel textarea"
     },
     {
       "name": "listing-ask-proposal",
@@ -1535,11 +1535,11 @@
       ],
       "steps": [
         {
-          "fill": "input[type=text]",
+          "fill": "textarea",
           "value": "Fill in the value estimate of the three-room flat."
         },
         {
-          "click": "button:text-is(\"Send\")"
+          "click": "button[aria-label=\"Send\"]"
         }
       ],
       "settle": ".chat-proposal li"
@@ -1572,7 +1572,7 @@
           "click": "button:text-is(\"Ask the assistant\") >> visible=true"
         }
       ],
-      "settle": ".ask-panel input"
+      "settle": ".ask-panel textarea"
     },
     {
       "name": "assistant",
@@ -1599,7 +1599,7 @@
         "light",
         "dark"
       ],
-      "settle": "textarea, input[type=text]"
+      "settle": "textarea"
     },
     {
       "name": "settings",
@@ -2184,14 +2184,57 @@
       ],
       "steps": [
         {
-          "fill": "input[type=text]",
+          "fill": "textarea",
           "value": "Which of my open listings fit under 1,650 € a month?"
         },
         {
-          "click": "button:text-is(\"Send\")"
+          "click": "button[aria-label=\"Send\"]"
         }
       ],
       "settle": ".chat-bubble.assistant"
+    },
+    {
+      "name": "assistant-long-question",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "fill": "textarea",
+          "value": "I am thinking about the flat.\nTwo of us would live there.\nWe both work three days at home.\nThe budget is tight this year.\nThe heating worries me.\nSo does the roof.\nWhat should we look at first?"
+        }
+      ],
+      "settle": "textarea"
+    },
+    {
+      "name": "assistant-waiting",
+      "path": "/#/ask",
+      "viewports": [
+        "phone",
+        "medium",
+        "desktop"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "steps": [
+        {
+          "fill": "textarea",
+          "value": "Which of my open listings fit under 1,650 € a month?"
+        },
+        {
+          "click": "button[aria-label=\"Send\"]"
+        }
+      ],
+      "settle": ".chat-waiting"
     },
     {
       "name": "assistant-german",
@@ -2204,7 +2247,7 @@
       "schemes": [
         "light"
       ],
-      "settle": "textarea, input[type=text]"
+      "settle": "textarea"
     },
     {
       "name": "listing-ask-german",
@@ -2228,7 +2271,7 @@
           "click": "button:text-is(\"Assistent fragen\") >> visible=true"
         }
       ],
-      "settle": ".ask-panel input"
+      "settle": ".ask-panel textarea"
     },
     {
       "name": "upcoming-german",

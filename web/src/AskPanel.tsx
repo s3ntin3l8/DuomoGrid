@@ -1,7 +1,8 @@
 import * as Radix from "@radix-ui/react-dialog";
 import { useEffect, useState, type RefObject } from "react";
 import type { AiSettingsPublic, DeskListing } from "./api";
-import { ChatFailed, ChatLog, ChatStarters, scopeFor, type Conversation, type ScopeKind } from "./Chat";
+import { ChatFailed, ChatLog, scopeFor, type Conversation, type ScopeKind } from "./Chat";
+import { ChatEmpty, Composer } from "./Composer";
 import { t } from "./i18n";
 import { formatRoute } from "./route";
 import { FieldsSkeleton } from "./Skeleton";
@@ -53,16 +54,18 @@ export function AskPanel({
   const [log, setLog] = useState<HTMLDivElement | null>(null);
   const scope = scopeFor(chat.wanted, active, compared);
   useBackToClose(open, onClose, "ask", beside);
-  const placeholder = {
-    listing: t("ask.aboutListing"),
-    compare: t("chat.askCompared"),
-    portfolio: t("chat.askPortfolio"),
-  }[scope.kind];
-
   // The newest message, or the failure under it, is in view.
-  useEffect(() => {
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [log, chat.messages.length, chat.error, settings?.configured]);
+  const talking = chat.messages.length > 0;
+  // An empty conversation reads from its top.
+  const follow = () => {
+    if (log && talking) log.scrollTop = log.scrollHeight;
+  };
+  useEffect(follow, [log, chat.messages.length, chat.error, settings?.configured, keyboard]);
+  const scopes: { kind: ScopeKind; label: string }[] = [
+    ...(active ? [{ kind: "listing" as const, label: t("ask.thisListing") }] : []),
+    ...(compared.length >= 2 ? [{ kind: "compare" as const, label: t("chat.compared") }] : []),
+    { kind: "portfolio", label: t("chat.allListings") },
+  ];
 
   return (
     <Radix.Root open={open} modal={!beside} onOpenChange={(next) => !next && onClose()}>
@@ -83,16 +86,6 @@ export function AskPanel({
         >
           <div className="ask-head">
             <Radix.Title className="ask-title">{t("ask.title")}</Radix.Title>
-            <select
-              className="ask-scope"
-              aria-label={t("chat.scope")}
-              value={scope.kind}
-              onChange={(event) => chat.setWanted(event.target.value as ScopeKind)}
-            >
-              {active ? <option value="listing">{t("ask.thisListing")}</option> : null}
-              {compared.length >= 2 ? <option value="compare">{t("chat.compared")}</option> : null}
-              <option value="portfolio">{t("chat.allListings")}</option>
-            </select>
             <Radix.Close className="ui-close" aria-label={t("ask.close")}>
               ×
             </Radix.Close>
@@ -114,6 +107,7 @@ export function AskPanel({
               </>
             ) : (
               <>
+                {talking ? null : <ChatEmpty chat={chat} token={token} scope={scope} starters />}
                 <ChatLog chat={chat} />
                 <ChatFailed chat={chat} token={token} scope={scope} />
               </>
@@ -121,37 +115,13 @@ export function AskPanel({
           </div>
 
           {settings?.configured ? (
-            <form
-              className="ask-foot"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void chat.submit(token, chat.input, scope);
-              }}
-            >
-              <div className="ask-entry">
-                <input
-                  type="text"
-                  aria-label={t("chat.question")}
-                  value={chat.input}
-                  placeholder={placeholder}
-                  onChange={(event) => chat.setInput(event.target.value)}
-                />
-                <button
-                  className="primary"
-                  type="submit"
-                  disabled={chat.busy || !chat.input.trim()}
-                  aria-busy={(chat.busy && chat.pressed === null) || undefined}
-                >
-                  {t("ask.send")}
-                </button>
-              </div>
-              <div className="ask-starters">
-                <ChatStarters chat={chat} token={token} scope={scope} className="chip" />
-              </div>
+            <div className="ask-foot">
+              <Composer chat={chat} token={token} scope={scope} scopes={scopes} bulb={talking} onGrow={follow} />
               <p className="note">
-                {settings.model} · <a href={formatRoute({ screen: "ask" })}>{t("ask.fullPage")}</a>
+                {talking ? null : `${settings.model} · `}
+                <a href={formatRoute({ screen: "ask" })}>{t("ask.fullPage")}</a>
               </p>
-            </form>
+            </div>
           ) : null}
         </Radix.Content>
       </Radix.Portal>

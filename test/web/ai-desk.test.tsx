@@ -208,9 +208,7 @@ describe("web AI settings, chat panel, and API helpers", () => {
     expect(host.textContent).toContain("Calculated by the desk, not estimated: Simulated at 400k");
 
     // Clear chat
-    const clearChatBtn = Array.from(host.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Start a new conversation"),
-    );
+    const clearChatBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Start a new conversation"]');
     await act(async () => {
       clearChatBtn?.click();
     });

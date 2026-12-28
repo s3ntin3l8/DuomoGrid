@@ -52,7 +52,7 @@ function drawn(page) {
 /** Waits until the page shows its finished state, at the same scroll position every time. */
 export async function settle({ page, scene }) {
   // These scenes show a request that never answers.
-  if (scene.name.endsWith("-loading")) return;
+  if (scene.name.endsWith("-loading") || scene.name === "assistant-waiting") return;
   /* global requestAnimationFrame -- the functions below run in the page */
   await quiet(page);
   // The map's code is loaded on demand, and the map says when its pins are on it.
@@ -70,7 +70,7 @@ export async function settle({ page, scene }) {
     // A click scrolls the list by however much it was out of view at that moment.
     document.querySelectorAll(".sl-list").forEach((list) => (list.scrollTop = 0));
     // The assistant's panel puts the focus on its first control, with or without a ring around it.
-    if (document.activeElement?.matches(".ask-scope")) document.activeElement.blur();
+    if (document.activeElement?.matches(".ask-panel .ui-close")) document.activeElement.blur();
     await frame();
   });
   await quiet(page);
@@ -309,7 +309,7 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(body.map((row) => ({ ...row, duplicateOf: null, duplicates: [] }))));
     });
   }
-  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "listing-ask-proposal", "listing-ask-viewing", "listing-ask-checklist", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
+  if (["assistant-configured", "assistant-german", "listing-ask", "listing-ask-german", "compare-ask", "shortlist-ask", "assistant-conversation", "assistant-long-question", "assistant-waiting", "listing-ask-proposal", "listing-ask-viewing", "listing-ask-checklist", "assistant-proposal", "listing-tab-value"].includes(scene.name)) {
     // The demo has no AI provider. Only the desk is told there is one, and no request leaves the browser for it.
     await context.route("**/ai/settings", (route) =>
       route.fulfill(
@@ -344,11 +344,13 @@ export async function beforeScene({ context, page, scene }) {
       return route.fulfill(json(checklistAnswer(flat, (await read(`/listings/${flat.id}/checklist`)).items)));
     });
   }
+  // The answer never comes, so the waiting line and the Stop button stay.
+  if (scene.name === "assistant-waiting") await context.route("**/ai/chat", () => {});
   if (scene.name === "assistant-conversation") {
     await context.route("**/ai/chat", (route) =>
       route.fulfill(
         json({
-          reply: "One of them. The flat costs 1,623 € a month all in, 27 € under your limit of 1,650 €.\n\nThe house is over it.",
+          reply: "**One of them.** Here is how they compare with your limit of 1,650 €:\n\n- The flat costs **1,623 €** a month all in, 27 € under it.\n- The house is over it.",
           model: "demo-model",
           toolCalls: [{ name: "list_listings", args: {}, summary: "Listed 5 matching listing(s)" }],
         }),

@@ -269,7 +269,7 @@ describe("a chat question that failed", () => {
   it("is asked again", async () => {
     broken.add("/ai/chat");
     await render(<ChatPanel token="t" active={null} aiConfigured onOpenAiSettings={vi.fn()} />);
-    await run(() => host.querySelector<HTMLButtonElement>(".assistant-starter")!.click());
+    await run(() => host.querySelector<HTMLButtonElement>(".chat-suggestion")!.click());
     broken.clear();
     await tryAgain("Chat request failed");
     expect(asked.filter((path) => path === "/ai/chat")).toHaveLength(2);

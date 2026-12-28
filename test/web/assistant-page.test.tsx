@@ -60,14 +60,14 @@ const run = (work: () => void) =>
     await settle();
   });
 
-const field = () => host.querySelector<HTMLInputElement>(".ask-entry input")!;
+const field = () => host.querySelector<HTMLTextAreaElement>(".composer textarea")!;
 const button = (label: string) => [...host.querySelectorAll("button")].find((found) => found.textContent === label);
 const radios = () => [...host.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input[type="radio"]')];
 const select = () => host.querySelector<HTMLSelectElement>(".assistant-page select");
 
 async function ask(text: string) {
   await run(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), text);
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field(), text);
     field().dispatchEvent(new Event("input", { bubbles: true }));
   });
   await run(() => field().form!.requestSubmit());
@@ -127,6 +127,9 @@ describe("the assistant's full page", () => {
     await ask("Third?");
     expect(chats.at(-1)).toMatchObject({ listingId: null });
     expect(chats.at(-1)).not.toHaveProperty("listingIds");
+    // The model line is only on an empty conversation.
+    expect(host.querySelector('a[href="#/settings/model"]')).toBeNull();
+    await run(() => button("Start a new conversation")!.click());
     expect(host.querySelector('a[href="#/settings/model"]')).not.toBeNull();
     expect(host.textContent).toContain("Answers on llama3.1.");
   });
@@ -147,27 +150,26 @@ describe("the assistant's full page", () => {
     expect(chats.at(-1)).toMatchObject({ listingId: null, listingIds: ["a", "b"] });
   });
 
-  it("sends from a one-line field, which Enter submits, and from a starter", async () => {
+  it("sends from the field and from a suggestion", async () => {
     width(390);
     await mount();
-    // Enter submits a form from a one-line input with a submit button in it; jsdom does not play the key itself.
-    expect(field().type).toBe("text");
-    expect(field().form!.querySelector('button[type="submit"]')).not.toBeNull();
     await ask("How old is the roof?");
     expect(chats[0]).toMatchObject({ messages: [{ role: "user", content: "How old is the roof?" }] });
     expect(field().value).toBe("");
-    await run(() => button("Is the price fair?")!.click());
+    await run(() => host.querySelector<HTMLButtonElement>(".composer-bulb")!.click());
+    await run(() => [...document.querySelectorAll("button")].find((found) => found.textContent === "Is the price fair?")!.click());
     expect(chats[1]).toMatchObject({ messages: expect.arrayContaining([{ role: "user", content: "Is the price fair?" }]) });
   });
 
   it.each([390, 1360])("starts a new conversation, once there is one, at %i px", async (px) => {
     width(px);
     await mount();
-    expect(button("Start a new conversation")).toBeUndefined();
+    const clear = () => (px < 1200 ? host.querySelector<HTMLButtonElement>(".assistant-new") : button("Start a new conversation"));
+    expect(clear()?.disabled ?? true).toBe(true);
     await ask("First?");
-    await run(() => button("Start a new conversation")!.click());
+    await run(() => clear()!.click());
     expect(host.querySelector(".chat-log")).toBeNull();
-    expect(button("Start a new conversation")).toBeUndefined();
+    expect(clear()?.disabled ?? true).toBe(true);
   });
 
   it("is in German too", async () => {

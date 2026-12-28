@@ -9,27 +9,15 @@ import {
 import { ChatChecklistProposal, useChecklistProposalCards } from "./ChatChecklistProposal";
 import { ChatEventProposal, useEventProposalCards } from "./ChatEventProposal";
 import { ChatProposal, useProposalCards } from "./ChatProposal";
+import { ChatEmpty, ChatStarters, Composer } from "./Composer";
 import { loadLanguage, t } from "./i18n";
+import { Markdown } from "./markdown";
 import { formatRoute } from "./route";
 import { Failed, failed, type Failure } from "./ui/LoadState";
 import { usePressed } from "./ui/usePressed";
+import { useKeyboard } from "./useKeyboardInset";
 import { useMedia, useWide } from "./useWide";
 import "./ask.css";
-
-const PROMPTS = {
-  listing: [
-    "chat.prompt.agent",
-    "chat.prompt.fair",
-    "chat.prompt.negotiate",
-    "chat.prompt.risks",
-    "chat.prompt.rates",
-    "chat.prompt.questions",
-    "chat.prompt.viewing",
-    "chat.prompt.notes",
-  ],
-  compare: ["chat.prompt.best", "chat.prompt.differ", "chat.prompt.agents"],
-  portfolio: ["chat.prompt.topBuys", "chat.prompt.wealth", "chat.prompt.gaps"],
-} as const;
 
 /** The server takes 24 messages. An odd number keeps a question first. */
 const SENT_MESSAGES = 23;
@@ -37,7 +25,7 @@ const SENT_MESSAGES = 23;
 /** From here the full page has a column beside the conversation (docs/design/DESIGN.md, "Widths"). */
 const BESIDE = "(min-width: 1200px)";
 
-export type ScopeKind = keyof typeof PROMPTS;
+export type ScopeKind = "listing" | "compare" | "portfolio";
 
 /** What a question is about. */
 export type Scope = { kind: ScopeKind; listingId: string | null; listingIds?: string[]; /** One listing, for sale. */ forSale?: true };
@@ -76,6 +64,8 @@ export function useConversation() {
   const generation = useRef(0);
   // The saved conversation this one is, and who on this device it was begun by.
   const saved = useRef<{ id: string; person: string } | null>(null);
+  // The question on its way, and the log before it: what Stop needs.
+  const sending = useRef<{ controller: AbortController; history: ChatMessage[]; text: string } | null>(null);
 
   async function submit(token: string, text: string, scope: Scope, history: ChatMessage[] = messages) {
     const trimmed = text.trim();
@@ -86,6 +76,8 @@ export function useConversation() {
     setInput("");
     setBusy(true);
     setError("");
+    const controller = new AbortController();
+    sending.current = { controller, history, text: trimmed };
     const person = storedPerson();
     if (saved.current && saved.current.person !== person) saved.current = null;
     try {
@@ -95,7 +87,7 @@ export function useConversation() {
         listingId: scope.listingId,
         ...(scope.listingIds ? { listingIds: scope.listingIds } : {}),
         language: loadLanguage(),
-      });
+      }, controller.signal);
       if (asked !== generation.current) return;
       saved.current = res.conversationId ? { id: res.conversationId, person } : null;
       const assistantIndex = nextMessages.length;
@@ -121,8 +113,24 @@ export function useConversation() {
     }
   }
 
+  /** Gives up on the question on its way: it leaves the log and, unless something was typed since, is in the field again. */
+  function stop() {
+    const run = sending.current;
+    if (!run || !busy) return;
+    sending.current = null;
+    // As after a clearing: an answer that still arrives is dropped.
+    generation.current += 1;
+    run.controller.abort();
+    setMessages(run.history);
+    setInput((typed) => (typed.trim() ? typed : run.text));
+    setBusy(false);
+    setError("");
+  }
+
   function clear() {
     generation.current += 1;
+    sending.current?.controller.abort();
+    sending.current = null;
     saved.current = null;
     setMessages([]);
     setToolHistory({});
@@ -134,55 +142,25 @@ export function useConversation() {
     setError("");
   }
 
-  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, clear, proposals, eventProposals, checklistProposals };
+  return { wanted, setWanted, messages, toolHistory, input, setInput, busy, pressed, press, error, failedAt, submit, stop, clear, proposals, eventProposals, checklistProposals };
 }
 
 export type Conversation = ReturnType<typeof useConversation>;
 
-export function ChatStarters({
-  chat,
-  token,
-  scope,
-  className,
-}: {
-  chat: Conversation;
-  token: string;
-  scope: Scope;
-  className: string;
-}) {
+export function ChatLog({ chat }: { chat: Conversation }) {
   return (
     <>
-      {[...(scope.forSale ? (["chat.prompt.estimate"] as const) : []), ...PROMPTS[scope.kind]].map((key) => {
-        const prompt = t(key);
-        return (
-          <button
-            key={key}
-            type="button"
-            className={className}
-            disabled={chat.busy}
-            aria-busy={chat.pressed === prompt || undefined}
-            onClick={() => {
-              chat.press(prompt);
-              void chat.submit(token, prompt, scope);
-            }}
-          >
-            {prompt}
-          </button>
-        );
-      })}
-    </>
-  );
-}
-
-export function ChatLog({ chat }: { chat: Conversation }) {
-  if (chat.messages.length === 0) return null;
-  return (
+      {/* Stands before the first question, so that its change is announced; the line in the log is for the eyes. */}
+      <p className="ui-hidden" role="status">
+        {chat.busy ? t("chat.waiting") : ""}
+      </p>
+      {chat.messages.length === 0 ? null : (
     <div className="chat-log" aria-live="polite">
       {chat.messages.map((msg, idx) => (
         <Fragment key={idx}>
           <div className={`chat-bubble ${msg.role}`}>
             <span className="ui-hidden">{msg.role === "user" ? t("chat.you") : t("chat.assistant")}</span>
-            <p className="prose">{msg.content}</p>
+            {msg.role === "user" ? <p className="prose">{msg.content}</p> : <Markdown text={msg.content} />}
             {chat.toolHistory[idx]?.length ? (
               <p className="chat-tools">{t("chat.tools", { tools: chat.toolHistory[idx].map((tc) => tc.summary).join("; ") })}</p>
             ) : null}
@@ -204,7 +182,19 @@ export function ChatLog({ chat }: { chat: Conversation }) {
             ))}
         </Fragment>
       ))}
+      {chat.busy ? (
+        <p className="chat-waiting" aria-hidden="true">
+          <span className="chat-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          {t("chat.waiting")}
+        </p>
+      ) : null}
     </div>
+      )}
+    </>
   );
 }
 
@@ -261,13 +251,17 @@ export function ChatPanel({
   const own = useConversation();
   const chat = conversation ?? own;
   const beside = useMedia(BESIDE);
+  const wide = useWide();
+  const keyboard = useKeyboard();
   const scope = scopeFor(chat.wanted, active, compared);
-  const { busy, input, messages, pressed } = chat;
+  const { busy, messages } = chat;
+  const talking = messages.length > 0;
 
   // The newest message, or the failure under it, is in view.
-  useEffect(() => {
-    if (messages.length > 0) document.documentElement.scrollTop = document.documentElement.scrollHeight;
-  }, [messages.length, chat.error]);
+  const follow = () => {
+    if (talking) document.documentElement.scrollTop = document.documentElement.scrollHeight;
+  };
+  useEffect(follow, [messages.length, chat.error, keyboard.open]);
 
   if (!aiConfigured) {
     return (
@@ -285,12 +279,6 @@ export function ChatPanel({
     );
   }
 
-  const placeholder = {
-    listing: t("ask.aboutListing"),
-    compare: t("chat.askCompared"),
-    portfolio: t("chat.askPortfolio"),
-  }[scope.kind];
-
   const count = (n: number) => (n === 1 ? t("chat.oneListing") : t("chat.listingCount", { count: n }));
   const scopes: { kind: ScopeKind; label: string; about?: string }[] = [
     ...(active ? [{ kind: "listing" as const, label: t("ask.thisListing"), about: active.listing.title }] : []),
@@ -299,67 +287,57 @@ export function ChatPanel({
   ];
 
   const clear =
-    messages.length > 0 ? (
+    talking ? (
       <button className="quiet assistant-clear" type="button" disabled={busy} onClick={chat.clear}>
         {t("chat.clear")}
       </button>
     ) : null;
 
+  const title = !talking
+    ? wide
+      ? t("chat.title")
+      : t("nav.ask")
+    : scope.kind === "listing"
+      ? active!.listing.title
+      : scope.kind === "compare"
+        ? t("chat.compared")
+        : t("nav.ask");
+
   return (
-    <section className="assistant-page">
+    <section
+      className="assistant-page"
+      data-keyboard={keyboard.open || undefined}
+      style={{ "--ask-keyboard": `${keyboard.inset}px` } as React.CSSProperties}
+    >
       <div className="assistant-main">
         <div className="assistant-column">
-          <ChatHeading>
-            {beside ? null : (
-              <select
-                className="ask-scope"
-                aria-label={t("chat.scope")}
-                value={scope.kind}
-                onChange={(event) => chat.setWanted(event.target.value as ScopeKind)}
-              >
-                {scopes.map((item) => (
-                  <option key={item.kind} value={item.kind}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </ChatHeading>
+          <header className="assistant-head assistant-bar" data-talking={talking || undefined}>
+            <div className="assistant-title">
+              <h1>{title}</h1>
+              {beside ? null : (
+                <button className="assistant-new" type="button" aria-label={t("chat.clear")} title={t("chat.clear")} disabled={busy || !talking} onClick={chat.clear}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </header>
 
           <div className="assistant-talk">
+            {talking ? null : <ChatEmpty chat={chat} token={token} scope={scope} starters={!beside} />}
             <ChatLog chat={chat} />
             <ChatFailed chat={chat} token={token} scope={scope} />
-            {beside ? null : clear}
           </div>
 
           <div className="assistant-foot">
-            {beside ? null : (
-              <div className="assistant-starters">
-                <ChatStarters chat={chat} token={token} scope={scope} className="assistant-starter" />
-              </div>
+            <Composer chat={chat} token={token} scope={scope} scopes={beside ? undefined : scopes} bulb={!beside && talking} onGrow={follow} />
+            {talking ? null : (
+              <p className="note">
+                {model ? `${t("chat.answersOn", { model })} ` : null}
+                <a href={formatRoute({ screen: "settings", section: "model" })}>{t("chat.changeModel")}</a>
+              </p>
             )}
-            <form
-              className="ask-entry"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void chat.submit(token, input, scope);
-              }}
-            >
-              <input
-                type="text"
-                aria-label={t("chat.question")}
-                value={input}
-                placeholder={placeholder}
-                onChange={(event) => chat.setInput(event.target.value)}
-              />
-              <button className="primary" type="submit" disabled={busy || !input.trim()} aria-busy={(busy && pressed === null) || undefined}>
-                {t("ask.send")}
-              </button>
-            </form>
-            <p className="note">
-              {model ? `${t("chat.answersOn", { model })} ` : null}
-              <a href={formatRoute({ screen: "settings", section: "model" })}>{t("chat.changeModel")}</a>
-            </p>
           </div>
         </div>
       </div>

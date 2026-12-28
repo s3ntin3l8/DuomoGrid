@@ -151,12 +151,14 @@ describe("the land value failing to load", () => {
 
 describe("a waiting button", () => {
   it("is disabled, busy and unchanged in text while its request is on the way", async () => {
+    // From 1200 px the suggestions stay beside the conversation.
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
     vi.stubGlobal("fetch", () => new Promise<Response>(() => {}));
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
     await run(() => root.render(<ChatPanel token="t" active={null} aiConfigured onOpenAiSettings={vi.fn()} />), 0);
     const chip = host.querySelector<HTMLButtonElement>(".assistant-starter")!;
-    const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const send = host.querySelector<HTMLButtonElement>(".composer-send")!;
     // jsdom lays nothing out: an unchanged text is what keeps the width, and `ui.css` draws the spinner over it.
     const text = chip.textContent;
     await run(() => chip.click(), 0);
@@ -164,8 +166,9 @@ describe("a waiting button", () => {
     expect(chip.getAttribute("aria-busy")).toBe("true");
     expect(chip.textContent).toBe(text);
     // Only the pressed button shows that it waits.
-    expect(submit.disabled).toBe(true);
-    expect(submit.getAttribute("aria-busy")).toBeNull();
+    expect(send.getAttribute("aria-label")).toBe("Stop");
+    expect(send.disabled).toBe(false);
+    expect(send.getAttribute("aria-busy")).toBeNull();
   });
 });
 
