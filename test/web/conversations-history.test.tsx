@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDesk, resetDevice, ROWS, run, stubServer, unmountDesk } from "./desk-mount";
 
-type Entry = { id: string; title: string; scope: "listing" | "compare" | "portfolio"; listings: { id: string; title: string }[] };
+type Entry = { id: string; title: string; scope: "listing" | "compare" | "portfolio"; listings: { id: string; title: string }[]; updatedAt?: string };
 
 const home = (id: string) => ({ id, title: `Home ${id}` });
 const ENTRIES: Record<string, Entry[]> = {
@@ -15,11 +15,13 @@ const ENTRIES: Record<string, Entry[]> = {
   ],
   p2: [{ id: "c9", title: "Sam's own question", scope: "portfolio", listings: [] }],
 };
-const at = (entry: Entry) => ({ ...entry, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+const at = ({ updatedAt = new Date().toISOString(), ...entry }: Entry) => ({ ...entry, createdAt: updatedAt, updatedAt });
 
 let me: string | null;
 let held: typeof ENTRIES;
 let listFails: boolean;
+/** The status that reading or deleting one conversation answers with, instead of the conversation. */
+let entryFails: number | null;
 let chats: { conversationId: string | null; listingId: string | null; listingIds?: string[]; messages: { content: string }[] }[];
 let answers: ((reply: string) => void)[];
 /** Held back: answers come when the test says. */
@@ -32,6 +34,7 @@ beforeEach(() => {
   me = "p1";
   held = structuredClone(ENTRIES);
   listFails = false;
+  entryFails = null;
   slow = false;
   chats = [];
   answers = [];
@@ -48,6 +51,7 @@ beforeEach(() => {
       return answer({ conversations: (held[person] ?? []).map(at) });
     }
     if (path.startsWith("/ai/conversations/")) {
+      if (entryFails) return answer({ error: "No." }, entryFails);
       const id = path.split("/").at(-1)!;
       const found = (held[person] ?? []).find((entry) => entry.id === id);
       if (!found) return answer({ error: "Conversation not found." }, 404);
@@ -70,6 +74,7 @@ beforeEach(() => {
 
 afterEach(() => {
   unmountDesk();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -197,5 +202,66 @@ describe("earlier conversations", () => {
       expect(control.tagName).toBe("BUTTON");
       expect(control.tabIndex).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it.each([
+    ["en", ["Today", "Yesterday", "Last week", "March", "November 2024"]],
+    ["de", ["Heute", "Gestern", "Letzte Woche", "März", "November 2024"]],
+  ])("heads the groups by day and month (%s)", async (language, headings) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+    localStorage.setItem("duomo.language", language);
+    const days = ["2026-06-15", "2026-06-14", "2026-06-10", "2026-03-02", "2024-11-05"];
+    held.p1 = days.map((day) => ({ id: day, title: day, scope: "portfolio", listings: [], updatedAt: `${day}T09:00:00Z` }));
+    await mountDesk("#/ask/history");
+    expect([...document.querySelectorAll(".history h2")].map((heading) => heading.textContent)).toEqual(headings);
+  });
+
+  it("offers to try again when the chosen one cannot be read", async () => {
+    await mountDesk("#/ask/history");
+    entryFails = 500;
+    await press(entry("Is the roof fine?"));
+    expect(window.location.hash).toBe("#/ask/history");
+    expect(document.body.textContent).toContain("The conversation could not be opened.");
+    entryFails = null;
+    await press(button("Retry"));
+    expect(window.location.hash).toBe("#/ask");
+    expect(find(".chat-log")!.textContent).toContain("Answer of c1");
+  });
+
+  it("drops an entry that was deleted elsewhere", async () => {
+    await mountDesk("#/ask/history");
+    held.p1 = held.p1!.filter((found) => found.id !== "c1");
+    await press(entry("Is the roof fine?"));
+    expect(entry("Is the roof fine?")).toBeUndefined();
+    expect(document.body.textContent).toContain("The conversation could not be opened.");
+    expect(button("Retry")).toBeUndefined();
+
+    // Already gone is what a deletion asks for.
+    held.p1 = [];
+    await remove("And the gone one?");
+    expect(entry("And the gone one?")).toBeUndefined();
+    expect(document.body.textContent).toContain("Conversation deleted");
+  });
+
+  it("keeps the entry when the deletion fails or is called off", async () => {
+    await mountDesk("#/ask/history");
+    await press(find('.history-more[aria-label="Options for “Is the roof fine?”"]'));
+    await press(button("Delete"));
+    await press(button("Keep"));
+    expect(entry("Is the roof fine?")).toBeDefined();
+
+    await press(find('.history-more[aria-label="Options for “Is the roof fine?”"]'));
+    await press(button("Delete"));
+    await run(() => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })), 20);
+    expect(find('.ui-dialog[data-state="open"]')).toBeNull();
+    expect(entry("Is the roof fine?")).toBeDefined();
+
+    entryFails = 500;
+    await remove("Is the roof fine?");
+    expect(entry("Is the roof fine?")).toBeDefined();
+    entryFails = null;
+    await press(button("Retry"));
+    expect(entry("Is the roof fine?")).toBeUndefined();
   });
 });
