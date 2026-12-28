@@ -267,7 +267,7 @@ async function saveListing(connection) {
   showButtons({ open: true });
   $("#open").focus();
   // The answer to a save does not carry the budget, so it is read afterwards.
-  const delta = await limitDelta(connection, analysis?.monthlyTotal);
+  const delta = await limitDelta(connection, analysis?.monthlyOwnShareEur ?? analysis?.monthlyTotal);
   if (delta != null && asked === generation) showSaved(result.created, current, analysis, delta);
 }
 

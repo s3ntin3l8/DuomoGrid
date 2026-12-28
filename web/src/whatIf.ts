@@ -7,6 +7,11 @@ export type MonthlyAt = {
   eur: number;
   /** False when a running cost is unknown, so the figure is only what is known so far. */
   complete: boolean;
+  /**
+   * For a multi-family house with a known rent, what the owner adds each month at that price. The budget is checked
+   * against this, not `eur`. It needs `analysisInputs`, so it is left out without them.
+   */
+  ownShareEur?: number;
 };
 
 /**
@@ -22,9 +27,17 @@ export function monthlyAtPrice(row: DeskListing, priceEur: number, assumptions: 
   const debt = analyze(listing, assumptions as unknown as DomainAssumptions, { worksEur: row.analysis.worksEur }).monthlyDebt;
   if (debt == null) return null;
   const running = Math.max(0, (monthlyTotal ?? monthlyPartial ?? 0) - (monthlyDebt ?? 0));
+  const inputs = row.analysisInputs;
+  const ownShare = inputs
+    ? analyze({ ...inputs.listing, priceEur }, assumptions as unknown as DomainAssumptions, inputs.market).monthlyOwnShareEur
+    : null;
   // Without an asking price the server has no total, so ask the running costs themselves. The others that a total needs
   // (upkeep, insurance) are only unknown without a living area, and then heating is unknown too.
-  return { eur: debt + running, complete: (heatingCountedInCondoFee || monthlyHeating != null) && monthlyCondoFee != null };
+  return {
+    eur: debt + running,
+    complete: (heatingCountedInCondoFee || monthlyHeating != null) && monthlyCondoFee != null,
+    ...(ownShare == null ? {} : { ownShareEur: ownShare }),
+  };
 }
 
 /** What the calculator changes. A figure that is left out stays as saved. */

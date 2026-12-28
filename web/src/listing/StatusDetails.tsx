@@ -115,13 +115,22 @@ function Choices<T extends string>({
   );
 }
 
-/** "€1,557 a month, €93 under your limit" for a price, or null when the loan cannot be worked out. */
+/**
+ * "€1,557 a month, €93 under your limit" for a price, or null when the loan cannot be worked out. A multi-family house
+ * with rents is checked with the owner's share, and the line says so.
+ */
 function monthly(row: DeskListing, priceEur: number, assumptions: Assumptions | null) {
   const found = assumptions ? monthlyAtPrice(row, priceEur, assumptions) : null;
   if (!found) return null;
   const budget = assumptions!.monthlyBudgetEur;
   let limit: string | null = null;
-  if (budget != null) {
+  const share = found.ownShareEur;
+  // Before the detail response the share at this price is unknown, and the whole building's cost must not stand in for it.
+  const shareUnknown = !row.analysisInputs && row.analysis.monthlyRentEur != null;
+  if (budget != null && share != null) {
+    const amount = { share: eur(share), amount: eur(Math.abs(budget - share)), limit: eur(budget) };
+    limit = t(share > budget ? "decide.shareOverLimit" : "decide.shareUnderLimit", amount);
+  } else if (budget != null && !shareUnknown) {
     const amount = { amount: eur(Math.abs(budget - found.eur)), limit: eur(budget) };
     if (found.eur > budget) limit = t("decide.overLimit", amount);
     // A part of the cost that is under the limit says nothing about the whole.

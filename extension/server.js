@@ -70,9 +70,12 @@ export async function findSaved(connection, listing) {
   );
 }
 
-/** How far the monthly cost is under the budget, negative when over. Null when either is unknown. */
-export async function limitDelta(connection, monthlyTotalEur) {
-  if (monthlyTotalEur == null) return null;
+/**
+ * How far the monthly figure the budget is checked against (the owner's share of a multi-family house, else the whole
+ * cost) is under it, negative when over. Null when either is unknown.
+ */
+export async function limitDelta(connection, monthlyEur) {
+  if (monthlyEur == null) return null;
   const budget = (await get(connection, "/assumptions"))?.assumptions?.monthlyBudgetEur;
-  return budget > 0 ? budget - monthlyTotalEur : null;
+  return budget > 0 ? budget - monthlyEur : null;
 }

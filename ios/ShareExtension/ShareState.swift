@@ -16,7 +16,7 @@ enum ShareState: Equatable {
     case reported(reason: String)
     /// The report failed with `message`. Nothing is queued.
     case notReported(reason: String, message: String)
-    /// `limitDeltaEur` is the monthly budget minus the monthly cost, negative when over. Nil when either is unknown.
+    /// `limitDeltaEur` is the monthly budget minus `ServerFigures.budgetMonthlyEur`, negative when over. Nil when either is unknown.
     case saved(ListingCard, created: Bool, figures: ServerFigures?, limitDeltaEur: Double?)
     case queued(ListingCard, reason: String, waiting: Int)
     /// A development-area page: its available plots, waiting for the press.
@@ -61,10 +61,10 @@ enum ShareState: Equatable {
         }
     }
 
-    /// How far `monthlyTotalEur` is under the budget. There is no limit when the budget is unset or 0.
-    static func limitDelta(budgetEur: Double?, monthlyTotalEur: Double?) -> Double? {
-        guard let budgetEur, budgetEur > 0, let monthlyTotalEur else { return nil }
-        return budgetEur - monthlyTotalEur
+    /// How far `monthlyEur` is under the budget. There is no limit when the budget is unset or 0.
+    static func limitDelta(budgetEur: Double?, monthlyEur: Double?) -> Double? {
+        guard let budgetEur, budgetEur > 0, let monthlyEur else { return nil }
+        return budgetEur - monthlyEur
     }
 
     var heading: String {

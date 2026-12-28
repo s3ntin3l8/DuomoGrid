@@ -223,10 +223,10 @@ final class ShareModel: NSObject, ObservableObject {
 
     /// The answer to a save does not carry the budget, so it is read afterwards and fills the third column.
     private func loadLimit(_ card: ListingCard, figures: ServerFigures, pairing: Pairing) {
-        guard let monthly = figures.monthlyTotalEur else { return }
+        guard let monthly = figures.budgetMonthlyEur else { return }
         Task {
             let budget = await ShareFetch.budget(pairing, session: fetchSession)
-            guard let delta = ShareState.limitDelta(budgetEur: budget, monthlyTotalEur: monthly),
+            guard let delta = ShareState.limitDelta(budgetEur: budget, monthlyEur: monthly),
                   case .saved(card, let created, figures, nil) = state
             else { return }
             state = .saved(card, created: created, figures: figures, limitDeltaEur: delta)
