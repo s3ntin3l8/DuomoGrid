@@ -82,10 +82,11 @@ export function readChecklistBatch(db: Db, listingId: string, body: unknown, all
   for (const entry of answers) {
     if (!isObject(entry)) return refused("Every answer must be an object.");
     const { key, id } = entry;
-    if ((key === undefined) === (id === undefined)) return refused("Every answer needs either a key or an id.");
+    // A model often sends null for the one it does not use.
+    if ((key == null) === (id == null)) return refused("Every answer needs either a key or an id.");
     const name = String(key ?? id);
     let stored: StoredRow | null;
-    if (key !== undefined) {
+    if (key != null) {
       if (typeof key !== "string" || !isChecklistKey(key)) return refused(`Unknown checklist key "${name}".`);
       stored = byKey.get(key) ?? null;
     } else {

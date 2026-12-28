@@ -75,6 +75,8 @@ describe("PATCH /listings/:id/checklist", () => {
       [{ answers: [good], add: [{ text: " " }] }, "text must be"],
       [{ answers: [good], extra: [] }, "extra"],
       [{}, "Nothing to change"],
+      [{ answers: [{ key: null, state: "ok" }] }, "either a key or an id"],
+      [{ answers: [{ id: null, state: "ok" }] }, "either a key or an id"],
     ];
     for (const [body, named] of cases) {
       const res = await patch(body);
@@ -82,6 +84,11 @@ describe("PATCH /listings/:id/checklist", () => {
       expect(res.json().error).toContain(named);
     }
     expect(stored()).toEqual(before);
+  });
+
+  it("reads a null key or id as not sent", async () => {
+    const res = await patch({ answers: [{ key: "house.roof", id: null, state: "ok" }] });
+    expect(res.statusCode).toBe(200);
   });
 
   it("takes at most 50 entries in all", async () => {

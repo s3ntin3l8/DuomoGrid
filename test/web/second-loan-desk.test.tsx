@@ -99,6 +99,17 @@ describe("the two loans on the desk", () => {
     expect(document.body.textContent).toContain("The second loan is removed from your assumptions.");
   });
 
+  it("has no switch where the listing needs no second loan", async () => {
+    const assumptions: Assumptions = { ...SAVED, equityMode: "eur", equityEur: 1_000_000 };
+    const data = row({}, assumptions);
+    expect(data.analysis.secondLoan).toBeNull();
+    const page = (
+      <ListingPage {...pageProps(data)} assumptions={assumptions as unknown as DeskAssumptions} onAssumptions={async () => {}} tab="costs" />
+    );
+    await render(page);
+    expect(button("Include KfW 300")).toBeUndefined();
+  });
+
   it("is edited on the assumptions page", async () => {
     const onSave = vi.fn(async () => {});
     const market = { rates: null, energy: null, oil: null, fetchedAt: "2026-12-20T10:00:00.000Z", note: null } as MarketSnapshot;

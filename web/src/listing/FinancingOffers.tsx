@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { DeskListing, FinancingOffer, FinancingOfferInput } from "../api";
-import { eur, num, parseNumber, plain, when, withPercent } from "../format";
+import { eur, num, parseNumber, plain, shortDay, withPercent } from "../format";
 import { failure, say, t, type Message } from "../i18n";
 import { FieldsSkeleton } from "../Skeleton";
 import { rateText } from "../TrialControls";
@@ -96,7 +96,7 @@ export function FinancingOffers({ row, actions, onTry }: Props) {
                     {offer.monthlyEur == null ? <span className="offers-mark">{t("offers.calculated")}</span> : null}
                     {monthlyOf(offer) === cheapest ? <Tag tone="good">{t("offers.cheapest")}</Tag> : null}
                   </td>
-                  <td data-label={t("offers.validUntil")}>{offer.validUntil ? when(`${offer.validUntil}T12:00:00Z`) : "—"}</td>
+                  <td data-label={t("offers.validUntil")}>{offer.validUntil ? shortDay(offer.validUntil) : "—"}</td>
                 </tr>
                 <tr>
                   <td colSpan={7} className="offers-more">

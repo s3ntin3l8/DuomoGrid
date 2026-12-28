@@ -124,7 +124,9 @@ class SetupScreens(private val activity: Activity) {
                     SetupProblem.SIGN_IN_PAGE -> R.string.setup_token_sign_in_page
                     SetupProblem.NOT_A_CODE -> R.string.setup_not_a_code
                     SetupProblem.CODE_EXPIRED -> R.string.setup_code_expired
+                    SetupProblem.CODE_SIGN_IN_PAGE -> R.string.setup_code_sign_in_page
                     SetupProblem.NO_SCANNER -> R.string.setup_no_scanner
+                    SetupProblem.NO_TOKEN -> R.string.setup_no_token
                 },
             )
         }.orEmpty()

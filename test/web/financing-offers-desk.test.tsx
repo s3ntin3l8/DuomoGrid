@@ -97,8 +97,8 @@ describe("financing offers on the desk", () => {
     expect(cheapest[0]!.textContent).toContain("calculated");
   });
 
-  it("shows the valid-until day as written, also west of UTC", async () => {
-    vi.stubEnv("TZ", "America/Los_Angeles");
+  it.each(["America/Los_Angeles", "Pacific/Auckland"])("shows the valid-until day as written in %s", async (zone) => {
+    vi.stubEnv("TZ", zone);
     await run(() => root.render(<Tab data={row([offer({ validUntil: "2026-01-01" })])} actions={actions()} />));
     expect(host.textContent).toContain("1 Jan 2026");
     vi.unstubAllEnvs();

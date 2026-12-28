@@ -74,6 +74,16 @@ class SetupTest {
     }
 
     @Test
+    fun `an empty token says so and asks nothing`() {
+        val setup = onToken()
+        val asked = server.requests.size
+        setup.connect("  ", 200)
+        assertEquals(SetupProblem.NO_TOKEN, setup.problem)
+        assertEquals(asked, server.requests.size)
+        assertTrue(stored.isEmpty())
+    }
+
+    @Test
     fun `a sign-in page stores the pairing without a token`() {
         setup().apply { start() }.submit(server.origin, body = """{"mode":"proxy"}""")
         assertEquals(listOf(Pairing(server.origin, "") to false), stored)

@@ -78,7 +78,7 @@ class ScannedSetupTest {
         server.location = "${server.origin}/elsewhere"
         setup.scanned(link())
         submit(status = 307)
-        assertEquals(SetupProblem.SIGN_IN_PAGE, setup.problem)
+        assertEquals(SetupProblem.CODE_SIGN_IN_PAGE, setup.problem)
         assertEquals(1, server.requests.size)
         assertTrue(stored.isEmpty())
     }
@@ -98,6 +98,15 @@ class ScannedSetupTest {
         assertEquals(SetupProblem.NO_ANSWER, setup.problem)
         submit()
         assertEquals("tok-123", stored.single().token)
+    }
+
+    @Test
+    fun `a refused scan drops the code of the scan before`() {
+        setup.scanned(link())
+        setup.scanned("https://example.org")
+        assertNull(setup.scannedHost)
+        submit(body = """{"mode":"token"}""")
+        assertEquals("GET /auth/session", server.requests.single().line)
     }
 
     @Test
