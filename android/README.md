@@ -9,6 +9,14 @@ The household's Android app for saving listings. It is sideloaded; there is no P
   `EncryptedSharedPreferences` under an Android Keystore key, and handed to the desk as `localStorage["duomo.token"]`
   only on the paired server's origin, so the desk runs in bearer mode. Links that leave the server from the desk open
   in the browser; redirects and pages on a sign-in site stay in the app.
+- **QR code:** the server step has **Scan a QR code** for the code the desk shows under **Settings**, **Phone and
+  browser**, **Connect a phone**. It uses Google's code scanner, so the app has no camera permission; without Play
+  services, or when the scanner cannot be loaded, the screen says so and the address is typed. A scan only fills the
+  step with the server's address and host name: **Continue** is what contacts it. On a server without a sign-in page
+  the code also holds a one-time code (valid once, for five minutes), which **Continue** trades for the token with
+  `POST /auth/claim`, without following a redirect. Changing the address drops it. It is not kept across a recreation
+  of the screen; scan again then. The app has no intent filter for `duomogrid://pair`, so a link from elsewhere does
+  nothing. The scanner library's usage reporting and its network-state permission are removed in the manifest.
 - **Connection:** the desk has the full height. The app answers its `duomoApp` listener, so that Settings shows the
   card **This phone** (app version, server, listings waiting) with **Change connection**. A bar with the server's name
   and **Connection** is above the desk only when that card may be out of reach: on a sign-in card or page, with a
@@ -68,6 +76,8 @@ fails without them; it never falls back to the debug key.
 2. Open **DuomoGrid**, tap **Get started**, enter the address you open in the browser, without a path
    (`duomogrid.example.org`), and tap **Continue**. Without a sign-in page the app asks for the access token; enter it
    and tap **Connect**. With one, the desk opens and you sign in there.
+   Or tap **Scan a QR code** on the address step, scan the code from the desk's **Connect a phone**, and tap
+   **Continue**; no token has to be typed.
 3. Share an exposé from the ImmoScout24 app, the Immowelt app or Chrome and pick **DuomoGrid**. The sheet shows
    **Saved to your shortlist** (or **Updated on your shortlist**) with the listing, the reason the page could not be
    read, or that the listing is kept on this phone.
@@ -109,6 +119,17 @@ CI starts no device. On a paired phone:
 4. Pair with a server from before the **This phone** card: the bar appears after about five seconds.
 5. In aeroplane mode share a listing, then open the app against a running server: the waiting number on **This phone**
    follows the outbox.
+
+## Check the QR code (manual)
+
+CI starts no device and has no camera. On a phone with Play services that is not paired:
+
+1. On the address step tap **Scan a QR code**: the scanner opens without asking for the camera permission. Go back:
+   the step is as before.
+2. Scan the code from the desk's **Connect a phone**: the step shows the address and host name, and nothing happens
+   until **Continue**, which opens the desk.
+3. Scan any other QR code: **This is not a DuomoGrid code.**
+4. Scan a code, wait five minutes, tap **Continue**: the code has expired, and nothing is stored.
 
 ## Check photos and PDFs (manual)
 

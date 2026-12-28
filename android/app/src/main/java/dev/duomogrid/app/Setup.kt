@@ -5,9 +5,15 @@ import java.util.concurrent.Executor
 enum class SetupStep { WELCOME, SERVER, TOKEN }
 
 /** Why the current step did not go on. */
-enum class SetupProblem { BAD_ADDRESS, NOT_DUOMOGRID, NO_ANSWER, TOKEN_REFUSED, NOT_CONFIGURED, SIGN_IN_PAGE }
+enum class SetupProblem {
+    BAD_ADDRESS, NOT_DUOMOGRID, NO_ANSWER, TOKEN_REFUSED, NOT_CONFIGURED, SIGN_IN_PAGE,
+    NOT_A_CODE, CODE_EXPIRED, NO_SCANNER,
+}
 
-/** What survives a recreation of the activity. It deliberately has no place for the token. */
+/**
+ * What survives a recreation of the activity. It deliberately has no place for the token, nor for a scanned one-time
+ * code, which is worth the token.
+ */
 data class SavedSetup(val step: SetupStep, val address: String, val tokenOrigin: String, val tokenInstead: Boolean)
 
 /**
@@ -31,6 +37,12 @@ class Setup(
         private set
     var address: String = restored?.address ?: paired?.server.orEmpty()
         private set
+
+    /** The last scanned code, only as long as the address is the one it named. */
+    private var scanned: PairLink? = null
+
+    /** The host of the scanned server, with its port when it has one, to be read before "Continue". */
+    val scannedHost: String? get() = scanned?.server?.substringAfter("://")
 
     /** The origin the token step is for. */
     private var tokenOrigin: String = restored?.tokenOrigin.orEmpty()
@@ -77,15 +89,35 @@ class Setup(
     fun typed(input: String) {
         if (input == address) return
         address = input
+        // The code is for the server it came with and no other.
+        scanned = null
         // An answer about the address as it was must not pair with it.
         drop()
         problem = null
         onChange()
     }
 
+    /** What the scanner read. Nothing is sent anywhere until "Continue". */
+    fun scanned(text: String) {
+        if (closed || step != SetupStep.SERVER) return
+        drop()
+        val link = PairLink.parse(text) ?: return fail(SetupProblem.NOT_A_CODE)
+        scanned = link
+        address = link.server
+        problem = null
+        onChange()
+    }
+
+    fun noScanner() {
+        if (closed || step != SetupStep.SERVER) return
+        fail(SetupProblem.NO_SCANNER)
+    }
+
     fun submitAddress() {
         if (step != SetupStep.SERVER || busy) return
         val origin = ServerCheck.origin(address) ?: return fail(SetupProblem.BAD_ADDRESS)
+        val code = scanned?.code
+        if (code != null) return claim(origin, code)
         ask({ check.address(origin) }) { answer ->
             when (answer) {
                 AddressCheck.TOKEN_NEEDED -> {
@@ -96,6 +128,21 @@ class Setup(
                 AddressCheck.SIGN_IN_PAGE -> pair(Pairing(origin, ""))
                 AddressCheck.NOT_DUOMOGRID -> fail(SetupProblem.NOT_DUOMOGRID)
                 AddressCheck.NO_ANSWER -> fail(SetupProblem.NO_ANSWER)
+            }
+        }
+    }
+
+    private fun claim(origin: String, code: String) {
+        ask({ check.claim(origin, code) }) { answer ->
+            when (answer) {
+                is ClaimAnswer.Token -> pair(Pairing(origin, answer.token))
+                ClaimAnswer.Expired -> {
+                    scanned = null
+                    fail(SetupProblem.CODE_EXPIRED)
+                }
+                ClaimAnswer.SignInPage -> fail(SetupProblem.SIGN_IN_PAGE)
+                ClaimAnswer.NotDuomoGrid -> fail(SetupProblem.NOT_DUOMOGRID)
+                ClaimAnswer.NoAnswer -> fail(SetupProblem.NO_ANSWER)
             }
         }
     }

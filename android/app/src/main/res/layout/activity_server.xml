@@ -39,12 +39,24 @@
                 android:inputType="textUri" />
 
             <TextView
+                android:id="@+id/scanned"
+                style="@style/Share.Text"
+                android:layout_marginTop="@dimen/space_3"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/status"
                 style="@style/Share.Text"
                 android:layout_marginTop="@dimen/space_3"
                 android:accessibilityLiveRegion="polite"
                 android:textColor="@color/bad"
                 android:visibility="gone" />
+
+            <Button
+                android:id="@+id/scan"
+                style="@style/Share.Button"
+                android:text="@string/setup_scan" />
             <Button
                 android:id="@+id/token_instead"
                 style="@style/Share.Button"

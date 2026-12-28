@@ -28,6 +28,11 @@ class SetupScreens(private val activity: Activity) {
         view<Button>(R.id.submit).isEnabled = !busy
         view<View>(R.id.progress).visibility = if (busy) View.VISIBLE else View.INVISIBLE
         if (setup.step == SetupStep.SERVER) {
+            val field = view<EditText>(R.id.field)
+            // A scan fills the field. Setting the address it already shows would move the cursor.
+            if (field.text.toString() != setup.address) field.setText(setup.address)
+            view<Button>(R.id.scan).isEnabled = !busy
+            showScanned(setup.scannedHost)
             view<View>(R.id.token_instead).visibility = visibleIf(setup.offersTokenInstead)
         }
         showProblem(setup.problem)
@@ -67,6 +72,10 @@ class SetupScreens(private val activity: Activity) {
             visibility = visibleIf(setup.canCancel)
             setOnClickListener { setup.cancel() }
         }
+        view<Button>(R.id.scan).setOnClickListener {
+            hideKeyboard()
+            scanCode(activity, setup)
+        }
         view<Button>(R.id.token_instead).setOnClickListener { setup.enterTokenInstead() }
     }
 
@@ -94,6 +103,14 @@ class SetupScreens(private val activity: Activity) {
         }
     }
 
+    private fun showScanned(host: String?) {
+        val scanned = view<TextView>(R.id.scanned)
+        val text = host?.let { activity.getString(R.string.setup_scanned, it) }.orEmpty()
+        if (scanned.text.toString() == text) return
+        scanned.text = text
+        scanned.visibility = visibleIf(text.isNotEmpty())
+    }
+
     private fun showProblem(problem: SetupProblem?) {
         val status = view<TextView>(R.id.status)
         val text = problem?.let {
@@ -105,6 +122,9 @@ class SetupScreens(private val activity: Activity) {
                     SetupProblem.TOKEN_REFUSED -> R.string.setup_token_refused
                     SetupProblem.NOT_CONFIGURED -> R.string.setup_not_configured
                     SetupProblem.SIGN_IN_PAGE -> R.string.setup_token_sign_in_page
+                    SetupProblem.NOT_A_CODE -> R.string.setup_not_a_code
+                    SetupProblem.CODE_EXPIRED -> R.string.setup_code_expired
+                    SetupProblem.NO_SCANNER -> R.string.setup_no_scanner
                 },
             )
         }.orEmpty()
