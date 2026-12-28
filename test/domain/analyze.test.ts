@@ -920,3 +920,38 @@ describe("score cap over the monthly budget", () => {
     }
   });
 });
+
+describe("heating inside the condo fee", () => {
+  const flat = listing({ ...darmstadt, condoFeeEur: 320 });
+  const plain = analyze(flat, assumptions);
+
+  it("leaves the heating estimate out of the total, and keeps the estimate and the energy score", () => {
+    const included = analyze(flat, assumptions, { heatingInCondoFee: true });
+    expect(included.heatingCountedInCondoFee).toBe(true);
+    expect(included.monthlyHeating).toBe(plain.monthlyHeating);
+    expect(included.annualHeating).toBe(plain.annualHeating);
+    expect(included.monthlyHeating).toBeGreaterThan(0);
+    expect(included.monthlyTotal).toBe(plain.monthlyTotal! - plain.monthlyHeating!);
+    expect(included.monthlyTotal).toBe(included.monthlyDebt! + included.monthlyCondoFee! + included.monthlyPropertyTax!);
+    const energy = (result: typeof plain) => result.subscores.find((part) => part.key === "energy")!.score;
+    expect(energy(included)).toBe(energy(plain));
+  });
+
+  it("changes nothing when it is false or not known", () => {
+    for (const heatingInCondoFee of [false, null]) {
+      expect(analyze(flat, assumptions, { heatingInCondoFee })).toEqual(plain);
+    }
+    expect(plain.heatingCountedInCondoFee).toBe(false);
+  });
+
+  it("is ignored without a condo fee", () => {
+    const house = listing({ ...darmstadt, propertyType: "house", condoFeeEur: null });
+    expect(analyze(house, assumptions, { heatingInCondoFee: true })).toEqual(analyze(house, assumptions));
+  });
+
+  it("completes a total whose only unknown was the heating", () => {
+    const unknown = listing({ ...flat, energyClass: null, energyKwh: null });
+    expect(analyze(unknown, assumptions).monthlyTotal).toBeNull();
+    expect(analyze(unknown, assumptions, { heatingInCondoFee: true }).monthlyTotal).not.toBeNull();
+  });
+});

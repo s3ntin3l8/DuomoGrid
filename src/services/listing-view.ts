@@ -340,6 +340,7 @@ export function createListingPresenter(db: DbInstance) {
     const landSource = bodenrichtwert ? landSourceOf(row, model) : null;
     const market = {
       worksEur: row.renovationEur,
+      heatingInCondoFee: row.heatingInCondoFee,
       coldRentFromUnits: unitRent != null,
       bodenrichtwert: asBodenrichtwert(bodenrichtwert),
       // Flags and score keep the band chosen without the owner's inputs: they must not move them.
@@ -386,6 +387,7 @@ export function createListingPresenter(db: DbInstance) {
       passReason: row.passReason,
       offlineSince: row.offlineSince,
       renovationEur: row.renovationEur,
+      heatingInCondoFee: row.heatingInCondoFee,
       plannedLivingAreaM2: row.plannedLivingAreaM2,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

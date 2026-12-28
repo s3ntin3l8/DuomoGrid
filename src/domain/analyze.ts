@@ -53,6 +53,8 @@ export type Analysis = {
   debtFreeAfterYears: number | null;
   monthlyHeating: number | null;
   annualHeating: number | null;
+  /** The owner says the Hausgeld holds the heating, so the estimate above is in no monthly sum. */
+  heatingCountedInCondoFee: boolean;
   heatingKwh: number | null;
   heatingEuroPerKwh: number | null;
   monthlyCondoFee: number | null;
@@ -290,6 +292,8 @@ function plotFlags(listing: ListingInput, now: string | undefined): Flag[] {
 export type AnalysisContext = {
   /** The owner's renovation budget for a purchase. */
   worksEur?: number | null;
+  /** The owner says the Hausgeld already holds the heating. It counts only for a purchase with a Hausgeld. */
+  heatingInCondoFee?: boolean | null;
   /** `coldRentEur` is the sum of the units' rents, so 0 is a known rent (every unit vacant), not a missing one. */
   coldRentFromUnits?: boolean;
   bodenrichtwert?: Bodenrichtwert | null;
@@ -427,9 +431,10 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
   const paysPropertyTax = ownsBuilding || ownsFlat;
   const propertyTaxEurYear = ownsFlat ? assumptions.apartmentPropertyTaxEurYear : assumptions.propertyTaxEurYear;
   const monthlyPropertyTax = paysPropertyTax ? roundEuro(propertyTaxEurYear / 12) : null;
+  const heatingCountedInCondoFee = buy && market.heatingInCondoFee === true && listing.condoFeeEur != null;
   const monthlyParts = [
     monthlyDebt,
-    monthlyHeating,
+    ...(heatingCountedInCondoFee ? [] : [monthlyHeating]),
     monthlyCondoFee,
     listing.leasehold ? monthlyGroundRent : 0,
     ...(ownsUpkeep ? [monthlyMaintenance, monthlyInsurance] : []),
@@ -671,7 +676,7 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     commissionPercent, commissionAssumed, commissionEur, parkingEur, parkingUnitEur, parkingSpaces, parkingSpacesAssumed,
     extraEur, worksEur, cashToCloseEur, equityEur, loanEur, equityCoversCosts,
     monthlyDebt, initialRepaymentPercent, fixedYears, remainingDebtEur, refinanceMonthlyPlus1Eur, refinanceMonthlyPlus2Eur,
-    specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingKwh: kwh,
+    specialRepaymentEurYear, debtFreeAfterYears, monthlyHeating, annualHeating, heatingCountedInCondoFee, heatingKwh: kwh,
     heatingEuroPerKwh: listing.propertyType === "land" ? null : euroKwh, monthlyCondoFee, monthlyGroundRent, monthlyMaintenance, monthlyPropertyTax, monthlyInsurance, monthlyRunning, monthlyTotal,
     monthlyPartial, grossYield, monthlyRentEur, monthlyAfterRentEur, benchmark, benchmarkDeltaPct, subscores: normalized, score, scoreCappedByBudget, verdict, flags,
   };

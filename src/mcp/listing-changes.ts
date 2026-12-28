@@ -25,6 +25,11 @@ export const LISTING_CHANGES_SCHEMA = {
       type: ["number", "null"],
       description: "The owner's renovation budget in EUR, for purchases only. null clears it.",
     },
+    heatingInCondoFee: {
+      type: ["boolean", "null"],
+      description:
+        "true when the condo fee already includes heating, so the heating estimate is not added to the monthly total. Only for a purchase with a condo fee. null clears it.",
+    },
     valuation: {
       type: ["object", "null"],
       description:

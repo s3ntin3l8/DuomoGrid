@@ -15,7 +15,7 @@ export type MonthlyAt = {
  */
 export function monthlyAtPrice(row: DeskListing, priceEur: number, assumptions: Assumptions): MonthlyAt | null {
   if (row.listing.offer !== "buy") return null;
-  const { monthlyTotal, monthlyPartial, monthlyDebt, monthlyHeating, monthlyCondoFee, parkingUnitEur, parkingSpaces } = row.analysis;
+  const { monthlyTotal, monthlyPartial, monthlyDebt, monthlyHeating, monthlyCondoFee, heatingCountedInCondoFee, parkingUnitEur, parkingSpaces } = row.analysis;
   // A parking space found only in the description is part of the loan too, and only the analysis holds it.
   const parking = parkingUnitEur != null ? { parkingPriceEur: parkingUnitEur, parkingSpaces } : {};
   const listing = { ...row.listing, ...parking, priceEur } as unknown as ListingInput;
@@ -24,7 +24,7 @@ export function monthlyAtPrice(row: DeskListing, priceEur: number, assumptions: 
   const running = Math.max(0, (monthlyTotal ?? monthlyPartial ?? 0) - (monthlyDebt ?? 0));
   // Without an asking price the server has no total, so ask the running costs themselves. The others that a total needs
   // (upkeep, insurance) are only unknown without a living area, and then heating is unknown too.
-  return { eur: debt + running, complete: monthlyHeating != null && monthlyCondoFee != null };
+  return { eur: debt + running, complete: (heatingCountedInCondoFee || monthlyHeating != null) && monthlyCondoFee != null };
 }
 
 /** What the calculator changes. A figure that is left out stays as saved. */

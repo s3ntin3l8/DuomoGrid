@@ -47,7 +47,7 @@ export function Costs({ row }: { row: DeskListing }) {
         <h3>{t("detail.eachMonth")}</h3>
         <dl>
           <Line label={t("detail.loanPayment")} value={eur(analysis.monthlyDebt)} />
-          <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} />
+          <Line label={t("detail.heatingEstimate")} value={analysis.heatingCountedInCondoFee ? t("calc.inCondoFee") : eur(analysis.monthlyHeating)} />
           <Line label={t("detail.condoFee")} value={eur(analysis.monthlyCondoFee)} />
           {listing.leasehold || row.descriptionFindings?.filledFields?.includes("leasehold") ? <Line label={t("detail.groundRent")} value={eur(analysis.monthlyGroundRent)} /> : null}
           {listing.propertyType === "apartment" ? <Line label={t("detail.propertyTax")} value={eur(analysis.monthlyPropertyTax)} /> : null}

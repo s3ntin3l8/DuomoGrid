@@ -11,6 +11,7 @@ import { useSaveToast } from "../ui/Toast";
 import { EQUITY_STEP, rateText, TrialControls } from "../TrialControls";
 import { termYearsToRepayment, trialAssumptions, tryNumbers, type Trial } from "../whatIf";
 import { Costs } from "./Costs";
+import { HeatingInFee } from "./HeatingInFee";
 import { MultiCosts, PlotCosts, RentCosts } from "./KindCosts";
 import { Line, listingKind, money } from "./parts";
 import { Renovation } from "./Renovation";
@@ -67,7 +68,7 @@ const percent = (value: number | null | undefined, digits: number) => (value == 
 const notes = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
 const years = (value: number) => num(value, Number.isInteger(value) ? 0 : 1);
 
-function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props & { facts: ListingInput }) {
+function Calculator({ row, facts, assumptions, trial, onTrial, onKeep, onPatch }: Props & { facts: ListingInput }) {
   // The server's own figures until something is tried.
   const tried = trial && assumptions ? tryNumbers(row, assumptions, trial) : null;
   const analysis = tried ?? row.analysis;
@@ -77,7 +78,7 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
   const { lines: running, groundUnknown } = homeRunning(row, facts, analysis);
   const known = running.flatMap((part) => (part.value == null ? [] : [part.value]));
   const runningSum = known.length ? known.reduce((sum, value) => sum + value, 0) : null;
-  const runningComplete = known.length === running.length;
+  const runningComplete = running.every((part) => part.included || part.value != null);
 
   const monthly = analysis.monthlyTotal ?? analysis.monthlyPartial;
   const complete = analysis.monthlyTotal != null && !groundUnknown;
@@ -185,10 +186,11 @@ function Calculator({ row, facts, assumptions, trial, onTrial, onKeep }: Props &
           <p className="note">{t("calc.runningNote")}</p>
           <dl>
             {running.map((part) => (
-              <Line key={part.label} label={<Label text={part.label} note={part.note} />} value={money(part.value)} />
+              <Line key={part.label} label={<Label text={part.label} note={part.note} />} value={part.included ? t("calc.inCondoFee") : money(part.value)} />
             ))}
             <Line label={runningComplete ? t("calc.runningTotal") : t("calc.runningKnown")} value={money(runningSum)} total />
           </dl>
+          {onPatch ? <HeatingInFee key={row.id} row={row} onPatch={onPatch} /> : null}
           {row.analysis.grossYield != null ? <p className="note">{t("detail.grossYield", { yield: num(row.analysis.grossYield, 1) })}</p> : null}
         </section>
       </div>

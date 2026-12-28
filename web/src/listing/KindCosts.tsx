@@ -4,6 +4,7 @@ import { eur, num, withPercent } from "../format";
 import { t } from "../i18n";
 import { LimitBar } from "../ui/LimitBar";
 import { BuildProject } from "./BuildProject";
+import { HeatingInFee } from "./HeatingInFee";
 import { cashToMoveIn, Line, rentInSub, stated } from "./parts";
 import { multiRunning } from "./running";
 import { Units } from "./Units";
@@ -338,7 +339,11 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
             totals={[{ label: runningLabel, value: runningSum }]}
           >
             <dl>
-              {analysis.monthlyHeating != null ? <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} /> : null}
+              {analysis.heatingCountedInCondoFee ? (
+                <Line label={t("detail.heatingEstimate")} value={t("calc.inCondoFee")} />
+              ) : analysis.monthlyHeating != null ? (
+                <Line label={t("detail.heatingEstimate")} value={eur(analysis.monthlyHeating)} />
+              ) : null}
               {wholeBuilding != null ? (
                 <Line
                   label={analysis.monthlyTotal != null ? t("detail.wholeBuilding") : t("detail.wholeBuildingKnown")}
@@ -347,6 +352,7 @@ export function MultiCosts({ row, onPatch }: { row: DeskListing; onPatch?: (body
                 />
               ) : null}
             </dl>
+            {onPatch ? <HeatingInFee key={row.id} row={row} onPatch={onPatch} /> : null}
             {rent == null ? <p className="note">{t("detail.wholeNoRentNote")}</p> : null}
           </Block>
         </div>

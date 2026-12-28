@@ -1,11 +1,26 @@
 import type { Analysis } from "../../../src/domain/analyze";
 import type { ListingInput } from "../../../src/domain/types";
 import type { DeskListing } from "../api";
+import { eur } from "../format";
 import { t } from "../i18n";
 import { stated } from "./parts";
 
 /** The monthly lines besides the loan, shared by the Costs tab and the printed summary so they cannot differ. */
-export type Running = { label: string; note: string | null; value: number | null };
+export type Running = {
+  label: string;
+  note: string | null;
+  value: number | null;
+  /** Paid as part of another line, so it has no amount of its own and is not an unknown one. */
+  included?: boolean;
+};
+
+/** The heating line. Inside the condo fee it is not summed, and the estimate stays as its note. */
+export function heatingLine(analysis: DeskListing["analysis"] | Analysis): Running {
+  const label = t("calc.heating");
+  const estimate = analysis.monthlyHeating;
+  if (!analysis.heatingCountedInCondoFee) return { label, note: estimate == null ? null : t("calc.estimated"), value: estimate };
+  return { label, note: estimate == null ? null : t("calc.heatingEstimated", { amount: eur(estimate) }), value: null, included: true };
+}
 
 /** A home's lines. A null value is an unknown amount. */
 export function homeRunning(row: DeskListing, facts: ListingInput, analysis: DeskListing["analysis"] | Analysis) {
@@ -17,7 +32,7 @@ export function homeRunning(row: DeskListing, facts: ListingInput, analysis: Des
   const lines: Running[] = [
     // A house without a Hausgeld has no condo fee, which is not an unknown one.
     ...(ownUpkeep ? [] : [{ label: t("detail.condoFee"), note: analysis.monthlyCondoFee == null ? null : t("calc.stated"), value: analysis.monthlyCondoFee }]),
-    { label: t("calc.heating"), note: analysis.monthlyHeating == null ? null : t("calc.estimated"), value: analysis.monthlyHeating },
+    heatingLine(analysis),
     ...(facts.leasehold
       ? [{ label: t("detail.groundRent"), note: groundUnknown ? null : t("calc.stated"), value: groundUnknown ? null : analysis.monthlyGroundRent }]
       : []),

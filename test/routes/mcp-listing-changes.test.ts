@@ -99,6 +99,14 @@ describe("update_listing changes what PATCH changes", () => {
     expect((await read(id)).offlineSince).toBeNull();
   });
 
+  it("sets and clears whether the condo fee includes heating", async () => {
+    const id = await create({ condoFeeEur: 300 });
+    expect((await update(id, { heatingInCondoFee: true })).isError).toBe(false);
+    expect((await read(id)).heatingInCondoFee).toBe(true);
+    expect((await update(id, { heatingInCondoFee: null })).isError).toBe(false);
+    expect((await read(id)).heatingInCondoFee).toBeNull();
+  });
+
   it("records a changed price and clears a fact with null", async () => {
     const id = await create({ yearBuilt: 1990 });
     await update(id, { priceEur: 480000, yearBuilt: null });
@@ -147,6 +155,7 @@ describe("update_listing changes what PATCH changes", () => {
     ["offer", {}, { offerEur: 1.5 }],
     ["counter without the answer", {}, { counterEur: 1000 }],
     ["renovation budget", {}, { renovationEur: -1 }],
+    ["heating without a condo fee", {}, { heatingInCondoFee: true }],
     ["planned area of a flat", {}, { plannedLivingAreaM2: 120 }],
     ["units of a flat", {}, { units: [] }],
     ["unit without a label", { propertyType: "multi" }, { units: [{ vacant: true }] }],
