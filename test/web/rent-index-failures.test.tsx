@@ -214,6 +214,8 @@ describe("rent indexes on the desk's settings screen", () => {
       return json({ mode: "token" });
     });
     localStorage.setItem("duomo.token", "test-token");
+    // The dialogs closed above go back through history a task later, which would undo the address set here.
+    await until(() => expect(window.history.state?.duomoDepth ?? 0).toBe(0));
     window.history.replaceState(null, "", "#/settings");
     host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
