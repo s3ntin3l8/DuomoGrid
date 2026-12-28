@@ -5,19 +5,24 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -43,6 +48,15 @@ class MainActivity : Activity() {
     private var web: WebView? = null
     private var pairFailureNotice: String? = null
 
+    /** The desk's bar, which only exists while [web] does. */
+    private var bar = DeskBar(hasListener = false)
+    private var barView: View? = null
+    private val barDue = Runnable { showBar() }
+
+    /** Answers the desk again while it is on screen. */
+    private var answerDesk: () -> Unit = {}
+    private var unwatchOutbox: () -> Unit = {}
+
     /** The listing to show, from the share sheet's "Open the listing". Kept across the reload after sign-in. */
     private var listingId: String? = null
 
@@ -52,6 +66,8 @@ class MainActivity : Activity() {
         val cache = cacheDir
         io.execute { SharedCache.prune(cache) }
         listingId = intent.getStringExtra(DeskLink.EXTRA_LISTING_ID)
+        // Shares and flushes change the outbox, and the desk shows how many wait.
+        unwatchOutbox = Outbox.at(PairingStore.outboxFile(this)).watch { main.post { answerDesk() } }
         val pairing = store.load()
         val restored = savedInstanceState?.let(::restoredSetup)
         if (pairing == null || restored != null) showSetup(pairing, restored) else showDesk(pairing)
@@ -91,7 +107,7 @@ class MainActivity : Activity() {
     override fun onRestart() {
         super.onRestart()
         // Not from the setup screens: a token that is about to be replaced would get the queued listings rejected.
-        if (web != null) store.load()?.let(::flushOutbox)
+        if (setup == null) store.load()?.let(::flushOutbox)
     }
 
     override fun onPause() {
@@ -100,6 +116,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        unwatchOutbox()
         dropSetup()
         dropWeb()
         io.shutdown()
@@ -127,10 +144,41 @@ class MainActivity : Activity() {
     private fun dropWeb() {
         val view = web ?: return
         files.cancel()
+        main.removeCallbacks(barDue)
+        barView = null
+        answerDesk = {}
         (view.parent as? ViewGroup)?.removeView(view)
         view.destroy()
         web = null
     }
+
+    private fun showBar() {
+        val view = barView ?: return
+        val now = SystemClock.elapsedRealtime()
+        view.visibility = if (bar.visible(now)) View.VISIBLE else View.GONE
+        main.removeCallbacks(barDue)
+        bar.dueIn(now)?.let { main.postDelayed(barDue, it) }
+    }
+
+    private fun updateBar(next: DeskBar) {
+        bar = next
+        showBar()
+    }
+
+    /** In place of a page that did not load. [retry] is the address to try again. */
+    private fun showUnreachable(pairing: Pairing, retry: String?) {
+        dropWeb()
+        paintBars(getColor(R.color.sheet))
+        setContentView(R.layout.activity_unreachable)
+        padForInsets(findViewById(R.id.setup_root))
+        findViewById<TextView>(R.id.host).text = hostOf(pairing)
+        findViewById<Button>(R.id.submit).setOnClickListener {
+            showDesk(pairing, retry)
+        }
+        findViewById<Button>(R.id.change_connection).setOnClickListener { showSetup(pairing) }
+    }
+
+    private fun hostOf(pairing: Pairing) = Uri.parse(pairing.server).host ?: pairing.server
 
     /** The welcome, server and token screens in place of the desk. [current] is the pairing they may replace. */
     private fun showSetup(current: Pairing?, restored: SavedSetup? = null) {
@@ -171,24 +219,24 @@ class MainActivity : Activity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun showDesk(pairing: Pairing) {
+    private fun showDesk(pairing: Pairing, url: String? = null) {
         dropSetup()
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_UNSPECIFIED)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
         }
-        val bar = LinearLayout(this).apply {
+        val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(12), 0, dp(4), 0)
         }
         val host = TextView(this).apply {
-            text = Uri.parse(pairing.server).host ?: pairing.server
+            text = hostOf(pairing)
             isSingleLine = true
         }
-        bar.addView(host, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
-        bar.addView(button(getString(R.string.pair_open)) { showSetup(pairing) })
-        root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        header.addView(host, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { gravity = android.view.Gravity.CENTER_VERTICAL })
+        header.addView(button(getString(R.string.connection_open)) { showSetup(pairing) })
+        root.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         val notice = TextView(this).apply {
             setPadding(dp(12), dp(4), dp(12), dp(8))
@@ -211,6 +259,11 @@ class MainActivity : Activity() {
         val documentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         val webMessageListener = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         var pairTriedThisPage = false
+        val address = url ?: DeskLink.url(pairing.server, listingId)
+        // Where the main frame is heading, to tell its certificate error from that of something on the page.
+        var heading = address
+        fun paired(page: String?) = Origins.same(page, pairing.server)
+        var answerDeskWith: () -> Unit = {}
         val view = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -227,6 +280,7 @@ class MainActivity : Activity() {
                             request.isRedirect,
                         )
                     ) {
+                        heading = request.url.toString()
                         return false
                     }
                     // A portal link, or a non-http(s) scheme: the system browser, never this WebView (and never the token).
@@ -240,10 +294,35 @@ class MainActivity : Activity() {
 
                 override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                     pairTriedThisPage = false
-                    if (!Origins.same(url, pairing.server)) paintDesk(null)
+                    if (!paired(url)) paintDesk(null)
+                    url?.let { heading = it }
+                    if (web === view) updateBar(bar.started(paired(url), SystemClock.elapsedRealtime()))
+                }
+
+                override fun onPageCommitVisible(view: WebView, url: String) {
+                    if (web === view) updateBar(bar.shown(paired(url)))
+                }
+
+                // An answer with an HTTP status is a page of its own and does not come here.
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame) unreachable(view, request.url.toString())
+                }
+
+                override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                    handler.cancel()
+                    if (paired(error.url) || Origins.same(error.url, heading)) unreachable(view, error.url)
+                }
+
+                private fun unreachable(view: WebView, failed: String) {
+                    // Not the WebView's own error page, not even for a frame. It is destroyed outside its callback.
+                    view.visibility = View.INVISIBLE
+                    // The desk is at the root; anything else (a sign-in callback) is not worth loading again.
+                    val retry = failed.takeIf { paired(it) && Uri.parse(it).path.orEmpty() in setOf("", "/") }
+                    main.post { if (!isDestroyed && web === view) showUnreachable(pairing, retry) }
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
+                    if (web === view) updateBar(bar.finished(paired(url), SystemClock.elapsedRealtime()))
                     if (webMessageListener && !documentStart && Origins.same(url, pairing.server)) {
                         view.evaluateJavascript(DeskTheme.SCRIPT, null)
                     }
@@ -295,12 +374,40 @@ class MainActivity : Activity() {
                             pairFailureNotice = msg
                             notice.text = msg
                             notice.visibility = View.VISIBLE
+                            updateBar(bar.copy(notice = true))
                         }
                     }
                 }
             }
         }
         if (webMessageListener) {
+            val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+            val outbox = Outbox.at(PairingStore.outboxFile(this))
+            var deskReady = false
+            fun answer() {
+                if (isDestroyed || web !== view || !deskReady || !paired(view.url)) return
+                view.evaluateJavascript(DeskApp.script(pairing.server, version, outbox.count()), null)
+            }
+            // Exposed only to the paired origin: no other page can ask, or be answered.
+            WebViewCompat.addWebMessageListener(view, DeskApp.LISTENER_NAME, setOf(pairing.server)) {
+                    _, message, sourceOrigin, isMainFrame, _ ->
+                if (!isMainFrame || !paired(sourceOrigin.toString())) return@addWebMessageListener
+                if (isDestroyed || web !== view) return@addWebMessageListener
+                val said = DeskApp.parse(message.data) ?: return@addWebMessageListener
+                updateBar(bar.said(said))
+                when (said) {
+                    DeskMessage.READY -> {
+                        deskReady = true
+                        answer()
+                    }
+                    DeskMessage.GATE -> deskReady = false
+                    // Not from within the callback of the WebView this destroys.
+                    DeskMessage.CHANGE_CONNECTION -> main.post {
+                        if (!isDestroyed && web === view) showSetup(pairing)
+                    }
+                }
+            }
+            answerDeskWith = ::answer
             pdfs.listen(view, pairing)
             // Exposed only to the paired origin: no other page can colour the app's bars.
             WebViewCompat.addWebMessageListener(view, DeskTheme.LISTENER_NAME, setOf(pairing.server)) {
@@ -315,7 +422,11 @@ class MainActivity : Activity() {
         web = view
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
-        view.loadUrl(DeskLink.url(pairing.server, listingId))
+        barView = header
+        answerDesk = answerDeskWith
+        bar = DeskBar(hasListener = webMessageListener, notice = notice.visibility == View.VISIBLE)
+        updateBar(bar.started(paired = true, now = SystemClock.elapsedRealtime()))
+        view.loadUrl(address)
         flushOutbox(pairing)
     }
 

@@ -208,7 +208,7 @@ request showed or named in its marker.
 - **Extension** (`extension/`): MV3, loaded unpacked. `extract.js` parses the open exposé (or a baupilot.com area page) and `popup.js` POSTs it; a listing ImmoScout24 says is gone is reported to `/listings/offline` instead, by the worker or the popup (both apps' share screens do the same); `area.js` lists an area's plots in the popup, `states.js` draws the popup's states and `server.js` holds its requests (`popup.css` copies the tokens of `docs/design/DESIGN.md`). Its texts are in `_locales/{en,de}/messages.json`, read through `chrome.i18n` (`i18n.js`).
 - **Android app** (`android/`): Kotlin, sideloaded, its own Gradle build (wrapper committed). `MainActivity` shows the desk
   from the paired server in a WebView and hands it the token (`EncryptedSharedPreferences`) as `duomo.token`, on that
-  origin only. Without a pairing, and behind the **Pairing** button, it shows the setup screens (welcome, address,
+  origin only. Without a pairing, and behind the bar's **Connection** button and the desk's `changeConnection`, it shows the setup screens (welcome, address,
   token): `Setup` holds the steps and drops late answers, `ServerCheck` asks `GET /auth/session` and `POST /auth/pair`
   without following redirects (both free of Android types), and `SetupScreens` draws `res/layout/activity_{welcome,server,token}.xml`.
   Nothing is stored before a check passes, the token is never in the saved state, and web storage and cookies are
@@ -219,7 +219,12 @@ request showed or named in its marker.
   `PdfOpener`/`PdfDownload` check, fetch with the token (no redirects) and open from the cache through a `FileProvider`
   (`SharedCache`, pruned after a day at start). `MainActivity` follows the phone's light or dark setting (`Theme.DuomoGrid`), so the desk's System
   choice does too, and colours its status and navigation bar areas from the desk's `theme-color` while the page has a
-  `data-theme` (`DeskTheme` posts it to the `duomoTheme` listener, paired origin only; `ThemeColor` picks the icons). `ShareActivity`
+  `data-theme` (`DeskTheme` posts it to the `duomoTheme` listener, paired origin only; `ThemeColor` picks the icons).
+  The app side of the desk's `duomoApp` bridge is `DeskApp` (messages and the `duomo:app` answer, with the version and
+  `Outbox.count()`, sent again when `Outbox.watch` reports a change); the bar with **Connection** above the desk follows
+  `DeskBar` (both free of Android types), and a main-frame load or certificate error shows `activity_unreachable.xml`
+  in place of the desk.
+  `ShareActivity`
   takes the shared link, loads it in a visible WebView, runs the unchanged `extension/extract.js` and POSTs `/listings`
   through `ListingSink`/`ServerSink`, with an `Outbox` file for failed saves (refusing to send or queue while the token
   is empty). On a shared baupilot.com area page it runs `duomoExtractArea` and, only on **Save N plots**, sends the plots

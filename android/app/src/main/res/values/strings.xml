@@ -58,8 +58,8 @@
     <string name="share_plots_summary">%1$d saved, %2$d updated, %3$d waiting, %4$d refused.</string>
     <string name="share_plots_waiting_text">Waiting plots are sent on the next launch or share.</string>
     <plurals name="share_plots_not_sent">
-        <item quantity="one">The server refused the token (401), so %1$d plot was not sent. Open DuomoGrid, tap Pairing, then share this page again.</item>
-        <item quantity="other">The server refused the token (401), so %1$d plots were not sent. Open DuomoGrid, tap Pairing, then share this page again.</item>
+        <item quantity="one">The server refused the token (401), so %1$d plot was not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again.</item>
+        <item quantity="other">The server refused the token (401), so %1$d plots were not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again.</item>
     </plurals>
 
     <string name="share_reporting">Telling DuomoGrid…</string>
@@ -112,15 +112,20 @@
     <string name="setup_not_configured">The server has no INGEST_TOKEN set.</string>
     <string name="setup_token_sign_in_page">The sign-in page in front of this server did not let the token check through.</string>
     <string name="pair_cancel">Cancel</string>
-    <string name="pair_open">Pairing</string>
+    <string name="connection_open">Connection</string>
     <string name="pair_bad_address">Enter the server\'s https address without a path, for example https://duomogrid.example.org.</string>
-    <string name="pair_no_listener">This Android WebView cannot fetch the token. Enter it under Pairing.</string>
-    <string name="pair_no_token">Signed in, but the server did not hand out its token. Enter the token under Pairing.</string>
-    <string name="pair_no_token_status">Signed in, but the server did not hand out its token (%1$d). Enter the token under Pairing.</string>
+    <string name="pair_no_listener">This Android WebView cannot fetch the token. Tap “Connection” to enter it.</string>
+    <string name="pair_no_token">Signed in, but the server did not hand out its token. Enter the token: Settings, “This phone”, “Change connection”.</string>
+    <string name="pair_no_token_status">Signed in, but the server did not hand out its token (%1$d). Enter the token: Settings, “This phone”, “Change connection”.</string>
+
+    <string name="unreachable_title">The server does not answer</string>
+    <string name="unreachable_text">Shared listings are kept on this phone and sent later.</string>
+    <string name="unreachable_retry">Try again</string>
+    <string name="unreachable_change">Change connection</string>
 
     <string name="pdf_failed">The PDF could not be loaded.</string>
     <string name="pdf_no_app">No app on this phone can open PDFs.</string>
-    <string name="pdf_no_token">The app has no token for this server. Enter it under Pairing.</string>
+    <string name="pdf_no_token">The app has no token for this server. Enter it: Settings, “This phone”, “Change connection”.</string>
 
     <string name="page_unreadable">This page cannot be read.</string>
     <string name="page_not_loaded">The exposé has not loaded yet. Wait for the page, then try again.</string>
@@ -135,7 +140,7 @@
     <string name="save_unreachable">The server cannot be reached.</string>
     <string name="save_no_status">The server\'s answer could not be read.</string>
     <string name="save_server_answered">The server answered %1$d.</string>
-    <string name="save_refused_token">The server refused the token (401). Pair the app again.</string>
+    <string name="save_refused_token">The server refused the token (401). In DuomoGrid, go to Settings, “This phone”, “Change connection”.</string>
     <string name="save_rejected_400">The server rejected the listing (400).</string>
     <string name="save_refused_403">The server or its proxy refused the request (403).</string>
     <string name="save_no_listings">This server has no /listings (404). Check the server URL.</string>
