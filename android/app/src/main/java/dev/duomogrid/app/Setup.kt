@@ -7,7 +7,7 @@ enum class SetupStep { WELCOME, SERVER, TOKEN }
 /** Why the current step did not go on. */
 enum class SetupProblem {
     BAD_ADDRESS, NOT_DUOMOGRID, NO_ANSWER, TOKEN_REFUSED, NOT_CONFIGURED, SIGN_IN_PAGE,
-    NOT_A_CODE, CODE_EXPIRED, NO_SCANNER,
+    NOT_A_CODE, CODE_EXPIRED, CODE_SIGN_IN_PAGE, NO_SCANNER, NO_TOKEN,
 }
 
 /**
@@ -101,6 +101,8 @@ class Setup(
     fun scanned(text: String) {
         if (closed || step != SetupStep.SERVER) return
         drop()
+        // A new scan replaces the one before, also when it is refused.
+        scanned = null
         val link = PairLink.parse(text) ?: return fail(SetupProblem.NOT_A_CODE)
         scanned = link
         address = link.server
@@ -140,7 +142,7 @@ class Setup(
                     scanned = null
                     fail(SetupProblem.CODE_EXPIRED)
                 }
-                ClaimAnswer.SignInPage -> fail(SetupProblem.SIGN_IN_PAGE)
+                ClaimAnswer.SignInPage -> fail(SetupProblem.CODE_SIGN_IN_PAGE)
                 ClaimAnswer.NotDuomoGrid -> fail(SetupProblem.NOT_DUOMOGRID)
                 ClaimAnswer.NoAnswer -> fail(SetupProblem.NO_ANSWER)
             }
@@ -157,7 +159,8 @@ class Setup(
 
     fun submitToken(input: String) {
         val token = input.trim()
-        if (step != SetupStep.TOKEN || busy || token.isEmpty()) return
+        if (step != SetupStep.TOKEN || busy) return
+        if (token.isEmpty()) return fail(SetupProblem.NO_TOKEN)
         val origin = tokenOrigin
         ask({ check.token(origin, token) }) { answer ->
             when (answer) {

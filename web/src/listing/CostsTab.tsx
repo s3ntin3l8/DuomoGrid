@@ -269,6 +269,10 @@ function Financing({
   // Without a price and a state there is no loan to try anything on.
   const usable = assumptions != null && row.analysis.cashToCloseEur != null;
   const next = assumptions ? trialAssumptions(assumptions, trial ?? {}) : null;
+  // The switch shows only where this listing borrows from the second loan. Trying less equity can make it borrow,
+  // and a switch that is off stays in sight.
+  const withSecondLoan = trial && assumptions ? (tryNumbers(row, assumptions, { ...trial, secondLoanOff: false }) ?? row.analysis) : row.analysis;
+  const secondLoanSwitch = (assumptions?.secondLoanEur ?? 0) > 0 && (withSecondLoan.secondLoan != null || trial?.secondLoanOff === true);
 
   async function keep(figures: Assumptions, previous: Assumptions | null) {
     setSaving(true);
@@ -305,7 +309,7 @@ function Financing({
           onRepayment={(repaymentPercent) => change({ repaymentPercent })}
           onSpecialRepayment={(specialRepaymentEurYear) => change({ specialRepaymentEurYear })}
         />
-        {(assumptions.secondLoanEur ?? 0) > 0 ? (
+        {secondLoanSwitch ? (
           <div>
             <Chip pressed={!trial?.secondLoanOff} onPressedChange={(on) => change({ secondLoanOff: !on })}>
               {t("calc.secondLoan", { name: secondLoanName(assumptions.secondLoanLabel) })}

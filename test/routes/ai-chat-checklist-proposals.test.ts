@@ -125,6 +125,7 @@ describe("POST /ai/chat checklist proposals", () => {
       [propose(other, [roof]), { listingIds: [id] }, /not part of this conversation/],
       [propose(id, [roof, { id: foreign, state: "ok" }]), { listingId: id }, /no checklist entry/],
       [raw({ sources: [] }), { listingId: id }, /house\.roof has no source/],
+      [raw({ sources: [{ ...source, entry: " " }] }), { listingId: id }, /needs an entry/],
       [raw({ add: [{ text: "Gate" }] }), { listingId: id }, /"Gate" has no source/],
       [raw({ sources: [{ ...source, source: "guess" }] }), { listingId: id }, /must be one of/],
       [raw({ sources: [{ ...source, note: "x".repeat(201) }] }), { listingId: id }, /1 to 200/],

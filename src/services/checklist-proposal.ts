@@ -55,7 +55,7 @@ function readSources(value: unknown): { ok: true; sources: Map<string, Sourced> 
   const sources = new Map<string, Sourced>();
   for (const item of value) {
     const { entry, source: given, note } = (item ?? {}) as Record<string, unknown>;
-    if (typeof entry !== "string") return { ok: false, error: "Every source needs an entry." };
+    if (typeof entry !== "string" || !entry.trim()) return { ok: false, error: "Every source needs an entry." };
     const source = PROPOSAL_SOURCES.find((known) => known === given);
     if (!source) return { ok: false, error: `The source of ${entry} must be one of ${PROPOSAL_SOURCES.join(", ")}.` };
     if (typeof note !== "string" || !note.trim() || note.length > MAX_SOURCE_NOTE) {
@@ -96,7 +96,7 @@ export function createChecklistProposalCollector(db: Db, allowed: ReadonlySet<st
 
     for (const answer of read.batch.answers) {
       // As the caller named it, by key or by id.
-      const source = sourced.sources.get(answer.key ?? "") ?? sourced.sources.get(answer.itemId ?? "");
+      const source = sourced.sources.get(answer.key ?? "") ?? (answer.itemId ? sourced.sources.get(answer.itemId) : undefined);
       const target = (answer.key ?? answer.itemId)!;
       if (!source) return missing(target);
       const { text, ...before } = current(answer);

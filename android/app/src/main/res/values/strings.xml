@@ -111,6 +111,8 @@
     <string name="setup_token_refused">The server refused this token. Check it and try again.</string>
     <string name="setup_not_configured">The server has no INGEST_TOKEN set.</string>
     <string name="setup_token_sign_in_page">The sign-in page in front of this server did not let the token check through.</string>
+    <string name="setup_no_token">Enter the access token.</string>
+    <string name="setup_code_sign_in_page">The sign-in page in front of this server did not let the one-time code through.</string>
     <string name="setup_scan">Scan a QR code</string>
     <string name="setup_scanned">Scanned: %1$s. Tap “Continue” to connect to this server.</string>
     <string name="setup_not_a_code">This is not a DuomoGrid code.</string>

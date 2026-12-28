@@ -69,7 +69,7 @@ export type Analysis = {
   refinanceMonthlyPlus2Eur: number | null;
   /** The planned yearly special repayment the debt figures include. Zero without a loan. It is in no monthly figure. */
   specialRepaymentEurYear: number;
-  /** Years until the loan is repaid at an unchanged rate, special repayment included. Never above the term. Null without a loan. */
+  /** Years until the loan is repaid at an unchanged rate, special repayment included. With a second loan it is the later payoff of the two, so it may exceed the main loan's term. Null without a loan. */
   debtFreeAfterYears: number | null;
   /** Null without a second loan. */
   secondLoan: SecondLoan | null;

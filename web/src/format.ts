@@ -125,6 +125,12 @@ export function when(iso: string): string {
   return new Intl.DateTimeFormat(locale("en-GB"), options).format(date);
 }
 
+/** A calendar day (`YYYY-MM-DD`) written like `when`. No time zone may move it. */
+export function shortDay(day: string): string {
+  const options: Intl.DateTimeFormatOptions = style === "de" ? NUMERIC_DATE : { day: "numeric", month: "short", year: "numeric" };
+  return new Intl.DateTimeFormat(locale("en-GB"), { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+}
+
 /** The day and the time of day, on this device's clock. */
 export function dateTime(iso: string): string {
   const date = new Date(iso);
