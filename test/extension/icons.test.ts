@@ -25,6 +25,14 @@ describe("icons", () => {
     }
   });
 
+  it.each(["ic_launcher_foreground", "ic_launcher_monochrome"])("draws the paths of icon.svg in %s", (name) => {
+    const paths = (file: string, attribute: RegExp) =>
+      [...fs.readFileSync(path.resolve(file), "utf8").matchAll(attribute)].map((match) => match[1]);
+    const drawing = paths("design/icon/icon.svg", /\sd="([^"]+)"/g);
+    expect(drawing).not.toHaveLength(0);
+    expect(paths(`android/app/src/main/res/drawable/${name}.xml`, /android:pathData="([^"]+)"/g)).toEqual(drawing);
+  });
+
   it("gives iOS a 1024 px icon without an alpha channel", () => {
     expect(header("ios/DuomoGrid/Assets.xcassets/AppIcon.appiconset/icon-1024.png")).toEqual({
       width: 1024,
