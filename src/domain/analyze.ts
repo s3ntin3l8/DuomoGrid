@@ -3,6 +3,8 @@ import { annuityMonthly, lookupBenchmark, remainingBalance, resolveState, roundE
 import type { Bodenrichtwert } from "./bodenrichtwert.js";
 import type { DescriptionFinding } from "./describe.js";
 import type { DistrictSaleBand } from "./district-band.js";
+import type { FloodLikelihood } from "./flood.js";
+import type { HeritageKind } from "./heritage.js";
 import type { PriceHistory } from "./history.js";
 import { flagText, subscoreText, type FlagCode, type FormatNumber, type MessageParams, type NoteCode } from "./messages.js";
 import { TARGET_TYPES, type Assumptions, type EnergyRate, type Flag, type ListingInput, type Subscore } from "./types.js";
@@ -319,6 +321,10 @@ export type AnalysisContext = {
   /** `leasehold` was filled from the description, so its flag quotes the sentence. */
   leaseholdFromDescription?: boolean;
   history?: Pick<PriceHistory, "firstKnownPriceEur" | "totalChangeEur" | "totalChangePct" | "reductions" | "daysOnMarket" | "startedBasis"> | null;
+  /** The likelihood of a mapped river flood zone at the point. Null without a cached answer. */
+  flood?: FloodLikelihood | null;
+  /** The kinds of protection Bavaria's heritage map names at the point. Empty when none is known. */
+  heritage?: HeritageKind[];
   /** For tests. Defaults to the current year. */
   nowYear?: number;
   /** The moment of the analysis as an ISO instant, for days counted in Europe/Berlin. Defaults to now. */
@@ -493,7 +499,18 @@ export function analyze(listing: ListingInput, assumptions: Assumptions, market:
     }
     flags.push(flagOf("bad", "leasehold", params));
   }
-  if (listing.monument) flags.push(flagOf("warn", "listed_building"));
+  if (market.flood) flags.push(flagOf(buy ? "warn" : "info", "flood_zone", { likelihood: market.flood }));
+  // One heritage flag at most. The map's protected building replaces the listing's own word; an ensemble or a site
+  // alone gives way to it, and is not flagged for a rental.
+  const heritage = buy ? (market.heritage ?? []) : [];
+  if (heritage.includes("building")) flags.push(flagOf("warn", "heritage_protected", { building: 1 }));
+  else if (listing.monument) flags.push(flagOf("warn", "listed_building"));
+  else if (heritage.length) {
+    const params: MessageParams = {};
+    if (heritage.includes("group")) params.group = 1;
+    if (heritage.includes("site")) params.site = 1;
+    flags.push(flagOf("info", "heritage_protected", params));
+  }
   if (listing.propertyType !== "land" && buy && !listing.energyClass && listing.energyKwh == null) flags.push(flagOf("bad", "energy_certificate_missing"));
   if (listing.energyCert === "consumption") flags.push(flagOf("info", "consumption_certificate"));
   const oilOrStorage = fuel === "oil" || fuel === "storage";

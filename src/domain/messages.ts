@@ -118,6 +118,49 @@ function parkingDetail(language: MessageLanguage): Template {
 
 const same = (title: string, detail: Template) => ({ title, detail });
 
+function floodDetail(language: MessageLanguage): Template {
+  const how: Record<string, Both<string>> = {
+    high: { en: "frequent floods", de: "häufige Hochwasser" },
+    medium: { en: "medium probability, roughly once in 100 years", de: "mittlere Wahrscheinlichkeit, etwa einmal in 100 Jahren" },
+    low: { en: "only in extreme floods", de: "nur bei extremen Hochwassern" },
+  };
+  return (p) => {
+    const likelihood = how[String(p.likelihood)]?.[language] ?? "{likelihood}";
+    return language === "en"
+      ? `The point lies in a mapped river flood zone (${likelihood}), according to the BfG flood map. Check the building insurance and past damage.`
+      : `Der Punkt liegt in einem kartierten Überschwemmungsgebiet (${likelihood}), laut Hochwasserkarte der BfG. Versicherbarkeit und frühere Schäden prüfen.`;
+  };
+}
+
+function heritageTitle(language: MessageLanguage): Template {
+  return (p) => {
+    if (has(p, "building")) return language === "en" ? "Protected building" : "Geschütztes Baudenkmal";
+    if (has(p, "group")) return language === "en" ? "Protected group of buildings" : "Geschütztes Ensemble";
+    return language === "en" ? "Archaeological site" : "Bodendenkmal";
+  };
+}
+
+function heritageDetail(language: MessageLanguage): Template {
+  const en = {
+    building: "Bavaria's heritage map names a protected building at this point (© BLfD). Changes to it need permission and are often more expensive.",
+    group: "The point lies in a protected group of buildings (© BLfD). Changes to the outside may need permission.",
+    site: "A known archaeological site lies at this point (© BLfD). Digging may need permission.",
+    both: "The point lies in a protected group of buildings and on a known archaeological site (© BLfD). Changes outside and digging may need permission.",
+  };
+  const de = {
+    building: "Die bayerische Denkmalkarte nennt an diesem Punkt ein Baudenkmal (© BLfD). Änderungen brauchen eine Erlaubnis und sind oft teurer.",
+    group: "Der Punkt liegt in einem geschützten Ensemble (© BLfD). Änderungen am Äußeren können erlaubnispflichtig sein.",
+    site: "An diesem Punkt liegt ein bekanntes Bodendenkmal (© BLfD). Erdarbeiten können erlaubnispflichtig sein.",
+    both: "Der Punkt liegt in einem geschützten Ensemble und auf einem bekannten Bodendenkmal (© BLfD). Änderungen am Äußeren und Erdarbeiten können erlaubnispflichtig sein.",
+  };
+  const words = language === "en" ? en : de;
+  return (p) => {
+    if (has(p, "building")) return words.building;
+    if (has(p, "group")) return has(p, "site") ? words.both : words.group;
+    return words.site;
+  };
+}
+
 export const FLAGS = {
   rental_listing: flag(
     "Rental listing",
@@ -126,6 +169,8 @@ export const FLAGS = {
     "Kaufnebenkosten und Finanzierung entfallen. Hier zählen Kaltmiete, Fläche und Energie.",
   ),
   leasehold: flag("Leasehold", leaseholdDetail("en"), "Erbbaurecht", leaseholdDetail("de")),
+  flood_zone: flag("Flood zone", floodDetail("en"), "Überschwemmungsgebiet", floodDetail("de")),
+  heritage_protected: flag(heritageTitle("en"), heritageDetail("en"), heritageTitle("de"), heritageDetail("de")),
   listed_building: flag(
     "Listed building",
     "Tax depreciation can help. Facade, windows, and floor plan are often restricted and more expensive to change.",

@@ -1,6 +1,6 @@
 /**
  * Mapped river flood zones from the WMS of the Bundesanstalt für Gewässerkunde (BfG), which holds what the states
- * report. Shown as a fact with its source: no score, verdict or flag reads it. No zone is not "no risk".
+ * report. Shown as a fact with its source: no score or verdict reads it, only the `flood_zone` flag. No zone is not "no risk".
  */
 import { wmsPointUrl } from "./bodenrichtwert.js";
 

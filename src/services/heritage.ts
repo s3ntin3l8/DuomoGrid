@@ -5,7 +5,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { listings } from "../db/schema.js";
-import { heritageUrl, parseHeritage, type HeritageItem } from "../domain/heritage.js";
+import { heritageUrl, parseHeritage, type HeritageItem, type HeritageKind } from "../domain/heritage.js";
 import { resolveState } from "../domain/reference.js";
 import type { Assumptions, StateId } from "../domain/types.js";
 import { now as today } from "./clock.js";
@@ -39,16 +39,36 @@ export type HeritageView = {
 
 const unanswered = (status: Exclude<HeritageView["status"], "ready">): HeritageView => ({ status, items: [], checkedAt: null });
 
-/** The stored answer, while it is young enough. */
-function cached(row: Row): HeritageView | null {
+/** The map covers Bavaria only, and only the types the desk shows the answer for. */
+function covered(row: Row, assumptions: Assumptions): boolean {
+  const state = resolveState({ state: row.state as StateId | null, postalCode: row.postalCode }, assumptions).id;
+  return state === "BY" && TYPES.has(row.propertyType);
+}
+
+/** The stored answer, however old. */
+function answered(row: Row): HeritageView | null {
   if (row.heritageJson == null || !row.heritageCheckedAt) return null;
-  if (!(today().getTime() - Date.parse(row.heritageCheckedAt) < FRESH_MS)) return null;
   try {
     const items: unknown = JSON.parse(row.heritageJson);
     return Array.isArray(items) ? { status: "ready", items: items as HeritageItem[], checkedAt: row.heritageCheckedAt } : null;
   } catch {
     return null;
   }
+}
+
+/** The stored answer, while it is young enough. */
+function cached(row: Row): HeritageView | null {
+  if (!row.heritageCheckedAt || !(today().getTime() - Date.parse(row.heritageCheckedAt) < FRESH_MS)) return null;
+  return answered(row);
+}
+
+/**
+ * The kinds of protection the analysis flags, from the columns alone. An old answer still counts, as for the flood
+ * zone. Empty when nothing is known or nothing was found.
+ */
+export function heritageFact(row: Row, assumptions: Assumptions, lookup: string | undefined): HeritageKind[] {
+  if (lookup === "off" || !covered(row, assumptions) || !exactPointOf(row)) return [];
+  return [...new Set(answered(row)?.items.map((item) => item.kind))];
 }
 
 export function createHeritageLookup(app: FastifyInstance) {
@@ -67,8 +87,7 @@ export function createHeritageLookup(app: FastifyInstance) {
   /** The answer without asking anyone: `null` when a lookup would be needed. */
   function view(row: Row, assumptions: Assumptions): HeritageView | null {
     if (app.config.HERITAGE_LOOKUP === "off") return unanswered("off");
-    const state = resolveState({ state: row.state as StateId | null, postalCode: row.postalCode }, assumptions).id;
-    if (state !== "BY" || !TYPES.has(row.propertyType)) return unanswered("notCovered");
+    if (!covered(row, assumptions)) return unanswered("notCovered");
     const point = exactPointOf(row);
     if (!point) return unanswered("needsExactPoint");
     const known = cached(row);

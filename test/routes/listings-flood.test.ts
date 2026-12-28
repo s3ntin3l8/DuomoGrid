@@ -163,13 +163,14 @@ describe("the flood zone of a listing", () => {
     }
   });
 
-  it("changes no score, verdict or flag", async () => {
+  it("changes no score, verdict or other flag than flood_zone", async () => {
     const { app, create, detail } = await setup();
     try {
       const id = await create("906");
       const judged = async () => {
         const { analysis, maxOffer } = await detail(id);
-        return { analysis, maxOffer };
+        const flags = analysis.flags.filter((flag: { code: string }) => flag.code !== "flood_zone");
+        return { analysis: { ...analysis, flags }, maxOffer };
       };
       const before = await judged();
       const cases = [
@@ -182,6 +183,87 @@ describe("the flood zone of a listing", () => {
         expect((await detail(id)).flood.status).toBe(columns.floodStatus);
         expect(await judged()).toEqual(before);
       }
+    } finally {
+      await app.close();
+    }
+  });
+});
+
+describe("the flood_zone flag", () => {
+  clearIngestTokenAfterEach();
+  afterEach(() => {
+    process.env.FLOOD_LOOKUP = "off";
+    vi.useRealTimers();
+  });
+
+  const flagsOf = (row: { analysis: { flags: { code: string; severity: string }[] } }) =>
+    row.analysis.flags.filter((flag) => flag.code === "flood_zone").map((flag) => flag.severity);
+
+  it("comes from the cached answer, in the list and the detail, and the list asks nothing", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T00:00:00.000Z") });
+    const { app, request, create, detail, patch, settled } = await setup("on", answer(zone("medium")));
+    const list = async (id: string) =>
+      (await app.inject({ method: "GET", url: "/listings", headers })).json().find((row: { id: string }) => row.id === id);
+    try {
+      const id = await create("981");
+      const before = await list(id);
+      expect(flagsOf(before)).toEqual([]);
+      expect(request).not.toHaveBeenCalled();
+
+      const found = await settled(id);
+      expect(flagsOf(found)).toEqual(["warn"]);
+      expect(found.analysisInputs.market.flood).toEqual("medium");
+      expect(found.analysis.score).toBe(before.analysis.score);
+      expect(flagsOf(await list(id))).toEqual(["warn"]);
+      expect(request).toHaveBeenCalledTimes(1);
+
+      // An old answer still flags, and the list does not ask again.
+      vi.setSystemTime(new Date("2027-01-01T00:00:00.000Z"));
+      expect(flagsOf(await list(id))).toEqual(["warn"]);
+      expect(request).toHaveBeenCalledTimes(1);
+
+      // Switched off, the cached answer is not read.
+      app.config.FLOOD_LOOKUP = "off";
+      expect(flagsOf(await list(id))).toEqual([]);
+      expect(flagsOf(await detail(id))).toEqual([]);
+      app.config.FLOOD_LOOKUP = "on";
+
+      // A moved point empties the cache, and the flag goes with it.
+      await patch(id, { latitude: 49, longitude: 12 });
+      expect(flagsOf(await list(id))).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("is not raised by a cached answer of no mapped zone", async () => {
+    const { app, create, detail } = await setup("on", answer(zone("medium")));
+    try {
+      const id = await create("983");
+      app.db.update(listings).set({ floodStatus: "none", floodLikelihood: null, floodCheckedAt: new Date().toISOString() }).where(eq(listings.id, id)).run();
+      const found = await detail(id);
+      expect(found.flood.status).toBe("none");
+      expect(flagsOf(found)).toEqual([]);
+      const rows = (await app.inject({ method: "GET", url: "/listings", headers })).json();
+      expect(flagsOf(rows.find((row: { id: string }) => row.id === id))).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("is in the flags of simulate_analysis", async () => {
+    const { app, create, settled } = await setup("on", answer(zone("medium")));
+    try {
+      const id = await create("982");
+      await settled(id);
+      const response = await app.inject({
+        method: "POST",
+        url: "/mcp",
+        headers,
+        payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "simulate_analysis", arguments: { id } } },
+      });
+      const result = JSON.parse(response.json().result.content[0].text);
+      expect(result.simulated.flags.map((flag: { code: string }) => flag.code)).toContain("flood_zone");
     } finally {
       await app.close();
     }

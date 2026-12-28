@@ -1043,3 +1043,37 @@ describe("analyze target price by property type", () => {
     for (const type of ["land", "other"] as const) expect(price(buy(type), all)).toEqual(price(buy(type), assumptions));
   });
 });
+
+describe("flood zone and heritage flags", () => {
+  const codes = (result: ReturnType<typeof analyze>) =>
+    result.flags.filter((flag) => ["flood_zone", "heritage_protected", "listed_building"].includes(flag.code ?? "")).map((flag) => `${flag.code}:${flag.severity}`);
+  const rental = listing({ title: "Rental", offer: "rent", priceEur: 900, livingAreaM2: 60 });
+
+  it("warns a purchase about a flood zone and keeps every score", () => {
+    const plain = analyze(darmstadt, assumptions);
+    const flagged = analyze(darmstadt, assumptions, { flood: "medium", heritage: ["building"] });
+    expect(codes(flagged)).toEqual(["flood_zone:warn", "heritage_protected:warn"]);
+    expect(flagged.flags.find((flag) => flag.code === "flood_zone")?.params).toEqual({ likelihood: "medium" });
+    expect([flagged.score, flagged.subscores, flagged.verdict]).toEqual([plain.score, plain.subscores, plain.verdict]);
+  });
+
+  it("only notes a flood zone on a rental and says nothing about heritage", () => {
+    const flagged = analyze(rental, assumptions, { flood: "high", heritage: ["building"] });
+    expect(codes(flagged)).toEqual(["flood_zone:info"]);
+  });
+
+  it.each([[["group"]], [["site"]], [["group", "site"]]] as const)("only notes %j", (heritage) => {
+    expect(codes(analyze(darmstadt, assumptions, { heritage: [...heritage] }))).toEqual(["heritage_protected:info"]);
+  });
+
+  it("never shows two heritage flags", () => {
+    const monument = { ...darmstadt, monument: true };
+    expect(codes(analyze(monument, assumptions, { heritage: ["building", "group"] }))).toEqual(["heritage_protected:warn"]);
+    expect(codes(analyze(monument, assumptions, { heritage: ["group"] }))).toEqual(["listed_building:warn"]);
+    expect(codes(analyze(monument, assumptions))).toEqual(["listed_building:warn"]);
+  });
+
+  it.each([[{}], [{ flood: null, heritage: [] }]] as const)("flags nothing for %j", (context) => {
+    expect(codes(analyze(darmstadt, assumptions, { ...context, heritage: [] }))).toEqual([]);
+  });
+});

@@ -17,6 +17,8 @@ const deps = {
     AI_BASE_URL: process.env.AI_BASE_URL,
     AI_API_KEY: process.env.AI_API_KEY,
     AI_MODEL: process.env.AI_MODEL,
+    FLOOD_LOOKUP: process.env.FLOOD_LOOKUP,
+    HERITAGE_LOOKUP: process.env.HERITAGE_LOOKUP,
   },
 };
 

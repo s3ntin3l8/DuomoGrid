@@ -25,11 +25,14 @@ import {
   asInput,
   bodenrichtwertView,
   createListingPresenter,
+  type LookupSwitches,
   extractionColumns,
   findingsFor,
   loadCurrentAiSettings,
   toCohort,
 } from "../services/listing-view.js";
+import { floodFact } from "../services/flood.js";
+import { heritageFact } from "../services/heritage.js";
 import { applyListingPatch, checkListingPatch } from "../services/listing-patch.js";
 import type { ChecklistProposalCollector } from "../services/checklist-proposal.js";
 import type { EventProposalCollector } from "../services/event-proposal.js";
@@ -53,7 +56,7 @@ type DbInstance = ReturnType<typeof getDb>;
 export type AgentDeps = {
   db: DbInstance;
   encryption?: EncryptionService;
-  envConfig?: EnvAiDefaults;
+  envConfig?: EnvAiDefaults & LookupSwitches;
 };
 
 const READ_TOOLS: AgentToolDef[] = [
@@ -416,7 +419,7 @@ export async function executeAgentTool(
   if (event) return event;
   const checklist = executeChecklistTool(db, name, args);
   if (checklist) return checklist;
-  const presenter = createListingPresenter(db);
+  const presenter = createListingPresenter(db, envConfig ?? {});
   const ctx = presenter.context();
 
   if (name === "list_listings") {
@@ -638,6 +641,8 @@ export async function executeAgentTool(
           worksEur: row.renovationEur,
           heatingInCondoFee: row.heatingInCondoFee,
           coldRentFromUnits: unitRent != null,
+          flood: floodFact(row, envConfig?.FLOOD_LOOKUP),
+          heritage: heritageFact(row, ctx.model, envConfig?.HERITAGE_LOOKUP),
         }
       : {};
 

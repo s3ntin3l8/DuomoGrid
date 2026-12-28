@@ -103,6 +103,10 @@ export const CASES: Case[] = [
   { name: "deadline in days", listing: { ...plot, applicationDeadline: "2027-01-10" }, context: today },
   { name: "rental", listing: { title: "Rental", offer: "rent", priceEur: 900, livingAreaM2: 60 } },
   { name: "no price", listing: { ...buy, priceEur: null } },
+  { name: "flood, high, protected building", listing: flat, context: { flood: "high", heritage: ["building"] } },
+  { name: "flood, medium, protected group", listing: flat, context: { flood: "medium", heritage: ["group"] } },
+  { name: "flood, low, archaeological site", listing: flat, context: { flood: "low", heritage: ["site"] } },
+  { name: "group and site", listing: flat, context: { heritage: ["group", "site"] } },
 ];
 
 export function run(item: Case): Analysis {

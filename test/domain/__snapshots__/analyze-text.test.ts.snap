@@ -529,6 +529,285 @@ exports[`the English text of the analysis > stays as it was: expensive flat with
 }
 `;
 
+exports[`the English text of the analysis > stays as it was: flood, high, protected building 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The point lies in a mapped river flood zone (frequent floods), according to the BfG flood map. Check the building insurance and past damage.",
+      "severity": "warn",
+      "title": "Flood zone",
+    },
+    {
+      "detail": "Bavaria's heritage map names a protected building at this point (© BLfD). Changes to it need permission and are often more expensive.",
+      "severity": "warn",
+      "title": "Protected building",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: flood, low, archaeological site 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The point lies in a mapped river flood zone (only in extreme floods), according to the BfG flood map. Check the building insurance and past damage.",
+      "severity": "warn",
+      "title": "Flood zone",
+    },
+    {
+      "detail": "A known archaeological site lies at this point (© BLfD). Digging may need permission.",
+      "severity": "info",
+      "title": "Archaeological site",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: flood, medium, protected group 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The point lies in a mapped river flood zone (medium probability, roughly once in 100 years), according to the BfG flood map. Check the building insurance and past damage.",
+      "severity": "warn",
+      "title": "Flood zone",
+    },
+    {
+      "detail": "The point lies in a protected group of buildings (© BLfD). Changes to the outside may need permission.",
+      "severity": "info",
+      "title": "Protected group of buildings",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
+exports[`the English text of the analysis > stays as it was: group and site 1`] = `
+{
+  "flags": [
+    {
+      "detail": "The point lies in a protected group of buildings and on a known archaeological site (© BLfD). Changes outside and digging may need permission.",
+      "severity": "info",
+      "title": "Protected group of buildings",
+    },
+    {
+      "detail": "Without a class or a figure, future heating cost is a guess. Ask for it before making an offer.",
+      "severity": "bad",
+      "title": "Energy certificate missing",
+    },
+    {
+      "detail": "Without the condo fee the monthly cost is incomplete. It is usually in the costs section of the listing.",
+      "severity": "info",
+      "title": "Condo fee missing",
+    },
+    {
+      "detail": "The listing did not state one. Calculated with a 3.57 percent buyer share.",
+      "severity": "info",
+      "title": "Commission assumed",
+    },
+    {
+      "detail": "20 percent over a rough 4200 EUR/m2. A new build or a micro-location can justify that, or not.",
+      "severity": "warn",
+      "title": "Well above the city guide price",
+    },
+  ],
+  "score": 47,
+  "subscores": [
+    {
+      "key": "price",
+      "label": "Price",
+      "note": "Against a guide of 4200 EUR/m2",
+      "score": 45,
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "note": "Energy certificate missing",
+      "score": 35,
+    },
+    {
+      "key": "costs",
+      "label": "Purchase costs",
+      "note": "Purchase costs are 11.6 percent of the price · commission assumed",
+      "score": 63,
+    },
+    {
+      "key": "budget",
+      "label": "Affordability",
+      "note": "No monthly budget set",
+      "score": 60,
+    },
+    {
+      "key": "data",
+      "label": "Data",
+      "note": "5 of 8 core fields are present",
+      "score": 63,
+    },
+  ],
+  "verdict": "careful",
+}
+`;
+
 exports[`the English text of the analysis > stays as it was: inside band 1`] = `
 {
   "flags": [

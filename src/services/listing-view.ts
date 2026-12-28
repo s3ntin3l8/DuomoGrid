@@ -37,8 +37,8 @@ import type { Assumptions, DetailPair, ImageRef, ListingDescription, ListingInpu
 import type { getDb } from "../db/client.js";
 import { duplicateDismissals, listingImages, listings, observations, settings } from "../db/schema.js";
 import { descriptionDigest } from "./description-extraction.js";
-import type { FloodView } from "./flood.js";
-import type { HeritageView } from "./heritage.js";
+import { floodFact, type FloodView } from "./flood.js";
+import { heritageFact, type HeritageView } from "./heritage.js";
 import type { NearbyView } from "./nearby.js";
 import { districtSaleBandFor } from "./district-band-file.js";
 import type { EncryptionService } from "./encryption.js";
@@ -229,7 +229,10 @@ export function extractionColumns(
   return { llmExtractionJson: JSON.stringify(extracted), ...(unitsJson != null ? { unitsJson } : {}) };
 }
 
-export function createListingPresenter(db: DbInstance) {
+/** The env settings that turn a point lookup off. A switched-off lookup's cached answer raises no flag either. */
+export type LookupSwitches = { FLOOD_LOOKUP?: string; HERITAGE_LOOKUP?: string };
+
+export function createListingPresenter(db: DbInstance, switches: LookupSwitches) {
   function assumptions(): Assumptions {
     const row = db.select().from(settings).where(eq(settings.key, "assumptions")).all()[0];
     if (!row) return DEFAULT_ASSUMPTIONS;
@@ -350,6 +353,8 @@ export function createListingPresenter(db: DbInstance) {
       energySourceFromDescription: filledFields.includes("energySource"),
       leaseholdFromDescription: filledFields.includes("leasehold"),
       history: priceHistory,
+      flood: floodFact(row, switches.FLOOD_LOOKUP),
+      heritage: heritageFact(row, model, switches.HERITAGE_LOOKUP),
       nowYear: today().getFullYear(),
       now: today().toISOString(),
     };
