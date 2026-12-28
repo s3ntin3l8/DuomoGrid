@@ -1,7 +1,13 @@
 import type { conversationsEn } from "./conversations.en";
 
-/** The German texts of the earlier conversations, part of the catalog in `de.ts`. */
+/** The German texts of the assistant's panel and of the earlier conversations, part of the catalog in `de.ts`. */
 export const conversationsDe: Record<keyof typeof conversationsEn, string> = {
+  "ask.title": "Assistent",
+  "ask.close": "Assistent schließen",
+  "ask.thisListing": "Dieses Angebot",
+  "ask.aboutListing": "Frage zu diesem Angebot",
+  "ask.send": "Senden",
+  "ask.fullPage": "Als ganze Seite öffnen",
   "conversations.button": "Frühere Gespräche",
   "conversations.title": "Gespräche",
   "conversations.today": "Heute",

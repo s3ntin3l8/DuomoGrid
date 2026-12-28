@@ -1,5 +1,11 @@
-/** The texts of the earlier conversations with the assistant, part of the catalog in `en.ts`. */
+/** The texts of the assistant's panel and of the earlier conversations, part of the catalog in `en.ts`. */
 export const conversationsEn = {
+  "ask.title": "Assistant",
+  "ask.close": "Close the assistant",
+  "ask.thisListing": "This listing",
+  "ask.aboutListing": "Ask about this listing",
+  "ask.send": "Send",
+  "ask.fullPage": "Open as a full page",
   "conversations.button": "Earlier conversations",
   "conversations.title": "Conversations",
   "conversations.today": "Today",
