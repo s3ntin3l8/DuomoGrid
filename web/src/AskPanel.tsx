@@ -1,5 +1,5 @@
 import * as Radix from "@radix-ui/react-dialog";
-import { useEffect, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import type { AiSettingsPublic, DeskListing } from "./api";
 import { ChatFailed, ChatLog, scopeFor, type Conversation, type ScopeKind } from "./Chat";
 import { ChatEmpty, Composer } from "./Composer";
@@ -8,6 +8,7 @@ import { t } from "./i18n";
 import { formatRoute } from "./route";
 import { FieldsSkeleton } from "./Skeleton";
 import { LoadState, type Failure } from "./ui/LoadState";
+import { useChatFollow } from "./useChatFollow";
 import { useKeyboardInset } from "./useKeyboardInset";
 import { useMedia } from "./useWide";
 import { useBackToClose } from "./ui/backToClose";
@@ -55,13 +56,10 @@ export function AskPanel({
   const [log, setLog] = useState<HTMLDivElement | null>(null);
   const scope = scopeFor(chat.wanted, active, compared);
   useBackToClose(open, onClose, "ask", beside);
-  // The newest message, or the failure under it, is in view.
   const talking = chat.messages.length > 0;
-  // An empty conversation reads from its top.
-  const follow = () => {
-    if (log && talking) log.scrollTop = log.scrollHeight;
-  };
-  useEffect(follow, [log, chat.messages.length, chat.error, settings?.configured, keyboard]);
+  const content = useChatFollow<HTMLDivElement>(
+    open && settings?.configured ? log : null, chat.messages.length, chat.error, keyboard > 0,
+  );
   const scopes: { kind: ScopeKind; label: string }[] = [
     ...(active ? [{ kind: "listing" as const, label: t("ask.thisListing") }] : []),
     ...(compared.length >= 2 ? [{ kind: "compare" as const, label: t("chat.compared") }] : []),
@@ -110,15 +108,17 @@ export function AskPanel({
             ) : (
               <>
                 {talking ? null : <ChatEmpty chat={chat} token={token} scope={scope} starters />}
-                <ChatLog chat={chat} />
-                <ChatFailed chat={chat} token={token} scope={scope} />
+                <div ref={content}>
+                  <ChatLog chat={chat} />
+                  <ChatFailed chat={chat} token={token} scope={scope} />
+                </div>
               </>
             )}
           </div>
 
           {settings?.configured ? (
             <div className="ask-foot">
-              <Composer chat={chat} token={token} scope={scope} scopes={scopes} bulb={talking} onGrow={follow} />
+              <Composer chat={chat} token={token} scope={scope} scopes={scopes} bulb={talking} />
               <p className="note">
                 {talking ? null : `${settings.model} · `}
                 <a href={formatRoute({ screen: "ask" })}>{t("ask.fullPage")}</a>

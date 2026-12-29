@@ -2,7 +2,7 @@
  * Where a question is written, on the assistant's full page and in its panel: the growing field with the scope, the
  * suggestions and the send button in one card.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Conversation, Scope, ScopeKind } from "./Chat";
 import { t } from "./i18n";
 import { Popover } from "./ui/Popover";
@@ -94,7 +94,6 @@ export function Composer({
   scope,
   scopes,
   bulb,
-  onGrow,
 }: {
   chat: Conversation;
   token: string;
@@ -103,32 +102,12 @@ export function Composer({
   scopes?: { kind: ScopeKind; label: string }[];
   /** Whether the suggestions are reached from here. An empty conversation shows them as lines instead. */
   bulb: boolean;
-  /** The field changed its height. */
-  onGrow: () => void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
-  const height = useRef(0);
-  const grown = useRef(onGrow);
-  grown.current = onGrow;
   const [suggesting, setSuggesting] = useState(false);
   // Without a keyboard of its own a device has no Shift, so Enter starts a line there.
   const fine = useMedia("(pointer: fine)");
   const { busy, input } = chat;
-
-  function measure() {
-    const area = field.current;
-    if (!area) return;
-    area.style.height = "auto";
-    // ask.css caps it at six lines.
-    if (area.scrollHeight) area.style.height = `${area.scrollHeight}px`;
-    if (height.current && height.current !== area.scrollHeight) grown.current();
-    height.current = area.scrollHeight;
-  }
-  useLayoutEffect(measure, [input]);
-  useEffect(() => {
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
 
   const send = () => void chat.submit(token, chat.input, scope);
   const placeholder = {
@@ -136,6 +115,19 @@ export function Composer({
     compare: t("chat.askCompared"),
     portfolio: t("chat.askPortfolio"),
   }[scope.kind];
+
+  useLayoutEffect(() => {
+    const area = field.current;
+    if (!area) return;
+    const measure = () => {
+      area.style.height = "auto";
+      // ask.css caps it at six lines.
+      if (area.scrollHeight) area.style.height = `${area.scrollHeight}px`;
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [input, placeholder]);
 
   return (
     <form

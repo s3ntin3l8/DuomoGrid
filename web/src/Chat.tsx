@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import {
   ApiError,
   sendChatMessage,
@@ -17,6 +17,7 @@ import { Markdown } from "./markdown";
 import { formatRoute } from "./route";
 import { Failed, failed, type Failure } from "./ui/LoadState";
 import { usePressed } from "./ui/usePressed";
+import { useChatFollow } from "./useChatFollow";
 import { useKeyboard } from "./useKeyboardInset";
 import { useMedia, useWide } from "./useWide";
 import "./ask.css";
@@ -284,11 +285,9 @@ export function ChatPanel({
   const { busy, messages } = chat;
   const talking = messages.length > 0;
 
-  // The newest message, or the failure under it, is in view.
-  const follow = () => {
-    if (talking) document.documentElement.scrollTop = document.documentElement.scrollHeight;
-  };
-  useEffect(follow, [messages.length, chat.error, keyboard.open]);
+  const content = useChatFollow<HTMLElement>(
+    aiConfigured ? document.documentElement : null, messages.length, chat.error, keyboard.open,
+  );
 
   if (!aiConfigured) {
     return (
@@ -333,6 +332,7 @@ export function ChatPanel({
   return (
     <section
       className="assistant-page"
+      ref={content}
       data-keyboard={keyboard.open || undefined}
       style={{ "--ask-keyboard": `${keyboard.inset}px` } as React.CSSProperties}
     >
@@ -361,7 +361,7 @@ export function ChatPanel({
           </div>
 
           <div className="assistant-foot">
-            <Composer chat={chat} token={token} scope={scope} scopes={beside ? undefined : scopes} bulb={!beside && talking} onGrow={follow} />
+            <Composer chat={chat} token={token} scope={scope} scopes={beside ? undefined : scopes} bulb={!beside && talking} />
             {talking ? null : (
               <p className="note">
                 {model ? `${t("chat.answersOn", { model })} ` : null}
