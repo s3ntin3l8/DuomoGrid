@@ -28,7 +28,7 @@ App Store build.
   and **Cancel**; nothing is saved before the press. All plots are put in the outbox first and then sent one after
   another, and the sheet ends with how many were saved, updated, waiting and refused. Closing the sheet stops the run;
   the plots not yet sent wait in the outbox. A 401 stops it too, and while the sheet is still open the unsent plots are
-  dropped and counted as not sent: pair again, then share the page again.
+  dropped and counted as not sent: go to **Settings → This phone → Change connection**, then share the page again.
 - **Outbox:** a save that fails because the phone is offline or the server answers 5xx (or redirects) waits in the App
   Group container and is sent when the app next comes to the front or on the next share. Saving is an upsert on the
   portal id, so a resend is safe. A 4xx (401 wrong token, 400, ...) is shown and never retried. If the listing cannot
@@ -50,9 +50,24 @@ page carries a one-time code, which **Continue** trades for the token at `POST /
 is valid once and for five minutes. Editing the address drops the one-time code. The button is missing on a device
 without the scanner (the Simulator, too). If the camera was refused, the screen says so and links to Settings.
 
-**Pairing** above the desk opens the address screen again. The desk's web data (name, language, theme, filters, sign-in)
+**Settings → This phone → Change connection** on the desk, or **Connection** in the bar above it, opens the address
+screen again. The desk's web data (name, language, theme, filters, sign-in)
 is kept when the new address has the same origin, and deleted when it has another. If the paired server has a sign-in
 page but does not hand out its token, **Enter a token instead** leads to the token screen.
+
+## The bar above the desk
+
+The desk has the full height. It tells the app where it is through the `duomoApp` message handler (`ready`, `gate`,
+`changeConnection`, heard only from the main frame of the paired origin), and the app answers each `ready`, and again
+when the outbox changes or the app comes to the front, with a `duomo:app` event: platform, version, server and how many
+listings wait. The token is in neither. A bar with the server's name and **Connection** comes back while the desk's
+Settings may be out of reach: on a sign-in card of the desk, on a page of another origin (the sign-in), while a notice
+about a token that was not handed out is shown, when a loaded page has not said `ready` within five seconds (an older
+server), and when a page is still loading after 15 seconds. A page that does not load at all is replaced by
+**The server does not answer**, with **Try again** and **Change connection**.
+
+The status bar takes its light or dark text from the desk's `theme-color` (`StatusBar.swift`), without overriding the
+web view's colour scheme.
 
 ## Check the QR code (manual)
 
@@ -127,7 +142,21 @@ Every Xcode build copies the script again (the `SyncExtract` target). `ios/Resou
    **More**). The sheet shows **Saved to your shortlist** or **Updated on your shortlist**, why the page could not be
    read, or that the listing is **Kept on this phone**.
 
-To pair again (a new token or server), tap **Pairing** above the desk.
+To pair again (a new token or server), go to the desk's **Settings → This phone → Change connection**.
+
+## Check the bar above the desk (manual)
+
+On a paired phone, in light and in dark mode, also with the desk's theme set to the other one:
+
+1. **Normal start:** force-quit and open the app. No bar appears, not even for a moment, and the clock and battery are
+   readable. **Settings → This phone** shows the server, the version and the waiting listings, and
+   **Change connection** opens the address screen with the current address.
+2. **Signed out** (a server behind a sign-in page): on the sign-in page, and on a sign-in card of the desk, the bar is
+   there and **Connection** opens the address screen. After signing in it goes. With a wrong token the same holds.
+3. **Server off:** stop the server and open the app: **The server does not answer** with the host name. **Change
+   connection** opens the address screen; start the server and **Try again** shows the desk.
+4. **Older server** (one whose desk has no "This phone" card): the bar appears about five seconds after the desk
+   loaded.
 
 ## Check photos and PDFs (manual)
 

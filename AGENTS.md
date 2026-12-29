@@ -269,7 +269,7 @@ request showed or named in its marker.
   fixture test is compiled in CI but needs a device to run, so it is run by hand (`android/README.md`). ESLint, Vitest,
   detect-secrets and Docker ignore `android/`.
 - **iOS app** (`ios/`): SwiftUI, iOS 17+, installed from Xcode. `project.yml` is an XcodeGen spec; `DuomoGrid.xcodeproj`
-  is generated and gitignored. Without a pairing, and behind the **Pairing** button, `DuomoGrid/` shows the setup screens
+  is generated and gitignored. Without a pairing, and behind the desk's `changeConnection` and the **Connection** button, `DuomoGrid/` shows the setup screens
   (`SetupView`, `WelcomeScreen`, `ServerScreen`, `TokenScreen`): `Setup` (in `Shared/`) holds the steps and drops late
   answers, and `ServerCheck` asks `GET /auth/session` and `POST /auth/pair` without following redirects. Nothing is
   stored before a check passes, and web data is deleted only for another origin. The server step also scans the desk's
@@ -279,8 +279,12 @@ request showed or named in its marker.
   with a one-time code `ServerCheck.claim` trades it at `POST /auth/claim`. `Setup` drops the code when the address is
   edited. `make icons` also writes the welcome screen's `AppMark` image. When paired, the desk is shown in a
   `WKWebView`, which sets `duomo.token` with a
-  document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
-  on the paired origin only (`DeskTheme` in `Shared/`). A PDF's attachment path comes from
+  document-start script that acts only on the paired origin. The app side of the desk's `duomoApp` bridge is `DeskApp`
+  (in `Shared/`: the messages, their handler and the `duomo:app` answer, with the version and `Outbox.count()`, sent again
+  on `Outbox.didChange` and on coming to the front). The desk has the full height: the bar with **Connection** follows
+  `DeskBar` (in `Shared/`, the rules of the Android app), and a page that does not load is replaced by `DeskUnreachable`.
+  The bar and the status bar follow `WKWebView.themeColor`, on the paired origin only (`DeskTheme` in `Shared/`;
+  `StatusBar.swift` sets the status bar's style from a child view controller, so the web view's scheme stays). A PDF's attachment path comes from
   `web/src/nativeFiles.ts` to the `duomoPdf` message handler, which `PdfRequest`/`PdfDownload` (in `Shared/`) check and
   fetch with the token (no redirects); Quick Look shows it, and the temporary file goes when the preview closes and at
   start. The export's `duomoExport` handler (`ShortlistExport.swift` in `Shared/`) works alike and opens the share

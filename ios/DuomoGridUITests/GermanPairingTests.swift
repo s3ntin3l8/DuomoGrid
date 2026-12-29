@@ -9,7 +9,7 @@ final class GermanPairingTests: XCTestCase {
         let start = app.buttons["Los geht's"]
         // A Simulator that is already paired opens the desk, which has no welcome screen to show.
         if !start.waitForExistence(timeout: 10) {
-            try XCTSkipIf(app.buttons["Kopplung"].exists, "The Simulator is paired; delete the app and run again.")
+            try XCTSkipIf(app.buttons["Verbindung"].exists || app.webViews.firstMatch.exists, "The Simulator is paired; delete the app and run again.")
         }
         XCTAssertTrue(app.staticTexts["Gemeinsam das richtige Zuhause finden"].exists)
         start.tap()

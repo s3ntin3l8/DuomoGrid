@@ -8,6 +8,9 @@ import Foundation
 /// the share extension are two processes; a file is written atomically, and removed only while it still holds what
 /// was sent.
 public actor Outbox {
+    /// Posted after every change this process makes, on the thread that made it. The object is the outbox.
+    public static let didChange = Notification.Name("duomoOutboxDidChange")
+
     struct Entry: Codable, Equatable {
         let body: Data
         let queuedAt: Date
@@ -166,6 +169,11 @@ public actor Outbox {
         }
     }
 
+    /// How many listings are waiting.
+    public func count() -> Int {
+        entries().count
+    }
+
     /// The bodies waiting, oldest first.
     public func pending() -> [Data] {
         entries().map(\.entry.body)
@@ -231,11 +239,13 @@ public actor Outbox {
         )
         let data = try JSONEncoder().encode(entry)
         try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
     /// Remove `file` unless a newer capture replaced it since it was read.
     private func remove(_ file: URL, holding entry: Entry) {
         guard read(file) == entry else { return }
         try? FileManager.default.removeItem(at: file)
+        NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 }
