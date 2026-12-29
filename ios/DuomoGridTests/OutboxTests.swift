@@ -24,6 +24,23 @@ final class OutboxTests: XCTestCase {
         { _, _ in throw URLError(.notConnectedToInternet) }
     }
 
+    func testCountsAndReportsItsChanges() async {
+        let changed = expectation(forNotification: Outbox.didChange, object: outbox)
+        changed.assertForOverFulfill = false
+        StubServer.handler = offline
+        _ = await outbox.submit(listing(), through: sink)
+        let waiting = await outbox.count()
+        XCTAssertEqual(waiting, 1)
+        await fulfillment(of: [changed], timeout: 1)
+
+        let removed = expectation(forNotification: Outbox.didChange, object: outbox)
+        answer(200)
+        _ = await outbox.flush(through: sink)
+        let left = await outbox.count()
+        XCTAssertEqual(left, 0)
+        await fulfillment(of: [removed], timeout: 1)
+    }
+
     func testNetworkFailureEnqueues() async {
         StubServer.handler = offline
         let result = await outbox.submit(listing(), through: sink)
@@ -79,7 +96,7 @@ final class OutboxTests: XCTestCase {
             return (401, "{}")
         }
         let result = await outbox.submit(listing(price: 90), through: sink)
-        XCTAssertEqual(result, .rejected(status: 401, message: "The server refused the token (401). Pair the app again."))
+        XCTAssertEqual(result, .rejected(status: 401, message: "The server refused the token (401). In DuomoGrid, go to Settings, “This phone”, “Change connection”."))
         let pending = await outbox.pending()
         XCTAssertEqual(pending, [listing(price: 100).body])
     }

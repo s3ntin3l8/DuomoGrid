@@ -201,7 +201,7 @@
         }
       }
     },
-    "%lld plots were not sent. Share this page again after pairing." : {
+    "%lld plots were not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -209,13 +209,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Grundstück wurde nicht gesendet. Diese Seite nach dem Koppeln erneut teilen."
+                  "value" : "%lld Grundstück wurde nicht gesendet. In DuomoGrid: Einstellungen, „Dieses Telefon“, „Verbindung ändern“, dann diese Seite erneut teilen."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Grundstücke wurden nicht gesendet. Diese Seite nach dem Koppeln erneut teilen."
+                  "value" : "%lld Grundstücke wurden nicht gesendet. In DuomoGrid: Einstellungen, „Dieses Telefon“, „Verbindung ändern“, dann diese Seite erneut teilen."
                 }
               }
             }
@@ -227,13 +227,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld plot was not sent. Share this page again after pairing."
+                  "value" : "%lld plot was not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld plots were not sent. Share this page again after pairing."
+                  "value" : "%lld plots were not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again."
                 }
               }
             }
@@ -353,6 +353,22 @@
         }
       }
     },
+    "Change connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change connection"
+          }
+        }
+      }
+    },
     "Closes this sheet" : {
       "localizations" : {
         "de" : {
@@ -397,6 +413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting to the server. If iOS asks for access to your local network, allow it."
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection"
           }
         }
       }
@@ -1070,22 +1102,6 @@
         }
       }
     },
-    "Pairing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopplung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pairing"
-          }
-        }
-      }
-    },
     "Plot" : {
       "localizations" : {
         "de" : {
@@ -1194,22 +1210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rent"
-          }
-        }
-      }
-    },
-    "Retry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut versuchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retry"
           }
         }
       }
@@ -1486,6 +1486,22 @@
         }
       }
     },
+    "Shared listings are kept on this phone and sent later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilte Inserate bleiben auf diesem Telefon und werden später gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared listings are kept on this phone and sent later."
+          }
+        }
+      }
+    },
     "Show" : {
       "localizations" : {
         "de" : {
@@ -1502,50 +1518,50 @@
         }
       }
     },
-    "Signed in, but the server did not hand out its token (%lld). Enter the token under Pairing." : {
+    "Signed in, but the server did not hand out its token (%lld). Enter the token: Settings, “This phone”, “Change connection”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angemeldet, aber der Server hat sein Token nicht herausgegeben (%lld). Token unter „Kopplung“ eingeben."
+            "value" : "Angemeldet, aber der Server hat sein Token nicht herausgegeben (%lld). Token eingeben: Einstellungen, „Dieses Telefon“, „Verbindung ändern“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signed in, but the server did not hand out its token (%lld). Enter the token under Pairing."
+            "value" : "Signed in, but the server did not hand out its token (%lld). Enter the token: Settings, “This phone”, “Change connection”."
           }
         }
       }
     },
-    "Signed in, but the server did not hand out its token. Enter the token under Pairing." : {
+    "Signed in, but the server did not hand out its token. Enter the token: Settings, “This phone”, “Change connection”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token unter „Kopplung“ eingeben."
+            "value" : "Angemeldet, aber der Server hat sein Token nicht herausgegeben. Token eingeben: Einstellungen, „Dieses Telefon“, „Verbindung ändern“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signed in, but the server did not hand out its token. Enter the token under Pairing."
+            "value" : "Signed in, but the server did not hand out its token. Enter the token: Settings, “This phone”, “Change connection”."
           }
         }
       }
     },
-    "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing." : {
+    "Signed in, but the token could not be stored in the Keychain. Enter the token: Settings, “This phone”, “Change connection”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angemeldet, aber das Token konnte nicht im Schlüsselbund gespeichert werden. Token unter „Kopplung“ eingeben."
+            "value" : "Angemeldet, aber das Token konnte nicht im Schlüsselbund gespeichert werden. Token eingeben: Einstellungen, „Dieses Telefon“, „Verbindung ändern“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
+            "value" : "Signed in, but the token could not be stored in the Keychain. Enter the token: Settings, “This phone”, “Change connection”."
           }
         }
       }
@@ -1684,7 +1700,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Kopplung konnte nicht im Schlüsselbund gespeichert werden."
+            "value" : "Die Verbindung konnte nicht im Schlüsselbund gespeichert werden."
           }
         },
         "en" : {
@@ -1775,6 +1791,22 @@
         }
       }
     },
+    "The server does not answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server antwortet nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server does not answer"
+          }
+        }
+      }
+    },
     "The server does not answer. Is the phone on the right network?" : {
       "localizations" : {
         "de" : {
@@ -1839,18 +1871,18 @@
         }
       }
     },
-    "The server refused the token (401). Pair the app again." : {
+    "The server refused the token (401). In DuomoGrid, go to Settings, “This phone”, “Change connection”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Server hat das Token abgelehnt (401). Die App neu koppeln."
+            "value" : "Der Server hat das Token abgelehnt (401). In DuomoGrid: Einstellungen, „Dieses Telefon“, „Verbindung ändern“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server refused the token (401). Pair the app again."
+            "value" : "The server refused the token (401). In DuomoGrid, go to Settings, “This phone”, “Change connection”."
           }
         }
       }
@@ -2028,6 +2060,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This server has no sign-in page; the access token is its INGEST_TOKEN."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
           }
         }
       }

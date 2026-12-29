@@ -157,7 +157,7 @@ enum ShareState: Equatable {
             lines.append(String(localized: "Not saved: \(report.notStored) plots could not be sent or stored on this iPhone. Share this page again."))
         }
         if report.notSent > 0 {
-            lines.append(String(localized: "\(report.notSent) plots were not sent. Share this page again after pairing."))
+            lines.append(String(localized: "\(report.notSent) plots were not sent. Open DuomoGrid, go to Settings, “This phone”, “Change connection”, then share this page again."))
         }
         if let message = report.message { lines.append(message) }
         return lines.joined(separator: "\n")

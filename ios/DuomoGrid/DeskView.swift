@@ -10,84 +10,33 @@ struct DeskScreen: View {
     let onPaired: (Pairing) -> Void
     let editPairing: () -> Void
 
-    @State private var failure: String?
+    @State private var failed = false
     @State private var pairNotice: String?
     @State private var reload = 0
+    /// What the desk and its page say about the bar, and the time it was last looked at.
+    @State private var bar = DeskBar(now: ProcessInfo.processInfo.systemUptime)
+    @State private var now = ProcessInfo.processInfo.systemUptime
     /// The desk's `theme-color`, nil while the page has none or is not the paired server's.
     @State private var themeColor: UIColor?
     /// The PDF that Quick Look shows. It sets this back to nil when it closes.
     @State private var preview: URL?
     @State private var pdfFailure: String?
 
-    /// The header is a navigation bar because `toolbarColorScheme` is what turns the status bar light or dark without
-    /// overriding the web view's own scheme, which the desk's "System" choice reads.
     var body: some View {
-        NavigationStack {
+        ZStack {
             desk
-                .background(background)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Text(URL(string: pairing.server)?.host() ?? pairing.server)
-                            .font(.footnote)
-                            .lineLimit(1)
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Pairing", action: editPairing)
-                            .font(.footnote)
-                    }
-                }
-                .toolbarBackground(background, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(scheme, for: .navigationBar)
-        }
-    }
-
-    private var background: Color {
-        themeColor.map { Color(uiColor: $0) } ?? Theme.sheet
-    }
-
-    /// Nil follows the phone.
-    private var scheme: ColorScheme? {
-        themeColor.map { DeskTheme.needsDarkContent(on: $0) ? .light : .dark }
-    }
-
-    private var desk: some View {
-        VStack(spacing: 0) {
-            if let pairNotice {
-                Text(pairNotice)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
-                    .padding(.vertical, 6)
-                    .transformEnvironment(\.colorScheme) { current in current = scheme ?? current }
+            if failed {
+                DeskUnreachable(host: host, retry: retry, editPairing: editPairing)
             }
-            ZStack {
-                DeskView(
-                    pairing: pairing,
-                    listingId: $listingId,
-                    failure: $failure,
-                    pairNotice: $pairNotice,
-                    preview: $preview,
-                    pdfFailure: $pdfFailure,
-                    onPaired: onPaired,
-                    onThemeColor: { themeColor = $0 }
-                )
-                .id(reload)
-                if let failure {
-                    VStack(spacing: 12) {
-                        Text(failure).multilineTextAlignment(.center)
-                        Button("Retry") {
-                            self.failure = nil
-                            reload += 1
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(.systemBackground))
-                }
+        }
+        .background(background)
+        .background(StatusBarStyle(style: statusBarStyle))
+        // Shows the bar when the page has stayed silent for too long.
+        .task(id: bar) {
+            now = ProcessInfo.processInfo.systemUptime
+            while let due = bar.dueIn(now: now) {
+                do { try await Task.sleep(for: .seconds(due)) } catch { return }
+                now = ProcessInfo.processInfo.systemUptime
             }
         }
         .quickLookPreview($preview)
@@ -100,7 +49,60 @@ struct DeskScreen: View {
         ) {
             Button("OK", role: .cancel) {}
         }
-        .id(pairing.server + pairing.token)
+    }
+
+    private var host: String {
+        URL(string: pairing.server)?.host() ?? pairing.server
+    }
+
+    private var background: Color {
+        themeColor.map { Color(uiColor: $0) } ?? Theme.sheet
+    }
+
+    /// Nil follows the phone.
+    private var scheme: ColorScheme? {
+        themeColor.map { DeskTheme.needsDarkContent(on: $0) ? .light : .dark }
+    }
+
+    private var statusBarStyle: UIStatusBarStyle {
+        guard !failed, let scheme else { return .default }
+        return scheme == .light ? .darkContent : .lightContent
+    }
+
+    private func retry() {
+        failed = false
+        reload += 1
+    }
+
+    private var desk: some View {
+        VStack(spacing: 0) {
+            if bar.visible(now: now, notice: pairNotice != nil) {
+                DeskHeader(host: host, editPairing: editPairing)
+                    .transformEnvironment(\.colorScheme) { current in current = scheme ?? current }
+            }
+            if let pairNotice {
+                Text(pairNotice)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.vertical, 6)
+                    .transformEnvironment(\.colorScheme) { current in current = scheme ?? current }
+            }
+            DeskView(
+                pairing: pairing,
+                listingId: $listingId,
+                failed: $failed,
+                bar: $bar,
+                pairNotice: $pairNotice,
+                preview: $preview,
+                pdfFailure: $pdfFailure,
+                editPairing: editPairing,
+                onPaired: onPaired,
+                onThemeColor: { themeColor = $0 }
+            )
+            .id(pairing.server + pairing.token + String(reload))
+        }
     }
 }
 
@@ -108,10 +110,12 @@ struct DeskScreen: View {
 private struct DeskView: UIViewRepresentable {
     let pairing: Pairing
     @Binding var listingId: String?
-    @Binding var failure: String?
+    @Binding var failed: Bool
+    @Binding var bar: DeskBar
     @Binding var pairNotice: String?
     @Binding var preview: URL?
     @Binding var pdfFailure: String?
+    let editPairing: () -> Void
     let onPaired: (Pairing) -> Void
     let onThemeColor: (UIColor?) -> Void
 
@@ -123,7 +127,9 @@ private struct DeskView: UIViewRepresentable {
             onPaired: onPaired,
             onPairNotice: { pairNotice = $0 },
             onThemeColor: onThemeColor,
-            failed: { failure = $0 }
+            onBar: { change in change(&bar) },
+            editPairing: editPairing,
+            failed: { failed = true }
         )
     }
 
@@ -143,12 +149,18 @@ private struct DeskView: UIViewRepresentable {
             coordinator?.shareExport(format)
         }
         configuration.userContentController.add(export, name: ExportRequest.handlerName)
+        let desk = DeskAppMessageHandler(server: pairing.server) { [weak coordinator = context.coordinator] said in
+            coordinator?.heard(said)
+        }
+        configuration.userContentController.add(desk, name: DeskApp.handlerName)
         let view = WKWebView(frame: .zero, configuration: configuration)
         context.coordinator.view = view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
         context.coordinator.watchTheme(of: view)
+        context.coordinator.watchOutbox()
+        context.coordinator.restartBar()
         if let url = URL(string: pairing.server + "/") { view.load(URLRequest(url: url)) }
         return view
     }
@@ -177,7 +189,12 @@ private struct DeskView: UIViewRepresentable {
         private let onPairNotice: (String) -> Void
         private let onThemeColor: (UIColor?) -> Void
         private var themeObservations: [NSKeyValueObservation] = []
-        private let failed: (String) -> Void
+        private let onBar: (@escaping (inout DeskBar) -> Void) -> Void
+        private let editPairing: () -> Void
+        /// The page last said `ready`, so it listens for the answer.
+        private var deskReady = false
+        private var observers: [NSObjectProtocol] = []
+        private let failed: () -> Void
         private var pairInFlight = false
         private var pairStopped = false
 
@@ -188,7 +205,9 @@ private struct DeskView: UIViewRepresentable {
             onPaired: @escaping (Pairing) -> Void,
             onPairNotice: @escaping (String) -> Void,
             onThemeColor: @escaping (UIColor?) -> Void,
-            failed: @escaping (String) -> Void
+            onBar: @escaping (@escaping (inout DeskBar) -> Void) -> Void,
+            editPairing: @escaping () -> Void,
+            failed: @escaping () -> Void
         ) {
             self.pairing = pairing
             self.showPdf = showPdf
@@ -196,7 +215,94 @@ private struct DeskView: UIViewRepresentable {
             self.onPaired = onPaired
             self.onPairNotice = onPairNotice
             self.onThemeColor = onThemeColor
+            self.onBar = onBar
+            self.editPairing = editPairing
             self.failed = failed
+        }
+
+        deinit {
+            observers.forEach { NotificationCenter.default.removeObserver($0) }
+        }
+
+        private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+        /// Not during a view update, where SwiftUI ignores a change of state. The order of the changes is kept.
+        private func changeBar(_ change: @escaping (inout DeskBar) -> Void) {
+            DispatchQueue.main.async { [onBar] in onBar(change) }
+        }
+
+        /// A new web view: nothing an earlier one said counts.
+        func restartBar() {
+            let now = Self.now
+            changeBar { $0 = DeskBar(now: now) }
+        }
+
+        private func isPaired(_ webView: WKWebView) -> Bool {
+            Origins.origin(of: webView.url) == server
+        }
+
+        @MainActor
+        func heard(_ said: DeskMessage) {
+            changeBar { $0.heard(said) }
+            switch said {
+            case .ready:
+                deskReady = true
+                answerDesk()
+            case .gate:
+                deskReady = false
+            case .changeConnection:
+                // Not from within the callback of the web view this removes.
+                DispatchQueue.main.async { [editPairing] in editPairing() }
+            }
+        }
+
+        /// The desk is told again when the outbox changes. The share extension is another process, so coming to the
+        /// front counts too.
+        func watchOutbox() {
+            observers = [Outbox.didChange, UIApplication.didBecomeActiveNotification].map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.answerDesk() }
+                }
+            }
+        }
+
+        @MainActor
+        private func answerDesk() {
+            guard deskReady else { return }
+            Task { @MainActor [weak self] in
+                let waiting = await AppGroup.outbox.count()
+                // Left, or on another page, while counting.
+                guard let self, self.deskReady, let view = self.view, self.isPaired(view) else { return }
+                let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+                _ = try? await view.evaluateJavaScript(
+                    DeskApp.script(server: self.server, version: version, waiting: waiting)
+                )
+            }
+        }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            deskReady = false
+            let paired = isPaired(webView)
+            let now = Self.now
+            changeBar { $0.committed(paired: paired, now: now) }
+        }
+
+        /// A page that stopped loading half way counts as loaded: it may never say `ready`.
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            loaded(webView)
+        }
+
+        /// The page is gone and the web view blank, so it is loaded again.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            deskReady = false
+            restartBar()
+            webView.reload()
+        }
+
+        private func loaded(_ webView: WKWebView) {
+            let paired = isPaired(webView)
+            let now = Self.now
+            changeBar { $0.finished(paired: paired, now: now) }
         }
 
         /// Follows the page's `theme-color`, for the paired origin only. The address is watched too, so leaving the
@@ -280,6 +386,7 @@ private struct DeskView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            loaded(webView)
             guard needsToken, !pairStopped, !pairInFlight,
                   Origins.origin(of: webView.url) == server
             else { return }
@@ -302,18 +409,18 @@ private struct DeskView: UIViewRepresentable {
                     } catch {
                         self.pairStopped = true
                         self.onPairNotice(String(
-                            localized: "Signed in, but the token could not be stored in the Keychain. Enter the token under Pairing."
+                            localized: "Signed in, but the token could not be stored in the Keychain. Enter the token: Settings, “This phone”, “Change connection”."
                         ))
                     }
                 case .failed(let status):
                     self.pairStopped = true
                     if let status {
                         self.onPairNotice(String(
-                            localized: "Signed in, but the server did not hand out its token (\(status)). Enter the token under Pairing."
+                            localized: "Signed in, but the server did not hand out its token (\(status)). Enter the token: Settings, “This phone”, “Change connection”."
                         ))
                     } else {
                         self.onPairNotice(String(
-                            localized: "Signed in, but the server did not hand out its token. Enter the token under Pairing."
+                            localized: "Signed in, but the server did not hand out its token. Enter the token: Settings, “This phone”, “Change connection”."
                         ))
                     }
                 }
@@ -357,8 +464,7 @@ private struct DeskView: UIViewRepresentable {
             withError error: Error
         ) {
             if (error as NSError).code == NSURLErrorCancelled { return }
-            let lead = String(localized: "The server cannot be reached.")
-            failed("\(lead)\n\(error.localizedDescription)")
+            failed()
         }
     }
 }

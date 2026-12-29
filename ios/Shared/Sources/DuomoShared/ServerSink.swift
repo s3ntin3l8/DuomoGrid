@@ -71,7 +71,7 @@ public struct ServerSink: ListingSink {
     private static func rejection(status: Int, json: [String: Any]?) -> String {
         let lead: String
         switch status {
-        case 401: lead = String(localized: "The server refused the token (401). Pair the app again.")
+        case 401: lead = String(localized: "The server refused the token (401). In DuomoGrid, go to Settings, “This phone”, “Change connection”.")
         case 400: lead = String(localized: "The server rejected the listing (400).")
         case 403: lead = String(localized: "The server or its proxy refused the request (403).")
         case 404: lead = String(localized: "This server has no /listings (404). Check the server URL.")
