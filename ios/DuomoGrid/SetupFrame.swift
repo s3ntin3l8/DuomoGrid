@@ -105,6 +105,11 @@ extension SetupProblem {
         case .notConfigured: "The server has no INGEST_TOKEN set."
         case .signInPage: "The sign-in page in front of this server did not let the token check through."
         case .notStored: "The pairing could not be stored in the Keychain."
+        case .notACode: "This is not a DuomoGrid code."
+        case .codeExpired: "The code has expired. Show a new one in the browser and scan it."
+        case .codeSignInPage: "The sign-in page in front of this server did not let the one-time code through."
+        case .cameraRefused: "DuomoGrid may not use the camera. Allow it in Settings, or type the address."
+        case .noScanner: "The QR scanner could not be started. Type the address instead."
         }
     }
 }

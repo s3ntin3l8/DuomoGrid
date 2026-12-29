@@ -272,14 +272,19 @@ request showed or named in its marker.
   is generated and gitignored. Without a pairing, and behind the **Pairing** button, `DuomoGrid/` shows the setup screens
   (`SetupView`, `WelcomeScreen`, `ServerScreen`, `TokenScreen`): `Setup` (in `Shared/`) holds the steps and drops late
   answers, and `ServerCheck` asks `GET /auth/session` and `POST /auth/pair` without following redirects. Nothing is
-  stored before a check passes, and web data is deleted only for another origin. `make icons` also writes the welcome
-  screen's `AppMark` image. When paired, the desk is shown in a `WKWebView`, which sets `duomo.token` with a
+  stored before a check passes, and web data is deleted only for another origin. The server step also scans the desk's
+  "Connect a phone" QR code (`CodeScannerScreen`, VisionKit's `DataScannerViewController`, QR only, left out where
+  unsupported), and the app opens on that step for a `duomogrid://pair` link (`onOpenURL`, so the Camera app works
+  too). `PairLink` (in `Shared/`) parses it. A scan or a link only fills the step; "Continue" contacts the server, and
+  with a one-time code `ServerCheck.claim` trades it at `POST /auth/claim`. `Setup` drops the code when the address is
+  edited. `make icons` also writes the welcome screen's `AppMark` image. When paired, the desk is shown in a
+  `WKWebView`, which sets `duomo.token` with a
   document-start script that acts only on the paired origin. The navigation bar above it and the status bar follow `WKWebView.themeColor`,
   on the paired origin only (`DeskTheme` in `Shared/`). A PDF's attachment path comes from
   `web/src/nativeFiles.ts` to the `duomoPdf` message handler, which `PdfRequest`/`PdfDownload` (in `Shared/`) check and
   fetch with the token (no redirects); Quick Look shows it, and the temporary file goes when the preview closes and at
   start. The export's `duomoExport` handler (`ShortlistExport.swift` in `Shared/`) works alike and opens the share
-  sheet; `TemporaryFiles` deletes both kinds of copy. `Info.plist` carries the camera text for the file field's "Take Photo".
+  sheet; `TemporaryFiles` deletes both kinds of copy. `Info.plist` carries the camera text for the file field's "Take Photo" and the scanner.
   `ShareExtension/` takes Safari's preprocessing result, a URL or the portal link in shared text (the last two load in a visible web view) and saves through `ListingSink`/
   `ServerSink` with an `Outbox` in the App Group container. A sheet (`ShareState`, `ShareView`) shows the result, with
   the colours and shapes of `docs/design/DESIGN.md` defined once in `Shared/` (`Theme`, `Colors.xcassets`); its limit

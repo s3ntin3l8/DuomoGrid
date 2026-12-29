@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var outboxMessage: String?
     /// The listing the share sheet asked to open, until the desk has it.
     @State private var listingId: String?
+    /// A `duomogrid://pair` link the app was opened with, until the setup screens have it.
+    @State private var pairLink: String?
 
     var body: some View {
         Group {
@@ -32,7 +34,7 @@ struct RootView: View {
                     editPairing: { editingPairing = true }
                 )
             } else {
-                SetupView(current: pairing) { paired in
+                SetupView(current: pairing, link: $pairLink) { paired in
                     if let paired { pairing = paired }
                     editingPairing = false
                 }
@@ -42,7 +44,15 @@ struct RootView: View {
             if scenePhase == .active { flushOutbox() }
         }
         .onChange(of: pairing) { flushOutbox() }
-        .onOpenURL { listingId = DeskLink.listingId(from: $0) }
+        .onOpenURL { url in
+            // Any website can open a pair link: it only brings up the server step, where nothing happens unasked.
+            if PairLink.isAddressed(url) {
+                pairLink = url.absoluteString
+                editingPairing = true
+            } else {
+                listingId = DeskLink.listingId(from: url)
+            }
+        }
         .alert("Outbox", isPresented: Binding(get: { outboxMessage != nil }, set: { if !$0 { outboxMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {

@@ -20,7 +20,7 @@ final class PropertyListTests: XCTestCase {
 
     func testTheCameraTextIsInTheBuiltApp() throws {
         let text = try XCTUnwrap(Bundle.main.infoDictionary?["NSCameraUsageDescription"] as? String)
-        XCTAssertEqual(text, "Photos you take for a listing are sent to your household's own DuomoGrid server.")
+        XCTAssertEqual(text, "Photos you take for a listing are sent to your household's own DuomoGrid server. The camera also scans the QR code that connects this phone.")
     }
 
     func testTheNameIsDuomoGrid() throws {

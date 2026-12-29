@@ -8,17 +8,21 @@ public enum SetupStep: Equatable, Sendable {
 /// Why the current step did not go on.
 public enum SetupProblem: Equatable, Sendable {
     case badAddress, notDuomoGrid, noAnswer, tokenRefused, notConfigured, signInPage, notStored
+    case notACode, codeExpired, codeSignInPage, cameraRefused, noScanner
 }
 
 /// The steps of connecting the app to a server: welcome, address, and the token when the server asks for one. A
-/// pairing is stored only after a check passed. Going back, Cancel or a changed address stops the request under way
-/// and drops its answer.
+/// scanned code fills in the address and, on a server without a sign-in page, stands in for the token. A pairing is
+/// stored only after a check passed. Going back, Cancel or a changed address stops the request under way and drops
+/// its answer.
 @MainActor
 public final class Setup: ObservableObject {
     @Published public private(set) var step: SetupStep
     @Published public var address: String {
         didSet {
             guard address != oldValue else { return }
+            // The code is for the server it came with and no other.
+            link = nil
             // An answer about the address as it was must not pair with it.
             drop()
             problem = nil
@@ -31,6 +35,8 @@ public final class Setup: ObservableObject {
     /// The token step was reached through "Enter a token instead", so the server does have a sign-in page.
     @Published public private(set) var tokenInstead = false
     @Published private var pairedHasSignIn = false
+    /// The last scanned code, only as long as the address is the one it named.
+    @Published private var link: PairLink?
 
     public let paired: Pairing?
     private let check: ServerCheck
@@ -77,6 +83,43 @@ public final class Setup: ObservableObject {
         return ServerCheck.origin(typed: address) == Origins.origin(of: URL(string: paired.server))
     }
 
+    /// The host of the scanned server, with its port when it has one, to be read before "Continue".
+    public var scannedHost: String? {
+        link.flatMap { $0.server.components(separatedBy: "://").last }
+    }
+
+    /// What the scanner read, or the pair link the app was opened with. It leads to the server step; nothing is sent
+    /// anywhere until "Continue".
+    public func scanned(_ text: String) {
+        guard !closed else { return }
+        drop()
+        // A new scan replaces the one before, also when it is refused.
+        link = nil
+        let read = PairLink(text)
+        if let read {
+            address = read.server
+            link = read
+        }
+        afterEmptyingToken { [weak self] in
+            guard let self, !self.busy else { return }
+            self.go(.server)
+            if read == nil { self.problem = .notACode }
+        }
+    }
+
+    public func cameraRefused() {
+        fail(.cameraRefused)
+    }
+
+    public func scannerFailed() {
+        fail(.noScanner)
+    }
+
+    private func fail(_ why: SetupProblem) {
+        guard step == .server, !closed else { return }
+        problem = why
+    }
+
     /// Finds out whether the paired server has a sign-in page.
     public func askPairedServer() async {
         guard let paired else { return }
@@ -94,6 +137,7 @@ public final class Setup: ObservableObject {
             problem = .badAddress
             return
         }
+        if let link, let code = link.code, link.server == origin { return claim(origin, code) }
         ask { [check] in await check.address(origin) } answered: { setup, answer in
             switch answer {
             case .tokenNeeded:
@@ -101,6 +145,20 @@ public final class Setup: ObservableObject {
                 setup.tokenInstead = false
                 setup.go(.token)
             case .signInPage: await setup.pair(Pairing(server: origin, token: ""))
+            case .notDuomoGrid: setup.problem = .notDuomoGrid
+            case .noAnswer: setup.problem = .noAnswer
+            }
+        }
+    }
+
+    private func claim(_ origin: String, _ code: String) {
+        ask { [check] in await check.claim(origin, code) } answered: { setup, answer in
+            switch answer {
+            case .token(let token): await setup.pair(Pairing(server: origin, token: token))
+            case .expired:
+                setup.link = nil
+                setup.problem = .codeExpired
+            case .signInPage: setup.problem = .codeSignInPage
             case .notDuomoGrid: setup.problem = .notDuomoGrid
             case .noAnswer: setup.problem = .noAnswer
             }

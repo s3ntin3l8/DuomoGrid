@@ -7,13 +7,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotos, die du für ein Inserat aufnimmst, werden an den eigenen DuomoGrid-Server deines Haushalts gesendet."
+            "value" : "Fotos, die du für ein Inserat aufnimmst, werden an den eigenen DuomoGrid-Server deines Haushalts gesendet. Die Kamera scannt außerdem den QR-Code, der dieses Telefon verbindet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos you take for a listing are sent to your household's own DuomoGrid server."
+            "value" : "Photos you take for a listing are sent to your household's own DuomoGrid server. The camera also scans the QR code that connects this phone."
           }
         }
       }
