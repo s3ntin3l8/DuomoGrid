@@ -513,6 +513,22 @@
         }
       }
     },
+    "DuomoGrid may not use the camera. Allow it in Settings, or type the address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DuomoGrid darf die Kamera nicht verwenden. In den Einstellungen erlauben oder die Adresse eintippen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DuomoGrid may not use the camera. Allow it in Settings, or type the address."
+          }
+        }
+      }
+    },
     "DuomoGrid was told. If the listing is on your shortlist, it is marked as offline." : {
       "localizations" : {
         "de" : {
@@ -974,6 +990,22 @@
         }
       }
     },
+    "Open Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
     "Open the DuomoGrid app to see the listing." : {
       "localizations" : {
         "de" : {
@@ -1286,6 +1318,38 @@
         }
       }
     },
+    "Scan a QR code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code scannen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan a QR code"
+          }
+        }
+      }
+    },
+    "Scanned: %@. Tap “Continue” to connect to this server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gescannt: %@. „Weiter“ verbindet mit diesem Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanned: %@. Tap “Continue” to connect to this server."
+          }
+        }
+      }
+    },
     "Score" : {
       "localizations" : {
         "de" : {
@@ -1534,6 +1598,22 @@
         }
       }
     },
+    "The code has expired. Show a new one in the browser and scan it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Code ist abgelaufen. Im Browser einen neuen anzeigen lassen und scannen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code has expired. Show a new one in the browser and scan it."
+          }
+        }
+      }
+    },
     "The export could not be loaded." : {
       "localizations" : {
         "de" : {
@@ -1627,6 +1707,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The portal says this listing is no longer online."
+          }
+        }
+      }
+    },
+    "The QR scanner could not be started. Type the address instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der QR-Scanner ließ sich nicht starten. Die Adresse stattdessen eintippen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The QR scanner could not be started. Type the address instead."
           }
         }
       }
@@ -1807,6 +1903,22 @@
         }
       }
     },
+    "The sign-in page in front of this server did not let the one-time code through." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldeseite vor diesem Server hat den Einmalcode nicht durchgelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in page in front of this server did not let the one-time code through."
+          }
+        }
+      }
+    },
     "The sign-in page in front of this server did not let the token check through." : {
       "localizations" : {
         "de" : {
@@ -1835,6 +1947,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "There is no DuomoGrid at this address."
+          }
+        }
+      }
+    },
+    "This is not a DuomoGrid code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein DuomoGrid-Code."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not a DuomoGrid code."
           }
         }
       }

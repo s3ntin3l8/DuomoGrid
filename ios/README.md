@@ -42,9 +42,29 @@ or 403 means a sign-in page stands in front, and the desk opens for you to sign 
 15 seconds, keeps you on the screen with the reason. A typed token is checked with `POST /auth/pair`. Nothing is stored
 before a check passes, and Cancel or Back drops a check that is under way.
 
+**Scan a QR code** on the address screen reads the code the desk shows under **Settings → Phone and browser → Connect a
+phone** (VisionKit's scanner, QR codes only). The iPhone's Camera app reads it too: it opens DuomoGrid, which owns the
+`duomogrid` scheme, on the address screen. Either way the screen names the host and nothing is sent until
+**Continue**, so a link from a website connects and replaces nothing by itself. A code from a server without a sign-in
+page carries a one-time code, which **Continue** trades for the token at `POST /auth/claim`, following no redirect; it
+is valid once and for five minutes. Editing the address drops the one-time code. The button is missing on a device
+without the scanner (the Simulator, too). If the camera was refused, the screen says so and links to Settings.
+
 **Pairing** above the desk opens the address screen again. The desk's web data (name, language, theme, filters, sign-in)
 is kept when the new address has the same origin, and deleted when it has another. If the paired server has a sign-in
 page but does not hand out its token, **Enter a token instead** leads to the token screen.
+
+## Check the QR code (manual)
+
+The tests cover the link and the claim, not the camera. On a phone, against a server without a sign-in page:
+
+1. On the desk open **Settings → Phone and browser → Connect a phone**. In the app tap **Scan a QR code**, allow the
+   camera and point it at the code: the address screen shows the host. Tap **Continue**: the desk opens.
+2. Show a new code and scan it with the Camera app: DuomoGrid opens on the address screen. **Cancel** keeps the old
+   pairing.
+3. Scan any other QR code in the app: **This is not a DuomoGrid code.**
+4. Turn the camera off for DuomoGrid in Settings and tap **Scan a QR code**: the sentence and **Open Settings** appear,
+   and the address can still be typed.
 
 ## Photos and PDFs
 

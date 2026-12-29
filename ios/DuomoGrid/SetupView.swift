@@ -3,11 +3,13 @@ import SwiftUI
 import WebKit
 
 /// Connecting the app to a server: the welcome, server and token screens. `done` gets the new pairing, or nil on
-/// Cancel.
+/// Cancel. `link` is a pair link the app was opened with; it is taken from the binding.
 struct SetupView: View {
     @StateObject private var setup: Setup
+    @Binding private var link: String?
 
-    init(current: Pairing?, done: @escaping (Pairing?) -> Void) {
+    init(current: Pairing?, link: Binding<String?>, done: @escaping (Pairing?) -> Void) {
+        _link = link
         _setup = StateObject(wrappedValue: Setup(
             paired: current,
             store: { try AppGroup.keychain.save($0) },
@@ -28,6 +30,11 @@ struct SetupView: View {
             case .server: ServerScreen(setup: setup)
             case .token: TokenScreen(setup: setup)
             }
+        }
+        .onChange(of: link, initial: true) {
+            guard let text = link else { return }
+            link = nil
+            setup.scanned(text)
         }
         .task { await setup.askPairedServer() }
     }

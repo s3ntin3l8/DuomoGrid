@@ -22,8 +22,19 @@ public enum TokenCheck: Equatable, Sendable {
     case noAnswer
 }
 
-/// Asks a server whether it can be paired with. A redirect is never followed: the token reaches the origin it was
-/// typed for and no other. Nothing here logs.
+/// What `POST <origin>/auth/claim` says about a scanned one-time code.
+public enum ClaimAnswer: Equatable, Sendable {
+    case token(String)
+    /// Unknown, used or older than five minutes.
+    case expired
+    /// The request was answered by a sign-in page, so the code never reached the server.
+    case signInPage
+    case notDuomoGrid
+    case noAnswer
+}
+
+/// Asks a server whether it can be paired with. A redirect is never followed: the token and the one-time code reach
+/// the origin they were typed or scanned for and no other. Nothing here logs.
 public struct ServerCheck: Sendable {
     /// Keeps no cookie, cache or credential on the phone.
     private static let ephemeral = URLSession(configuration: .ephemeral)
@@ -32,7 +43,7 @@ public struct ServerCheck: Sendable {
     private let limit: Duration
     private let pause: Duration
 
-    /// `limit` and `pause` are those of `ServerProbe.reach`, for the first request.
+    /// `limit` and `pause` are those of `ServerProbe.reach`, for the first request to a server.
     public init(session: URLSession? = nil, within limit: Duration = .seconds(15), pause: Duration = .seconds(1)) {
         self.session = session ?? Self.ephemeral
         self.limit = limit
@@ -84,6 +95,33 @@ public struct ServerCheck: Sendable {
         case 401: return .refused
         case 503: return .notConfigured
         case 300..<400, 403: return .signInPage
+        default: return .notDuomoGrid
+        }
+    }
+
+    /// Trades a one-time code for the token. The server answers that once. A scanned code is the first thing sent to
+    /// its server, so this retries like `address` does while nothing answers.
+    public func claim(_ origin: String, _ code: String) async -> ClaimAnswer {
+        guard var request = request(origin, "/auth/claim", timeout: 10),
+              let body = try? JSONSerialization.data(withJSONObject: ["code": code])
+        else { return .noAnswer }
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        guard let (data, response) = await ServerProbe.reach(
+                  request, within: limit, pause: pause, session: session, delegate: NoRedirects()
+              ),
+              let status = (response as? HTTPURLResponse)?.statusCode
+        else { return .noAnswer }
+        switch status {
+        case 200:
+            let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            guard let token = answer?["ingestToken"] as? String, !token.isEmpty else { return .notDuomoGrid }
+            return .token(token)
+        case 404: return .expired
+        case 300..<400, 401, 403: return .signInPage
+        // Too many tries, or a server or proxy in trouble: the same code may still work.
+        case 429, 500..<600: return .noAnswer
         default: return .notDuomoGrid
         }
     }

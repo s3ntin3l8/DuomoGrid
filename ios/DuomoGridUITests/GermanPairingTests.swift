@@ -18,4 +18,18 @@ final class GermanPairingTests: XCTestCase {
         XCTAssertTrue(app.textFields["Serveradresse"].exists)
         XCTAssertTrue(app.buttons["Weiter"].exists)
     }
+
+    /// What the Camera app does with the desk's QR code: the server step with the address filled in, and no press.
+    func testAPairLinkOpensTheServerScreenFilledIn() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        app.open(try XCTUnwrap(URL(string: "duomogrid://pair?server=https%3A%2F%2Fduomo.example.test")))
+
+        let field = app.textFields["Serveradresse"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.value as? String, "https://duomo.example.test")
+        let scanned = "Gescannt: duomo.example.test. „Weiter“ verbindet mit diesem Server."
+        XCTAssertTrue(app.staticTexts[scanned].exists)
+    }
 }
