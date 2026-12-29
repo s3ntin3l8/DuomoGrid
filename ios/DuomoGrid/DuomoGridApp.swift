@@ -13,7 +13,7 @@ struct DuomoGridApp: App {
     }
 }
 
-/// The desk when the app is paired, the pairing screen when it is not. Coming to the front sends the outbox.
+/// The desk when the app is paired, the setup screens when it is not. Coming to the front sends the outbox.
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var pairing = AppGroup.keychain.load()
@@ -32,7 +32,7 @@ struct RootView: View {
                     editPairing: { editingPairing = true }
                 )
             } else {
-                PairingView(current: pairing) { paired in
+                SetupView(current: pairing) { paired in
                     if let paired { pairing = paired }
                     editingPairing = false
                 }

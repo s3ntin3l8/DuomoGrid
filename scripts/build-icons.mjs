@@ -133,3 +133,5 @@ write("web/public/apple-touch-icon.png", png(large, 180, false));
 write("extension/icons/icon-16.png", png(small, 16, true));
 for (const side of [32, 48, 128]) write(`extension/icons/icon-${side}.png`, png(rounded, side, true));
 write("ios/DuomoGrid/Assets.xcassets/AppIcon.appiconset/icon-1024.png", png(large, 1024, false));
+// The app shows its own icon on the welcome screen; an AppIcon set cannot be loaded as an image.
+write("ios/DuomoGrid/Assets.xcassets/AppMark.imageset/icon.png", png(large, 288, false));

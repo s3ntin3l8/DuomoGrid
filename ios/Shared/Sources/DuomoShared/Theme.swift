@@ -13,6 +13,7 @@ public enum Theme {
     public static let line = color("line")
     public static let lineStrong = color("line-strong")
     public static let lineSoft = color("line-soft")
+    public static let lineField = color("line-field")
     public static let onSolid = color("on-solid")
     public static let track = color("track")
     public static let warnSoft = color("warn-soft")
