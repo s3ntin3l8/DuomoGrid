@@ -324,3 +324,17 @@ describe("parseIngest priceOnRequest", () => {
     }
   });
 });
+
+describe("parseIngest numbers sent as text", () => {
+  it.each([
+    ["118,5 kWh/(m²·a)", 118.5],
+    ["118 kWh\n(m²*a), Klasse 4", 118],
+    ["102.5 KWH/m² 2024", 102.5],
+    ["kwh".repeat(1000), null],
+  ])("reads the energy figure before the unit and ignores what follows (%#)", (energyKwh, expected) => {
+    const parsed = parseIngest({ title: "Energy", energyKwh });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.listing.energyKwh).toBe(expected);
+  });
+});

@@ -201,7 +201,7 @@ function looseNumber(value: unknown): number | null {
   if (value == null || value === "") return null;
   let text = String(value).trim();
   if (!text || /anfrage/i.test(text)) return null;
-  text = text.replace(/\s/g, "").replace(/€/g, "").replace(/m²|qm|kwh.*$/i, "");
+  text = text.replace(/\s/g, "").replace(/€/g, "").replace(/m²|qm|kwh.*/i, "");
   text = text.replace(/[^0-9,.-]/g, "");
   if (!text || text === "-" || text === "." || text === ",") return null;
   if (text.includes(",")) text = text.replace(/\./g, "").replace(",", ".");
