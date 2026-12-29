@@ -1,5 +1,64 @@
 # Changelog
 
+## [0.2.1](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.2.0...v0.2.1) (2026-12-29)
+
+
+### Features
+
+* **ai:** bring the assistant's full page to the agreed design ([470b672](https://github.com/s3ntin3l8/DuomoGrid/commit/470b6725d6830d3a1a35a08f83fab07c40185cf5))
+* **ai:** give the assistant a growing input field and readable answers ([0c3dae3](https://github.com/s3ntin3l8/DuomoGrid/commit/0c3dae31e5170f91031b922f44b7ded5121e37c7))
+* **ai:** let the assistant propose answers to the viewing checklist ([741f783](https://github.com/s3ntin3l8/DuomoGrid/commit/741f7839fce299767a3a8ed470ba6724bcaa2127)), refs [#377](https://github.com/s3ntin3l8/DuomoGrid/issues/377)
+* **ai:** let the assistant propose changes to a listing ([d32ca24](https://github.com/s3ntin3l8/DuomoGrid/commit/d32ca2425c423e66ab1d60d5a237496d10af7f61))
+* **ai:** let the assistant propose viewings and deadlines ([76ee925](https://github.com/s3ntin3l8/DuomoGrid/commit/76ee925e0e1ddef9c165489ac9e4018b0e9eb318)), refs [#375](https://github.com/s3ntin3l8/DuomoGrid/issues/375)
+* **ai:** list and reopen earlier conversations with the assistant ([f1d062d](https://github.com/s3ntin3l8/DuomoGrid/commit/f1d062ddb15f0083befa55ac479572357320262b))
+* **ai:** open the assistant's side panel from the navigation ([f2b0f0a](https://github.com/s3ntin3l8/DuomoGrid/commit/f2b0f0abb373959a992ae0458bd837328a046732))
+* **ai:** save each person's conversations with the assistant ([14ba97c](https://github.com/s3ntin3l8/DuomoGrid/commit/14ba97c89123fa68586e6fb819a22056a4c4ad6e))
+* **ai:** show proposed checklist answers as a card to apply ([821c692](https://github.com/s3ntin3l8/DuomoGrid/commit/821c692a3af4952c2aa286b61c4a09c79b7e2579))
+* **ai:** show proposed viewings and deadlines as a card to apply ([42e3349](https://github.com/s3ntin3l8/DuomoGrid/commit/42e3349fff7cfce3aae7027301fc0b2f1d22409e))
+* **ai:** show the assistant's proposals as a card to apply ([248f740](https://github.com/s3ntin3l8/DuomoGrid/commit/248f74016975067793124b4d3a7fec7317fae614))
+* **auth:** show a QR code that connects a phone ([f9b830f](https://github.com/s3ntin3l8/DuomoGrid/commit/f9b830ff0b414ad4e2bb082c0f8738f52cee1600))
+* **extension:** connect the Android app by scanning a QR code ([7fa5d0b](https://github.com/s3ntin3l8/DuomoGrid/commit/7fa5d0b5c9abcad0cbdd3f03384f8a8e1ed22832))
+* **extension:** connect the iOS app by scanning a QR code ([111c1c5](https://github.com/s3ntin3l8/DuomoGrid/commit/111c1c5a0e65cda93dc9cf0ed4508f2e59b47688))
+* **extension:** give the desk the full height in the Android app ([4a1a47f](https://github.com/s3ntin3l8/DuomoGrid/commit/4a1a47fbd583fd0df7f940f613025cc2d5721a43))
+* **extension:** give the desk the full height in the iOS app ([875053c](https://github.com/s3ntin3l8/DuomoGrid/commit/875053c7c4ae773b05ee0b1b2c940ea46a0af01e))
+* **extension:** guide the first connection in the Android app ([d5dd91e](https://github.com/s3ntin3l8/DuomoGrid/commit/d5dd91e818b61b9043a8989af18af4fb4095140f))
+* **extension:** guide the first connection in the iOS app ([60b703d](https://github.com/s3ntin3l8/DuomoGrid/commit/60b703dd9a03420b13e8d15cf73f2576bc7b1dfa))
+* **listings:** add a listing by hand in the desk ([3b6cadf](https://github.com/s3ntin3l8/DuomoGrid/commit/3b6cadf003da6e33572ecda97789ea3227c203c4))
+* **listings:** correct condo fee, commission, heating and address ([3cb1b6d](https://github.com/s3ntin3l8/DuomoGrid/commit/3cb1b6db75ba8e1249953ecab9fa8eb71b3e0125))
+* **listings:** export the shortlist as CSV and JSON ([9f4d771](https://github.com/s3ntin3l8/DuomoGrid/commit/9f4d771f55571d2d03f6f14413e7cfe341128662))
+* **listings:** give the desk, the extension and both apps one icon ([adc1375](https://github.com/s3ntin3l8/DuomoGrid/commit/adc1375117fb2feceeeebb2eb9ecfcc76c2b3365))
+* **listings:** keep corrected facts when a listing is saved again ([8980d7e](https://github.com/s3ntin3l8/DuomoGrid/commit/8980d7eaf8c7397f8418588bfe23e73f9f9466e7))
+* **listings:** keep the banks' financing offers with a listing ([aa38a12](https://github.com/s3ntin3l8/DuomoGrid/commit/aa38a120c4f087c27c91e1429cf25902d528ac27))
+* **listings:** mark a listing as bought or rented ([b78d995](https://github.com/s3ntin3l8/DuomoGrid/commit/b78d995fcffb971b56cce53c23b0b42362bd0851))
+* **listings:** move the agent questions to the Visit tab and the land value to Location ([4d71d48](https://github.com/s3ntin3l8/DuomoGrid/commit/4d71d48ae2d2d2e9a0d3f0cf0762925adc8e6cf8)), refs [#392](https://github.com/s3ntin3l8/DuomoGrid/issues/392)
+* **listings:** save the shortlist export inside the Android and iOS apps ([99249de](https://github.com/s3ntin3l8/DuomoGrid/commit/99249de844669005057c017cdfa3cd5883166088))
+* **listings:** show corrected facts and the way back to the portal's value ([82eb14b](https://github.com/s3ntin3l8/DuomoGrid/commit/82eb14bd085d68e2b902d5aca882b5899b148a3f))
+* **listings:** show the assistant and the settings as icons in the top bar ([d161da7](https://github.com/s3ntin3l8/DuomoGrid/commit/d161da79effc6fd7de564c2b81801b98ec695425))
+* **listings:** show the broadband available at a listing's point ([712984f](https://github.com/s3ntin3l8/DuomoGrid/commit/712984ff2ec59739da3ab2951038cef356714788))
+* **score:** cap the score of a home that is over the monthly budget ([3682acd](https://github.com/s3ntin3l8/DuomoGrid/commit/3682acdb20b46fea0c240a77fef1d8977248040c))
+* **score:** count the rents of a multi-family house against the monthly budget ([972328c](https://github.com/s3ntin3l8/DuomoGrid/commit/972328cf0fd82ebf6bf5ace957f378a857a15d91))
+* **score:** flag a flood zone and heritage protection on the overview ([ce9ce8b](https://github.com/s3ntin3l8/DuomoGrid/commit/ce9ce8b726e0990fc49691e9a2b5b6258c25bcec))
+* **score:** leave out the heating estimate when the condo fee already contains it ([bb20731](https://github.com/s3ntin3l8/DuomoGrid/commit/bb207316091276da467cd7c28b46ac6b9e257b02))
+* **score:** set a target price per m² for each property type ([e532938](https://github.com/s3ntin3l8/DuomoGrid/commit/e53293804270e28f1d8c4f543dacd8ea2ad3ad2c))
+* **settings:** finance part of the purchase with a second loan ([96bc852](https://github.com/s3ntin3l8/DuomoGrid/commit/96bc852432f0174a19605157dd009161ea8448d2))
+* **settings:** introduce the apps with a name and how to save a listing ([dce1f37](https://github.com/s3ntin3l8/DuomoGrid/commit/dce1f37b1670eef4ba5b46cf7088dd04b9b6a447))
+* **settings:** list the assumptions' sections beside open cards as in the settings ([d46fd62](https://github.com/s3ntin3l8/DuomoGrid/commit/d46fd62d423a75a01cc033491f7608abd1302b9c)), refs [#355](https://github.com/s3ntin3l8/DuomoGrid/issues/355)
+* **settings:** plan a yearly special repayment in the assumptions ([7ab0162](https://github.com/s3ntin3l8/DuomoGrid/commit/7ab0162bf079bec539e5944f2e8a9282661c610a))
+* **settings:** set the repayment in the first year in the assumptions ([cddb046](https://github.com/s3ntin3l8/DuomoGrid/commit/cddb046c5c95aaeff3ee40549bfbd52a4de0d9e5))
+* **settings:** show the app's connection on a "This phone" card ([a0ca566](https://github.com/s3ntin3l8/DuomoGrid/commit/a0ca5661595cc3cb07e2fb9d269d04f5b2d0599b))
+* **settings:** show the monthly cost as a share of the household income ([e8d3b19](https://github.com/s3ntin3l8/DuomoGrid/commit/e8d3b19fe2653c4a648770f8c69bea3ede0c5cdc))
+
+
+### Bug Fixes
+
+* **ai:** name every field on the assistant's proposal card ([8d21674](https://github.com/s3ntin3l8/DuomoGrid/commit/8d216749446787b25905920788ea4a3b21ee4ec7)), refs [#374](https://github.com/s3ntin3l8/DuomoGrid/issues/374)
+* **listings:** investigate random listing-costs timeouts in the visual check ([30156d4](https://github.com/s3ntin3l8/DuomoGrid/commit/30156d4b7763eb76f74d53fb00f62da2cb38b90e))
+* **listings:** stop the shortlist page scrolling below the frame ([06e3892](https://github.com/s3ntin3l8/DuomoGrid/commit/06e3892557d64faceb8369679b19b26c15dd3944))
+* **score:** add property tax to an apartment's monthly cost ([ab99f40](https://github.com/s3ntin3l8/DuomoGrid/commit/ab99f40d933722a85bb424b9369c45466fa008c0))
+* **score:** ask for no modernisation points on a new building ([24ac0cb](https://github.com/s3ntin3l8/DuomoGrid/commit/24ac0cbc29aeb1a79e8cc94a6222a249df0d47bc))
+* **score:** check the limit with the owner's share in the popup, share sheets and offer line ([b434022](https://github.com/s3ntin3l8/DuomoGrid/commit/b4340226cec4212bae1f01f9c2d2a42478920ff4))
+* **settings:** read the construction price index within the GENESIS request limit ([ef7fb5a](https://github.com/s3ntin3l8/DuomoGrid/commit/ef7fb5acb46f6730dcfc8de0ed2f07ccb8b41aab))
+
 ## [0.2.0](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.1.9...v0.2.0) (2026-12-27)
 
 
