@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.2.1...v0.2.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ai:** keep the assistant's field height and scroll position right when content loads later ([7b19f18](https://github.com/s3ntin3l8/DuomoGrid/commit/7b19f1813fcc8bf4251316088ffbd21196036961))
+* **listings:** drop a redundant anchor from the energy figure pattern ([#460](https://github.com/s3ntin3l8/DuomoGrid/issues/460)) ([90d5f4f](https://github.com/s3ntin3l8/DuomoGrid/commit/90d5f4f15777c7b3466d20e29bbec0eb71472722))
+
 ## [0.2.1](https://github.com/s3ntin3l8/DuomoGrid/compare/v0.2.0...v0.2.1) (2026-12-29)
 
 
