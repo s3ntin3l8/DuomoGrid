@@ -1,6 +1,6 @@
 {
   "name": "duomo-grid",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Self-hosted desk for buy and rent listings you choose to save.",
   "main": "dist/server.js",
