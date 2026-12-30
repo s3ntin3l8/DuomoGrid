@@ -14,6 +14,7 @@
   "cacheKeyFiles": [
     "package-lock.json"
   ],
+  "baseDepsSetup": "bash .github/visual-setup.sh",
   "baseHarness": [
     "scripts/demo"
   ],
