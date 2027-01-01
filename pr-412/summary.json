@@ -1,0 +1,1971 @@
+{
+  "total": 43,
+  "changed": 42,
+  "new": 0,
+  "removed": 0,
+  "same": 1,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "compare-four.desktop.light.png",
+      "scene": "compare-four",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1228,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2239
+        ],
+        "head": [
+          1360,
+          2239
+        ]
+      },
+      "region": {
+        "x": 677,
+        "y": 540,
+        "width": 73,
+        "height": 106,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 684,
+        "y": 539,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-four.medium.light.png",
+      "scene": "compare-four",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1228,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2492
+        ],
+        "head": [
+          880,
+          2492
+        ]
+      },
+      "region": {
+        "x": 411,
+        "y": 551,
+        "width": 91,
+        "height": 122,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 465,
+        "y": 550,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare-four.phone.light.png",
+      "scene": "compare-four",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 677,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1562
+        ],
+        "head": [
+          390,
+          1562
+        ]
+      },
+      "region": {
+        "x": 150,
+        "y": 548,
+        "width": 95,
+        "height": 124,
+        "share": 1.9
+      },
+      "text": {
+        "lines": [
+          "- row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "+ row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed",
+          "- row \"3.1 km (straight line) by car 6 min by bicycle 15 min on foot 47 min 11 km (straight line) by car 17 min by bicy…",
+          "+ row \"3.1 km (straight line) by car 6 min by bicycle 15 min on foot 47 min 11 km (straight line) by car 17 min by bicy…",
+          "- cell \"3.1 km (straight line) Nearest by car 8 min by bicycle 19 min on foot 60 min\"",
+          "+ cell \"3.1 km (straight line) Nearest Open the listing to read travel times\""
+        ],
+        "more": 4
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 205,
+        "y": 547,
+        "width": 28,
+        "height": 28
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.dark.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1229,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2065
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 947,
+        "y": 483,
+        "width": 315,
+        "height": 106,
+        "share": 1.2
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 1225,
+        "y": 482,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1228,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2065
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 947,
+        "y": 483,
+        "width": 315,
+        "height": 106,
+        "share": 1.2
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 1225,
+        "y": 482,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.dark.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1229,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2113
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 696,
+        "y": 494,
+        "width": 110,
+        "height": 106,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 769,
+        "y": 493,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1228,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2113
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 696,
+        "y": 494,
+        "width": 110,
+        "height": 106,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "- row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "+ row \"The best value in a row is labelled. 80 , workable Remove Bright three-room flat with balcony from the compariso…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 769,
+        "y": 493,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.dark.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 675,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2518
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 200,
+        "y": 451,
+        "width": 132,
+        "height": 108,
+        "share": 1.5
+      },
+      "text": {
+        "lines": [
+          "- row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "+ row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 305,
+        "y": 450,
+        "width": 28,
+        "height": 28
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 677,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2518
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 200,
+        "y": 451,
+        "width": 132,
+        "height": 108,
+        "share": 1.5
+      },
+      "text": {
+        "lines": [
+          "- row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "+ row \"80 , workable Remove Bright three-room flat with balcony from the comparison Bright three-room flat with balcony…",
+          "- columnheader \"70 , worth a look Remove Detached house with garden from the comparison Detached house with garden Köni…",
+          "- text: 70 , worth a look",
+          "+ columnheader \"64 , mixed Remove Detached house with garden from the comparison Detached house with garden Königsbrunn…",
+          "+ text: 64 , mixed",
+          "- text: Königsbrunn · House · worth a look",
+          "+ text: Königsbrunn · House · mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in columnheader \"64 , mixed × Detached house with garden…\"",
+        "x": 305,
+        "y": 450,
+        "width": 28,
+        "height": 28
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.desktop.light.png",
+      "scene": "listing-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 210411,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1966
+        ],
+        "head": [
+          1360,
+          1990
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 406,
+        "width": 1360,
+        "height": 1584,
+        "share": 79.6
+      },
+      "text": {
+        "lines": [
+          "- text: 70 einen Blick wert",
+          "+ text: 64 gemischt",
+          "+ paragraph: \"Bewertung bei 64 gedeckelt: Die monatlichen Kosten liegen über dem Limit.\"",
+          "- definition: €733,138 (€84,138 über dem Angebotspreis)",
+          "+ definition: €480,648 (€168,352 unter dem Angebotspreis)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 1851
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.medium.light.png",
+      "scene": "listing-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 150813,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1917
+        ],
+        "head": [
+          880,
+          1941
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 337,
+        "width": 880,
+        "height": 1604,
+        "share": 82.6
+      },
+      "text": {
+        "lines": [
+          "- text: 70 einen Blick wert",
+          "+ text: 64 gemischt",
+          "+ paragraph: \"Bewertung bei 64 gedeckelt: Die monatlichen Kosten liegen über dem Limit.\"",
+          "- definition: €733,138 (€84,138 über dem Angebotspreis)",
+          "+ definition: €480,648 (€168,352 unter dem Angebotspreis)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 1871
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-german.phone.light.png",
+      "scene": "listing-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 95653,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2147
+        ],
+        "head": [
+          390,
+          2187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 376,
+        "width": 390,
+        "height": 1811,
+        "share": 82.8
+      },
+      "text": {
+        "lines": [
+          "- text: 70 einen Blick wert",
+          "+ text: 64 gemischt",
+          "+ paragraph: \"Bewertung bei 64 gedeckelt: Die monatlichen Kosten liegen über dem Limit.\"",
+          "- definition: €733,138 (€84,138 über dem Angebotspreis)",
+          "+ definition: €480,648 (€168,352 unter dem Angebotspreis)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 2083
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 193172,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1970
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 406,
+        "width": 1360,
+        "height": 1564,
+        "share": 79.4
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 1831
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 202838,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1970
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 406,
+        "width": 1360,
+        "height": 1564,
+        "share": 79.4
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 1831
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 138979,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1921
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 337,
+        "width": 880,
+        "height": 1584,
+        "share": 82.5
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 1851
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 143407,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1921
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 337,
+        "width": 880,
+        "height": 1584,
+        "share": 82.5
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 1851
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 75063,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2099
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 344,
+        "width": 390,
+        "height": 1755,
+        "share": 83.6
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 1995
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 75781,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2099
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 344,
+        "width": 390,
+        "height": 1755,
+        "share": 83.6
+      },
+      "text": {
+        "lines": [
+          "- text: 70 worth a look",
+          "+ text: 64 mixed",
+          "+ paragraph: \"Score held at 64: the monthly cost is over your limit.\"",
+          "- definition: €733,138 (€84,138 above the asking price)",
+          "+ definition: €480,648 (€168,352 below the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 1995
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map-chosen.phone.light.png",
+      "scene": "map-chosen",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2568,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 294,
+        "width": 274,
+        "height": 256,
+        "share": 21.3
+      },
+      "text": {
+        "lines": [
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\"",
+          "- text: €649,000 Königsbrunn worth a look · €4,570 / m² · 142 m² 70 , worth a look",
+          "+ text: €649,000 Königsbrunn mixed · €4,570 / m² · 142 m² 64 , mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.pin-card-head in region \"Detached house with garden\"",
+        "x": 29,
+        "y": 450,
+        "width": 332,
+        "height": 101
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.dark.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1398,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 396,
+        "height": 634,
+        "share": 18.5
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 433,
+        "y": 262,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.desktop.light.png",
+      "scene": "map",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 396,
+        "height": 634,
+        "share": 18.5
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 433,
+        "y": 262,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.dark.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1398,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 338,
+        "width": 208,
+        "height": 423,
+        "share": 11.1
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 387,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.medium.light.png",
+      "scene": "map",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 338,
+        "width": 208,
+        "height": 423,
+        "share": 11.1
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 387,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.dark.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 419,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 593,
+        "width": 24,
+        "height": 24,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Detached house with garden. €649,000 · …\" (button.map-pin)",
+        "x": 121,
+        "y": 590,
+        "width": 30,
+        "height": 30
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "map.phone.light.png",
+      "scene": "map",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 418,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 593,
+        "width": 24,
+        "height": 24,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Detached house with garden. €649,000 · …\" (button.map-pin)",
+        "x": 121,
+        "y": 590,
+        "width": 30,
+        "height": 30
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "print-summary.medium.light.png",
+      "scene": "print-summary",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          990
+        ],
+        "head": [
+          880,
+          990
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.desktop.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3546,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 515,
+        "height": 567,
+        "share": 21.5
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\"",
+          "- text: €649,000 Königsbrunn worth a look · €4,570 / m² · 142 m² 70 , worth a look",
+          "+ text: €649,000 Königsbrunn mixed · €4,570 / m² · 142 m² 64 , mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.map-stage in tabpanel \"Open 5\"",
+        "x": 501,
+        "y": 182,
+        "width": 859,
+        "height": 766
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-chosen.medium.light.png",
+      "scene": "shortlist-chosen",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3546,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 338,
+        "width": 406,
+        "height": 356,
+        "share": 18.2
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\"",
+          "- text: €649,000 Königsbrunn worth a look · €4,570 / m² · 142 m² 70 , worth a look",
+          "+ text: €649,000 Königsbrunn mixed · €4,570 / m² · 142 m² 64 , mixed"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.map-stage in tabpanel \"Open 5\"",
+        "x": 455,
+        "y": 223,
+        "width": 425,
+        "height": 589
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22394,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 439,
+        "width": 818,
+        "height": 458,
+        "share": 27.5
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\"",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ checkbox \"Compare Detached house with garden\"",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ listitem:",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-cross in tabpanel \"Everything 8\"",
+        "x": 16,
+        "y": 194,
+        "width": 468,
+        "height": 806
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 17328,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 548,
+        "width": 499,
+        "height": 352,
+        "share": 22.2
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\"",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ checkbox \"Compare Detached house with garden\"",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ listitem:",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Two-room flat near the river Lechhausen…\" (li.sl-row)",
+        "x": 100,
+        "y": 531,
+        "width": 338,
+        "height": 307
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16483,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2331
+        ],
+        "head": [
+          390,
+          2331
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 548,
+        "width": 358,
+        "height": 475,
+        "share": 18.7
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\"",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ listitem:",
+          "+ checkbox \"Compare Detached house with garden\"",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Two-room flat near the river Lechhausen…\" (li.sl-row)",
+        "x": 16,
+        "y": 531,
+        "width": 358,
+        "height": 260
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.desktop.light.png",
+      "scene": "shortlist-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 402,
+        "height": 598,
+        "share": 17.7
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…",
+          "+ text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · Bewertung 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · Bewertung 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 433,
+        "y": 262,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.medium.light.png",
+      "scene": "shortlist-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 365,
+        "width": 215,
+        "height": 360,
+        "share": 9.8
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…",
+          "+ text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · Bewertung 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · Bewertung 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 387,
+        "y": 364,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-german.phone.light.png",
+      "scene": "shortlist-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 978,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1428
+        ],
+        "head": [
+          390,
+          1428
+        ]
+      },
+      "region": {
+        "x": 324,
+        "y": 365,
+        "width": 36,
+        "height": 36,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…",
+          "+ text: \"Königsbrunn · Haus · 142 m² · 5 Zimmer €649,000 · €3,041 im Monat seit 10 Tagen unverändert €4,570 / m² ♥ Gefä…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 323,
+        "y": 364,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.desktop.light.png",
+      "scene": "shortlist-picks",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22739,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 439,
+        "width": 829,
+        "height": 390,
+        "share": 23.8
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\" [checked]",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ checkbox \"Compare Detached house with garden\" [checked]",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ listitem:",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.sl-list in tabpanel \"Everything 8\"",
+        "x": 0,
+        "y": 182,
+        "width": 500,
+        "height": 750
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.medium.light.png",
+      "scene": "shortlist-picks",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13859,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 100,
+        "y": 548,
+        "width": 515,
+        "height": 256,
+        "share": 16.6
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\" [checked]",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ checkbox \"Compare Detached house with garden\" [checked]",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ listitem:",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Two-room flat near the river Lechhausen…\" (li.sl-row)",
+        "x": 100,
+        "y": 531,
+        "width": 338,
+        "height": 307
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-picks.phone.light.png",
+      "scene": "shortlist-picks",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 12215,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2447
+        ],
+        "head": [
+          390,
+          2447
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 548,
+        "width": 358,
+        "height": 475,
+        "share": 17.8
+      },
+      "text": {
+        "lines": [
+          "- checkbox \"Compare Detached house with garden\" [checked]",
+          "- link \"Detached house with garden\":",
+          "- /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- listitem:",
+          "+ listitem:",
+          "+ checkbox \"Compare Detached house with garden\" [checked]",
+          "+ link \"Detached house with garden\":",
+          "+ /url: \"#/listing/00000000-0000-4000-8000-000000000019\"",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Detached house with garden Königsbrunn …\" (li.sl-row)",
+        "x": 16,
+        "y": 799,
+        "width": 358,
+        "height": 242
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1398,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 396,
+        "height": 634,
+        "share": 18.5
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 433,
+        "y": 262,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 434,
+        "y": 263,
+        "width": 396,
+        "height": 634,
+        "share": 18.5
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 433,
+        "y": 262,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1398,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 338,
+        "width": 208,
+        "height": 423,
+        "share": 11.1
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 387,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1396,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 388,
+        "y": 338,
+        "width": 208,
+        "height": 423,
+        "share": 11.1
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "- button \"Detached house with garden. €649,000 · €4,570 / m² · score 70\": \"70\"",
+          "+ button \"Detached house with garden. €649,000 · €4,570 / m² · score 64\": \"64\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 387,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 979,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "region": {
+        "x": 324,
+        "y": 338,
+        "width": 36,
+        "height": 36,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 323,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 978,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "region": {
+        "x": 324,
+        "y": 338,
+        "width": 36,
+        "height": 36,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …",
+          "+ text: \"Königsbrunn · House · 142 m² · 5 rooms €649,000 · €3,041 a month no change in 10 days €4,570 / m² ♥ Both like …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-score in listitem \"Detached house with garden Königsbrunn …\"",
+        "x": 323,
+        "y": 337,
+        "width": 38,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

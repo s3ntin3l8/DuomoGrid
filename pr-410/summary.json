@@ -1,0 +1,1736 @@
+{
+  "total": 46,
+  "changed": 34,
+  "new": 0,
+  "removed": 0,
+  "same": 12,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 390264,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4191
+        ],
+        "head": [
+          1360,
+          4321
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 935,
+        "width": 1360,
+        "height": 3386,
+        "share": 78.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Sondertilgung, Euro pro Jahr",
+          "+ textbox \"Sondertilgung, Euro pro Jahr\": \"0\"",
+          "+ paragraph: Gezahlt am Ende jedes Darlehensjahres. Sie ist freiwillig und steckt daher in keinen monatlichen Kosten; d…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4000
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 142415,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1423
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 974,
+        "width": 880,
+        "height": 579,
+        "share": 37.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Sondertilgung, Euro pro Jahr",
+          "+ textbox \"Sondertilgung, Euro pro Jahr\": \"0\"",
+          "+ paragraph: Gezahlt am Ende jedes Darlehensjahres. Sie ist freiwillig und steckt daher in keinen monatlichen Kosten; d…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1313
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 85005,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1501
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1012,
+        "width": 390,
+        "height": 659,
+        "share": 39.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Sondertilgung, Euro pro Jahr",
+          "+ textbox \"Sondertilgung, Euro pro Jahr\": \"0\"",
+          "+ paragraph: Gezahlt am Ende jedes Darlehensjahres. Sie ist freiwillig und steckt daher in keinen monatlichen Kosten; d…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 1373
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.dark.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 370524,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4187
+        ],
+        "head": [
+          1360,
+          4317
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 935,
+        "width": 1360,
+        "height": 3382,
+        "share": 78.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3996
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 373109,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4187
+        ],
+        "head": [
+          1360,
+          4317
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 935,
+        "width": 1360,
+        "height": 3382,
+        "share": 78.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3996
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.dark.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 136618,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1423
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 974,
+        "width": 880,
+        "height": 579,
+        "share": 37.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1313
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 141467,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1423
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 974,
+        "width": 880,
+        "height": 579,
+        "share": 37.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1313
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.dark.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 82157,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1501
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1012,
+        "width": 390,
+        "height": 659,
+        "share": 39.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 1373
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 83967,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1501
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1012,
+        "width": 390,
+        "height": 659,
+        "share": 39.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ paragraph: Sondertilgung, paid at the end of each loan year. It is voluntary, so no monthly cost includes it, and the…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 1373
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.dark.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 236344,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1969
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 337,
+        "width": 1360,
+        "height": 1728,
+        "share": 83.7
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.compare",
+        "x": 28,
+        "y": 91,
+        "width": 1304,
+        "height": 1926
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 269722,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          1969
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 337,
+        "width": 1360,
+        "height": 1728,
+        "share": 83.7
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.compare",
+        "x": 28,
+        "y": 91,
+        "width": 1304,
+        "height": 1926
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.dark.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 175780,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 348,
+        "width": 880,
+        "height": 1765,
+        "share": 83.5
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.compare",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2043
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 189521,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2017
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 348,
+        "width": 880,
+        "height": 1765,
+        "share": 83.5
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "table",
+        "x": 113,
+        "y": 469,
+        "width": 738,
+        "height": 1527
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.dark.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 93044,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 369,
+        "width": 390,
+        "height": 2149,
+        "share": 85.3
+      },
+      "text": {
+        "lines": [
+          "+ button \"Special repayment €0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "table",
+        "x": 17,
+        "y": 430,
+        "width": 356,
+        "height": 1911
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 100222,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2466
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 369,
+        "width": 390,
+        "height": 2149,
+        "share": 85.3
+      },
+      "text": {
+        "lines": [
+          "+ button \"Special repayment €0\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "table",
+        "x": 17,
+        "y": 430,
+        "width": 356,
+        "height": 1911
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.desktop.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 233682,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2294
+        ],
+        "head": [
+          1360,
+          2414
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1531,
+        "width": 1360,
+        "height": 883,
+        "share": 36.6
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.medium.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 157381,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2259
+        ],
+        "head": [
+          880,
+          2377
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1478,
+        "width": 880,
+        "height": 899,
+        "share": 37.8
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2307
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.phone.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 111219,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3030
+        ],
+        "head": [
+          390,
+          3150
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1796,
+        "width": 390,
+        "height": 1354,
+        "share": 43
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3046
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.desktop.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 273606,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2505
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 390,
+        "width": 1360,
+        "height": 2115,
+        "share": 84.4
+      },
+      "text": {
+        "lines": [
+          "- paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, paid off over 21.8 years.",
+          "+ paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, special repayment €0 a year…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2366
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.medium.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 197385,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2520
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 342,
+        "width": 880,
+        "height": 2178,
+        "share": 86.4
+      },
+      "text": {
+        "lines": [
+          "- paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, paid off over 21.8 years.",
+          "+ paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, special repayment €0 a year…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2450
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-confirm.phone.light.png",
+      "scene": "listing-costs-confirm",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 142267,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3293
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 553,
+        "width": 390,
+        "height": 2740,
+        "share": 83.2
+      },
+      "text": {
+        "lines": [
+          "- paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, paid off over 21.8 years.",
+          "+ paragraph: This changes every listing, not only this one. Equity €120,000, interest 3.7%, special repayment €0 a year…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3189
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.desktop.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 144909,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2406
+        ],
+        "head": [
+          1360,
+          2468
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1502,
+        "width": 1360,
+        "height": 966,
+        "share": 39.1
+      },
+      "text": {
+        "lines": [
+          "+ term: Special repayment per year",
+          "+ definition: €0",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2329
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.medium.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 105866,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2369
+        ],
+        "head": [
+          880,
+          2431
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1449,
+        "width": 880,
+        "height": 982,
+        "share": 40.4
+      },
+      "text": {
+        "lines": [
+          "+ term: Special repayment per year",
+          "+ definition: €0",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2361
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-multi.phone.light.png",
+      "scene": "listing-costs-multi",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 97915,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3229
+        ],
+        "head": [
+          390,
+          3291
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1454,
+        "width": 390,
+        "height": 1837,
+        "share": 55.8
+      },
+      "text": {
+        "lines": [
+          "+ term: Special repayment per year",
+          "+ definition: €0",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs and return\"",
+        "x": 16,
+        "y": 830,
+        "width": 358,
+        "height": 2046
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 242022,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2505
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1566,
+        "width": 1360,
+        "height": 939,
+        "share": 37.5
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2366
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 255373,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2385
+        ],
+        "head": [
+          1360,
+          2505
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1566,
+        "width": 1360,
+        "height": 939,
+        "share": 37.5
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2366
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 172146,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2520
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1513,
+        "width": 880,
+        "height": 1007,
+        "share": 40
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2450
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 179595,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2400
+        ],
+        "head": [
+          880,
+          2520
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1513,
+        "width": 880,
+        "height": 1007,
+        "share": 40
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2450
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 127303,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3293
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1831,
+        "width": 390,
+        "height": 1462,
+        "share": 44.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 16,
+        "y": 922,
+        "width": 358,
+        "height": 1956
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 130424,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3173
+        ],
+        "head": [
+          390,
+          3293
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1831,
+        "width": 390,
+        "height": 1462,
+        "share": 44.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 21.8 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 16,
+        "y": 922,
+        "width": 358,
+        "height": 1956
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 212903,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          2433
+        ],
+        "head": [
+          1360,
+          2524
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1442,
+        "width": 1360,
+        "height": 1082,
+        "share": 42.9
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 80,
+        "y": 91,
+        "width": 1200,
+        "height": 2385
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 163397,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2380
+        ],
+        "head": [
+          880,
+          2487
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1389,
+        "width": 880,
+        "height": 1098,
+        "share": 44.1
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 112,
+        "y": 22,
+        "width": 740,
+        "height": 2417
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 124514,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3141
+        ],
+        "head": [
+          390,
+          3261
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 1606,
+        "width": 390,
+        "height": 1655,
+        "share": 50.8
+      },
+      "text": {
+        "lines": [
+          "+ text: Special repayment, euro per year",
+          "+ textbox \"Special repayment, euro per year\": \"0\"",
+          "+ term: Paid off after",
+          "+ definition: 30 years"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.detail)",
+        "x": 16,
+        "y": 16,
+        "width": 358,
+        "height": 3157
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "print-summary.medium.light.png",
+      "scene": "print-summary",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22160,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          990
+        ],
+        "head": [
+          880,
+          990
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 420,
+        "width": 880,
+        "height": 266,
+        "share": 26.9
+      },
+      "text": {
+        "lines": [
+          "+ row \"Special repayment per year €0\":",
+          "+ rowheader \"Special repayment per year\"",
+          "+ cell \"€0\"",
+          "+ row \"Paid off after 30 years\":",
+          "+ rowheader \"Paid off after\"",
+          "+ cell \"30 years\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ps-cols",
+        "x": 0,
+        "y": 507,
+        "width": 880,
+        "height": 127
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

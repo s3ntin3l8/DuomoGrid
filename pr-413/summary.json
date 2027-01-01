@@ -1,0 +1,1955 @@
+{
+  "total": 46,
+  "changed": 37,
+  "new": 0,
+  "removed": 0,
+  "same": 9,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7768,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4321
+        ],
+        "head": [
+          1360,
+          4321
+        ]
+      },
+      "region": {
+        "x": 42,
+        "y": 312,
+        "width": 981,
+        "height": 3077,
+        "share": 51.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Kaufen und Mieten 7 Werte\":",
+          "+ link \"Kaufen und Mieten 8 Werte\":",
+          "+ text: Grundsteuer Wohnung, Euro je Jahr",
+          "+ textbox \"Grundsteuer Wohnung, Euro je Jahr\": \"250\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.fields",
+        "x": 337,
+        "y": 3089,
+        "width": 686,
+        "height": 300
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 33,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1553
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 280,
+        "y": 1301,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Kaufen und Mieten 7 Werte\"",
+          "+ button \"Kaufen und Mieten 8 Werte\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Kaufen und Mieten 8 Werte +\"",
+        "x": 279,
+        "y": 1297,
+        "width": 48,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 33,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1671
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 1378,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Kaufen und Mieten 7 Werte\"",
+          "+ button \"Kaufen und Mieten 8 Werte\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Kaufen und Mieten 8 Werte +\"",
+        "x": 183,
+        "y": 1374,
+        "width": 48,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.dark.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 9707,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4317
+        ],
+        "head": [
+          1360,
+          4317
+        ]
+      },
+      "region": {
+        "x": 42,
+        "y": 313,
+        "width": 981,
+        "height": 3072,
+        "share": 51.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Owning and renting 7 figures\":",
+          "+ link \"Owning and renting 8 figures\":",
+          "+ text: Apartment property tax, euro per year",
+          "+ textbox \"Apartment property tax, euro per year\": \"250\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.fields",
+        "x": 337,
+        "y": 3069,
+        "width": 686,
+        "height": 316
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 9455,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          4317
+        ],
+        "head": [
+          1360,
+          4317
+        ]
+      },
+      "region": {
+        "x": 42,
+        "y": 312,
+        "width": 981,
+        "height": 3073,
+        "share": 51.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Owning and renting 7 figures\":",
+          "+ link \"Owning and renting 8 figures\":",
+          "+ text: Apartment property tax, euro per year",
+          "+ textbox \"Apartment property tax, euro per year\": \"250\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.fields",
+        "x": 337,
+        "y": 3069,
+        "width": 686,
+        "height": 316
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.dark.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 34,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1553
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 287,
+        "y": 1301,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Owning and renting 7 figures\"",
+          "+ button \"Owning and renting 8 figures\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Owning and renting 8 figures +\"",
+        "x": 286,
+        "y": 1297,
+        "width": 55,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 33,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1553
+        ],
+        "head": [
+          880,
+          1553
+        ]
+      },
+      "region": {
+        "x": 287,
+        "y": 1301,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Owning and renting 7 figures\"",
+          "+ button \"Owning and renting 8 figures\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Owning and renting 8 figures +\"",
+        "x": 286,
+        "y": 1297,
+        "width": 55,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.dark.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 34,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1671
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 191,
+        "y": 1378,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Owning and renting 7 figures\"",
+          "+ button \"Owning and renting 8 figures\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Owning and renting 8 figures +\"",
+        "x": 190,
+        "y": 1374,
+        "width": 55,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 33,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1671
+        ],
+        "head": [
+          390,
+          1671
+        ]
+      },
+      "region": {
+        "x": 191,
+        "y": 1378,
+        "width": 6,
+        "height": 9,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "- button \"Owning and renting 7 figures\"",
+          "+ button \"Owning and renting 8 figures\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-disclosure-summary in button \"Owning and renting 8 figures +\"",
+        "x": 190,
+        "y": 1374,
+        "width": 55,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.dark.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 311,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2065
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 286,
+        "y": 662,
+        "width": 380,
+        "height": 148,
+        "share": 2
+      },
+      "text": {
+        "lines": [
+          "- row \"All in, against your limit €1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ row \"All in, against your limit €1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"Running costs €364 €353 Lowest\":",
+          "+ row \"Running costs €385 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-limit in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 265,
+        "y": 658,
+        "width": 509,
+        "height": 40
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.desktop.light.png",
+      "scene": "compare",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 310,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2065
+        ],
+        "head": [
+          1360,
+          2065
+        ]
+      },
+      "region": {
+        "x": 287,
+        "y": 662,
+        "width": 379,
+        "height": 148,
+        "share": 2
+      },
+      "text": {
+        "lines": [
+          "- row \"All in, against your limit €1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ row \"All in, against your limit €1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"Running costs €364 €353 Lowest\":",
+          "+ row \"Running costs €385 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.ui-limit in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 265,
+        "y": 658,
+        "width": 509,
+        "height": 40
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.dark.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 287,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2113
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 272,
+        "y": 673,
+        "width": 206,
+        "height": 148,
+        "share": 1.6
+      },
+      "text": {
+        "lines": [
+          "- row \"All in, against your limit €1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ row \"All in, against your limit €1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"Running costs €364 €353 Lowest\":",
+          "+ row \"Running costs €385 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "p.ui-limit-text in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 251,
+        "y": 693,
+        "width": 288,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.medium.light.png",
+      "scene": "compare",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 286,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2113
+        ],
+        "head": [
+          880,
+          2113
+        ]
+      },
+      "region": {
+        "x": 273,
+        "y": 673,
+        "width": 205,
+        "height": 148,
+        "share": 1.6
+      },
+      "text": {
+        "lines": [
+          "- row \"All in, against your limit €1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ row \"All in, against your limit €1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"Running costs €364 €353 Lowest\":",
+          "+ row \"Running costs €385 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "p.ui-limit-text in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 251,
+        "y": 693,
+        "width": 288,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.dark.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 270,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2518
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 46,
+        "y": 659,
+        "width": 110,
+        "height": 196,
+        "share": 2.2
+      },
+      "text": {
+        "lines": [
+          "- row \"€1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ row \"€1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"€364 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ row \"€385 €353 Lowest\":",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-limit-good in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 25,
+        "y": 679,
+        "width": 150,
+        "height": 32
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "compare.phone.light.png",
+      "scene": "compare",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 269,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2518
+        ],
+        "head": [
+          390,
+          2518
+        ]
+      },
+      "region": {
+        "x": 47,
+        "y": 659,
+        "width": 109,
+        "height": 196,
+        "share": 2.2
+      },
+      "text": {
+        "lines": [
+          "- row \"€1,713 · €487 under the limit Lowest €3,041 · €841 over the limit\":",
+          "- cell \"€1,713 · €487 under the limit Lowest\":",
+          "+ row \"€1,734 · €466 under the limit Lowest €3,041 · €841 over the limit\":",
+          "+ cell \"€1,734 · €466 under the limit Lowest\":",
+          "- strong: €1,713",
+          "- text: · €487 under the limit",
+          "+ strong: €1,734",
+          "+ text: · €466 under the limit",
+          "- row \"€364 €353 Lowest\":",
+          "- cell \"€364\"",
+          "+ row \"€385 €353 Lowest\":",
+          "+ cell \"€385\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.ui-limit-good in cell \"€1,734 · €466 under the limit Lowest\"",
+        "x": 25,
+        "y": 679,
+        "width": 150,
+        "height": 32
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.desktop.light.png",
+      "scene": "listing-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1913,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2584
+        ],
+        "head": [
+          1360,
+          2584
+        ]
+      },
+      "region": {
+        "x": 143,
+        "y": 629,
+        "width": 940,
+        "height": 1375,
+        "share": 36.8
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,272 your limit €2,200",
+          "+ definition: €1,293 your limit €2,200",
+          "- strong: €1,206",
+          "- text: €994 under your €2,200 limit",
+          "+ strong: €1,227",
+          "+ text: €973 under your €2,200 limit",
+          "- paragraph: €7,000 above your offer · €1,242 a month, €958 under your €2,200 limit",
+          "+ paragraph: €7,000 above your offer · €1,263 a month, €937 under your €2,200 limit",
+          "- definition: €483,006 (€185,006 above the asking price)",
+          "+ definition: €478,823 (€180,823 above the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.lp-details in complementary \"Verdict and your decision\"",
+        "x": 97,
+        "y": 757,
+        "width": 1166,
+        "height": 370
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.medium.light.png",
+      "scene": "listing-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1913,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2555
+        ],
+        "head": [
+          880,
+          2555
+        ]
+      },
+      "region": {
+        "x": 175,
+        "y": 560,
+        "width": 480,
+        "height": 1415,
+        "share": 30.2
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,272 your limit €2,200",
+          "+ definition: €1,293 your limit €2,200",
+          "- strong: €1,206",
+          "- text: €994 under your €2,200 limit",
+          "+ strong: €1,227",
+          "+ text: €973 under your €2,200 limit",
+          "- paragraph: €7,000 above your offer · €1,242 a month, €958 under your €2,200 limit",
+          "+ paragraph: €7,000 above your offer · €1,263 a month, €937 under your €2,200 limit",
+          "- definition: €483,006 (€185,006 above the asking price)",
+          "+ definition: €478,823 (€180,823 above the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.lp-details in complementary \"Verdict and your decision\"",
+        "x": 129,
+        "y": 688,
+        "width": 706,
+        "height": 370
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-apartment.phone.light.png",
+      "scene": "listing-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1383,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3009
+        ],
+        "head": [
+          390,
+          3009
+        ]
+      },
+      "region": {
+        "x": 79,
+        "y": 583,
+        "width": 274,
+        "height": 1662,
+        "share": 38.8
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,272 your limit €2,200",
+          "+ definition: €1,293 your limit €2,200",
+          "- strong: €1,206",
+          "- text: €994 under your €2,200 limit",
+          "+ strong: €1,227",
+          "+ text: €973 under your €2,200 limit",
+          "- paragraph: €7,000 above your offer · €1,242 a month, €958 under your €2,200 limit",
+          "+ paragraph: €7,000 above your offer · €1,263 a month, €937 under your €2,200 limit",
+          "- definition: €483,006 (€185,006 above the asking price)",
+          "+ definition: €478,823 (€180,823 above the asking price)"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "p.lp-at-offer in complementary \"Verdict and your decision\"",
+        "x": 33,
+        "y": 823,
+        "width": 324,
+        "height": 70
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.desktop.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3728,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2414
+        ],
+        "head": [
+          1360,
+          2414
+        ]
+      },
+      "region": {
+        "x": 80,
+        "y": 629,
+        "width": 954,
+        "height": 1225,
+        "share": 35.6
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €1,713",
+          "+ definition: €1,734",
+          "- definition: €487",
+          "+ definition: €466",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,349, running costs €364, total €1,713, limit €2,200, €487 under the limit",
+          "+ paragraph: Loan payment €1,349, running costs €385, total €1,734, limit €2,200, €466 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs\"",
+        "x": 80,
+        "y": 1449,
+        "width": 592,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.medium.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3244,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2377
+        ],
+        "head": [
+          880,
+          2377
+        ]
+      },
+      "region": {
+        "x": 112,
+        "y": 560,
+        "width": 609,
+        "height": 1257,
+        "share": 36.6
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €1,713",
+          "+ definition: €1,734",
+          "- definition: €487",
+          "+ definition: €466",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,349, running costs €364, total €1,713, limit €2,200, €487 under the limit",
+          "+ paragraph: Loan payment €1,349, running costs €385, total €1,734, limit €2,200, €466 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs\"",
+        "x": 112,
+        "y": 1400,
+        "width": 362,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-apartment.phone.light.png",
+      "scene": "listing-costs-apartment",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 55547,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3150
+        ],
+        "head": [
+          390,
+          3181
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 597,
+        "width": 390,
+        "height": 2584,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €1,713",
+          "+ definition: €1,734",
+          "- definition: €487",
+          "+ definition: €466",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,349, running costs €364, total €1,713, limit €2,200, €487 under the limit",
+          "+ paragraph: Loan payment €1,349, running costs €385, total €1,734, limit €2,200, €466 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs\"",
+        "x": 16,
+        "y": 922,
+        "width": 358,
+        "height": 1844
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3762,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2505
+        ],
+        "head": [
+          1360,
+          2505
+        ]
+      },
+      "region": {
+        "x": 80,
+        "y": 629,
+        "width": 954,
+        "height": 1316,
+        "share": 36.9
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 80,
+        "y": 1484,
+        "width": 592,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.desktop.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3626,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2505
+        ],
+        "head": [
+          1360,
+          2505
+        ]
+      },
+      "region": {
+        "x": 80,
+        "y": 629,
+        "width": 954,
+        "height": 1316,
+        "share": 36.9
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 80,
+        "y": 1484,
+        "width": 592,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3278,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2520
+        ],
+        "head": [
+          880,
+          2520
+        ]
+      },
+      "region": {
+        "x": 112,
+        "y": 560,
+        "width": 609,
+        "height": 1400,
+        "share": 38.4
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 112,
+        "y": 1435,
+        "width": 362,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.medium.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3142,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2520
+        ],
+        "head": [
+          880,
+          2520
+        ]
+      },
+      "region": {
+        "x": 112,
+        "y": 560,
+        "width": 609,
+        "height": 1400,
+        "share": 38.4
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.block in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 112,
+        "y": 1435,
+        "width": 362,
+        "height": 211
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.dark.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 55439,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3293
+        ],
+        "head": [
+          390,
+          3324
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 597,
+        "width": 390,
+        "height": 2727,
+        "share": 82
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 16,
+        "y": 922,
+        "width": 358,
+        "height": 1987
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-costs-trial.phone.light.png",
+      "scene": "listing-costs-trial",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 55412,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          3293
+        ],
+        "head": [
+          390,
+          3324
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 597,
+        "width": 390,
+        "height": 2727,
+        "share": 82
+      },
+      "text": {
+        "lines": [
+          "- definition: €1,713 your limit €2,200",
+          "+ definition: €1,734 your limit €2,200",
+          "- definition: €2,001",
+          "+ definition: €2,022",
+          "- definition: €199",
+          "+ definition: €178",
+          "+ term: Property tax estimated",
+          "+ definition: €21",
+          "- definition: €364",
+          "+ definition: €385",
+          "- paragraph: Loan payment €1,637, running costs €364, total €2,001, limit €2,200, €199 under the limit",
+          "+ paragraph: Loan payment €1,637, running costs €385, total €2,022, limit €2,200, €178 under the limit"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.calc-tab in tabpanel \"Costs •, Trying other numbers\"",
+        "x": 16,
+        "y": 922,
+        "width": 358,
+        "height": 1987
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1706,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1970
+        ],
+        "head": [
+          1360,
+          1970
+        ]
+      },
+      "region": {
+        "x": 397,
+        "y": 1026,
+        "width": 324,
+        "height": 15,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 97,
+        "y": 1000,
+        "width": 1166,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1688,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1970
+        ],
+        "head": [
+          1360,
+          1970
+        ]
+      },
+      "region": {
+        "x": 397,
+        "y": 1026,
+        "width": 324,
+        "height": 15,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 97,
+        "y": 1000,
+        "width": 1166,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1706,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1921
+        ],
+        "head": [
+          880,
+          1921
+        ]
+      },
+      "region": {
+        "x": 429,
+        "y": 957,
+        "width": 324,
+        "height": 15,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 129,
+        "y": 931,
+        "width": 706,
+        "height": 64
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1688,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1921
+        ],
+        "head": [
+          880,
+          1921
+        ]
+      },
+      "region": {
+        "x": 429,
+        "y": 957,
+        "width": 324,
+        "height": 15,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 129,
+        "y": 931,
+        "width": 706,
+        "height": 64
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3944,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2099
+        ],
+        "head": [
+          390,
+          2099
+        ]
+      },
+      "region": {
+        "x": 46,
+        "y": 862,
+        "width": 300,
+        "height": 64,
+        "share": 2.3
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 33,
+        "y": 825,
+        "width": 324,
+        "height": 104
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3951,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2099
+        ],
+        "head": [
+          390,
+          2099
+        ]
+      },
+      "region": {
+        "x": 46,
+        "y": 862,
+        "width": 300,
+        "height": 64,
+        "share": 2.3
+      },
+      "text": {
+        "lines": [
+          "- text: Loan, condo fee, heating, ground rent and, for a house, the upkeep, property tax and insurance it carries toget…",
+          "+ text: Loan, condo fee, heating, ground rent, property tax and, for a house, the upkeep and insurance it carries toget…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Above the monthly budget Loan, condo fe…\" (li.warn)",
+        "x": 33,
+        "y": 825,
+        "width": 324,
+        "height": 104
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.desktop.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2548
+        ],
+        "head": [
+          1360,
+          2548
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.medium.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2511
+        ],
+        "head": [
+          880,
+          2511
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-tab-costs.phone.light.png",
+      "scene": "listing-tab-costs",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          3285
+        ],
+        "head": [
+          390,
+          3285
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "print-summary.medium.light.png",
+      "scene": "print-summary",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5782,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          990
+        ],
+        "head": [
+          880,
+          990
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 616,
+        "width": 880,
+        "height": 95,
+        "share": 9.6
+      },
+      "text": {
+        "lines": [
+          "- row \"All in €1,713\":",
+          "+ row \"Property tax, estimated €21\":",
+          "+ rowheader \"Property tax, estimated\"",
+          "+ cell \"€21\"",
+          "+ row \"All in €1,734\":",
+          "- cell \"€1,713\"",
+          "+ cell \"€1,734\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "article (article.print-summary)",
+        "x": 0,
+        "y": 0,
+        "width": 880,
+        "height": 990
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.desktop.light.png",
+      "scene": "shortlist-everything",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 127,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "region": {
+        "x": 254,
+        "y": 266,
+        "width": 15,
+        "height": 237,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "- text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,734 a month no change in 29 days €4,451 / m² Y…",
+          "- text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,293 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,006 a month, known so far no change in 13 days €5,541 / …",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,027 a month, known so far no change in 13 days €5,541 / …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-price in listitem \"Bright three-room flat with balcony Gög…\"",
+        "x": 141,
+        "y": 259,
+        "width": 181,
+        "height": 20
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.medium.light.png",
+      "scene": "shortlist-everything",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 127,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "region": {
+        "x": 338,
+        "y": 343,
+        "width": 15,
+        "height": 305,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "- text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,734 a month no change in 29 days €4,451 / m² Y…",
+          "- text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,293 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,006 a month, known so far no change in 13 days €5,541 / …",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,027 a month, known so far no change in 13 days €5,541 / …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.sl-price in listitem \"Bright three-room flat with balcony Gög…\"",
+        "x": 225,
+        "y": 336,
+        "width": 154,
+        "height": 40
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist-everything.phone.light.png",
+      "scene": "shortlist-everything",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 203,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2331
+        ],
+        "head": [
+          390,
+          2331
+        ]
+      },
+      "region": {
+        "x": 254,
+        "y": 343,
+        "width": 15,
+        "height": 1017,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,713 a month no change in 29 days €4,451 / m² Y…",
+          "+ text: \"Göggingen, Augsburg · Apartment · 82 m² · 3 rooms €365,000 · €1,734 a month no change in 29 days €4,451 / m² Y…",
+          "- text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,272 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "+ text: \"Lechhausen, Augsburg · Apartment · 61 m² · 2 rooms €298,000 · €1,293 a month −€31,000 €4,885 / m² · −9% · 2 cu…",
+          "- text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,006 a month, known so far no change in 13 days €5,541 / …",
+          "+ text: \"Friedberg · Apartment · 74 m² · 3 rooms €410,000 · €2,027 a month, known so far no change in 13 days €5,541 / …"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.sl-rows) in tabpanel \"Everything 8\"",
+        "x": 16,
+        "y": 235,
+        "width": 358,
+        "height": 1644
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

@@ -1,0 +1,1005 @@
+{
+  "total": 30,
+  "changed": 18,
+  "new": 0,
+  "removed": 0,
+  "same": 12,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 365190,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4851
+        ],
+        "head": [
+          1360,
+          4929
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 479,
+        "width": 1360,
+        "height": 4450,
+        "share": 90.3
+      },
+      "text": {
+        "lines": [
+          "+ text: Haushaltsnettoeinkommen im Monat, Euro",
+          "+ textbox \"Haushaltsnettoeinkommen im Monat, Euro\"",
+          "+ text: Ersparnisse, Euro",
+          "+ textbox \"Ersparnisse, Euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4608
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 229091,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2259
+        ],
+        "head": [
+          880,
+          2415
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 460,
+        "width": 880,
+        "height": 1955,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "+ text: Haushaltsnettoeinkommen im Monat, Euro",
+          "+ textbox \"Haushaltsnettoeinkommen im Monat, Euro\"",
+          "+ text: Ersparnisse, Euro",
+          "+ textbox \"Ersparnisse, Euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2175
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 127071,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2437
+        ],
+        "head": [
+          390,
+          2593
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2115,
+        "share": 81.6
+      },
+      "text": {
+        "lines": [
+          "+ text: Haushaltsnettoeinkommen im Monat, Euro",
+          "+ textbox \"Haushaltsnettoeinkommen im Monat, Euro\"",
+          "+ text: Ersparnisse, Euro",
+          "+ textbox \"Ersparnisse, Euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2295
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.desktop.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 347398,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4827
+        ],
+        "head": [
+          1360,
+          4905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 479,
+        "width": 1360,
+        "height": 4426,
+        "share": 90.2
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.medium.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 224741,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2239
+        ],
+        "head": [
+          880,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 460,
+        "width": 880,
+        "height": 1935,
+        "share": 80.8
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2155
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.phone.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 122873,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2417
+        ],
+        "head": [
+          390,
+          2573
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2095,
+        "share": 81.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.desktop.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 338067,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4827
+        ],
+        "head": [
+          1360,
+          4905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 481,
+        "width": 1360,
+        "height": 4424,
+        "share": 90.2
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.medium.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 221018,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2239
+        ],
+        "head": [
+          880,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 462,
+        "width": 880,
+        "height": 1933,
+        "share": 80.7
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2155
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.phone.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 115866,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2417
+        ],
+        "head": [
+          390,
+          2573
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2095,
+        "share": 81.4
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.desktop.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 339007,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4827
+        ],
+        "head": [
+          1360,
+          4905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 481,
+        "width": 1360,
+        "height": 4424,
+        "share": 90.2
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.medium.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 221349,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2239
+        ],
+        "head": [
+          880,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 462,
+        "width": 880,
+        "height": 1933,
+        "share": 80.7
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2155
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.phone.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 116512,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2417
+        ],
+        "head": [
+          390,
+          2573
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2095,
+        "share": 81.4
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.dark.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 350130,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4827
+        ],
+        "head": [
+          1360,
+          4905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 479,
+        "width": 1360,
+        "height": 4426,
+        "share": 90.2
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 347398,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4827
+        ],
+        "head": [
+          1360,
+          4905
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 479,
+        "width": 1360,
+        "height": 4426,
+        "share": 90.2
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 4584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.dark.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 218532,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2239
+        ],
+        "head": [
+          880,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 460,
+        "width": 880,
+        "height": 1935,
+        "share": 80.8
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2155
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 224741,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          2239
+        ],
+        "head": [
+          880,
+          2395
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 460,
+        "width": 880,
+        "height": 1935,
+        "share": 80.8
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 2155
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.dark.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 122239,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2417
+        ],
+        "head": [
+          390,
+          2573
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2095,
+        "share": 81.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 122873,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          2417
+        ],
+        "head": [
+          390,
+          2573
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 478,
+        "width": 390,
+        "height": 2095,
+        "share": 81.4
+      },
+      "text": {
+        "lines": [
+          "+ text: Net household income a month, euro",
+          "+ textbox \"Net household income a month, euro\"",
+          "+ text: Savings, euro",
+          "+ textbox \"Savings, euro\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 2275
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2094
+        ],
+        "head": [
+          1360,
+          2094
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          2094
+        ],
+        "head": [
+          1360,
+          2094
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2065
+        ],
+        "head": [
+          880,
+          2065
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          2065
+        ],
+        "head": [
+          880,
+          2065
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2343
+        ],
+        "head": [
+          390,
+          2343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2343
+        ],
+        "head": [
+          390,
+          2343
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

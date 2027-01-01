@@ -1,0 +1,1162 @@
+{
+  "total": 33,
+  "changed": 21,
+  "new": 0,
+  "removed": 0,
+  "same": 12,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "assumptions-building.desktop.light.png",
+      "scene": "assumptions-building",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 340240,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- link \"Financing 3.70 % · 30 years\":",
+          "+ link \"Financing 3.70 % · 1.82 % repayment\":",
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-building.medium.light.png",
+      "scene": "assumptions-building",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 140072,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1553
+        ],
+        "head": [
+          880,
+          1663
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 949,
+        "share": 57.1
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-building.phone.light.png",
+      "scene": "assumptions-building",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 81097,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1651
+        ],
+        "head": [
+          390,
+          1781
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 732,
+        "width": 390,
+        "height": 1049,
+        "share": 58.9
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 16,
+        "y": 210,
+        "width": 358,
+        "height": 1483
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.desktop.light.png",
+      "scene": "assumptions-german",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 364948,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4081
+        ],
+        "head": [
+          1360,
+          4191
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4024,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- link \"Finanzierung 3.70 % · 30 Jahre\":",
+          "+ link \"Finanzierung 3.70 % · 1.82 % Tilgung\":",
+          "- text: Vorgabe Laufzeit, Jahre",
+          "+ text: Vorgabe Anfängliche Tilgung, Prozent",
+          "+ textbox \"Anfängliche Tilgung, Prozent\": \"1.82\"",
+          "+ text: Laufzeit, Jahre",
+          "+ paragraph: \"Tilgung und Laufzeit sind eine Größe: Wer eine ändert, verschiebt die andere.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3870
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.medium.light.png",
+      "scene": "assumptions-german",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 124950,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "text": {
+        "lines": [
+          "- text: Vorgabe Laufzeit, Jahre",
+          "+ text: Vorgabe Anfängliche Tilgung, Prozent",
+          "+ textbox \"Anfängliche Tilgung, Prozent\": \"1.82\"",
+          "+ text: Laufzeit, Jahre",
+          "+ paragraph: \"Tilgung und Laufzeit sind eine Größe: Wer eine ändert, verschiebt die andere.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-german.phone.light.png",
+      "scene": "assumptions-german",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 70145,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 732,
+        "width": 390,
+        "height": 769,
+        "share": 51.2
+      },
+      "text": {
+        "lines": [
+          "- text: Vorgabe Laufzeit, Jahre",
+          "+ text: Vorgabe Anfängliche Tilgung, Prozent",
+          "+ textbox \"Anfängliche Tilgung, Prozent\": \"1.82\"",
+          "+ text: Laufzeit, Jahre",
+          "+ paragraph: \"Tilgung und Laufzeit sind eine Größe: Wer eine ändert, verschiebt die andere.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.desktop.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 347064,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- link \"Financing 3.70 % · 30 years\":",
+          "+ link \"Financing 3.70 % · 1.82 % repayment\":",
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.medium.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 124474,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-menu.phone.light.png",
+      "scene": "assumptions-set-menu",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 69584,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 732,
+        "width": 390,
+        "height": 769,
+        "share": 51.2
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.desktop.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 343771,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.medium.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 123370,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-new.phone.light.png",
+      "scene": "assumptions-set-new",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 68735,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 847,
+        "width": 390,
+        "height": 654,
+        "share": 43.6
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.desktop.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 343771,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.medium.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 123370,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions-set-use.phone.light.png",
+      "scene": "assumptions-set-use",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 68735,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 847,
+        "width": 390,
+        "height": 654,
+        "share": 43.6
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.dark.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 346171,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- link \"Financing 3.70 % · 30 years\":",
+          "+ link \"Financing 3.70 % · 1.82 % repayment\":",
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.desktop.light.png",
+      "scene": "assumptions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 347064,
+      "resized": true,
+      "size": {
+        "base": [
+          1360,
+          4077
+        ],
+        "head": [
+          1360,
+          4187
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 167,
+        "width": 1360,
+        "height": 4020,
+        "share": 96
+      },
+      "text": {
+        "lines": [
+          "- link \"Financing 3.70 % · 30 years\":",
+          "+ link \"Financing 3.70 % · 1.82 % repayment\":",
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 320,
+        "y": 273,
+        "width": 720,
+        "height": 3866
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.dark.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 121355,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.medium.light.png",
+      "scene": "assumptions",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 124474,
+      "resized": true,
+      "size": {
+        "base": [
+          880,
+          1313
+        ],
+        "head": [
+          880,
+          1423
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 714,
+        "width": 880,
+        "height": 709,
+        "share": 49.8
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.assumptions-sections",
+        "x": 112,
+        "y": 192,
+        "width": 720,
+        "height": 1183
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.dark.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 68736,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 732,
+        "width": 390,
+        "height": 769,
+        "share": 51.2
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "assumptions.phone.light.png",
+      "scene": "assumptions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 69584,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          1371
+        ],
+        "head": [
+          390,
+          1501
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 732,
+        "width": 390,
+        "height": 769,
+        "share": 51.2
+      },
+      "text": {
+        "lines": [
+          "- text: built in Term, years",
+          "+ text: built in Repayment in the first year, percent",
+          "+ textbox \"Repayment in the first year, percent\": \"1.82\"",
+          "+ text: Term, years",
+          "+ paragraph: \"Repayment and term are one figure: changing one moves the other.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main.main)",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1429
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.dark.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.desktop.light.png",
+      "scene": "listing-house",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1946
+        ],
+        "head": [
+          1360,
+          1946
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.dark.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.medium.light.png",
+      "scene": "listing-house",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          1897
+        ],
+        "head": [
+          880,
+          1897
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.dark.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "listing-house.phone.light.png",
+      "scene": "listing-house",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          2075
+        ],
+        "head": [
+          390,
+          2075
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.dark.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.desktop.light.png",
+      "scene": "shortlist",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1360,
+          1000
+        ],
+        "head": [
+          1360,
+          1000
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.dark.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.medium.light.png",
+      "scene": "shortlist",
+      "vp": "medium",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          880,
+          900
+        ],
+        "head": [
+          880,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.dark.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "shortlist.phone.light.png",
+      "scene": "shortlist",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          1374
+        ],
+        "head": [
+          390,
+          1374
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}
